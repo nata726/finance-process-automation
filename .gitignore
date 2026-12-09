@@ -1,0 +1,6 @@
+# Fuentes originales (transcripciones, extractos, archivos de trabajo).
+# Contienen información confidencial y nunca se versionan.
+fuentes/
+
+# Archivos del sistema
+.DS_Store

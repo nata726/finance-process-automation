@@ -1,0 +1,34 @@
+# Preguntas abiertas
+
+**Estado:** documento vivo
+
+Preguntas cuya respuesta cambia lo que se entiende, se modela o se construye. Cuando una se responde, se anota la respuesta, la fuente y la fecha, y se pasa a «Cerrada».
+
+## Abiertas
+
+| ID | Pregunta | A quién | Para qué sirve la respuesta | Origen |
+|----|----------|---------|-----------------------------|--------|
+| P-03 | ¿Qué datos de la empresa se pueden procesar con herramientas de IA externas, con cuáles y en qué entorno? | Miki | Define qué soluciones son viables y dónde se hacen las pruebas con datos reales | Confidencialidad [16:23]–[17:22] |
+| P-04 | ¿Qué partes del trabajo de Daniel va a cubrir el módulo de gastos o sus agentes (registro de movimientos, revisión de anomalías)? | Fabián | Evitar duplicar trabajo del equipo técnico (T4, T5) | [43:41], [45:17] |
+| P-05 | ¿A qué herramientas y datos tendrá acceso Natalia (ERP, MCP, hojas de cálculo, correo)? | Miki, Fabián | Saber qué se puede observar, modelar y probar | — |
+| P-06 | ¿Lo que la transcripción llama «Play» es Plaid? | Fabián | Precisión del glosario y de los modelos de datos | [01:05:35] |
+| P-07 | ¿Qué es exactamente un PO y cómo se asigna? | Miki, Daniel | Aparece en la hoja de gastos de 2026 y en la clasificación de gastos | [31:34], [35:06] |
+| P-08 | ¿Cuál es la lista completa de programas de fidelidad y cuál es el principal? | Daniel | Alcance de T6; Daniel dijo que tiene la lista | [47:42]–[48:08] |
+| P-09 | ¿Cuánto tiempo dedica hoy Daniel a cada tarea? | Daniel (se mide en la observación) | Línea base para priorizar y para medir el resultado | Metodología, fase 1 |
+| P-10 | ¿Dónde están hoy las «lógicas» del flujo de caja y del plan de negocio, y en qué formato? | Daniel | Son la base del modelo de reglas de T2 y T3 | [01:01:00] |
+| P-11 | Para buscar facturas en correos de otras personas, ¿quién lo autoriza y con qué alcance? | Miki y cada titular del correo | Requisito legal y de privacidad de T7 | [57:32] |
+| P-12 | El «tema alimentario» del que habló Fabián, ¿es el inventario? ¿Quién cierra hoy el inventario y con qué datos? | Fabián, Daniel | Fuente de datos de T1 y posible cruce con el equipo técnico | [11:12]–[12:17] |
+| P-13 | En cada tarea, ¿hasta dónde puede actuar un agente sin aprobación? | Miki | Modelo de control de cada tarea | [43:41] |
+| P-14 | ¿Qué espera Miki de Natalia y para cuándo, después de la observación? | Miki | Fijar el tiempo máximo de las primeras fases | [01:01:00], [01:03:39] |
+| P-15 | El pedido de «flujo de caja hasta marzo», ¿de qué año es y qué horizonte tiene? | Daniel | La transcripción del año es dudosa; afecta el modelo de T2 | [54:50] |
+| P-16 | ¿Las hojas de gastos históricos (2024–2026) también se comparten con Natalia, o solo con Fabián? | Miki, Fabián | Alcance del apoyo de Natalia en T8 | [32:15], [43:27] |
+| P-17 | ¿Qué papel tiene formalmente Erika? | Erika | Saber a quién se informa y quién aprueba | [01:06:25] |
+
+## Cerradas
+
+| ID | Pregunta | Respuesta | Fuente | Fecha |
+|----|----------|-----------|--------|-------|
+| P-00 | ¿A qué se refiere «PM» en este proyecto? | Al trabajo de Daniel en Finanzas | Natalia | 2026-12-09 |
+| P-00b | ¿Quién lee esta documentación? | Natalia y Daniel, por ahora | Natalia | 2026-12-09 |
+| P-02 | ¿A qué hora y cómo se hace la sesión de observación con Daniel? | Se adelantó al 2026-12-09 a las 15:00. Se graba si Daniel da su consentimiento; ver la [guía](../02-entendimiento/guia-observacion-daniel.md) | Natalia | 2026-12-09 |
+| P-01 | ¿Dónde se guarda la transcripción original de la reunión? | En una copia local, `fuentes/`, dentro del proyecto. La carpeta está excluida de git con `.gitignore` y solo la puede abrir la usuaria del equipo. El original sigue en Descargas | Natalia | 2026-12-09 |

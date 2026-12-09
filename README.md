@@ -1,0 +1,70 @@
+# Automatización de funciones de PM — InflightLLC
+
+## Propósito
+
+Este proyecto documenta con rigor el entendimiento, el modelado, el diseño, la construcción y la validación de la automatización del trabajo manual que hoy hace **Daniel en Finanzas** de InflightLLC.
+
+En este proyecto, **«funciones de PM» se refiere a ese trabajo**. No se refiere al desarrollo de *project management* que lleva el equipo técnico.
+
+El objetivo no es la solución más rápida, sino un proceso serio de automatización con productos sólidos y explicables. Por eso el orden es siempre el mismo: entender a fondo, modelar y, solo entonces, construir. La rapidez se consigue avanzando tarea por tarea, sin saltarse fases. El método completo está en [docs/00-metodologia.md](docs/00-metodologia.md).
+
+## Alcance actual
+
+- **Dentro:**
+  - las tareas manuales de Daniel en Finanzas;
+  - los encargos de la reunión de arranque (2026-12-09) en los que participan Natalia o Daniel.
+  - Ver el [inventario de tareas](docs/02-entendimiento/inventario-de-tareas.md).
+- **Fuera:**
+  - los pendientes del módulo de gastos que lleva el equipo técnico;
+  - el desarrollo de *project management*;
+  - el resto de temas de esa reunión.
+  - Están listados en la [ficha de la reunión](docs/01-contexto/2026-12-09-reunion-arranque.md) solo para trazabilidad.
+
+## Principios de trabajo
+
+1. **Entender antes de automatizar.** Primero se observa y se documenta cómo se hace hoy cada tarea, con una línea base medida.
+2. **Modelar antes de construir.** Cada tarea se representa con cuatro modelos: proceso, datos, reglas y control. La solución sale de esos modelos, y el modelo de reglas tiene que reproducir casos reales.
+3. **Trazabilidad.** Cada requisito remite a su fuente (reunión, sesión, persona, fecha). Cada decisión queda registrada con las alternativas que se consideraron y el porqué.
+4. **Hechos separados de supuestos.** Todo se etiqueta como *Explícito*, *Inferido* o *Por confirmar* hasta validarlo.
+5. **Personas en el ciclo.** Ninguna automatización envía, publica, borra o modifica información de otras personas sin un punto de aprobación definido.
+6. **Mínimo acceso y confidencialidad.** Las cifras de la empresa son confidenciales incluso dentro de ella: no aparecen en esta documentación y los ejemplos usan datos sintéticos.
+7. **Reversibilidad.** Toda automatización tiene una forma documentada de apagarse y de volver al proceso manual.
+8. **Medición.** Se mide la línea base antes de construir y se compara después.
+9. **Explicabilidad.** Todo producto en operación tiene una ficha de producto que explica qué hace, con qué datos y reglas, dónde decide una persona y cómo se comprobó que funciona.
+
+## Documentación
+
+| Documento | Contenido |
+|-----------|-----------|
+| [Metodología](docs/00-metodologia.md) | Fases por tarea, condiciones para avanzar, modelos, explicabilidad, papeles |
+| [Bitácora](docs/00-bitacora.md) | Registro cronológico de sesiones, decisiones, validaciones y pendientes |
+| [Reunión de arranque](docs/01-contexto/2026-12-09-reunion-arranque.md) | Ficha de la reunión del 2026-12-09 centrada en Natalia y Daniel |
+| [Actores](docs/01-contexto/actores.md) | Personas y su papel |
+| [Glosario](docs/01-contexto/glosario.md) | Términos y correcciones a la transcripción |
+| [Preguntas abiertas](docs/01-contexto/preguntas-abiertas.md) | Lista viva de preguntas, a quién hacerlas y para qué sirven |
+| [Inventario de tareas](docs/02-entendimiento/inventario-de-tareas.md) | Tareas candidatas T1–T8, lo que se sabe y lo que falta |
+| [Guía de observación](docs/02-entendimiento/guia-observacion-daniel.md) | Protocolo y plantilla para observar el trabajo de Daniel |
+| [Restricciones y criterios](docs/03-restricciones-y-riesgos/restricciones-y-criterios.md) | Restricciones, criterios de priorización y de éxito |
+| [Riesgos iniciales](docs/03-restricciones-y-riesgos/riesgos-iniciales.md) | Riesgos generales y sus controles |
+
+## Estructura
+
+```
+README.md
+fuentes/                        originales confidenciales (transcripciones, extractos); nunca se versiona
+docs/
+  00-metodologia.md
+  00-bitacora.md
+  01-contexto/                  contexto común: reunión, actores, glosario, preguntas abiertas
+  02-entendimiento/             visión de conjunto: inventario de tareas, guía de observación, notas de sesiones
+  03-restricciones-y-riesgos/   restricciones, criterios y riesgos generales
+  tareas/Tn-nombre/             expediente por tarea (se crea cuando la tarea entra en la fase 1)
+```
+
+## Convenciones
+
+- Fechas en formato `AAAA-MM-DD`.
+- Cada documento indica su estado: **borrador**, **revisado** o **aprobado**.
+- Las fuentes se citan con la marca de tiempo de la transcripción `[mm:ss]` o con la fecha de la sesión.
+- Diagramas en Mermaid dentro del Markdown; reglas en tablas de decisión.
+- Control de versiones con git (rama `main`). `fuentes/` nunca se versiona.
