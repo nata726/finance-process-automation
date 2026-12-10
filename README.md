@@ -78,3 +78,17 @@ docs/
   - pull requests pequeños, con dos revisores;
   - nunca un commit directo en `dev` ni en `main`.
 - `fuentes/` nunca se versiona.
+
+## Espacio unificado de trabajo
+
+Esta carpeta es la bóveda de Obsidian y la copia común del proyecto. Conserva el levantamiento de Finanzas y la investigación técnica, con sus historiales completos.
+
+- [Inicio de investigación](docs/00%20Inicio.md)
+- [Contexto integrado](docs/06%20Seguimiento/Contexto%20integrado.md)
+- [Arquitectura y alcance experimental](docs/02%20Arquitectura/Arquitectura%20propuesta.md)
+- [Mapa de Obsidian](docs/02%20Arquitectura/Mapa%20del%20proyecto.canvas)
+- [Laboratorio sintético](invoice-lab/README.md)
+
+El levantamiento IFCORE-619 continúa en entendimiento. La correspondencia propuesta con T4, T6 y T9 no constituye validación funcional. El laboratorio de facturas es evidencia técnica separada, no una implementación aprobada de esos procesos.
+
+La configuración de asistentes y Obsidian permanece local. Las fuentes confidenciales, sesiones, bases de ejecución y credenciales no se publican.
