@@ -138,3 +138,54 @@ dentro del proyecto, en `fuentes/`. Esa carpeta nunca se versiona.
 
 - [ ] Hacer la sesión grabada con Daniel (hoy, 15:00).
 - [ ] Guardar la grabación y la transcripción en `fuentes/` y analizarlas.
+
+---
+
+## 2026-12-09 — Investigación de métodos y ajustes a la metodología
+
+**Participantes:** Natalia
+
+**Qué se hizo:**
+
+- Se investigaron métodos con fuentes primarias (estándares, artículos
+  revisados por pares y documentación oficial) en cuatro frentes:
+  - observación y modelado de procesos;
+  - modelado de reglas y cálculos;
+  - qué automatizar y con qué controles;
+  - *skills* y MCP.
+- El informe completo se guarda localmente, fuera del repositorio, porque cita
+  documentación de proveedores. Las fuentes principales están en
+  [Fundamentos](00-metodologia.md#fundamentos).
+
+**Decisiones (Natalia aprobó incorporar las recomendaciones):**
+
+- [Metodología](00-metodologia.md):
+  - «Reproduce casos reales» pasa a significar acertar en un periodo histórico
+    reservado, con umbrales fijados antes, y se distingue fidelidad de
+    precisión.
+  - Cada tabla de decisión declara su política de resolución y tiene una regla
+    por defecto «SIN CLASIFICAR → revisión manual».
+  - Se adopta el principio «el lenguaje orquesta y explica; el código calcula».
+    La consistencia de la capa de lenguaje se mide con `pass^k`.
+  - En la fase 4, quien acepta es distinto de quien construye: Daniel ejecuta
+    los casos de aceptación y Fabián revisa el código.
+  - Se añaden la autonomía por etapa y por escalones, la línea base
+    triangulada, los dos entornos de datos y la auditoría de la *skill* en
+    siete pasos.
+  - Se mantiene Mermaid, limitado al subconjunto básico de BPMN y revisado con
+    las 7PMG.
+- [Guía de observación](02-entendimiento/guia-observacion-daniel.md):
+  - Los tiempos de la sesión de hoy no son línea base.
+  - Se añade un sondeo final sobre decisiones concretas.
+  - El consentimiento se confirma también por escrito.
+  - Se congela la *skill* el mismo día que llegue.
+  - La transcripción se analiza en un plazo de 48 horas.
+  - T1 y T2 se observan en vivo el lunes 14 y el martes 15.
+
+**Pendientes:**
+
+- [ ] P-18: plazo de borrado de las grabaciones.
+- [ ] P-19: umbrales de fidelidad, de aceptación y de validación en paralelo
+      (Miki).
+- [ ] P-20: versión del protocolo MCP del servidor del ERP (Fabián).
+- [ ] Observar en vivo T1 (lunes 2026-12-14) y T2 (martes 2026-12-15).

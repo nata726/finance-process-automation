@@ -8,7 +8,7 @@ Preguntas cuya respuesta cambia lo que se entiende, se modela o se construye. Cu
 
 | ID | Pregunta | A quién | Para qué sirve la respuesta | Origen |
 |----|----------|---------|-----------------------------|--------|
-| P-03 | ¿Qué datos de la empresa se pueden procesar con herramientas de IA externas, con cuáles y en qué entorno? | Miki | Define qué soluciones son viables y dónde se hacen las pruebas con datos reales | Confidencialidad [16:23]–[17:22] |
+| P-03 | ¿Qué datos de la empresa se pueden procesar con herramientas de IA externas, con cuáles y en qué entorno? Incluye con qué herramienta y plan usa Daniel su *skill*, y qué datos retiene el proveedor | Miki; Daniel (herramienta y plan) | Define qué soluciones son viables y cuál es el entorno restringido donde se prueba con datos reales ([metodología](../00-metodologia.md)) | Confidencialidad [16:23]–[17:22] |
 | P-04 | ¿Qué partes del trabajo de Daniel va a cubrir el módulo de gastos o sus agentes (registro de movimientos, revisión de anomalías)? | Fabián | Evitar duplicar trabajo del equipo técnico (T4, T5) | [43:41], [45:17] |
 | P-05 | ¿A qué herramientas y datos tendrá acceso Natalia (ERP, MCP, hojas de cálculo, correo)? | Miki, Fabián | Saber qué se puede observar, modelar y probar | — |
 | P-06 | ¿Lo que la transcripción llama «Play» es Plaid? | Fabián | Precisión del glosario y de los modelos de datos | [01:05:35] |
@@ -23,6 +23,9 @@ Preguntas cuya respuesta cambia lo que se entiende, se modela o se construye. Cu
 | P-15 | El pedido de «flujo de caja hasta marzo», ¿de qué año es y qué horizonte tiene? | Daniel | La transcripción del año es dudosa; afecta el modelo de T2 | [54:50] |
 | P-16 | ¿Las hojas de gastos históricos (2024–2026) también se comparten con Natalia, o solo con Fabián? | Miki, Fabián | Alcance del apoyo de Natalia en T8 | [32:15], [43:27] |
 | P-17 | ¿Qué papel tiene formalmente Erika? | Erika | Saber a quién se informa y quién aprueba | [01:06:25] |
+| P-18 | ¿Cuándo se borran las grabaciones originales una vez analizadas? | Natalia, Miki | Forma parte del consentimiento por escrito de Daniel | [Guía de observación](../02-entendimiento/guia-observacion-daniel.md) |
+| P-19 | ¿Qué umbrales se exigen para aceptar un modelo (fidelidad), para aceptar un producto y para cerrar la validación en paralelo (número máximo de ciclos)? | Miki | Ninguna fuente los fija; deben quedar escritos antes de medir | [Metodología](../00-metodologia.md) |
+| P-20 | ¿Qué versión del protocolo MCP implementa el servidor del ERP? | Fabián | La revisión 2026-07-28 cambia cómo se conectan los clientes; afecta cualquier integración | Investigación del 2026-12-09 |
 
 ## Cerradas
 
