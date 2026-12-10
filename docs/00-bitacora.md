@@ -136,8 +136,8 @@ dentro del proyecto, en `fuentes/`. Esa carpeta nunca se versiona.
 
 **Pendientes:**
 
-- [ ] Hacer la sesión grabada con Daniel (hoy, 15:00).
-- [ ] Guardar la grabación y la transcripción en `fuentes/` y analizarlas.
+- [x] Hacer la sesión grabada con Daniel (se hizo el 2026-12-09, 15:24–16:34).
+- [x] Guardar la transcripción en `fuentes/` y analizarla (2026-12-10).
 
 ---
 
@@ -258,3 +258,123 @@ dentro del proyecto, en `fuentes/`. Esa carpeta nunca se versiona.
       repositorio de infraestructura.
 - [x] Crear el repositorio en GitHub (2026-12-10).
 - [ ] Hacer la primera subida (Natalia).
+
+---
+
+## 2026-12-10 — Tarea IFCORE-619 en Jira
+
+**Participantes:** Natalia
+
+**Fuente:** Jira, ticket
+[IFCORE-619](https://inflightllc-team.atlassian.net/browse/IFCORE-619), creado
+por Fabián el 2026-12-10. Está dentro de la épica
+[IFCORE-618 «Finanzas y automatización»](https://inflightllc-team.atlassian.net/browse/IFCORE-618).
+
+**Qué es:**
+
+- Fabián creó la tarea y se la asignó a Natalia. Está en curso, en el sprint
+  que termina el 2026-12-18.
+- **Objetivo:** convertir en un flujo agéntico la actualización manual de
+  gastos en el módulo de finanzas y en los Excel de Finanzas. Daniel lo hace
+  hoy cargando archivos de vuelos y de retornos de dinero en su asistente de
+  IA, con reglas de negocio que tiene en el contexto de ese asistente.
+- **Criterios de aceptación de esta etapa: solo el levantamiento.**
+  - Documentar las reglas, los archivos de entrada, los Excel y cada paso
+    manual.
+  - Validar las reglas con Finanzas como fuente de verdad versionada.
+  - Coincide con la fase 1 de la [metodología](00-metodologia.md).
+
+**Decisiones:**
+
+- **Se registra el ticket en el proyecto.** Lo decidió Natalia el 2026-12-10.
+- **Se cierra P-22.** Las ramas y los PR llevan la clave `IFCORE-619`, según
+  [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+**Qué se hizo:**
+
+- Se actualizaron [CONTRIBUTING.md](../CONTRIBUTING.md), las
+  [preguntas abiertas](01-contexto/preguntas-abiertas.md) y el
+  [inventario de tareas](02-entendimiento/inventario-de-tareas.md).
+
+**Pendientes:**
+
+- [ ] Confirmar con Daniel si el proceso del ticket es una tarea nueva (T9) o
+      una ampliación de T4.
+- [ ] Auditar la skill de Daniel. Es la principal fuente de las reglas que
+      pide el primer criterio de aceptación.
+- [ ] Validar las reglas documentadas con Finanzas (segundo criterio).
+
+---
+
+## 2026-12-10 — Análisis de la sesión de observación y relectura para IFCORE-619
+
+**Participantes:** Natalia
+
+**Fuentes:**
+
+- Transcripción de la sesión de observación con Daniel (2026-12-09,
+  15:24–16:34). Natalia confirmó que la sesión se hizo y se grabó.
+- Relectura completa de la reunión de arranque. Es el mismo archivo que se
+  analizó el 2026-12-09, ahora leído con el enfoque del ticket IFCORE-619.
+
+**Qué se hizo:**
+
+- La transcripción de la sesión se guardó en `fuentes/`, con permisos
+  restringidos y la misma huella que el original.
+  - Contiene importes y un código de verificación dictado durante una
+    llamada; nada de eso pasó a los documentos.
+  - El resumen automático de la herramienta no se usa como fuente.
+- Se escribió la [nota de la sesión](02-entendimiento/sesiones/2026-12-09-observacion.md):
+  - tareas observadas paso a paso;
+  - once reglas candidatas;
+  - inventario de datos, controles y excepciones;
+  - lo que Daniel quiere de la solución;
+  - hipótesis separadas.
+- Se escribió el [levantamiento de IFCORE-619](02-entendimiento/IFCORE-619-levantamiento.md)
+  con lo que ya cubre el criterio 1 y lo que falta. Incluye las reglas del
+  módulo de gastos que se mencionaron en la reunión, que el 2026-12-09
+  quedaron fuera de alcance.
+- [Inventario](02-entendimiento/inventario-de-tareas.md):
+  - T4 y T6 tienen ahora lo observado;
+  - se añadieron las candidatas T9 (vuelos cancelados y reembolsos), T10
+    (transacciones sin recibo), T11 (PO y reembolso de viajes) y T12 (alerta
+    de facturas).
+- [Preguntas abiertas](01-contexto/preguntas-abiertas.md): se añadieron
+  P-25 a P-29.
+- [Riesgos](03-restricciones-y-riesgos/riesgos-iniciales.md): se amplió RG-06
+  y se añadió RG-13.
+
+**Hallazgos principales:**
+
+- Según lo observado, el ticket cubre T4 (CSV de los bancos y Excel
+  financiero), T6 («vuelos») y T9 («retornos de dinero»). — Inferido; lo
+  confirman Daniel y Fabián (P-25)
+- Parte del trabajo ya lo hacen proyectos del asistente de IA de Daniel, con
+  sus reglas en archivos MD que todavía no tenemos. Son la fuente principal del
+  criterio 1. — Explícito [S 08:45–09:49], [S 50:29]
+- Lo que más pide Daniel: exportar del ERP al Excel las transacciones ya
+  categorizadas, y que la solución funcione aunque él no esté. — Explícito
+  [S 14:48], [S 52:38]
+
+**Acuerdos de la sesión** (Daniel y Natalia, 2026-12-09):
+
+- **AS-1:** Daniel envía los archivos MD y los «blueprints» de sus tareas como
+  material de partida. Natalia estudia el proceso y la arquitectura con los
+  accesos que se puedan facilitar. [S 50:29–52:13]
+- **AS-2:** Daniel avisa cuando el correo diario de prioridades de Miki traiga
+  tareas manuales automatizables. Siguen en contacto, sin hora fija.
+  [S 56:58–57:41]
+
+**Pendientes:**
+
+- [ ] Recibir de Daniel los archivos MD y los «blueprints» (AS-1), y
+      congelarlos con hash al recibirlos.
+- [ ] Estar atenta al aviso de Daniel sobre el correo diario de Miki (AS-2).
+- [ ] Pedir a Daniel la plantilla del Excel sin datos (P-27) y un CSV de
+      ejemplo sintético por banco (P-26).
+- [ ] Enviar a Daniel el consentimiento por escrito: en la transcripción no se
+      oye el consentimiento al inicio.
+- [ ] Confirmar el alcance del ticket con Daniel y Fabián (P-25) y preguntar a
+      Fabián por la exportación del ERP (P-29).
+- [ ] Reunión de validación con Finanzas antes del cierre del sprint
+      (2026-12-18).

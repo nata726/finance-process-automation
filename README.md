@@ -44,6 +44,8 @@ El objetivo no es la solución más rápida, sino un proceso serio de automatiza
 | [Preguntas abiertas](docs/01-contexto/preguntas-abiertas.md) | Lista viva de preguntas, a quién hacerlas y para qué sirven |
 | [Inventario de tareas](docs/02-entendimiento/inventario-de-tareas.md) | Tareas candidatas T1–T8, lo que se sabe y lo que falta |
 | [Guía de observación](docs/02-entendimiento/guia-observacion-daniel.md) | Protocolo y plantilla para observar el trabajo de Daniel |
+| [Sesión de observación](docs/02-entendimiento/sesiones/2026-12-09-observacion.md) | Lo que se observó del trabajo de Daniel el 2026-12-09: tareas, reglas candidatas, datos, controles y excepciones |
+| [Levantamiento de IFCORE-619](docs/02-entendimiento/IFCORE-619-levantamiento.md) | Seguimiento de los criterios de aceptación del ticket: qué está documentado y qué falta |
 | [Restricciones y criterios](docs/03-restricciones-y-riesgos/restricciones-y-criterios.md) | Restricciones, criterios de priorización y de éxito |
 | [Riesgos iniciales](docs/03-restricciones-y-riesgos/riesgos-iniciales.md) | Riesgos generales y sus controles |
 | [Cómo contribuir](CONTRIBUTING.md) | Flujo de git: ramas, commits, pull requests, revisores y confidencialidad |

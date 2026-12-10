@@ -1,11 +1,11 @@
 # Inventario de tareas
 
-**Estado:** borrador. Lo debe validar Daniel después de la sesión de observación.
-**Fuente principal:** [reunión de arranque del 2026-12-09](../01-contexto/2026-12-09-reunion-arranque.md)
+**Estado:** borrador. Lo debe validar Daniel en la reunión de validación.
+**Fuentes:** [reunión de arranque](../01-contexto/2026-12-09-reunion-arranque.md) y [sesión de observación](sesiones/2026-12-09-observacion.md), ambas del 2026-12-09. Las marcas `[mm:ss]` sin prefijo son de la reunión; las `[S mm:ss]`, de la sesión.
 
 Tareas de Daniel que se mencionaron como candidatas a automatizar, más las tareas en que se pidió el apoyo de Natalia. Todas están en la **fase 1 (entendimiento)** de la [metodología](../00-metodologia.md).
 
-Lo que hay aquí sale solo de la reunión. La sesión de observación confirmará, corregirá o completará cada ficha, y puede aparecer alguna tarea que no está en esta lista.
+T1–T8 salieron de la reunión. La sesión de observación completó T4 y T6 y añadió cuatro candidatas, T9–T12, que hay que confirmar con Daniel.
 
 ## Resumen
 
@@ -19,8 +19,38 @@ Lo que hay aquí sale solo de la reunión. La sesión de observación confirmar�
 | T6 | Verificación de millas y puntos | por confirmar | Media | Medio: usa datos del módulo de gastos y el MCP | 1 |
 | T7 | Recuperación de facturas y recibos | por confirmar | Media-alta | Medio: MCP y conexión con plataformas | 1 |
 | T8 | Apoyo a la migración de gastos históricos | una vez | Por definir (la lleva Fabián) | La lleva el equipo técnico | 1 |
+| T9 | Vuelos cancelados y reembolsos | por confirmar | Por definir (dentro de IFCORE-619) | Medio: cargos y abonos del módulo de gastos | 1 |
+| T10 | Informe de transacciones sin recibo | casi diaria en la transición | Por definir | Alto: depende de los recibos del ERP | 1 |
+| T11 | Asignación de PO y reembolso de viajes por proyecto | por proyecto | Por definir | Medio: PO del ERP | 1 |
+| T12 | Alerta de cambio de estado de facturas | por confirmar | Por definir | Por confirmar | 1 |
 
 La prioridad es **tentativa**: sale solo de lo dicho en la reunión. La definitiva se fija con los [criterios de priorización](../03-restricciones-y-riesgos/restricciones-y-criterios.md), después de medir la línea base y validarla con Miki.
+
+## Ticket en Jira
+
+Desde el 2026-12-10 el trabajo tiene un ticket, [IFCORE-619](https://inflightllc-team.atlassian.net/browse/IFCORE-619), dentro de la épica [IFCORE-618 «Finanzas y automatización»](https://inflightllc-team.atlassian.net/browse/IFCORE-618). Fuente: Jira, ticket creado por Fabián el 2026-12-10.
+
+**Qué pide el ticket:**
+
+- **Proceso que describe:** la actualización manual de gastos en el módulo de finanzas y en los Excel de Finanzas. Daniel carga archivos de **vuelos** y de **retornos de dinero** en su asistente de IA, que aplica las reglas de negocio que tiene en su contexto. — Explícito
+- **Objetivo final:** un flujo agéntico que tome esos insumos, aplique las mismas reglas y actualice el módulo y los Excel sin pasos manuales. — Explícito
+- **Criterios de aceptación de esta etapa:** solo el levantamiento, que corresponde a la fase 1 de la [metodología](../00-metodologia.md). — Explícito
+  1. Quedan documentados:
+     - las instrucciones y reglas de negocio del contexto de su asistente;
+     - los tipos de archivo que carga, con su origen y su formato;
+     - los Excel que actualiza, con su estructura, columnas y fórmulas;
+     - cada paso manual.
+  2. Finanzas revisa esas reglas y las valida como fuente de verdad del asistente. Quedan versionadas, no solo en un chat.
+
+**Relación con este inventario.** Según la sesión de observación, el ticket cubre:
+
+- **T4:** cargar los CSV de los bancos y actualizar el Excel financiero.
+- **T6:** los «vuelos».
+- **T9:** los «retornos de dinero», es decir, los reembolsos de vuelos cancelados.
+
+T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en el [levantamiento de IFCORE-619](IFCORE-619-levantamiento.md). — Inferido; lo confirman Daniel y Fabián ([P-25](../01-contexto/preguntas-abiertas.md))
+
+**Relación con la skill de Daniel.** Las reglas que pide documentar el ticket son, probablemente, las que viven en la skill que Daniel ya usa. Su auditoría, descrita en la [metodología](../00-metodologia.md), cubre el primer criterio. — Inferido
 
 ---
 
@@ -77,8 +107,17 @@ La prioridad es **tentativa**: sale solo de lo dicho en la reunión. La definiti
 - El módulo de gastos ya recibe transacciones de las cuentas de EE. UU. a través de Plaid [40:24]. Las cuentas colombianas no están conectadas [53:36]. — Explícito
 - Este registro manual podría quedar reemplazado en parte por el módulo. Antes de automatizarlo hay que confirmarlo con Fabián (P-04). — Inferido
 
+**Lo observado en la sesión** (detalle en la [nota de la sesión](sesiones/2026-12-09-observacion.md))
+- El proceso ya está en parte automatizado con un proyecto de su asistente de IA. Daniel descarga los CSV de los bancos en una carpeta. El asistente toma el CSV nuevo, agrega al Excel las transacciones posteriores a la última fecha de cada pestaña (cuenta corriente y tarjetas), las categoriza por historial y las marca en naranja [S 09:49–13:27]. — Explícito
+- Daniel revisa las nuevas y corrige los errores [S 13:43], [S 16:17–16:46]. — Explícito
+- Las dos pestañas alimentan, con fórmulas, las pérdidas y ganancias, el panel, la previsión de caja y el informe [S 15:06–15:28]. — Explícito
+- Los cargos del proveedor de nómina se desglosan por historial en ingreso neto e impuestos [S 23:37–24:17]. — Explícito
+- Lo que quiere Daniel: categorizar y revisar dentro del ERP, y exportar de ahí al Excel ya categorizado [S 14:29–15:37]. — Explícito
+- Forma parte de [IFCORE-619](IFCORE-619-levantamiento.md). — Inferido
+
 **Qué falta saber**
-- Frecuencia, qué cuentas, cómo decide la categoría y el PO, y tiempo que lleva.
+- Frecuencia, qué bancos y cuentas ([P-26](../01-contexto/preguntas-abiertas.md)), estructura exacta del Excel ([P-27](../01-contexto/preguntas-abiertas.md)) y tiempo que lleva.
+- Las reglas exactas de su asistente: están en sus archivos MD, que debe enviar [S 50:29].
 
 ## T5 — Revisión de gastos y detección de anomalías
 
@@ -105,9 +144,17 @@ La prioridad es **tentativa**: sale solo de lo dicho en la reunión. La definiti
 - Se empieza solo con el programa de Inflight LLC; los personales, después del módulo de gastos personal [51:19]. — Explícito
 - Fabián propuso consultarlo desde un asistente de IA a través del MCP de la plataforma [46:37]. — Explícito
 
+**Lo observado en la sesión** (detalle en la [nota de la sesión](sesiones/2026-12-09-observacion.md))
+- Expedia ya está en un proyecto del asistente de IA: abre el navegador de Daniel, con la sesión iniciada, y revisa las reservas línea por línea (ticket, itinerario, viajero, recorrido) para asociar cada cargo a su vuelo [S 27:15–30:32]. — Explícito
+- Las cuentas de las aerolíneas (American Airlines, Iberia y otras) se revisan a mano [S 53:58–54:17]. — Explícito
+- Criterio inicial: vuelo pagado con la tarjeta de Alejandro → su cuenta personal; con otra tarjeta del equipo → la cuenta de la empresa [S 41:18]. — Explícito
+- Lo prioritario es confirmar que se generaron puntos; la cantidad es opcional [S 44:35]. — Explícito
+- Algunas cuentas envían el código de acceso al correo de cada persona [S 31:01–31:26]. — Explícito
+- Forma parte de [IFCORE-619](IFCORE-619-levantamiento.md). — Inferido
+
 **Qué falta saber**
-- Cómo lo verifica hoy, con qué frecuencia y cuánto tiempo le lleva.
-- Quién tiene las credenciales de los programas (información sensible).
+- Con qué frecuencia lo hace y cuánto tiempo le lleva.
+- Cómo acceder a cada cuenta sin compartir credenciales ([P-28](../01-contexto/preguntas-abiertas.md), [RG-06](../03-restricciones-y-riesgos/riesgos-iniciales.md)).
 - La lista de programas (P-08).
 
 ## T7 — Recuperación de facturas y recibos
@@ -135,3 +182,42 @@ La prioridad es **tentativa**: sale solo de lo dicho en la reunión. La definiti
 **Qué falta saber**
 - Si Natalia participa y con qué papel (P-16).
 - Qué relación tiene con T4: los archivos parecen los mismos. — Inferido
+
+## T9 — Vuelos cancelados y reembolsos
+
+**Qué sabemos**
+- Cuando un vuelo pagado se cancela, debe haber un reembolso. Se detecta en los itinerarios de Expedia, en los correos de Alejandro y en las notificaciones de Expedia [S 45:01–46:56]. — Explícito
+- El control es que el importe cancelado coincida con el abono registrado [S 47:31]. — Explícito
+- Daniel propuso que un agente revise esos correos y concilie el cargo con el reembolso [S 47:16]. — Explícito
+- Es, probablemente, lo que el ticket llama «retornos de dinero». — Inferido ([P-25](../01-contexto/preguntas-abiertas.md))
+
+**Qué falta saber**
+- Cuántas cancelaciones hay al mes y cuánto tarda en llegar un reembolso.
+- Si hay reembolsos de otro tipo (hoteles, otras plataformas).
+- Autorización para leer los correos de Alejandro ([P-11](../01-contexto/preguntas-abiertas.md), [RG-05](../03-restricciones-y-riesgos/riesgos-iniciales.md)).
+
+## T10 — Informe de transacciones sin recibo
+
+**Qué sabemos**
+- Un Excel conectado al ERP mediante un proyecto del asistente lista, por tarjeta, las transacciones que todavía no tienen recibo en el ERP y las resalta en morado [S 02:40–04:38]. — Explícito
+- Se envía a Miki para el seguimiento de los recibos durante la transición al módulo nuevo [S 02:25–02:58]. — Explícito
+
+**Qué falta saber**
+- Si el propio módulo de gastos ya ofrece este listado (P-04).
+
+## T11 — Asignación de PO y reembolso de viajes por proyecto
+
+**Qué sabemos**
+- Daniel asigna a mano un PO a transacciones de un proyecto que no tienen recibo, y filtra por PO para resumir los gastos de cada viaje y calcular el reembolso que se cobra al cliente [S 04:53–07:23]. — Explícito
+- Requiere que las transacciones estén categorizadas al detalle [S 07:23]. — Explícito
+
+**Qué falta saber**
+- Con qué frecuencia aparecen proyectos así y cuánto tiempo lleva.
+
+## T12 — Alerta de cambio de estado de facturas
+
+**Qué sabemos**
+- El informe de ventas ya está automatizado. Daniel propuso un aviso cuando cambie el estado de una factura o haya que enviar una [S 17:27–18:28]. — Explícito
+
+**Qué falta saber**
+- Dónde vive el estado de las facturas y quién debe recibir el aviso.
