@@ -1,0 +1,34 @@
+{
+  "fecha": "2026-12-10",
+  "origen": "Automatizacion funciones de PM",
+  "archivos": [
+    {
+      "archivo": "README.md",
+      "sha256": "f9364b660362f07dfbc57b2e3680df5b9999b76639d58b53ec00a97af266eb24"
+    },
+    {
+      "archivo": "docs/00-metodologia.md",
+      "sha256": "eaafa5ae3065d5731bbc2e9556cd550775c5ca05a775dd541e78979ae17c908f"
+    },
+    {
+      "archivo": "docs/01-contexto/actores.md",
+      "sha256": "c1dbb9d1f5625f15cb5fe343530083e0934951a03704d8d6cd6a39986e651a79"
+    },
+    {
+      "archivo": "docs/01-contexto/preguntas-abiertas.md",
+      "sha256": "92e171891e6fdef9280c51ef39be22f578cd37c45c542bba8269eac5d4675fe8"
+    },
+    {
+      "archivo": "docs/02-entendimiento/IFCORE-619-levantamiento.md",
+      "sha256": "25f7aab139cf26bc504132919decb779fa06ad01461a6a62edc003dd4819cedb"
+    },
+    {
+      "archivo": "docs/02-entendimiento/inventario-de-tareas.md",
+      "sha256": "977cc65cea112852fa2fb5bde05ab99dc53cc872f60b279119d5477371ea183e"
+    },
+    {
+      "archivo": "docs/02-entendimiento/sesiones/2026-12-09-observacion.md",
+      "sha256": "50c10825b97fe5865850700dc6109df3753dc531bba63e58f1bd6af8decb1e90"
+    }
+  ]
+}

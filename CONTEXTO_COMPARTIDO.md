@@ -2,9 +2,15 @@
 
 Actualizado: 10 de diciembre de 2026. Leer junto con AGENTS.md, el código y la evidencia vigente. Este archivo consolida el proyecto; no reproduce automáticamente chats de Codex o Claude.
 
+## Actualización del entendimiento operativo
+
+La carpeta común elegida es Documents/GitHub/Automatizacion funciones de PM. La documentación más reciente sitúa el trabajo en Finanzas y el levantamiento IFCORE-619; su correspondencia propuesta es T4, T6 y T9, por confirmar con Daniel y Fabián. Expedia y el laboratorio de facturas pertenecen a una exploración técnica separada y no sustituyen esa prioridad.
+
+Leer [Contexto integrado](docs/06%20Seguimiento/Contexto%20integrado.md) y su registro de procedencia. La documentación fuente está en borrador; integrar no equivale a validar.
+
 ## Objetivo y personas
 
-Natalia prepara una propuesta de ingeniería para reducir trabajo manual de Daniel, Project Manager de Inflight Solutions. Fabián es el líder técnico. Existe una plataforma interna y se mencionó un MCP; sus tools y permisos concretos deben comprobarse.
+Natalia prepara una propuesta de ingeniería para reducir trabajo manual de Daniel, referente del proceso operativo de Finanzas de Inflight Solutions. Fabián es el líder técnico. Existe una plataforma interna y se mencionó un MCP; sus tools y permisos concretos deben comprobarse.
 
 ## Decisiones confirmadas por la usuaria
 
@@ -40,8 +46,8 @@ Cuenta real: alta supervisada, sesión aislada y protegida, comprobación de ide
 
 Se retoman de Abad conductor determinista, contratos de tools, verificación, abstención, trazabilidad y separación de memorias. No trasladar automáticamente Jev, sus cifras, colas distribuidas ni topología multiagente.
 
-Ver [Fuentes oficiales](docs/05%20Reuniones%20y%20fuentes/Fuentes%20de%20investigacion.md), [Aportes de Codex](docs/06%20Seguimiento/Aportes%20de%20Codex.md), [Contexto de Claude por integrar](docs/06%20Seguimiento/Aportes%20de%20Claude.md) y [Decisiones](docs/01%20Proyecto/Decisiones.md).
+Ver [Fuentes oficiales](docs/05%20Reuniones%20y%20fuentes/Fuentes%20de%20investigacion.md), [Aportes de Codex](docs/06%20Seguimiento/Aportes%20de%20Codex.md), [Contexto de Claude integrado](docs/06%20Seguimiento/Aportes%20de%20Claude.md) y [Decisiones](docs/01%20Proyecto/Decisiones.md).
 
 ## Siguiente etapa
 
-Cerrar [la ficha del piloto](docs/03%20Piloto/Ficha%20del%20primer%20piloto.md) con Daniel y Fabián y conciliar el contexto de Claude desde archivos o un resumen verificable. Actualizar [la bitácora](docs/06%20Seguimiento/Bitacora.md) después de cada relevo.
+Cerrar [la ficha del piloto](docs/03%20Piloto/Ficha%20del%20primer%20piloto.md) con Daniel y Fabián y validar las diferencias recogidas en el contexto integrado. Actualizar [la bitácora](docs/06%20Seguimiento/Bitacora.md) después de cada relevo.

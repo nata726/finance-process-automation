@@ -1,27 +1,14 @@
 ---
 tipo: relevo
-estado: por_integrar
+estado: integrado_documentalmente
 actualizado: 2026-12-10
 proyecto: Inflight
 ---
 
-# Contexto de Claude por integrar
+# Contexto documental de Claude integrado
 
-## Resumen
+Se localizaron los documentos de la carpeta común Automatizacion funciones de PM. La metodología, el levantamiento IFCORE-619, los actores y la sesión de observación amplían y corrigen el contexto anterior.
 
-La usuaria indica que ya tiene contexto trabajado con Claude. Se conservará su procedencia y se conciliará con las decisiones vigentes antes de incorporarlo al contexto común.
+La integración conserva la fase de entendimiento, los cuatro modelos por tarea y la separación entre el levantamiento financiero y el laboratorio sintético. La correspondencia T4/T6/T9 sigue pendiente de confirmación funcional.
 
-## Registro de integración
-
-| Campo | Por completar |
-| --- | --- |
-| Archivo o resumen de origen | Pendiente de identificar en el repositorio |
-| Fecha y autor del aporte | Pendiente |
-| Reglas o procesos que describe | Pendiente |
-| Evidencia y documentos asociados | Pendiente |
-| Coincidencias o diferencias con el piloto | Pendiente |
-| Decisiones confirmadas por el equipo | Pendiente |
-
-Las capturas de conversaciones de otros asistentes no sustituyen el contenido completo ni acreditan permisos. Conservar el texto original cuando se aporte y registrar por separado las conclusiones aceptadas.
-
-Usar [Plantilla de aporte](../99%20Plantillas/Aporte%20de%20asistente.md) y actualizar [Contexto compartido](../../CONTEXTO_COMPARTIDO.md).
+Ver [síntesis y diferencias](Contexto%20integrado.md) y [procedencia](../90%20Recursos/Procedencia%20de%20contexto%20integrado.json). Los hashes identifican los documentos consultados; no se copiaron transcripciones ni configuraciones privadas. Los chats privados no se importaron.
