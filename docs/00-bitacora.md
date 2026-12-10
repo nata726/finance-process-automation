@@ -435,3 +435,51 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - [ ] Revisar con Natalia los
       [pendientes para la documentación](../investigacion/pendientes-para-documentacion.md),
       entre ellos qué es «Conceptos de Abad».
+
+---
+
+## 2026-12-10 — Datos reales para validar, cuentas de acceso y conversación con Fabián
+
+**Participantes:** Natalia; Fabián, por Slack (12:39–12:44)
+
+**Decisiones:**
+
+- **Para validar el modelo se piden los datos reales:** el Excel financiero
+  actual y los CSV de los bancos del último periodo.
+  - Se comparten solo con Natalia por un canal privado.
+  - Se guardan solo en `fuentes/`.
+  - No van al repositorio ni a servicios externos; en la documentación queda
+    la estructura, sin cifras.
+  - Corrige lo anotado antes («plantilla sin datos»). Lo decidió Natalia el
+    2026-12-10.
+
+**Qué dijo Fabián:**
+
+- Daniel trabaja con flujos basados en archivos MD que dependen de otros
+  archivos generados en una carpeta. Hay procesos encadenados: algunos
+  informes se arman con otros informes ya generados. — Explícito
+- Fabián revisará esos flujos para ver qué le falta al MCP. — Explícito
+- Si un flujo solo lo necesita Daniel, puede ejecutarse en local. Hay que ver
+  qué partes deben ir dentro del ERP y si hace falta una base de datos o basta
+  con el agente. Son criterios para la fase de diseño. — Explícito
+- Natalia le explicó que, por ahora, sería un flujo externo, con posibilidad
+  de conectarlo después, y que primero necesita trazar el proceso para
+  modelarlo bien. — Explícito
+- Fabián ofreció ayuda para entender los flujos financieros. — Explícito
+
+**Qué se hizo:**
+
+- El [levantamiento de IFCORE-619](02-entendimiento/IFCORE-619-levantamiento.md)
+  incorpora tres secciones nuevas:
+  - el inventario de cuentas y accesos, sin contraseñas;
+  - el contexto del asistente de Daniel que hace falta para la ingeniería
+    inversa;
+  - un espacio para mejorar el entendimiento: dudas E-1 a E-14, registro de
+    aprendizajes y preparación de la reunión de validación.
+- Se actualizaron P-26 y P-27.
+
+**Pendientes:**
+
+- [ ] Recibir de Daniel el contexto de cada proyecto de su asistente, el Excel,
+      los CSV y el inventario de cuentas.
+- [ ] Revisar con Fabián el mapa de dependencias entre flujos e informes (E-13).

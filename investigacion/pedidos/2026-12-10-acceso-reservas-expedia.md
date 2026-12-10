@@ -3,6 +3,8 @@ fecha: 2026-12-10
 solicita: Natalia
 tipo: pedido
 estado: pendiente
+tarea: T6
+respuesta: ../plataformas/acceso-reservas-expedia.md
 ---
 
 # Acceso a reservas, cancelaciones y reembolsos de Expedia
@@ -27,3 +29,7 @@ Hoy un asistente abre Expedia en el navegador con la sesión iniciada y revisa l
 ## Qué se espera
 
 Opciones con requisitos, costo de acceso si se publica, límites, riesgos y fuentes oficiales. Lo que no se pueda confirmar va aparte.
+
+## Respuesta para revisión
+
+[Borrador de respuesta](../plataformas/acceso-reservas-expedia.md). Entregado como investigación o modelado documental; pendiente de revisión. El estado del pedido se mantiene pendiente hasta la aceptación; no significa ausencia de respuesta.

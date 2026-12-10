@@ -46,6 +46,7 @@ El objetivo no es la solución más rápida, sino un proceso serio de automatiza
 | [Guía de observación](docs/02-entendimiento/guia-observacion-daniel.md) | Protocolo y plantilla para observar el trabajo de Daniel |
 | [Sesión de observación](docs/02-entendimiento/sesiones/2026-12-09-observacion.md) | Lo que se observó del trabajo de Daniel el 2026-12-09: tareas, reglas candidatas, datos, controles y excepciones |
 | [Levantamiento de IFCORE-619](docs/02-entendimiento/IFCORE-619-levantamiento.md) | Seguimiento de los criterios de aceptación del ticket: qué está documentado y qué falta |
+| [Mapa de flujos y accesos de IFCORE-619](docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Vista gráfica del contexto del asistente de Daniel, las cuentas por tarea, el orden para revisarlas y el inicio de sesión |
 | [Restricciones y criterios](docs/03-restricciones-y-riesgos/restricciones-y-criterios.md) | Restricciones, criterios de priorización y de éxito |
 | [Riesgos iniciales](docs/03-restricciones-y-riesgos/riesgos-iniciales.md) | Riesgos generales y sus controles |
 | [Cómo contribuir](CONTRIBUTING.md) | Flujo de git: ramas, commits, pull requests, revisores y confidencialidad |
