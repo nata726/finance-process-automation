@@ -1,0 +1,46 @@
+{
+  "version": "0.1-propuesta",
+  "fecha": "2026-12-10",
+  "estado": "Levantamiento; no autoriza accesos ni despliega integraciones",
+  "ejecutor_navegador": "Playwright",
+  "figjam": "https://www.figma.com/board/58GjXW1lwPgGOSs5pzeOuQ",
+  "fuente_reunion": {
+    "archivo": "Reunion 9 de diciembre presentacion de objetivo en optimizacion PM.pdf",
+    "paginas": [19, 20, 21, 22, 23]
+  },
+  "roles_conocidos": {
+    "Daniel": "Referente del proceso manual y del flujo Cowork mencionado en la reunión",
+    "Fabian": "Líder técnico y contacto para ERP/MCP; no consta que administre las cuentas de proveedores",
+    "Natalia": "Diseño e implementación del piloto y levantamiento del proceso"
+  },
+  "plataformas": [
+    {"id":"erp_mcp","nombre":"ERP / MCP Inflight","dato":"Gastos, transacciones y documentos vinculados","prioridad":"Base P1","evidencia":"Mencionado en reunión, p.22-23","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Fabián + Daniel","pregunta":"¿URL, organización, administrador, autenticación, tools MCP y permisos de lectura disponibles?"},
+    {"id":"expedia","nombre":"Expedia","dato":"Soporte de reserva, recibo o factura disponible","prioridad":"P1 candidata condicionada","evidencia":"Daniel ofreció documentar su flujo Cowork, p.22","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Daniel identifica titular y administrador","pregunta":"¿Cuenta corporativa, personal o delegada? ¿Qué producto, documento y flujo de acceso utiliza realmente?"},
+    {"id":"uber","nombre":"Uber","dato":"Recibos de viajes y datos de gasto","prioridad":"P2 por priorizar","evidencia":"Mencionado en reunión, p.21","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Daniel identifica administrador","pregunta":"¿Existe Uber for Business? ¿Qué usuarios, viajes, reportes e integración autorizada cubre?"},
+    {"id":"lyft","nombre":"Lyft","dato":"Recibos, reportes y facturas según contrato","prioridad":"P2 por priorizar","evidencia":"Mencionado en reunión, p.21","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Daniel identifica administrador","pregunta":"¿Existe Lyft Business? ¿Contrato, rol de facturación y exportación permitida?"},
+    {"id":"booking","nombre":"Booking","dato":"Soporte disponible de las reservas","prioridad":"P2 si se confirma uso","evidencia":"Se menciona con duda sobre su uso, p.21-22","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Daniel confirma producto y uso","pregunta":"¿Booking.com, Business u otro portal? ¿Quién puede obtener el soporte requerido?"},
+    {"id":"airbnb","nombre":"Airbnb","dato":"Recibos y detalle de viajes autorizados","prioridad":"P2 si se confirma alcance","evidencia":"Mencionado en reunión, p.21","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Daniel identifica titular","pregunta":"¿Airbnb for Work o cuentas individuales? ¿Qué viajes y documentos puede consultar el rol autorizado?"},
+    {"id":"plaid","nombre":"Plaid / «Play»","dato":"Transacciones y referencia de cuenta o tarjeta","prioridad":"Frente bancario posterior","evidencia":"«Play» en transcripción y «Plaid» explícito en p.23","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Fabián confirma proveedor e integración existente","pregunta":"¿Es Plaid? ¿Contrato, productos, permisos y datos ya expuestos por ERP/MCP? No proponer login bancario por navegador."},
+    {"id":"bancolombia","nombre":"Bancolombia","dato":"Movimientos y extractos autorizados","prioridad":"Estudio separado","evidencia":"Dificultad y open banking por investigar, p.20","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Fabián estudia vía oficial; titular autoriza","pregunta":"¿API o exportación disponible para el tipo de cuenta y periodicidad? No se confirmó acceso ni automatización."},
+    {"id":"loyalty","nombre":"Programa «Advantage»","dato":"Movimientos y saldos de millas de la empresa","prioridad":"Loyalty posterior","evidencia":"Nombre transcrito y lista en poder de Daniel, p.19-20","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Daniel entrega listado y titularidad","pregunta":"¿Nombre comercial exacto, identificador y programas corporativos? Separar puntos empresariales y personales."},
+    {"id":"sheets","nombre":"Excel / Google Sheets","dato":"Archivos de inventario, cash flow y reporting","prioridad":"Paralelo de reporting propuesto","evidencia":"Trabajo manual descrito, p.22","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Daniel identifica archivos, propietario y reglas","pregunta":"¿Archivos o carpetas, versión, dueño, fórmulas, entradas y salida esperada? No exige leer correos."},
+    {"id":"gmail","nombre":"Gmail / correo","dato":"Mensajes y adjuntos de gastos autorizados","prioridad":"Fase futura explícita","evidencia":"Mencionado en p.21 y diferido por la usuaria","administrador":null,"titular_datos":null,"responsable_mfa":null,"suplente_mfa":null,"url_cuenta":null,"organizacion":null,"contacto_levantamiento":"Titulares + administrador del dominio, por confirmar","pregunta":"¿Qué buzones y consentimiento? Diseñar después OAuth y scopes mínimos; no incluir en el primer piloto."}
+  ],
+  "piloto_propuesto": {
+    "portal_candidato":"expedia",
+    "alcance":"Una organización confirmada, una cuenta autorizada, un periodo acotado, solo lectura y descarga de soporte válido",
+    "condiciones":["Administrador y titular identificados", "URL y producto confirmados", "Documento realmente disponible y aceptado por Daniel", "Automatización permitida y rol suficiente", "MFA con responsable y suplente", "Destino y retención definidos"],
+    "alternativa":"Uber for Business, solamente si existe cuenta corporativa elegible y cubre el documento requerido; confirmar con Daniel y Fabián",
+    "acciones_excluidas":["Pagar", "Reservar", "Cancelar", "Modificar datos de facturación", "Cambiar permisos", "Crear programas de fidelidad", "Leer correo", "Escribir automáticamente en ERP"]
+  },
+  "acceso_objetivo_no_implementado": {
+    "tecnica":"Acceso oficial cuando exista; para navegador, onboarding supervisado, contexto aislado y reutilización controlada de storage_state",
+    "separacion":"organización + plataforma + cuenta + versión de permisos",
+    "secretos":"Vault aprobado; estado de sesión cifrado. Solo referencias en LangGraph, n8n y RAG",
+    "retos_interactivos":"MFA, CAPTCHA, consentimiento o bloqueo -> needs_input; liberar trabajador, asignar responsable y no eludir el reto",
+    "renovacion":"Máximo una renovación oficial, solo si está soportada y autorizada; revalidar identidad después",
+    "plazos_propuestos":{"navegacion_segundos":30,"trabajo_por_cuenta_segundos":120,"reintentos_red_solo_lectura":2},
+    "continuidad":"Reanudación explícita y conciliación de efectos; no repetir escrituras. Multicuenta por implementar",
+    "limitacion":"No se garantiza completar una tarea desatendida si el proveedor exige intervención en cada acceso"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "useMarkdownLinks": true,
+  "newLinkFormat": "relative",
+  "alwaysUpdateLinks": true,
+  "showUnsupportedFiles": false,
+  "userIgnoreFilters": [
+    "invoice-lab/data/",
+    "invoice-lab/artifacts/",
+    "invoice-lab/skyvern-runtime/",
+    "propuesta/accesos/"
+  ]
+}

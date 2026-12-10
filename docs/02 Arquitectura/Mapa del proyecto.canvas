@@ -1,0 +1,446 @@
+{
+  "nodes": [
+    {
+      "id": "gFuentes",
+      "type": "group",
+      "x": 0,
+      "y": 0,
+      "width": 640,
+      "height": 1160,
+      "label": "1 Fuentes por categoría",
+      "color": "5"
+    },
+    {
+      "id": "gAcceso",
+      "type": "group",
+      "x": 780,
+      "y": 0,
+      "width": 640,
+      "height": 1160,
+      "label": "2 Cuentas, correo asociado y sesión",
+      "color": "3"
+    },
+    {
+      "id": "gEjecucion",
+      "type": "group",
+      "x": 1560,
+      "y": 0,
+      "width": 640,
+      "height": 1160,
+      "label": "3 Ejecución del agente",
+      "color": "5"
+    },
+    {
+      "id": "gMemoria",
+      "type": "group",
+      "x": 2340,
+      "y": 0,
+      "width": 640,
+      "height": 1160,
+      "label": "4 Estado, conocimiento y verificación",
+      "color": "6"
+    },
+    {
+      "id": "gResultados",
+      "type": "group",
+      "x": 3120,
+      "y": 0,
+      "width": 640,
+      "height": 1160,
+      "label": "5 Informes y destinos",
+      "color": "4"
+    },
+    {
+      "id": "gGobierno",
+      "type": "group",
+      "x": 780,
+      "y": -470,
+      "width": 2980,
+      "height": 340,
+      "label": "Gobierno y decisiones",
+      "color": "3"
+    },
+    {
+      "id": "piloto",
+      "type": "text",
+      "x": 0,
+      "y": -470,
+      "width": 640,
+      "height": 340,
+      "text": "## Piloto y proyección\n\n**Validado:** laboratorio ficticio.\n\n**Candidata real:** Expedia, una organización y una cuenta, sujeta a confirmación.\n\n**Futuro:** correo, bancos, millas, RAG y entrega a Claude.\n\n[Abrir ficha del piloto](../03%20Piloto/Ficha%20del%20primer%20piloto.md)",
+      "color": "3"
+    },
+    {
+      "id": "gobierno",
+      "type": "text",
+      "x": 820,
+      "y": -420,
+      "width": 1380,
+      "height": 240,
+      "text": "## Responsables y alcance\n\nDaniel: proceso, MD de Cowork y aceptación. Fabián: integración y revisión técnica. Titular, administrador, responsable MFA y suplente de cada cuenta: por identificar.\n\n[Preguntas](../01%20Proyecto/Preguntas%20para%20Daniel%20y%20Fabian.md) · [Decisiones](../01%20Proyecto/Decisiones.md) · [Contexto compartido](../../CONTEXTO_COMPARTIDO.md)"
+    },
+    {
+      "id": "relevo",
+      "type": "text",
+      "x": 2380,
+      "y": -420,
+      "width": 1340,
+      "height": 240,
+      "text": "## Trabajo compartido\n\nGitHub conserva notas y código. Obsidian permite navegar por ellos. Codex y Claude Code usan el contexto del repositorio; los chats privados no se sincronizan automáticamente.\n\n[Rutina de relevo](../06%20Seguimiento/Trabajo%20entre%20Codex%20y%20Claude.md)"
+    },
+    {
+      "id": "viajes",
+      "type": "text",
+      "x": 40,
+      "y": 60,
+      "width": 560,
+      "height": 220,
+      "text": "## Viajes y soportes\n\n**P1 candidata:** [Expedia](../04%20Plataformas/Expedia.md).\n\n**P2 por priorizar:** [Uber](../04%20Plataformas/Uber.md), [Lyft](../04%20Plataformas/Lyft.md), [Airbnb](../04%20Plataformas/Airbnb.md) y [Booking](../04%20Plataformas/Booking.md), si se confirma su uso.\n\nCuenta, rol y documento por verificar."
+    },
+    {
+      "id": "finanzas",
+      "type": "text",
+      "x": 40,
+      "y": 320,
+      "width": 560,
+      "height": 200,
+      "text": "## Finanzas y plataforma\n\n[ERP y MCP Inflight](../04%20Plataformas/ERP%20Inflight.md): validar con Fabián.\n\n[Plaid o «Play»](../04%20Plataformas/Plaid.md) y [Bancolombia](../04%20Plataformas/Bancolombia.md): integración oficial o exportación a evaluar; fuera del piloto de navegador."
+    },
+    {
+      "id": "operacion",
+      "type": "text",
+      "x": 40,
+      "y": 560,
+      "width": 560,
+      "height": 150,
+      "text": "## Operación e informes\n\n[Excel / Google Sheets](../04%20Plataformas/Excel%20y%20Google%20Sheets.md): inventario, cash flow y business plan. Archivos, propietario y reglas por identificar."
+    },
+    {
+      "id": "millas",
+      "type": "text",
+      "x": 40,
+      "y": 750,
+      "width": 560,
+      "height": 150,
+      "text": "## Fidelización posterior\n\n[«Advantage»](../04%20Plataformas/Programa%20Advantage.md): confirmar programa, identificador y titularidad. Separar empresa y personas."
+    },
+    {
+      "id": "correo",
+      "type": "text",
+      "x": 40,
+      "y": 940,
+      "width": 560,
+      "height": 160,
+      "text": "## Correo y adjuntos: futuro\n\n[Gmail](../04%20Plataformas/Correo%20Gmail.md): buzones y mensajes autorizados, OAuth y filtros propios. La dirección usada para un login no concede lectura del buzón."
+    },
+    {
+      "id": "cuenta",
+      "type": "text",
+      "x": 820,
+      "y": 60,
+      "width": 560,
+      "height": 240,
+      "text": "## Ficha por cuenta\n\nOrganización + plataforma + referencia de cuenta + permisos.\n\nTitular, administrador, responsable MFA y suplente: **por confirmar**.\n\n[Completar ficha](../99%20Plantillas/Ficha%20de%20cuenta.md)"
+    },
+    {
+      "id": "correoLogin",
+      "type": "text",
+      "x": 820,
+      "y": 350,
+      "width": 560,
+      "height": 160,
+      "text": "## Correo asociado\n\nLogin / SSO / recuperación / aviso, según el proveedor. Identificar dirección y finalidad, sin registrar secretos.\n\n[Diseño de acceso](Cuentas%20y%20sesiones.md)"
+    },
+    {
+      "id": "sesion",
+      "type": "text",
+      "x": 820,
+      "y": 560,
+      "width": 560,
+      "height": 180,
+      "text": "## Alta y sesión\n\nPrimer ingreso supervisado; sesión cifrada y aislada por organización/cuenta. Verificar identidad, permisos y caducidad en cada ejecución.\n\nGestor seguro por definir; fuera de Obsidian y Git."
+    },
+    {
+      "id": "mfa",
+      "type": "text",
+      "x": 820,
+      "y": 790,
+      "width": 560,
+      "height": 170,
+      "text": "## MFA, CAPTCHA o bloqueo\n\nneeds_input → guardar avance → liberar trabajador → avisar al responsable o suplente.\n\nReanudar explícitamente tras validar el acceso. No eludir el reto.",
+      "color": "3"
+    },
+    {
+      "id": "separacion",
+      "type": "text",
+      "x": 820,
+      "y": 1010,
+      "width": 560,
+      "height": 100,
+      "text": "**Dos permisos distintos:** ingresar a un portal y leer el correo. Lectura del buzón: fase futura con autorización independiente."
+    },
+    {
+      "id": "n8n",
+      "type": "text",
+      "x": 1600,
+      "y": 60,
+      "width": 560,
+      "height": 140,
+      "text": "## n8n\n\nInicio manual hoy; horario acordado después. Enviar referencias de trabajo, no credenciales.\n\n[Abrir nota](n8n.md)"
+    },
+    {
+      "id": "conductor",
+      "type": "text",
+      "x": 1600,
+      "y": 260,
+      "width": 560,
+      "height": 150,
+      "text": "## LangGraph y conductor\n\nOrden de etapas, estado e intervención humana. Trabajador único local en el laboratorio.\n\n[Abrir nota](LangGraph%20y%20conductor.md)"
+    },
+    {
+      "id": "harness",
+      "type": "text",
+      "x": 1600,
+      "y": 470,
+      "width": 560,
+      "height": 150,
+      "text": "## Harness\n\nPermisos, dominios, presupuesto de tiempo, reintentos y recuperación. El modelo no concede accesos.\n\n[Abrir nota](Harness.md)"
+    },
+    {
+      "id": "playwright",
+      "type": "text",
+      "x": 1600,
+      "y": 690,
+      "width": 560,
+      "height": 170,
+      "text": "## Tools Playwright\n\nObservar sesión, consultar y descargar un soporte permitido. Solo lectura en el piloto.\n\n[Abrir nota](Tools%20Playwright.md)"
+    },
+    {
+      "id": "apis",
+      "type": "text",
+      "x": 1600,
+      "y": 920,
+      "width": 560,
+      "height": 180,
+      "text": "## Otras entradas: futuro\n\nTools de API / MCP / importación autorizada. Correo: OAuth del buzón. Finanzas: integración oficial o exportación.\n\n[Etapas](../01%20Proyecto/Etapas%20y%20prioridades.md)"
+    },
+    {
+      "id": "estado",
+      "type": "text",
+      "x": 2380,
+      "y": 60,
+      "width": 560,
+      "height": 230,
+      "text": "## Estado y registro de ejecución\n\nCheckpoints y registro SQLite en el laboratorio. Avance por trabajo, eventos y deduplicación.\n\n[Evidencia disponible](../03%20Piloto/Laboratorio%20y%20evidencia.md)"
+    },
+    {
+      "id": "rag",
+      "type": "text",
+      "x": 2380,
+      "y": 370,
+      "width": 560,
+      "height": 230,
+      "text": "## RAG y memoria a largo plazo\n\nProcedimientos aprobados, fuentes, versión, organización y retención: por diseñar. Las notas no entran automáticamente al agente.\n\n[Memoria y RAG](Memoria%20y%20RAG.md)",
+      "color": "6"
+    },
+    {
+      "id": "validar",
+      "type": "text",
+      "x": 2380,
+      "y": 700,
+      "width": 560,
+      "height": 260,
+      "text": "## Validación y evidencia\n\nComprobar cuenta, documento, periodo, importe, moneda e integridad. Un recibo no se convierte en factura.\n\ncompleted / pending_document / needs_input / needs_review.\n\n[Abrir nota](Validacion%20y%20evidencia.md)"
+    },
+    {
+      "id": "informe",
+      "type": "text",
+      "x": 3160,
+      "y": 60,
+      "width": 560,
+      "height": 230,
+      "text": "## Soporte e informe verificados\n\nResultados, pendientes, intervenciones y evidencia por trabajo. Sin contraseñas, cookies ni tokens.\n\n[Criterios](Validacion%20y%20evidencia.md)",
+      "color": "4"
+    },
+    {
+      "id": "claude",
+      "type": "text",
+      "x": 3160,
+      "y": 380,
+      "width": 560,
+      "height": 230,
+      "text": "## Claude: integración pendiente\n\nConsultar informes mediante MCP, local o remoto según el destino aprobado. No se ha implementado la entrega final.\n\n[Diseño de entrega](Entrega%20a%20Claude.md)"
+    },
+    {
+      "id": "erpSalida",
+      "type": "text",
+      "x": 3160,
+      "y": 720,
+      "width": 560,
+      "height": 230,
+      "text": "## ERP: alcance posterior\n\nDestino, organización, autenticación y tools por validar con Fabián. Las escrituras automáticas no forman parte del primer piloto.\n\n[ERP y permisos](../04%20Plataformas/ERP%20Inflight.md)"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "fromNode": "n8n",
+      "toNode": "conductor",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Inicia trabajo"
+    },
+    {
+      "id": "e2",
+      "fromNode": "conductor",
+      "toNode": "harness",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Conduce"
+    },
+    {
+      "id": "e3",
+      "fromNode": "harness",
+      "toNode": "playwright",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Autoriza tools"
+    },
+    {
+      "id": "e4",
+      "fromNode": "playwright",
+      "toNode": "validar",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Resultado"
+    },
+    {
+      "id": "e5",
+      "fromNode": "validar",
+      "toNode": "informe",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Solo verificado"
+    },
+    {
+      "id": "e6",
+      "fromNode": "informe",
+      "toNode": "claude",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Futuro MCP",
+      "color": "6"
+    },
+    {
+      "id": "e7",
+      "fromNode": "cuenta",
+      "toNode": "harness",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Alcance autorizado"
+    },
+    {
+      "id": "e8",
+      "fromNode": "correoLogin",
+      "toNode": "cuenta",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "toEnd": "arrow",
+      "label": "Identifica"
+    },
+    {
+      "id": "e9",
+      "fromNode": "sesion",
+      "toNode": "playwright",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Sesión protegida"
+    },
+    {
+      "id": "e10",
+      "fromNode": "playwright",
+      "toNode": "mfa",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "Requiere intervención",
+      "color": "3"
+    },
+    {
+      "id": "e11",
+      "fromNode": "conductor",
+      "toNode": "estado",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Guardar avance"
+    },
+    {
+      "id": "e12",
+      "fromNode": "rag",
+      "toNode": "conductor",
+      "fromSide": "left",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "Procedimientos futuros",
+      "color": "6"
+    },
+    {
+      "id": "e13",
+      "fromNode": "viajes",
+      "toNode": "cuenta",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Seleccionar cuenta"
+    },
+    {
+      "id": "e14",
+      "fromNode": "finanzas",
+      "toNode": "apis",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Estudio posterior",
+      "color": "6"
+    },
+    {
+      "id": "e15",
+      "fromNode": "operacion",
+      "toNode": "apis",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Archivos autorizados",
+      "color": "6"
+    },
+    {
+      "id": "e16",
+      "fromNode": "correo",
+      "toNode": "apis",
+      "fromSide": "right",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "OAuth posterior",
+      "color": "6"
+    },
+    {
+      "id": "e17",
+      "fromNode": "apis",
+      "toNode": "validar",
+      "fromSide": "right",
+      "toSide": "bottom",
+      "toEnd": "arrow",
+      "label": "Entradas normalizadas",
+      "color": "6"
+    }
+  ]
+}

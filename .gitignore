@@ -1,0 +1,46 @@
+# Entorno local y dependencias
+.DS_Store
+**/.venv/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/.cache/
+*.pyc
+*.log
+/tmp/
+
+# Credenciales y estados autenticados
+.env
+.env.*
+!.env.example
+!.env.template
+**/auth.json
+**/credentials.json
+**/*storage-state*.json
+**/*storage_state*.json
+**/cookies.json
+**/.auth/
+**/.sessions/
+**/browser-profile/
+**/browser-profiles/
+*.key
+*.pem
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.db
+
+# Ejecuciones, evidencias sin depurar y experimentos locales
+/invoice-lab/data/
+/invoice-lab/artifacts/
+/invoice-lab/skyvern-runtime/
+/invoice-lab/.skyvern/
+/invoice-lab/*.pid
+/docs/90 Recursos/Privado/
+
+# Preferencias compartidas de Obsidian; estado personal fuera de Git
+/.obsidian/*
+!/.obsidian/app.json
+!/.obsidian/templates.json
+!/.obsidian/core-plugins.json
