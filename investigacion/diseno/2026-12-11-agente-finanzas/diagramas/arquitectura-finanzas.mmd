@@ -1,0 +1,42 @@
+flowchart LR
+    subgraph entrada ["Activación y acceso"]
+        activador["Evento, archivo o solicitud"]
+        acceso["Identidad y objetivo activo"]
+        captura["Exportación ERP, archivo o Playwright ficticio"]
+    end
+    subgraph ejecucion ["Un asistente lógico"]
+        conductor["LangGraph: objetivo, lote y siguiente paso"]
+        agente["create_agent y skill aprobada"]
+        consultas["Tools acotadas de consulta"]
+        codigo["Código: normalizar, aplicar reglas y validar copia"]
+    end
+    subgraph revision ["Revisión y entrega"]
+        persona["Daniel o revisor autorizado"]
+        control["Validar aprobación, versiones y efecto"]
+        publicacion["Publicar copia e informe"]
+    end
+    subgraph memoria ["Persistencia con responsabilidades separadas"]
+        diario["Objetivos, eventos, revisiones y efectos"]
+        checkpoint["Checkpoint por hilo"]
+        conocimiento["Memoria aprobada entre lotes"]
+    end
+    subgraph posterior ["Posterior y condicionado"]
+        rag["Pinecone: contexto autorizado"]
+        erp["Escritura ERP por interfaz autorizada"]
+    end
+    activador -->|"Registra evento"| acceso
+    acceso -->|"Admite trabajo"| conductor
+    acceso -->|"Permite origen"| captura
+    captura -->|"Archivo aislado"| codigo
+    conductor -->|"Orquesta"| codigo
+    conductor -->|"Analiza ambigüedad"| agente
+    agente -->|"Consulta evidencia"| consultas
+    conductor -->|"Presenta copia validada"| persona
+    persona -->|"Decisión autenticada"| control
+    control -->|"Revalida estado y permiso"| conductor
+    control -->|"Solo si sigue vigente"| publicacion
+    conductor -->|"Lee y actualiza"| diario
+    conductor -->|"Guarda y recupera"| checkpoint
+    consultas -->|"Solo lectura"| conocimiento
+    consultas -.->|"Etapa RAG"| rag
+    publicacion -.->|"Integración posterior"| erp

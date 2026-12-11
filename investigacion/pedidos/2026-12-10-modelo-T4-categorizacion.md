@@ -4,6 +4,7 @@ solicita: Natalia
 tipo: pedido
 tarea: T4
 estado: pendiente
+respuesta: ../modelos/t4-borradores.md
 ---
 
 # Modelo de T4: categorización de transacciones bancarias en el Excel
@@ -27,3 +28,7 @@ Es la base de la reunión de validación con Daniel: el criterio 2 del levantami
 - Las reglas exactas del asistente de Daniel están en sus archivos MD, que todavía no llegan. Lo que no esté en la documentación va como **Por confirmar**, no inventado.
 - Los ejemplos de la tabla de reglas son sintéticos (comercios e importes inventados).
 - En «Preguntas nuevas», anota lo que habría que preguntarle a Daniel.
+
+## Respuesta para revisión
+
+[Borrador de respuesta](../modelos/t4-borradores.md). Entregado como investigación o modelado documental; pendiente de revisión. El estado del pedido se mantiene pendiente hasta la aceptación; no significa ausencia de respuesta.

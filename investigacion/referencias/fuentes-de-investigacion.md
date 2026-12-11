@@ -3,6 +3,7 @@ tipo: investigacion
 estado: revisado
 actualizado: 2026-12-10
 proyecto: Inflight
+tema: referencias
 ---
 
 # Investigación y fuentes oficiales
