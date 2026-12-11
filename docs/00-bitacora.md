@@ -493,3 +493,48 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - [ ] Recibir de Daniel el contexto de cada proyecto de su asistente, el Excel,
       los CSV y el inventario de cuentas.
 - [ ] Revisar con Fabián el mapa de dependencias entre flujos e informes (E-13).
+
+## 2026-12-11 — Segmentación de cuentas, propuesta agéntica y navegación en Obsidian
+
+**Participantes:** Natalia
+
+**Decisiones de Natalia:**
+
+- **La propuesta agéntica es una hipótesis por validar.** Las doce tareas siguen en la fase 1, y la metodología solo permite diseñar con el modelo validado. Se presenta a Daniel y a Fabián como enfoque candidato.
+- **Alcance de la propuesta:** de T1 a T12.
+- **Una nota por cuenta y una por agente,** con propiedades que se pueden consultar en Obsidian.
+- **Obsidian: capa de navegación.** No se mueve ningún archivo versionado mientras haya pull requests abiertos.
+
+**Qué se hizo:**
+
+- 19 notas de cuenta en `02-entendimiento/cuentas/`, con segmento, ola, nivel de acceso y fuentes. La tabla de la sección 3 del [mapa de flujos y accesos](02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) enlaza a cada una.
+- La [propuesta agéntica](04-propuesta-agentica/propuesta-agentica.md), con 10 notas de agente y un canvas. Cada idea lleva la marca de la reunión o de la sesión donde se propuso.
+- El [inicio](00-inicio.md), el [tablero](00-tablero.base) de cuentas y agentes, y las plantillas de cuenta y de agente.
+- Pregunta nueva: P-31, la vía para Expedia.
+
+**Pendientes:**
+
+- [ ] Presentar la propuesta a Daniel y a Fabián como hipótesis y anotar sus observaciones.
+- [ ] Crear los expedientes por tarea cuando se integren los pull requests abiertos.
+
+**Revisión de la plantilla Persistent-Agent:**
+
+- Natalia pidió evaluar si un «agente persistente», siempre activo y con memoria y programaciones, sirve para el asistente de Daniel. Pidió apertura y una mirada crítica.
+- Se revisó la plantilla [Persistent-Agent](https://github.com/langchain-samples/Persistent-Agent) con los [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md).
+  - Veredicto: viable con condiciones, como catálogo de patrones y no como base de código. Su pieza central es un SDK cerrado, en beta y en la nube ([revisión](04-propuesta-agentica/viabilidad/2026-12-11-plantilla-persistent-agent.md)).
+- Se propuso una [arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md): un asistente, herramientas de código, un registro de accesos, un runtime 24/7 y un canal. Es una hipótesis; la elección del lugar donde corre depende de P-03.
+
+**Decisión de Natalia: el agente entra a las páginas para sacar los extractos.**
+
+- Se agrega a la arquitectura mínima un **navegador supervisado** (nivel E), basado en el patrón de «Browser use in Managed Deep Agents» (LangChain, 2026-10-29).
+- **Inicio de sesión:** por defecto, el titular inicia sesión y devuelve el navegador al agente. El inicio de sesión automático, con la credencial en un gestor de secretos y escrita por código, solo se usa en cuentas de la empresa autorizadas por Miki.
+- **Reglas:**
+  - solo navega y descarga;
+  - lista blanca de dominios;
+  - recorridos grabados que se repiten sin modelo;
+  - el modelo no lee las páginas con cifras;
+  - nunca se eluden CAPTCHA ni se reenvían códigos.
+- Pregunta nueva: P-32, sobre las condiciones de uso de cada banco y el inicio de sesión automático.
+- La revisión de la plantilla pasa el navegador de «no se adopta» a «se adopta con condiciones».
+- **Análisis de posibilidades del navegador** ([viabilidad](04-propuesta-agentica/viabilidad/2026-12-11-navegador-posibilidades.md)): se evaluaron cuatro escenarios (gestionado, propio, tercero y sin navegador). La recomendación es combinar la vía sin navegador donde exista con un navegador propio que repite recorridos grabados, con el titular iniciando sesión. Pregunta nueva: P-33, sobre si hace falta el extracto oficial en archivo.
+

@@ -143,24 +143,29 @@ flowchart LR
 
 Verde: MVP. Amarillo: segunda ola. Gris: tercera ola. Rojo punteado: fuera por ahora. Sin color: por confirmar.
 
-| Segmento | Cuenta o plataforma | Tarea | Cómo se obtiene hoy | Fuente | Propuesta |
-|---|---|---|---|---|---|
-| 1. Bancos y tarjetas | Inflight LLC, EE. UU.: cuenta corriente y tarjetas de crédito | T4 | Daniel descarga los CSV; las cuentas también llegan por Plaid al módulo de gastos | [S 11:55], [S 16:46], [R 40:24] | **MVP** |
-| 1. Bancos y tarjetas | Tarjetas subordinadas | T4 | Solo la principal está conectada; Plaid no siempre dice qué subtarjeta se usó. Miki pidió comprobar antes de conectarlas | [R 25:07–28:01] | Segunda ola |
-| 1. Bancos y tarjetas | Cuentas de Colombia, Bancolombia | T4 | Plaid no las conecta; los extractos de las personales pueden salir cada tres meses. Fabián revisa el open banking | [R 53:36–54:50] | Fuera por ahora |
-| 2. Nómina | Proveedor de nómina | T4 | El extracto solo muestra el nombre del proveedor; Daniel categoriza por historial. Está en gestión un acceso para una API | [S 21:02–23:37] | Segunda ola. En el MVP, sus cargos se categorizan por historial |
-| 3. Reservas de viaje | Expedia | T6, T9 | Sesión de Daniel en su navegador; sus condiciones prohíben robots | [S 26:22–30:32], [S 45:01] | Segunda ola, con una vía permitida (sección 5) |
-| 3. Reservas de viaje | Booking | T7 | Mencionada como plataforma que se usa | [R 59:45] | Tercera ola |
-| 4. Aerolíneas y puntos | American Airlines, cuenta empresarial | T6 | Daniel es administrador | [S 38:16] | Segunda ola: es el programa de Inflight LLC, que va primero ([R7](../03-restricciones-y-riesgos/restricciones-y-criterios.md)) |
-| 4. Aerolíneas y puntos | Avianca | T6 | Vuelos de Alejandro; hay que pedir las credenciales | [S 41:46–43:23] | Tercera ola |
-| 4. Aerolíneas y puntos | Iberia | T6 | Daniel entra a mano | [S 53:58] | Tercera ola |
-| 4. Aerolíneas y puntos | Cuentas personales de aerolíneas | T6 | Cada titular; el código llega a su correo | [S 31:01–31:26] | Fuera por ahora |
-| 5. Transporte y alojamiento | Uber, Lyft y Airbnb | T7 | Cada persona envía el recibo desde su cuenta. Miki propuso cuentas empresariales | [R 58:16–59:56] | Tercera ola |
-| 6. Correos | Correos del equipo con avisos de pago y facturas | T7 | Vinculados a la cuenta de Gmail de cada persona | [R 57:32] | Tercera ola, con autorización (P-11) |
-| 6. Correos | Correo de Alejandro con avisos de cancelación | T9 | Daniel lo revisa a mano | [S 45:01–46:56] | Segunda ola, con autorización (P-11) |
-| 6. Correos | Correo al que llegan los extractos | T4 | No se habló en las grabaciones | — | Por confirmar con Daniel |
-| 7. Destinos | Excel financiero | T4 | El asistente de Daniel escribe en sus pestañas | [S 11:55–15:28] | **MVP** |
-| 7. Destinos | ERP, módulo de gastos | T4 | Recibe las cuentas de EE. UU. por Plaid; podría ser la fuente del MVP | [S 14:29–15:37] | **MVP**, por confirmar con Fabián (P-29) |
+Cada cuenta tiene su nota en `cuentas/`, con cómo se obtiene hoy, sus fuentes, su nivel de acceso y lo que falta confirmar. En Obsidian, el [tablero](../00-tablero.base) las agrupa por segmento y por ola.
+
+| Segmento | Cuenta | Tareas | Ola | Acceso hoy → objetivo |
+|---|---|---|---|---|
+| 1. Bancos y tarjetas | [Cuenta corriente de Inflight LLC](cuentas/cuenta-corriente-inflight-llc.md) | T4 | MVP | A. Archivos → C. Integración |
+| 1. Bancos y tarjetas | [Tarjetas de crédito de Inflight LLC](cuentas/tarjetas-de-credito-inflight-llc.md) | T4, T6, T10 | MVP | A. Archivos → C. Integración |
+| 1. Bancos y tarjetas | [Tarjetas subordinadas](cuentas/tarjetas-subordinadas.md) | T4 | Segunda ola | Ninguno → C. Integración |
+| 1. Bancos y tarjetas | [Cuentas de Colombia en Bancolombia](cuentas/cuentas-de-colombia-bancolombia.md) | T4 | Fuera por ahora | A. Archivos → Por definir |
+| 2. Nómina | [Proveedor de nómina](cuentas/proveedor-de-nomina.md) | T4 | Segunda ola | A. Archivos → C. Integración |
+| 3. Reservas de viaje | [Expedia](cuentas/expedia.md) | T6, T7, T9 | Segunda ola | A. Archivos → D. Usuario propio |
+| 3. Reservas de viaje | [Booking](cuentas/booking.md) | T7 | Tercera ola | A. Archivos → D. Usuario propio |
+| 4. Aerolíneas y puntos | [American Airlines, cuenta empresarial](cuentas/american-airlines-empresarial.md) | T6 | Segunda ola | A. Archivos → D. Usuario propio |
+| 4. Aerolíneas y puntos | [Avianca](cuentas/avianca.md) | T6 | Tercera ola | A. Archivos → D. Usuario propio |
+| 4. Aerolíneas y puntos | [Iberia](cuentas/iberia.md) | T6 | Tercera ola | A. Archivos → D. Usuario propio |
+| 4. Aerolíneas y puntos | [Cuentas personales de aerolíneas](cuentas/aerolineas-cuentas-personales.md) | T6 | Fuera por ahora | Ninguno → Ninguno |
+| 5. Transporte y alojamiento | [Uber](cuentas/uber.md) | T7 | Tercera ola | A. Archivos → D. Usuario propio |
+| 5. Transporte y alojamiento | [Lyft](cuentas/lyft.md) | T7 | Tercera ola | A. Archivos → D. Usuario propio |
+| 5. Transporte y alojamiento | [Airbnb](cuentas/airbnb.md) | T7 | Tercera ola | A. Archivos → D. Usuario propio |
+| 6. Correos | [Correo donde llegan los extractos](cuentas/correo-de-extractos.md) | T4 | Por confirmar | Por definir → B. Correo |
+| 6. Correos | [Correo con avisos de cancelación](cuentas/correo-de-cancelaciones.md) | T9 | Segunda ola | Ninguno → B. Correo |
+| 6. Correos | [Correos con facturas y avisos de pago](cuentas/correos-de-facturas.md) | T7 | Tercera ola | Ninguno → B. Correo |
+| 7. Destinos | [Excel financiero](cuentas/excel-financiero.md) | T4, T1, T2, T11 | MVP | A. Archivos → Por definir |
+| 7. Destinos | [ERP, módulo de gastos](cuentas/erp-modulo-de-gastos.md) | T4, T5, T10, T11, T12 | MVP | C. Integración → C. Integración |
 
 **Por qué este MVP** (Inferido):
 
@@ -171,7 +176,7 @@ Verde: MVP. Amarillo: segunda ola. Gris: tercera ola. Rojo punteado: fuera por a
 
 El orden de la sección 4 no es el del MVP. Expedia se revisa primero porque su acceso es el que más tarda en resolverse, aunque entra en la segunda ola. La tercera ola corresponde a T7, que hoy está fuera del ticket.
 
-**Ficha de cada cuenta.** Para normalizar el inventario, cada cuenta se describe con los mismos campos:
+**Ficha de cada cuenta.** Para normalizar el inventario, cada cuenta se describe con los mismos campos, que son las propiedades de su nota ([plantilla](../plantillas/cuenta.md)):
 
 - entidad y segmento;
 - cuenta o plataforma, y si es de la empresa o personal;
@@ -227,19 +232,7 @@ Para cada cuenta se define un nivel de acceso. Es una propuesta (Inferido) que s
 | D. Usuario propio | Un usuario a su nombre, con un rol de consulta en la plataforma | Propias; el código le llega a ella |
 | E. Sesión supervisada | El titular inicia sesión y el proceso solo lee | Ninguna compartida; solo si las condiciones de la plataforma lo permiten |
 
-**Propuesta por segmento:**
-
-| Segmento | Ahora | Hacia dónde | Por confirmar |
-|---|---|---|---|
-| Bancos y tarjetas de Inflight LLC (MVP) | A: los CSV que descarga Daniel | C: exportar desde el módulo de gastos ([P-29](../01-contexto/preguntas-abiertas.md)) | Si los bancos envían el extracto por correo con el archivo o solo un aviso |
-| Bancolombia y cuentas personales | A, si hace falta | — | Fuera por ahora |
-| Nómina | A: los cargos en el extracto | C: la API en gestión | — |
-| Expedia | A: lo que Daniel exporte | D, si existe un rol o un informe para empresas | Qué producto usa la empresa. Sin sesión automatizada |
-| American Airlines empresarial e Iberia | A | D: un rol de gestor de viajes | Qué roles ofrece cada programa |
-| Avianca | A | D, si existe | — |
-| Uber, Lyft, Airbnb y Booking | A: los recibos que envía cada persona | D con cuentas empresariales [R 58:16], o B | Si la empresa abrirá esas cuentas |
-| Correos de cancelaciones y de facturas | — | B, con permiso del titular | P-11 |
-| Excel financiero | A: una copia | Permiso de lectura o edición sobre el archivo | Dónde está guardado |
+**Propuesta por cuenta:** el nivel de acceso de hoy y el objetivo de cada cuenta están en la tabla de la sección 3 y en su nota.
 
 **Trabajar solo desde el correo** sirve si el extracto llega adjunto. Muchos bancos solo avisan que el extracto está disponible y piden entrar a su página; en ese caso el correo no basta y el nivel posible es A o C. — Inferido, por confirmar con Daniel.
 

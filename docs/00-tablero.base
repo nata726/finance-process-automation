@@ -1,0 +1,97 @@
+filters:
+  and:
+  - file.inFolder("docs")
+  - file.ext == "md"
+  - not:
+    - file.inFolder("docs/plantillas")
+properties:
+  file.name:
+    displayName: Nota
+  note.segmento:
+    displayName: Segmento
+  note.tareas:
+    displayName: Tareas
+  note.entidad:
+    displayName: Entidad
+  note.ola:
+    displayName: Ola
+  note.acceso_actual:
+    displayName: Acceso hoy
+  note.acceso_objetivo:
+    displayName: Acceso objetivo
+  note.autonomia_inicial:
+    displayName: Autonomía inicial
+  note.estado:
+    displayName: Estado
+  note.veredicto:
+    displayName: Veredicto
+  note.fecha:
+    displayName: Fecha
+views:
+- type: table
+  name: Cuentas por segmento
+  filters:
+    and:
+    - note.tipo == "cuenta"
+  groupBy:
+    property: note.segmento
+    direction: ASC
+  order:
+  - file.name
+  - note.tareas
+  - note.ola
+  - note.acceso_actual
+  - note.acceso_objetivo
+  - note.entidad
+- type: table
+  name: Cuentas por ola
+  filters:
+    and:
+    - note.tipo == "cuenta"
+  groupBy:
+    property: note.ola
+    direction: ASC
+  order:
+  - file.name
+  - note.segmento
+  - note.tareas
+  - note.acceso_actual
+  - note.acceso_objetivo
+- type: table
+  name: Agentes por ola
+  filters:
+    and:
+    - note.tipo == "agente"
+  groupBy:
+    property: note.ola
+    direction: ASC
+  order:
+  - file.name
+  - note.tareas
+  - note.autonomia_inicial
+  - note.estado
+- type: table
+  name: Agentes por tarea
+  filters:
+    and:
+    - note.tipo == "agente"
+  groupBy:
+    property: note.tareas
+    direction: ASC
+  order:
+  - file.name
+  - note.ola
+  - note.autonomia_inicial
+- type: table
+  name: Revisiones de viabilidad
+  filters:
+    and:
+    - note.tipo == "viabilidad"
+  groupBy:
+    property: note.veredicto
+    direction: ASC
+  order:
+  - file.name
+  - note.tareas
+  - note.agentes
+  - note.fecha

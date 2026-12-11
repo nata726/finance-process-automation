@@ -1,0 +1,46 @@
+---
+tipo: cuenta
+segmento: "2. Nómina"
+tareas:
+  - T4
+entidad: "Inflight LLC (por confirmar)"
+ola: ola-2
+acceso_actual: "A"
+acceso_objetivo: "C"
+estado: borrador
+---
+
+# Proveedor de nómina
+
+**Segmento:** 2. Nómina · **Tareas:** T4 · **Ola:** Segunda ola · **Estado:** borrador
+
+Forma parte de la segmentación de cuentas del [mapa de flujos y accesos](../IFCORE-619-mapa-de-flujos-y-accesos.md), sección 3. Se documenta sin contraseñas ni códigos.
+
+## Para qué sirve
+
+Desglosar cada cargo de nómina en ingreso neto e impuestos.
+
+## Cómo se obtiene hoy
+
+- En el extracto del banco solo aparece el nombre del proveedor; Daniel sabe a quién se paga por historial [S 21:02–23:37]. — Explícito
+- Su asistente desglosa los cargos por historial [S 23:37–24:17]. — Explícito
+- Se gestionó un acceso para crear una API con el proveedor [S 21:28–23:37]. — Explícito; el resultado, por confirmar
+
+## Acceso
+
+| Hoy | Objetivo |
+|---|---|
+| A. Archivos | C. Integración |
+
+Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../IFCORE-619-mapa-de-flujos-y-accesos.md). El nivel objetivo es una propuesta (Inferido) que se decide con Daniel y Miki ([P-30](../../01-contexto/preguntas-abiertas.md)).
+
+## Por confirmar
+
+- Si la API ya funciona y qué datos entrega.
+
+## Agentes que la usarían
+
+- [Agente de captura y normalización](../../04-propuesta-agentica/agentes/agente-de-captura.md)
+- [Agente categorizador](../../04-propuesta-agentica/agentes/agente-categorizador.md)
+
+Son parte de la [propuesta agéntica](../../04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.

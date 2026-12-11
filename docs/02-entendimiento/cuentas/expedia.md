@@ -1,0 +1,51 @@
+---
+tipo: cuenta
+segmento: "3. Reservas de viaje"
+tareas:
+  - T6
+  - T7
+  - T9
+entidad: "Inflight LLC"
+ola: ola-2
+acceso_actual: "A"
+acceso_objetivo: "D"
+estado: borrador
+---
+
+# Expedia
+
+**Segmento:** 3. Reservas de viaje · **Tareas:** T6, T7, T9 · **Ola:** Segunda ola · **Estado:** borrador
+
+Forma parte de la segmentación de cuentas del [mapa de flujos y accesos](../IFCORE-619-mapa-de-flujos-y-accesos.md), sección 3. Se documenta sin contraseñas ni códigos.
+
+## Para qué sirve
+
+Reservas, viajeros, cancelaciones y recibos de los vuelos.
+
+## Cómo se obtiene hoy
+
+- Un proyecto del asistente de Daniel abre su navegador con la sesión iniciada y revisa las reservas línea por línea [S 27:15–30:32]. — Explícito
+- Las cancelaciones se ven en los itinerarios [S 45:01]. — Explícito
+- Según Fabián, Expedia no permite integración, y se acordó un navegador con una persona que supervise [R 59:56], [R 01:00:07–01:00:29]. — Explícito
+- Sus condiciones de uso prohíben el acceso con robots ([investigación](../../../investigacion/plataformas/acceso-reservas-expedia.md)). — Por confirmar qué producto usa la empresa
+
+## Acceso
+
+| Hoy | Objetivo |
+|---|---|
+| A. Archivos | D. Usuario propio |
+
+Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../IFCORE-619-mapa-de-flujos-y-accesos.md). El nivel objetivo es una propuesta (Inferido) que se decide con Daniel y Miki ([P-30](../../01-contexto/preguntas-abiertas.md)).
+
+## Por confirmar
+
+- Cómo se concilia lo acordado en la reunión con sus condiciones de uso ([P-31](../../01-contexto/preguntas-abiertas.md)).
+- Si existe un rol o un informe para empresas ([P-30](../../01-contexto/preguntas-abiertas.md)).
+
+## Agentes que la usarían
+
+- [Agente de millas y puntos](../../04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md)
+- [Agente de reembolsos de vuelos cancelados](../../04-propuesta-agentica/agentes/agente-de-reembolsos.md)
+- [Agente de facturas y recibos](../../04-propuesta-agentica/agentes/agente-de-facturas-y-recibos.md)
+
+Son parte de la [propuesta agéntica](../../04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.
