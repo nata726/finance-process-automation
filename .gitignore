@@ -4,3 +4,38 @@ fuentes/
 
 # Archivos del sistema
 .DS_Store
+
+# Entornos locales y dependencias
+**/.venv/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/.cache/
+*.pyc
+*.log
+
+# Credenciales y sesiones autenticadas
+.env
+.env.*
+!.env.example
+**/auth.json
+**/credentials.json
+**/*storage-state*.json
+**/*storage_state*.json
+**/cookies.json
+**/.auth/
+**/.sessions/
+**/browser-profile/
+**/browser-profiles/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Bases de datos y ejecuciones locales del laboratorio
+*.sqlite
+*.sqlite3
+*.db
+laboratorio/facturas/data/
+laboratorio/facturas/artifacts/
+laboratorio/facturas/*.pid

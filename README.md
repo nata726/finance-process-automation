@@ -64,7 +64,15 @@ docs/
   02-entendimiento/             visión de conjunto: inventario de tareas, guía de observación, notas de sesiones
   03-restricciones-y-riesgos/   restricciones, criterios y riesgos generales
   tareas/Tn-nombre/             expediente por tarea (se crea cuando la tarea entra en la fase 1)
+investigacion/                  investigación de apoyo: plataformas, hipótesis técnicas, fuentes externas, borradores de modelos
+laboratorio/facturas/           exploración técnica de la recuperación de facturas (T7), con datos ficticios
 ```
+
+## Investigación y laboratorio
+
+- [Investigación](investigacion/README.md): material de trabajo que sostiene el modelado. Lo que se valida pasa a `docs/` por pull request.
+- [Laboratorio de facturas](laboratorio/facturas/README.md): prueba técnica con cuentas y documentos ficticios. No es una implementación aprobada ni valida los procesos de Finanzas.
+- La carpeta del proyecto es también una bóveda de Obsidian: el [mapa del proyecto](investigacion/mapa-del-proyecto.canvas) recorre las categorías y enlaza las notas.
 
 ## Convenciones
 
