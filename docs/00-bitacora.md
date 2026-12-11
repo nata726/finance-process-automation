@@ -475,7 +475,9 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - Natalia le explicó que, por ahora, sería un flujo externo, con posibilidad
   de conectarlo después, y que primero necesita trazar el proceso para
   modelarlo bien. — Explícito
+- No todo necesita Docker: según el caso, se pueden generar empaquetados para que ellos lo usen (12:39). — Explícito
 - Fabián ofreció ayuda para entender los flujos financieros. — Explícito
+- Natalia le preguntó cuánto tiempo tiene para la entrega total de la tarea (12:51). Respuesta: hasta el viernes 2026-12-18, fin del sprint, adelantando lo más posible (lo informó Natalia el 2026-12-11). — Explícito
 
 **Qué se hizo:**
 
@@ -537,4 +539,79 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - Pregunta nueva: P-32, sobre las condiciones de uso de cada banco y el inicio de sesión automático.
 - La revisión de la plantilla pasa el navegador de «no se adopta» a «se adopta con condiciones».
 - **Análisis de posibilidades del navegador** ([viabilidad](04-propuesta-agentica/viabilidad/2026-12-11-navegador-posibilidades.md)): se evaluaron cuatro escenarios (gestionado, propio, tercero y sin navegador). La recomendación es combinar la vía sin navegador donde exista con un navegador propio que repite recorridos grabados, con el titular iniciando sesión. Pregunta nueva: P-33, sobre si hace falta el extracto oficial en archivo.
+- **Hallazgo al releer la reunión de arranque:** para Inflight LLC en EE. UU., la información ya está en el módulo de gastos. La cuenta corriente y las tarjetas llegan por Plaid [R 40:24] y el ERP ya tiene un MCP para conectar un agente [R 01:00:40]. El bloqueo del MVP no es entrar a los bancos: es el acceso de Natalia al módulo y al MCP ([P-05](01-contexto/preguntas-abiertas.md)). El navegador se mantiene para Colombia y para las plataformas. Se le pide a Fabián ese acceso, y a Daniel los correos diarios de Miki [R 01:01:00] y las hojas de 2025 y 2026 [R 32:15].
+- **Revisión del diseño del agente persistente de Finanzas** ([viabilidad](04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md)): viable con condiciones. Refina la arquitectura mínima con un harness acotado, un control de publicación que revalida antes de escribir y la conciliación de efectos inciertos. Se pidieron cinco ajustes: usar el módulo y el MCP como entrada del MVP, una vista corta del primer ensayo, sacar de `investigacion/` el ZIP que copia toda la investigación, reemplazar una fuente local y usar el SVG en lugar del PNG.
 
+---
+
+## 2026-12-11 — Archivos de Daniel, pedido de Fabián e ingeniería de procesos
+
+**Participantes:** Natalia; Fabián, en una reunión del 2026-12-11 (lo informó Natalia)
+
+**Material recibido de Daniel (AS-1):**
+
+- Cuatro archivos MD, descargados el 2026-12-11. Copia intacta en `fuentes/2026-12-11-daniel-md-finanzas/`, que no se versiona y tiene permisos restringidos. Los originales siguen en Descargas.
+- Siglas para citarlos, con la línea: LLC, DV, 36PP y Sales.
+
+| Sigla | Archivo | Huella SHA-256 |
+|---|---|---|
+| LLC | `LLC Finance Workspace - Blue Print.md` | `04da7e426f9ffa9e4026441448ba36f4cf69d7104af81a565720c38a1fc9d9d4` |
+| DV | `Droneview_Transaction_Categorization_Task_Guide.md` | `4e4939bce861c4d292da0b871d67ab242755759f0c99164838b690cbd93a2c3f` |
+| 36PP | `36PP -  Financial Department BLUEPRINT.md` | `6ed8ce6aca27c39e244bcd8f938c149b7a1ab560743b5e969e2bb3061d1ff391` |
+| Sales | `InFlight_Sales_Blueprint.md` | `cd492fd095af71c7a6bd073f0b4147cc9af914a5e4753f0124c38e29db3dbad1` |
+
+**Qué pidió Fabián:** es indispensable tener claridad de los procesos; hace falta una ingeniería detallada sobre ellos, lo antes posible. — Explícito (Natalia, 2026-12-11)
+
+**Revisión de los archivos, punto por punto (decisiones de Natalia del 2026-12-11):**
+
+1. **Un blueprint por espacio de trabajo o por entidad, no un proyecto por tarea** [LLC L3–L7], [36PP L1–L4], [DV L1–L10], [Sales L11–L18]. — Explícito. Corrige lo anotado en el levantamiento a partir de [S 08:45–09:49]. Aprobado.
+2. **Las reglas de T4 que mandan están en una *skill*:** un motor común y un archivo de reglas de Inflight, `rules/inflight.json`, que no llegaron. Si el MD y ese archivo no coinciden, manda el archivo [LLC L60–L68]. — Explícito. Aprobado: se le piden a Daniel.
+3. **Ningún archivo trae el procedimiento de T6 ni el de T9.** — Explícito. Decisión: pedir el material y, si no está escrito, una sesión corta solo de T6 y T9, grabada.
+4. **T4 en Inflight hoy:** Daniel exporta cada pocos días los CSV de dos cuentas, una tarjeta y una cuenta corriente [LLC L109]; se incorporan en un archivo de trabajo separado, que es una copia del libro maestro [LLC L74, L116]; después, Daniel copia los datos al archivo de trabajo principal [LLC L309], que es el libro maestro [LLC L32]. — Explícito. Aprobado.
+   - Cómo y cuándo hace esa copia: Por confirmar con Daniel.
+5. **El algoritmo de T4, según el MD:** firma, corte, exclusión del día en curso y de lo pendiente, y toda línea del banco se importa; la categoría sale en cascada: reglas fijas, historial, palabras clave, categoría del banco y, si nada aplica, revisión [LLC L72–L80, L96, L137, L153]. — Explícito en el MD; su vigencia se confirma contra el archivo de reglas. Aprobado.
+6. **Las reglas candidatas RC-1 a RC-11 frente a los archivos:** se presentó el contraste; falta registrar la decisión.
+
+**Decisiones de Natalia sobre la ingeniería de procesos:**
+
+- **Alcance:** un mapa de los nueve procesos que describen los archivos y la ingeniería completa de T4 de Inflight; T6 y T9, con lo observado.
+- **Dónde:** en `docs/`, según la [metodología](00-metodologia.md), y en FigJam, para presentárselo a Fabián.
+- **Plazo:** lo antes posible.
+
+**Qué se hizo:**
+
+- Expedientes de la fase 1 de [T6](tareas/T6-millas-y-puntos/1-entendimiento.md) y de [T9](tareas/T9-vuelos-cancelados/1-entendimiento.md), en borrador: paso a paso observado, reglas RC-9 a RC-11, huecos marcados «sin material de Daniel», dudas y el guion de la sesión corta. Sin cifras, con los diagramas revisados y las citas contrastadas con la transcripción.
+- [Mapa de procesos de Finanzas](02-entendimiento/mapa-de-procesos.md) y expediente de T4 ([entendimiento](tareas/T4-categorizacion/1-entendimiento.md) y [modelo](tareas/T4-categorizacion/2-modelo.md)), en borrador. Revisión antes de integrarlos:
+  - sin cifras, correos ni menciones a herramientas de IA; las personas que no son Daniel, Miki, Fabián o Natalia van por su rol, y los titulares de las tarjetas, como «titular A», «titular B»;
+  - todas las líneas citadas existen en su archivo, y las marcas de tiempo, en la sesión o en la reunión;
+  - contrastadas con el texto: las 20 citas que los borradores marcaron para verificar, 8 filas al azar del paso a paso y 4 marcas de la reunión. Se sostienen todas. Un matiz corregido: en la reunión se propuso, no se acordó, que el agente pregunte si un gasto es personal [R 08:42–10:53];
+  - diagramas revisados, sin errores; enlaces comprobados.
+- Mensaje para Daniel, listo para que lo envíe Natalia: la carpeta del motor de categorización con el archivo de reglas, la guía de categorización, el X-Ray, `ds_vendors.json` y el material de T6 y T9, o la sesión corta.
+- La entrega de diseño del agente de Finanzas vuelve a `investigacion/diseno/2026-12-11-agente-finanzas/`; había quedado solo dentro de una copia comprimida, fuera de lo versionado. Trae aplicados los cinco ajustes de la [revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md).
+- El verificador de documentos revisa ahora solo lo versionable: lo ignorado por git (`fuentes/` y las cachés) queda fuera. Las copias de la caché daban falsos positivos de cifras y enlaces rotos que bloqueaban los commits. Se comprobó que sigue detectando una cifra y un enlace roto en un archivo de prueba.
+- La investigación entregó una lectura de los cuatro archivos y borradores de los modelos de T4 ([lectura](../investigacion/referencias/lectura-finanzas-daniel.md)). Las huellas que registra coinciden con las copias de `fuentes/`. Se contrastan con los archivos antes de integrarlos.
+- Se actualizaron, con lo que traen los archivos, el mapa y los expedientes:
+  - el [levantamiento](02-entendimiento/IFCORE-619-levantamiento.md): fuentes, alcance, tabla del criterio 1, cuentas y accesos, contexto del asistente corregido (decisión 1), dudas E-1 a E-13, registro de aprendizajes, preparación de la validación y plan hasta el 2026-12-18, que se adelanta;
+  - las [preguntas abiertas](01-contexto/preguntas-abiertas.md): P-03, P-05, P-10, P-25, P-26 y P-27, y seis nuevas, P-34 a P-39;
+  - el [inventario de tareas](02-entendimiento/inventario-de-tareas.md): lo que dicen los archivos de T2, T4, T6, T9, T10, T11 y T12; las candidatas T13 a T16 y las variantes de T4, por confirmar.
+- Las citas nuevas se contrastaron con los archivos de Daniel.
+- **Revisión de la capa de Obsidian:**
+  - los cuatro lienzos son válidos y no apuntan a archivos inexistentes;
+  - los tableros, las propiedades y los enlaces son correctos;
+  - la configuración de Obsidian sigue fuera de git.
+  - El [tablero](00-tablero.base) tiene una vista nueva, «Expedientes y mapa de procesos», y el [inicio](00-inicio.md), una tabla viva de expedientes por tarea y el enlace al tablero de la investigación.
+  - Dos ajustes de la configuración local, para Natalia: el complemento Sync está activado, aunque sin una bóveda remota configurada, y `fuentes/` no está excluida, así que sus originales aparecen en las búsquedas.
+
+**Pendientes:**
+
+- [ ] Enviar el mensaje a Daniel (Natalia).
+- [x] Revisar e integrar el mapa de procesos y el expediente de T4 (2026-12-11).
+- [ ] Revisión de Natalia del mapa y de los expedientes; después, validación de Daniel.
+- [ ] Registrar la decisión del punto 6 e integrar los puntos 7 a 14 de la revisión.
+- [x] Actualizar el levantamiento, las preguntas abiertas y el inventario de tareas (2026-12-11).
+- [ ] Confirmar con Natalia el plan ajustado hasta el 2026-12-18 (sesión corta de T6 y T9, presentación del mapa a Fabián).
+- [ ] Actualizar las notas de cuenta que cambian con los archivos: cuenta corriente y tarjetas de Inflight LLC, Excel financiero y ERP.
+- [ ] En Obsidian (Natalia): desactivar el complemento Sync mientras P-03 siga abierta, y añadir `fuentes/` a los archivos excluidos.
+- [ ] Decidir si los borradores de T4 de la investigación pasan a «usado», ahora que el modelo de T4 está en `docs/`.
+- [ ] Llevar a FigJam la cadena de procesos y T4 por roles.
+- [ ] Contrastar la lectura de la investigación con los archivos de Daniel.

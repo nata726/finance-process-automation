@@ -27,7 +27,29 @@ properties:
     displayName: Veredicto
   note.fecha:
     displayName: Fecha
+  note.tarea:
+    displayName: Tarea
+  note.tipo:
+    displayName: Tipo
+  file.folder:
+    displayName: Carpeta
 views:
+- type: table
+  name: Expedientes y mapa de procesos
+  filters:
+    or:
+    - note.tipo == "entendimiento"
+    - note.tipo == "modelo"
+    - note.tipo == "mapa"
+  groupBy:
+    property: note.tarea
+    direction: ASC
+  order:
+  - file.name
+  - note.tipo
+  - note.estado
+  - note.fecha
+  - file.folder
 - type: table
   name: Cuentas por segmento
   filters:
