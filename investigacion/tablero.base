@@ -1,0 +1,69 @@
+filters:
+  and:
+  - file.inFolder("investigacion")
+  - file.ext == "md"
+  - not:
+    - file.inFolder("investigacion/plantillas")
+properties:
+  file.name:
+    displayName: Nota
+  note.tarea:
+    displayName: Tarea
+  note.tema:
+    displayName: Tema
+  note.estado:
+    displayName: Estado editorial
+  note.modelo:
+    displayName: Modelo
+  note.validacion:
+    displayName: Validación
+  note.fecha:
+    displayName: Fecha
+  formula.tema:
+    displayName: Tema
+views:
+- type: table
+  name: Pedidos pendientes
+  filters:
+    and:
+    - note.tipo == "pedido"
+    - note.estado == "pendiente"
+  order:
+  - file.name
+  - note.tarea
+  - note.estado
+  - note.fecha
+- type: table
+  name: Modelos por tarea
+  filters:
+    and:
+    - note.tipo == "modelo"
+  groupBy:
+    property: note.tarea
+    direction: ASC
+  order:
+  - file.name
+  - note.modelo
+  - note.estado
+  - note.validacion
+- type: table
+  name: Investigación por tema
+  filters:
+    or:
+    - note.tipo == "investigacion"
+    - note.tipo == "plataforma"
+    - and:
+      - file.inFolder("investigacion/arquitectura")
+      - note.tipo == "nota"
+  groupBy:
+    property: formula.tema
+    direction: ASC
+  order:
+  - file.name
+  - formula.tema
+  - note.tarea
+  - note.estado
+  - note.fecha
+formulas:
+  tema: if(note.tema, note.tema, if(file.inFolder("investigacion/plataformas"), "plataformas",
+    if(file.inFolder("investigacion/arquitectura"), "arquitectura", "referencias")))

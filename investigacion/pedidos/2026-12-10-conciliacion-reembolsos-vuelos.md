@@ -3,6 +3,8 @@ fecha: 2026-12-10
 solicita: Natalia
 tipo: pedido
 estado: pendiente
+tarea: T9
+respuesta: ../referencias/conciliacion-reembolsos-vuelos.md
 ---
 
 # Conciliación de vuelos cancelados con sus reembolsos
@@ -23,3 +25,7 @@ T9 (sesión [S 45:01–47:31]): hoy Finanzas detecta las cancelaciones en Expedi
 ## Qué se espera
 
 Pautas con fuentes, casos de excepción y señales de alerta que un control podría vigilar. Los ejemplos van con datos inventados.
+
+## Respuesta para revisión
+
+[Borrador de respuesta](../referencias/conciliacion-reembolsos-vuelos.md). Entregado como investigación o modelado documental; pendiente de revisión. El estado del pedido se mantiene pendiente hasta la aceptación; no significa ausencia de respuesta.

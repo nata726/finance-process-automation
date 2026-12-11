@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1250" viewBox="0 0 1600 1250" role="img" aria-labelledby="title desc">
+<title id="title">Arquitectura propuesta del agente persistente de Finanzas</title>
+<desc id="desc">Entradas autorizadas, un asistente con LangGraph y create_agent, aprobación humana, publicación controlada y memoria duradera separada. T4 primero, ampliaciones posteriores.</desc>
+<rect width="1600" height="1250" fill="#f7f9fc"/>
+<text x="48" y="40" fill="#233750" font-family="Arial, sans-serif" font-size="40" font-weight="700" dominant-baseline="text-before-edge">Agente persistente de Finanzas</text>
+<text x="48" y="99" fill="#536880" font-family="Arial, sans-serif" font-size="25" font-weight="400" dominant-baseline="text-before-edge">Hipótesis técnica para revisión · T4 primero · Ensayo con datos ficticios</text>
+<text x="48" y="165" fill="#536880" font-family="Arial, sans-serif" font-size="22" font-weight="700" dominant-baseline="text-before-edge">ENTRADAS Y ACCESO</text>
+<text x="460" y="165" fill="#536880" font-family="Arial, sans-serif" font-size="22" font-weight="700" dominant-baseline="text-before-edge">CONDUCTOR, HARNESS Y TOOLS</text>
+<text x="1190" y="165" fill="#536880" font-family="Arial, sans-serif" font-size="22" font-weight="700" dominant-baseline="text-before-edge">REVISIÓN Y RESULTADO</text>
+<rect x="48" y="220" width="340" height="410" rx="16" fill="#ffffff" stroke="#dbe3ed" stroke-width="2"/>
+<text x="70" y="245" fill="#233750" font-family="Arial, sans-serif" font-size="26" font-weight="700" dominant-baseline="text-before-edge">Activación autorizada</text>
+<text x="70" y="296" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Evento, archivo o solicitud</text>
+<text x="70" y="331" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">n8n si inicia el trabajo</text>
+<text x="70" y="394" fill="#233750" font-family="Arial, sans-serif" font-size="25" font-weight="700" dominant-baseline="text-before-edge">Identidad y acceso</text>
+<text x="70" y="434" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Objetivo activo y cuenta</text>
+<text x="70" y="467" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">habilitada para esa tarea</text>
+<text x="70" y="534" fill="#233750" font-family="Arial, sans-serif" font-size="25" font-weight="700" dominant-baseline="text-before-edge">Exportación / archivos</text>
+<text x="70" y="575" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Playwright: portal ficticio</text>
+<rect x="460" y="220" width="650" height="435" rx="16" fill="#eaf1fb" stroke="#c7d7ec" stroke-width="2"/>
+<text x="482" y="245" fill="#233750" font-family="Arial, sans-serif" font-size="28" font-weight="700" dominant-baseline="text-before-edge">Un asistente lógico</text>
+<rect x="482" y="295" width="606" height="94" rx="16" fill="#ffffff" stroke="#dbe3ed" stroke-width="2"/>
+<text x="504" y="308" fill="#233750" font-family="Arial, sans-serif" font-size="27" font-weight="700" dominant-baseline="text-before-edge">LangGraph</text>
+<text x="504" y="348" fill="#233750" font-family="Arial, sans-serif" font-size="24" font-weight="400" dominant-baseline="text-before-edge">Objetivo, lote, pausa y siguiente paso</text>
+<rect x="482" y="405" width="606" height="94" rx="16" fill="#ffffff" stroke="#dbe3ed" stroke-width="2"/>
+<text x="504" y="418" fill="#233750" font-family="Arial, sans-serif" font-size="27" font-weight="700" dominant-baseline="text-before-edge">create_agent + skill aprobada</text>
+<text x="504" y="458" fill="#233750" font-family="Arial, sans-serif" font-size="24" font-weight="400" dominant-baseline="text-before-edge">Tools limitadas, contexto y controles</text>
+<rect x="482" y="515" width="606" height="116" rx="16" fill="#ffffff" stroke="#dbe3ed" stroke-width="2"/>
+<text x="504" y="528" fill="#233750" font-family="Arial, sans-serif" font-size="27" font-weight="700" dominant-baseline="text-before-edge">Código y consultas verificables</text>
+<text x="504" y="567" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Normalizar · aplicar reglas · validar copia</text>
+<text x="504" y="600" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Consultar evidencia · explicar ambigüedad</text>
+<rect x="1190" y="220" width="360" height="160" rx="16" fill="#eaf5f1" stroke="#b8d5c8" stroke-width="2"/>
+<text x="1212" y="245" fill="#233750" font-family="Arial, sans-serif" font-size="27" font-weight="700" dominant-baseline="text-before-edge">Daniel o revisor</text>
+<text x="1212" y="285" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Aprueba, rechaza o corrige</text>
+<text x="1212" y="325" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Lote y versión concretos</text>
+<rect x="1190" y="470" width="360" height="160" rx="16" fill="#fff3e7" stroke="#e3c6a2" stroke-width="2"/>
+<text x="1212" y="495" fill="#233750" font-family="Arial, sans-serif" font-size="26" font-weight="700" dominant-baseline="text-before-edge">Control de publicación</text>
+<text x="1212" y="536" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Revalida autorización</text>
+<text x="1212" y="576" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Estado, versión y efecto</text>
+<rect x="1190" y="730" width="360" height="140" rx="16" fill="#ffffff" stroke="#dbe3ed" stroke-width="2"/>
+<text x="1212" y="753" fill="#233750" font-family="Arial, sans-serif" font-size="27" font-weight="700" dominant-baseline="text-before-edge">Copia e informe</text>
+<text x="1212" y="793" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Publicación y entrega</text>
+<text x="1212" y="830" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">se confirman por separado</text>
+<rect x="48" y="710" width="340" height="130" rx="16" fill="#f0f3f7" stroke="#cad3df" stroke-width="2"/>
+<text x="70" y="735" fill="#233750" font-family="Arial, sans-serif" font-size="26" font-weight="700" dominant-baseline="text-before-edge">Secretos y sesiones</text>
+<text x="70" y="777" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Solo adaptador autorizado</text>
+<text x="70" y="808" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Fuera del modelo y RAG</text>
+<polyline points="388,345 460,345" fill="none" stroke="#4a6583" stroke-width="3"/>
+<polygon points="460,345 448.47,351.0 448.47,339.0" fill="#4a6583"/>
+<text x="397" y="310" fill="#4a6583" font-family="Arial, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">Admite</text>
+<polyline points="1110,310 1190,310" fill="none" stroke="#4a6583" stroke-width="3"/>
+<polygon points="1190,310 1178.47,316.0 1178.47,304.0" fill="#4a6583"/>
+<text x="1121" y="278" fill="#4a6583" font-family="Arial, sans-serif" font-size="18" font-weight="400" dominant-baseline="text-before-edge">Copia</text>
+<polyline points="1370,380 1370,470" fill="none" stroke="#4a6583" stroke-width="3"/>
+<polygon points="1370,470 1364.0,458.47 1376.0,458.47" fill="#4a6583"/>
+<text x="1385" y="414" fill="#4a6583" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Decisión</text>
+<polyline points="1370,630 1370,730" fill="none" stroke="#4a6583" stroke-width="3"/>
+<polygon points="1370,730 1364.0,718.47 1376.0,718.47" fill="#4a6583"/>
+<text x="1385" y="667" fill="#4a6583" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Aprobado</text>
+<polyline points="218,710 218,630" fill="none" stroke="#75859b" stroke-width="3"/>
+<polygon points="218,630 224.0,641.53 212.0,641.53" fill="#75859b"/>
+<text x="78" y="664" fill="#536880" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Login permitido</text>
+<rect x="48" y="920" width="1062" height="224" rx="16" fill="#eeedf8" stroke="#cbc9df" stroke-width="2"/>
+<text x="70" y="943" fill="#233750" font-family="Arial, sans-serif" font-size="29" font-weight="700" dominant-baseline="text-before-edge">Memoria y estado duraderos</text>
+<rect x="70" y="1000" width="318" height="121" rx="12" fill="#ffffff" stroke="#d7d5e7" stroke-width="2"/>
+<text x="88" y="1018" fill="#233750" font-family="Arial, sans-serif" font-size="24" font-weight="700" dominant-baseline="text-before-edge">Checkpoints</text>
+<text x="88" y="1056" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Punto de pausa</text>
+<text x="88" y="1090" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">por hilo</text>
+<rect x="410" y="1000" width="318" height="121" rx="12" fill="#ffffff" stroke="#d7d5e7" stroke-width="2"/>
+<text x="428" y="1018" fill="#233750" font-family="Arial, sans-serif" font-size="24" font-weight="700" dominant-baseline="text-before-edge">Registro operativo</text>
+<text x="428" y="1056" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Objetivos, lotes</text>
+<text x="428" y="1090" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">aprobaciones y efectos</text>
+<rect x="750" y="1000" width="318" height="121" rx="12" fill="#ffffff" stroke="#d7d5e7" stroke-width="2"/>
+<text x="768" y="1018" fill="#233750" font-family="Arial, sans-serif" font-size="24" font-weight="700" dominant-baseline="text-before-edge">Memoria aprobada</text>
+<text x="768" y="1056" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Contexto revisado</text>
+<text x="768" y="1090" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">entre trabajos</text>
+<polyline points="785,655 785,920" fill="none" stroke="#777596" stroke-width="3"/>
+<polygon points="785,920 779.0,908.47 791.0,908.47" fill="#777596"/>
+<text x="807" y="770" fill="#625f84" font-family="Arial, sans-serif" font-size="25" font-weight="400" dominant-baseline="text-before-edge">Guarda y recupera</text>
+<text x="807" y="808" fill="#625f84" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">No reintenta a ciegas</text>
+<rect x="1190" y="980" width="360" height="164" rx="16" fill="#f4f5f7" stroke="#b4bcc7" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1212" y="1002" fill="#233750" font-family="Arial, sans-serif" font-size="25" font-weight="700" dominant-baseline="text-before-edge">Después y condicionado</text>
+<text x="1212" y="1045" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">RAG · escritura en ERP</text>
+<text x="1212" y="1083" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Correo en capacidad separada</text>
+<text x="48" y="1167" fill="#394d66" font-family="Arial, sans-serif" font-size="24" font-weight="400" dominant-baseline="text-before-edge">Reglas y skill versionadas de solo lectura. Una corrección no se convierte sola en regla.</text>
+<text x="48" y="1213" fill="#607189" font-family="Arial, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">Vista lógica propuesta · Flujo y fuentes en arquitectura-y-diagramas.md · No acredita implementación</text>
+</svg>

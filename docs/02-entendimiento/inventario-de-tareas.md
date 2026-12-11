@@ -1,11 +1,13 @@
 # Inventario de tareas
 
 **Estado:** borrador. Lo debe validar Daniel en la reunión de validación.
-**Fuentes:** [reunión de arranque](../01-contexto/2026-12-09-reunion-arranque.md) y [sesión de observación](sesiones/2026-12-09-observacion.md), ambas del 2026-12-09. Las marcas `[mm:ss]` sin prefijo son de la reunión; las `[S mm:ss]`, de la sesión.
+**Fuentes:** [reunión de arranque](../01-contexto/2026-12-09-reunion-arranque.md) y [sesión de observación](sesiones/2026-12-09-observacion.md), ambas del 2026-12-09. Las marcas `[mm:ss]` sin prefijo son de la reunión; las `[S mm:ss]`, de la sesión. Desde el 2026-12-11, también los cuatro archivos MD de Daniel: `[LLC Lnn]`, `[DV Lnn]`, `[36PP Lnn]` y `[Sales Lnn]` son líneas de esos archivos, que no se versionan (siglas en el [mapa de procesos](mapa-de-procesos.md)).
 
 Tareas de Daniel que se mencionaron como candidatas a automatizar, más las tareas en que se pidió el apoyo de Natalia. Todas están en la **fase 1 (entendimiento)** de la [metodología](../00-metodologia.md).
 
 T1–T8 salieron de la reunión. La sesión de observación completó T4 y T6 y añadió cuatro candidatas, T9–T12, que hay que confirmar con Daniel.
+
+Los archivos de Daniel (2026-12-11) describen nueve procesos. El [mapa de procesos de Finanzas](mapa-de-procesos.md) los relaciona con estas tareas y propone cuatro candidatas más, T13–T16, y dos variantes de T4. Están al final de este inventario y las decide Miki ([P-39](../01-contexto/preguntas-abiertas.md)).
 
 ## Resumen
 
@@ -14,7 +16,7 @@ T1–T8 salieron de la reunión. La sesión de observación completó T4 y T6 y 
 | T1 | Informe de inventario | semanal (lunes) | Alta | Sí: conexión del inventario al ERP | 1 |
 | T2 | Informe de flujo de caja | semanal (martes) y pedidos puntuales | Alta | Bajo | 1 |
 | T3 | Plan de negocio | anual | Media (comparte lógicas con T2) | Bajo | 1 |
-| T4 | Registro manual de movimientos bancarios en Excel | por confirmar | Por definir (depende de [P-04](../01-contexto/preguntas-abiertas.md)) | Alto: módulo de gastos | 1 |
+| T4 | Registro manual de movimientos bancarios en Excel | cada pocos días, según los archivos de Daniel; por confirmar | Por definir (depende de [P-04](../01-contexto/preguntas-abiertas.md)) | Alto: módulo de gastos | 1 |
 | T5 | Revisión de gastos y detección de anomalías | diaria | Media (depende de P-04 y P-13) | Alto: agentes del módulo de gastos | 1 |
 | T6 | Verificación de millas y puntos | por confirmar | Media | Medio: usa datos del módulo de gastos y el MCP | 1 |
 | T7 | Recuperación de facturas y recibos | por confirmar | Media-alta | Medio: MCP y conexión con plataformas | 1 |
@@ -23,6 +25,10 @@ T1–T8 salieron de la reunión. La sesión de observación completó T4 y T6 y 
 | T10 | Informe de transacciones sin recibo | casi diaria en la transición | Por definir | Alto: depende de los recibos del ERP | 1 |
 | T11 | Asignación de PO y reembolso de viajes por proyecto | por proyecto | Por definir | Medio: PO del ERP | 1 |
 | T12 | Alerta de cambio de estado de facturas | por confirmar | Por definir | Por confirmar | 1 |
+| T13 | Comparación con la categorización del LLM de TI (candidata) | cuando hay una versión nueva | Por definir ([P-36](../01-contexto/preguntas-abiertas.md)) | Por confirmar | 1, por confirmar |
+| T14 | Registro de seguros (candidata) | cuando hace falta y en cada renovación | Por definir | Por confirmar | 1, por confirmar |
+| T15 | Libro mayor de 36PP (candidata) | mensual | Por definir | Por confirmar | 1, por confirmar |
+| T16 | Resumen semanal de ventas (candidata) | semanal | Por definir; ya está automatizado | Por confirmar | 1, por confirmar |
 
 La prioridad es **tentativa**: sale solo de lo dicho en la reunión. La definitiva se fija con los [criterios de priorización](../03-restricciones-y-riesgos/restricciones-y-criterios.md), después de medir la línea base y validarla con Miki.
 
@@ -82,8 +88,12 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - La entrega está comprometida con Miki.
 - Las reglas ya están parcialmente escritas, así que el modelo de reglas puede partir de ahí.
 
+**Lo que dicen los archivos de Daniel** (2026-12-11)
+- El blueprint de Inflight LLC describe cómo se construye el flujo de caja semanal [LLC L407–L454]. Sus datos reales salen, con fórmulas, de las pestañas de banco y de tarjetas del libro maestro, que alimenta T4 [LLC L448–L449], [LLC L469]. — Explícito. Detalle: PR-04 en el [mapa de procesos](mapa-de-procesos.md).
+- La rutina semanal está marcada como pendiente de confirmar con Daniel [LLC L433]. — Explícito
+
 **Qué falta saber**
-- Fuentes de datos y dónde están las lógicas (P-10).
+- Fuentes de datos y dónde están las lógicas (P-10, respondida en parte).
 - Qué parte lleva más tiempo y qué cambia de una semana a otra.
 - Formato de la entrega.
 
@@ -115,9 +125,17 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Lo que quiere Daniel: categorizar y revisar dentro del ERP, y exportar de ahí al Excel ya categorizado [S 14:29–15:37]. — Explícito
 - Forma parte de [IFCORE-619](IFCORE-619-levantamiento.md). — Inferido
 
+**Lo que dicen los archivos de Daniel** (2026-12-11; detalle en el [expediente de T4](../tareas/T4-categorizacion/1-entendimiento.md) y su [modelo](../tareas/T4-categorizacion/2-modelo.md))
+- En Inflight LLC, Daniel exporta cada pocos días los CSV de dos cuentas de Chase, una tarjeta y una cuenta corriente [LLC L109]. — Explícito
+- Desde el 2026-12-11, la tarea corre como una *skill* del asistente: un motor común y un archivo de reglas por entidad, `rules/inflight.json`, que manda sobre el blueprint [LLC L60–L68]. — Explícito
+- El asistente escribe en un archivo de trabajo, copia del libro maestro; después, Daniel copia los datos al libro maestro [LLC L116], [LLC L309]. — Explícito
+- **Variantes en otras entidades:** Droneview y 36PP tienen su propia categorización, con el mismo modelo y otras reglas [DV L1–L10], [36PP L1–L4]. El mapa propone registrarlas como variantes de T4 (PR-06 y PR-07). — Explícito que existen; registrarlas así, Por confirmar ([P-39](../01-contexto/preguntas-abiertas.md))
+
 **Qué falta saber**
-- Frecuencia, qué bancos y cuentas ([P-26](../01-contexto/preguntas-abiertas.md)), estructura exacta del Excel ([P-27](../01-contexto/preguntas-abiertas.md)) y tiempo que lleva.
-- Las reglas exactas de su asistente: están en sus archivos MD, que debe enviar [S 50:29].
+- Frecuencia real, las cuentas de Colombia ([P-26](../01-contexto/preguntas-abiertas.md)), el Excel para confirmar su estructura ([P-27](../01-contexto/preguntas-abiertas.md)) y tiempo que lleva.
+- Las reglas exactas: están en `rules/inflight.json`, que no llegó ([P-34](../01-contexto/preguntas-abiertas.md)).
+- Cómo se hace la copia al libro maestro ([P-38](../01-contexto/preguntas-abiertas.md)) y si la cuenta corriente se categoriza también en 36PP ([P-37](../01-contexto/preguntas-abiertas.md)).
+- Las 22 dudas del [expediente](../tareas/T4-categorizacion/1-entendimiento.md), sección 11.
 
 ## T5 — Revisión de gastos y detección de anomalías
 
@@ -151,6 +169,9 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Lo prioritario es confirmar que se generaron puntos; la cantidad es opcional [S 44:35]. — Explícito
 - Algunas cuentas envían el código de acceso al correo de cada persona [S 31:01–31:26]. — Explícito
 - Forma parte de [IFCORE-619](IFCORE-619-levantamiento.md). — Inferido
+
+**Lo que dicen los archivos de Daniel** (2026-12-11)
+- Ninguno trae esta tarea. Se pide el material o una sesión corta ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../tareas/T6-millas-y-puntos/1-entendimiento.md). — Explícito
 
 **Qué falta saber**
 - Con qué frecuencia lo hace y cuánto tiempo le lleva.
@@ -191,6 +212,9 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Daniel propuso que un agente revise esos correos y concilie el cargo con el reembolso [S 47:16]. — Explícito
 - Es lo que el ticket llama «retornos de dinero»: lo dijo Daniel en la sesión, según recuerda Natalia (2026-12-10). — Explícito ([P-25](../01-contexto/preguntas-abiertas.md))
 
+**Lo que dicen los archivos de Daniel** (2026-12-11)
+- Ninguno trae esta tarea; la conciliación con el ERP ignora los reembolsos [LLC L244]. Se pide el material o una sesión corta ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../tareas/T9-vuelos-cancelados/1-entendimiento.md). — Explícito
+
 **Qué falta saber**
 - Cuántas cancelaciones hay al mes y cuánto tarda en llegar un reembolso.
 - Si hay reembolsos de otro tipo (hoteles, otras plataformas).
@@ -201,6 +225,9 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 **Qué sabemos**
 - Un Excel conectado al ERP mediante un proyecto del asistente lista, por tarjeta, las transacciones que todavía no tienen recibo en el ERP y las resalta en morado [S 02:40–04:38]. — Explícito
 - Se envía a Miki para el seguimiento de los recibos durante la transición al módulo nuevo [S 02:25–02:58]. — Explícito
+
+**Lo que dicen los archivos de Daniel** (2026-12-11)
+- Desde el 2026-12-07, la conciliación de recibos y PO con el ERP es la tarea principal de una conversación del asistente. Lee el ERP con el navegador, la sesión de Daniel y una interfaz de solo lectura [LLC L228], [LLC L244]. Cubre T10 y T11: es PR-02 en el [mapa de procesos](mapa-de-procesos.md). — Explícito
 
 **Qué falta saber**
 - Si el propio módulo de gastos ya ofrece este listado (P-04).
@@ -219,5 +246,21 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 **Qué sabemos**
 - El informe de ventas ya está automatizado. Daniel propuso un aviso cuando cambie el estado de una factura o haya que enviar una [S 17:27–18:28]. — Explícito
 
+**Lo que dicen los archivos de Daniel** (2026-12-11)
+- El resumen semanal de ventas compara el PDF de la Finance DB con la foto anterior guardada [Sales L36–L48]. Es la base sobre la que se armaría la alerta: PR-09 en el [mapa de procesos](mapa-de-procesos.md) y T16 candidata. — Explícito; que T12 se apoye en él, Inferido
+
 **Qué falta saber**
 - Dónde vive el estado de las facturas y quién debe recibir el aviso.
+
+## Candidatas que aparecen en los archivos de Daniel (por confirmar)
+
+Las propone el [mapa de procesos](mapa-de-procesos.md), sección 7, el 2026-12-11. Entran en la fase 1 solo si Miki las incluye ([P-39](../01-contexto/preguntas-abiertas.md)); la prioridad sigue la decisión D2 de priorizar con todas las tareas listadas [33:06].
+
+| ID | Tarea | Proceso del mapa | Por qué es una tarea aparte | Fuente |
+|---|---|---|---|---|
+| T13 | Comparación con la categorización del LLM de TI | PR-03 | Tiene otro cliente (TI), otra salida y otro disparador. Hay que saber qué es ese LLM y si sigue haciendo falta ([P-36](../01-contexto/preguntas-abiertas.md)) | [LLC L228], [LLC L263] |
+| T14 | Registro de seguros | PR-05 | No usa movimientos bancarios: responde preguntas sobre las pólizas y prepara las renovaciones | [LLC L325], [LLC L335] |
+| T15 | Libro mayor de 36PP | PR-08 | Otra fuente, el libro mayor, y otras reglas | [36PP L131–L141] |
+| T16 | Resumen semanal de ventas | PR-09 | Ya existe y está automatizado; T12 se apoyaría en él | [Sales L36–L46], [S 17:27–18:01] |
+
+**Variantes de T4.** La categorización de Droneview (PR-06) y la de 36PP (PR-07) siguen el mismo modelo que T4, con otra entidad y otras reglas. Se propone registrarlas dentro de T4, con un anexo por entidad en su expediente [DV L10], [LLC L65], [36PP L72]. — Por confirmar

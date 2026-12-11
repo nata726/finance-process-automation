@@ -1,0 +1,22 @@
+stateDiagram-v2
+    [*] --> recibido
+    recibido --> enCola: evento admitido
+    recibido --> rechazado: evento no permitido
+    enCola --> procesando: objetivo activo
+    procesando --> esperaInsumo: falta dato o sesión
+    esperaInsumo --> procesando: dato autorizado
+    procesando --> esperaRevision: copia validada
+    procesando --> fallido: fallo sin efecto
+    esperaRevision --> rechazado: decisión de rechazo
+    esperaRevision --> procesando: corrección con nueva revisión
+    esperaRevision --> listoParaPublicar: aprobación vigente
+    listoParaPublicar --> esperaRevision: estado o versión cambió
+    listoParaPublicar --> publicando: permiso revalidado
+    publicando --> efectoIncierto: resultado no confirmado
+    efectoIncierto --> publicado: efecto conciliado
+    efectoIncierto --> listoParaPublicar: ausencia de efecto probada
+    publicando --> publicado: copia y efecto verificados
+    publicado --> entregaPendiente: informe preparado
+    entregaPendiente --> completado: entrega confirmada
+    completado --> [*]
+    rechazado --> [*]

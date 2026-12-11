@@ -1,0 +1,21 @@
+flowchart TB
+    evento["Evento autorizado y deduplicado"] --> alcance{"Objetivo activo y acceso permitido"}
+    alcance -->|"No"| pendiente["Conservar pendiente o rechazar sin efecto"]
+    alcance -->|"Sí"| recuperar["Crear o recuperar lote y versiones"]
+    recuperar --> entrada["Admitir y normalizar archivo permitido"]
+    entrada --> seleccion["Código: corte, duplicados y reglas"]
+    seleccion --> analisis["Agente: consultas permitidas y explicación"]
+    analisis --> copia["Preparar copia y verificar integridad"]
+    copia --> valido{"Controles suficientes"}
+    valido -->|"No"| pendiente
+    valido -->|"Sí"| revisar["Guardar revisión y esperar decisión"]
+    revisar --> decision{"Decisión autenticada"}
+    decision -->|"Rechaza"| rechazado["Cerrar lote sin efecto"]
+    decision -->|"Corrige"| corregir["Conservar motivo y crear revisión nueva"]
+    decision -->|"Aprueba"| vigencia{"Lote, permiso y versiones vigentes"}
+    vigencia -->|"No"| corregir
+    vigencia -->|"Sí"| registrar["Publicar copia y conciliar efecto"]
+    registrar --> informe["Informe basado en evidencia"]
+    informe --> entrega["Entrega autorizada y confirmación"]
+    entrega --> continuar["Cerrar lote; objetivo sigue esperando eventos"]
+    corregir --> recuperar

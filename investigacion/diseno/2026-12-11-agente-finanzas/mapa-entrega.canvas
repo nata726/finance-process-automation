@@ -1,0 +1,160 @@
+{
+  "nodes": [
+    {
+      "id": "inicio",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/leeme.md",
+      "x": 0,
+      "y": 0,
+      "width": 430,
+      "height": 310
+    },
+    {
+      "id": "resumen",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/resumen-para-fabian.md",
+      "x": 520,
+      "y": 0,
+      "width": 430,
+      "height": 310
+    },
+    {
+      "id": "arquitectura",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/arquitectura-y-diagramas.md",
+      "x": 1040,
+      "y": 0,
+      "width": 500,
+      "height": 440
+    },
+    {
+      "id": "memoria",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/memoria-y-continuidad.md",
+      "x": 520,
+      "y": 440,
+      "width": 430,
+      "height": 360
+    },
+    {
+      "id": "proceso",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/paso-a-paso-t4.md",
+      "x": 1040,
+      "y": 540,
+      "width": 500,
+      "height": 440
+    },
+    {
+      "id": "seleccion",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/seleccion-y-descarte.md",
+      "x": 0,
+      "y": 440,
+      "width": 430,
+      "height": 360
+    },
+    {
+      "id": "validacion",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/plan-de-validacion.md",
+      "x": 520,
+      "y": 910,
+      "width": 430,
+      "height": 360
+    },
+    {
+      "id": "referencias",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/fuentes-y-trazabilidad.md",
+      "x": 0,
+      "y": 910,
+      "width": 430,
+      "height": 360
+    },
+    {
+      "id": "primerEnsayo",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/primer-ensayo.md",
+      "x": 1040,
+      "y": 1090,
+      "width": 500,
+      "height": 360
+    },
+    {
+      "id": "objetivoAutomatico",
+      "type": "file",
+      "file": "investigacion/diseno/2026-12-11-agente-finanzas/operacion-automatica.md",
+      "x": 1640,
+      "y": 0,
+      "width": 500,
+      "height": 430
+    }
+  ],
+  "edges": [
+    {
+      "id": "inicioResumen",
+      "fromNode": "inicio",
+      "fromSide": "right",
+      "toNode": "resumen",
+      "toSide": "left",
+      "label": "Leer primero"
+    },
+    {
+      "id": "resumenArq",
+      "fromNode": "resumen",
+      "fromSide": "right",
+      "toNode": "arquitectura",
+      "toSide": "left",
+      "label": "Revisar propuesta"
+    },
+    {
+      "id": "resumenMemoria",
+      "fromNode": "resumen",
+      "fromSide": "bottom",
+      "toNode": "memoria",
+      "toSide": "top",
+      "label": "Qué conserva"
+    },
+    {
+      "id": "arqProceso",
+      "fromNode": "arquitectura",
+      "fromSide": "bottom",
+      "toNode": "proceso",
+      "toSide": "top",
+      "label": "Paso a paso"
+    },
+    {
+      "id": "seleccionFuente",
+      "fromNode": "seleccion",
+      "fromSide": "bottom",
+      "toNode": "referencias",
+      "toSide": "top",
+      "label": "Evidencia"
+    },
+    {
+      "id": "memoriaPruebas",
+      "fromNode": "memoria",
+      "fromSide": "bottom",
+      "toNode": "validacion",
+      "toSide": "top",
+      "label": "Comprobar"
+    },
+    {
+      "id": "validacionEnsayo",
+      "fromNode": "validacion",
+      "fromSide": "right",
+      "toNode": "primerEnsayo",
+      "toSide": "left",
+      "label": "Alcance mínimo"
+    },
+    {
+      "id": "arquitecturaObjetivo",
+      "fromNode": "arquitectura",
+      "fromSide": "right",
+      "toNode": "objetivoAutomatico",
+      "toSide": "left",
+      "label": "Objetivo automático"
+    }
+  ]
+}

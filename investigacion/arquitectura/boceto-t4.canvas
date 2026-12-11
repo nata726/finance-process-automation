@@ -1,0 +1,242 @@
+{
+  "nodes": [
+    {
+      "id": "coreGroup",
+      "type": "group",
+      "x": 0,
+      "y": 240,
+      "width": 1320,
+      "height": 830,
+      "label": "Núcleo T4 propuesto · laboratorio ficticio",
+      "color": "5"
+    },
+    {
+      "id": "laterGroup",
+      "type": "group",
+      "x": 1400,
+      "y": 240,
+      "width": 740,
+      "height": 1220,
+      "label": "Ampliaciones posteriores · por evaluar",
+      "color": "3"
+    },
+    {
+      "id": "controlGroup",
+      "type": "group",
+      "x": 0,
+      "y": 1140,
+      "width": 1320,
+      "height": 320,
+      "label": "Controles transversales propuestos",
+      "color": "6"
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 2140,
+      "height": 180,
+      "text": "# Boceto de T4 · hipótesis para revisión\n\n**Inferido:** primero un flujo verificable con archivos ficticios; después, extensiones medidas. No es una implementación ni un diseño aprobado.\n\n[Propuesta breve](boceto-propuesta-t4.md) · [Viabilidad](viabilidad-tecnica-t4.md) · [Proceso actual](../modelos/t4-proceso.md)\n\nColores: azul = núcleo; violeta = controles; amarillo = ampliaciones. Fuente: las notas enlazadas.",
+      "color": "5"
+    },
+    {
+      "id": "conductor",
+      "type": "text",
+      "x": 40,
+      "y": 300,
+      "width": 1240,
+      "height": 110,
+      "text": "## LangGraph conduce todo el recorrido\n\n**Inferido:** orden, pausas, estado y recuperación. Los roles pueden ser módulos del mismo proceso. [Evidencia técnica](../referencias/evidencia-tecnica-t4.md), F01–F04."
+    },
+    {
+      "id": "capture",
+      "type": "text",
+      "x": 40,
+      "y": 460,
+      "width": 360,
+      "height": 220,
+      "text": "## Captura y normalización\n\n**Inferido:** leer CSV e historial ficticios; validar estructura, cortes y origen autorizado. Sin login bancario.\n\n[Captura propuesta](../../docs/04-propuesta-agentica/agentes/agente-de-captura.md) · [Base observada](../../docs/02-entendimiento/sesiones/2026-12-09-observacion.md), [S 09:49], [S 12:13]."
+    },
+    {
+      "id": "categorize",
+      "type": "text",
+      "x": 480,
+      "y": 460,
+      "width": 360,
+      "height": 220,
+      "text": "## Categorización\n\n**Inferido:** reglas explícitas e historial; dudas pendientes de revisión. El modelo empieza explicando ambigüedades.\n\n[Categorizador](../../docs/04-propuesta-agentica/agentes/agente-categorizador.md) · [Reglas actuales](../modelos/t4-reglas.md)."
+    },
+    {
+      "id": "review",
+      "type": "text",
+      "x": 920,
+      "y": 460,
+      "width": 360,
+      "height": 220,
+      "text": "## Revisión humana\n\n**Inferido:** Daniel revisa el lote y sus evidencias. La aprobación se vincula al contenido y versiones; cambios posteriores la invalidan.\n\n[Control](../modelos/t4-control.md) · [Contrato](contrato-y-pruebas-t4.md)."
+    },
+    {
+      "id": "register",
+      "type": "text",
+      "x": 920,
+      "y": 790,
+      "width": 360,
+      "height": 220,
+      "text": "## Registro en copia\n\n**Inferido:** preparar cambios aprobados en un destino aislado. Revalidar entradas y aprobación; conservar el original.\n\n[Registro propuesto](../../docs/04-propuesta-agentica/agentes/agente-de-registro.md)."
+    },
+    {
+      "id": "verify",
+      "type": "text",
+      "x": 480,
+      "y": 790,
+      "width": 360,
+      "height": 220,
+      "text": "## Validación\n\n**Inferido:** identidad, filas, fórmulas y dependencias. Recálculo con motor autorizado; si falta evidencia, detener o conservar borrador pendiente.\n\n[Contrato](contrato-y-pruebas-t4.md) · [Evidencia](../referencias/evidencia-tecnica-t4.md), F17–F20."
+    },
+    {
+      "id": "output",
+      "type": "text",
+      "x": 40,
+      "y": 790,
+      "width": 360,
+      "height": 220,
+      "text": "## Copia e informe\n\n**Inferido:** artefacto identificado, controles y pendientes. Distinguir borrador técnico de resultado aceptado por Finanzas.\n\n[Entregables](contrato-y-pruebas-t4.md) · [Dependencias del libro](../../docs/02-entendimiento/sesiones/2026-12-09-observacion.md), [S 15:06–15:28]."
+    },
+    {
+      "id": "harness",
+      "type": "text",
+      "x": 40,
+      "y": 1200,
+      "width": 590,
+      "height": 220,
+      "text": "## Harness y permisos\n\n**Inferido:** alcance fijado en código; rutas y acciones permitidas, límites y parada ante efectos inciertos. Secretos y sesiones fuera de notas y RAG.\n\n[Contrato](contrato-y-pruebas-t4.md) · [Evidencia](../referencias/evidencia-tecnica-t4.md), F07, F14, F16, F21."
+    },
+    {
+      "id": "state",
+      "type": "text",
+      "x": 690,
+      "y": 1200,
+      "width": 590,
+      "height": 220,
+      "text": "## Estado y trazabilidad\n\n**Inferido:** persistencia local para el laboratorio, huellas de archivos, versiones y diario de efectos. Bloqueo por libro y reconciliación antes de repetir escrituras.\n\n[Contrato](contrato-y-pruebas-t4.md) · [Evidencia](../referencias/evidencia-tecnica-t4.md), F02–F04."
+    },
+    {
+      "id": "pinecone",
+      "type": "text",
+      "x": 1440,
+      "y": 300,
+      "width": 660,
+      "height": 220,
+      "text": "## Pinecone · recuperación opcional\n\n**Inferido:** procedimientos y ejemplos aprobados con fuente y versión. Evaluar beneficio frente a historial exacto. No decide permisos ni aprobación. Propuestas de categoría mediante modelo requieren ampliar el alcance.\n\n[Evidencia](../referencias/evidencia-tecnica-t4.md), F08–F12 · [Viabilidad](viabilidad-tecnica-t4.md).",
+      "color": "3"
+    },
+    {
+      "id": "playwright",
+      "type": "text",
+      "x": 1440,
+      "y": 580,
+      "width": 660,
+      "height": 220,
+      "text": "## Playwright · adquisición posterior\n\n**Inferido:** primero descargar desde un portal ficticio. Accesos reales solo tras verificar alcance, titularidad y mecanismo autorizado; sesión vencida requiere intervención.\n\n[Evidencia](../referencias/evidencia-tecnica-t4.md), F13–F16 · [Contrato](contrato-y-pruebas-t4.md).",
+      "color": "3"
+    },
+    {
+      "id": "operations",
+      "type": "text",
+      "x": 1440,
+      "y": 860,
+      "width": 660,
+      "height": 220,
+      "text": "## Programación y observabilidad\n\n**Inferido:** n8n solicita trabajos; el servicio conserva las reglas. Registros depurados desde el núcleo; evaluar Grafana o LangSmith según la necesidad. Disponibilidad y umbrales por confirmar.\n\n[Evidencia](../referencias/evidencia-tecnica-t4.md), F22–F24.",
+      "color": "3"
+    },
+    {
+      "id": "integration",
+      "type": "text",
+      "x": 1440,
+      "y": 1140,
+      "width": 660,
+      "height": 220,
+      "text": "## Plataforma y fases futuras\n\n**Por confirmar:** integración al ERP y canal de entrega del informe. Lectura de correo y Firecrawl quedan para después; Chainlit queda fuera del diseño.\n\n[Dependencias](../../docs/02-entendimiento/IFCORE-619-levantamiento.md), E-11, E-13, E-14 · [Viabilidad](viabilidad-tecnica-t4.md).",
+      "color": "3"
+    }
+  ],
+  "edges": [
+    {
+      "id": "eCapture",
+      "fromNode": "capture",
+      "fromSide": "right",
+      "toNode": "categorize",
+      "toSide": "left",
+      "label": "Lote validado",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eCategorize",
+      "fromNode": "categorize",
+      "fromSide": "right",
+      "toNode": "review",
+      "toSide": "left",
+      "label": "Propuesta y evidencia",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eReview",
+      "fromNode": "review",
+      "fromSide": "bottom",
+      "toNode": "register",
+      "toSide": "top",
+      "label": "Lote aprobado",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eRegister",
+      "fromNode": "register",
+      "fromSide": "left",
+      "toNode": "verify",
+      "toSide": "right",
+      "label": "Copia provisional",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eVerify",
+      "fromNode": "verify",
+      "fromSide": "left",
+      "toNode": "output",
+      "toSide": "right",
+      "label": "Controles y estado",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eRag",
+      "fromNode": "pinecone",
+      "fromSide": "left",
+      "toNode": "categorize",
+      "toSide": "top",
+      "label": "Opcional: contexto",
+      "color": "3",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eAcquire",
+      "fromNode": "playwright",
+      "fromSide": "left",
+      "toNode": "capture",
+      "toSide": "top",
+      "label": "Después: entrada",
+      "color": "3",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eIntegrate",
+      "fromNode": "output",
+      "fromSide": "bottom",
+      "toNode": "integration",
+      "toSide": "bottom",
+      "label": "Entrega futura por definir",
+      "color": "3",
+      "toEnd": "arrow"
+    }
+  ]
+}
