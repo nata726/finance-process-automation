@@ -517,3 +517,10 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - [ ] Presentar la propuesta a Daniel y a Fabián como hipótesis y anotar sus observaciones.
 - [ ] Crear los expedientes por tarea cuando se integren los pull requests abiertos.
 
+**Revisión de la plantilla Persistent-Agent:**
+
+- Natalia pidió evaluar si un «agente persistente», siempre activo y con memoria y programaciones, sirve para el asistente de Daniel. Pidió apertura y una mirada crítica.
+- Se revisó la plantilla [Persistent-Agent](https://github.com/langchain-samples/Persistent-Agent) con los [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md).
+  - Veredicto: viable con condiciones, como catálogo de patrones y no como base de código. Su pieza central es un SDK cerrado, en beta y en la nube ([revisión](04-propuesta-agentica/viabilidad/2026-12-11-plantilla-persistent-agent.md)).
+- Se propuso una [arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md): un asistente, herramientas de código, un registro de accesos, un runtime 24/7 y un canal. Es una hipótesis; la elección del lugar donde corre depende de P-03.
+
