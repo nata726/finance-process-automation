@@ -23,13 +23,13 @@ Seguimiento de los criterios de aceptación de [IFCORE-619](https://inflightllc-
 
 ## Qué cubre el ticket, según lo observado
 
-Lectura propuesta. La confirman Daniel y Fabián ([P-25](../01-contexto/preguntas-abiertas.md)).
+Lectura propuesta. La fila de los «retornos de dinero» ya está confirmada; el resto lo confirman Daniel y Fabián ([P-25](../01-contexto/preguntas-abiertas.md)).
 
 | Expresión del ticket | Lo que se observó | Tarea del [inventario](inventario-de-tareas.md) | Etiqueta |
 |---|---|---|---|
 | Archivos que carga y actualización de los Excel | CSV de los bancos que un proyecto del asistente agrega y categoriza en el Excel financiero [S 09:49–15:37] | T4 | Inferido |
 | «Vuelos» | Revisión de las reservas de Expedia y de los puntos en las aerolíneas [S 25:58–44:35] | T6 | Inferido |
-| «Retornos de dinero» | Vuelos cancelados que deben reembolsarse; se concilia el cargo con el abono [S 45:01–47:31] | T9 (nueva) | Inferido, con confianza alta |
+| «Retornos de dinero» | Vuelos cancelados que deben reembolsarse; se concilia el cargo con el abono [S 45:01–47:31] | T9 (nueva) | Explícito: lo dijo Daniel en la sesión, según recuerda Natalia (2026-12-10) |
 | «Módulo de finanzas» | Daniel quiere categorizar y revisar dentro del ERP, y exportar de ahí al Excel [S 14:29–15:37] | T4 | Por confirmar ([P-29](../01-contexto/preguntas-abiertas.md)) |
 
 **Fuera del ticket**, salvo que se decida lo contrario: el informe de transacciones sin recibo (T10), la asignación de PO y el reembolso de viajes (T11) y la alerta de facturas (T12). Se vieron en la misma sesión y quedan en el inventario.
@@ -136,6 +136,7 @@ Una fila por cada fuente nueva.
 | Fecha | Fuente | Qué confirmó | Qué cambió o contradijo | Qué abrió |
 |---|---|---|---|---|
 | 2026-12-09 | [Sesión de observación](sesiones/2026-12-09-observacion.md) | Los pasos de T4 y T6; las reglas candidatas RC-1 a RC-11 | Lo que el ticket llama «retornos de dinero» parece corresponder a T9, los reembolsos de vuelos cancelados | E-1 a E-12 |
+| 2026-12-10 | Natalia, sobre la sesión del 2026-12-09 | Que los «retornos de dinero» son los reembolsos de vuelos cancelados (T9): lo dijo Daniel | La fila del ticket pasa de Inferido a Explícito; ya no hace falta preguntarlo | — |
 | 2026-12-10 | Conversación con Fabián (Slack, 12:39–12:44) | Que Daniel trabaja con flujos basados en MD; el ticket IFCORE-619 | Los flujos no son independientes: dependen de archivos generados en una carpeta, y algunos informes se arman con otros informes | E-13, E-14 |
 
 ### Preparación de la reunión de validación

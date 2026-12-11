@@ -453,6 +453,16 @@ por Fabián el 2026-12-10. Está dentro de la épica
   - Corrige lo anotado antes («plantilla sin datos»). Lo decidió Natalia el
     2026-12-10.
 
+**Aclaración del alcance:**
+
+- Los «retornos de dinero» del ticket son los reembolsos de vuelos cancelados
+  (T9). Lo dijo Daniel en la sesión del 2026-12-09; lo recordó Natalia el
+  2026-12-10. La expresión no aparece en la grabación, pero el tema sí
+  [S 45:01–47:31]. — Explícito
+  - P-25 queda respondida en parte: siguen abiertos los «vuelos» (T6) y
+    T10–T12.
+  - Se quitó la pregunta del mensaje para Daniel.
+
 **Qué dijo Fabián:**
 
 - Daniel trabaja con flujos basados en archivos MD que dependen de otros
