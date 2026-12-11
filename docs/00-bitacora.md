@@ -493,3 +493,27 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - [ ] Recibir de Daniel el contexto de cada proyecto de su asistente, el Excel,
       los CSV y el inventario de cuentas.
 - [ ] Revisar con Fabián el mapa de dependencias entre flujos e informes (E-13).
+
+## 2026-12-11 — Segmentación de cuentas, propuesta agéntica y navegación en Obsidian
+
+**Participantes:** Natalia
+
+**Decisiones de Natalia:**
+
+- **La propuesta agéntica es una hipótesis por validar.** Las doce tareas siguen en la fase 1, y la metodología solo permite diseñar con el modelo validado. Se presenta a Daniel y a Fabián como enfoque candidato.
+- **Alcance de la propuesta:** de T1 a T12.
+- **Una nota por cuenta y una por agente,** con propiedades que se pueden consultar en Obsidian.
+- **Obsidian: capa de navegación.** No se mueve ningún archivo versionado mientras haya pull requests abiertos.
+
+**Qué se hizo:**
+
+- 19 notas de cuenta en `02-entendimiento/cuentas/`, con segmento, ola, nivel de acceso y fuentes. La tabla de la sección 3 del [mapa de flujos y accesos](02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) enlaza a cada una.
+- La [propuesta agéntica](04-propuesta-agentica/propuesta-agentica.md), con 10 notas de agente y un canvas. Cada idea lleva la marca de la reunión o de la sesión donde se propuso.
+- El [inicio](00-inicio.md), el [tablero](00-tablero.base) de cuentas y agentes, y las plantillas de cuenta y de agente.
+- Pregunta nueva: P-31, la vía para Expedia.
+
+**Pendientes:**
+
+- [ ] Presentar la propuesta a Daniel y a Fabián como hipótesis y anotar sus observaciones.
+- [ ] Crear los expedientes por tarea cuando se integren los pull requests abiertos.
+

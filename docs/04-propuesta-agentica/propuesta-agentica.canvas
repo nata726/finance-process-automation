@@ -1,0 +1,553 @@
+{
+	"nodes": [
+		{
+			"id": "0bbbc1c65f58f5fa",
+			"type": "text",
+			"text": "**Propuesta agéntica — hipótesis**\nNo compromete el diseño.\n\nColores por ola:\n- verde: MVP\n- amarillo: segunda ola\n- celeste: tercera ola\n- rojo: fuera por ahora\n- morado: futuro\n- sin color: por confirmar o por definir",
+			"x": 0,
+			"y": -360,
+			"width": 340,
+			"height": 300
+		},
+		{
+			"id": "9e1bfb0675ab4b16",
+			"type": "group",
+			"label": "1. Bancos y tarjetas",
+			"x": 0,
+			"y": 0,
+			"width": 340,
+			"height": 354
+		},
+		{
+			"id": "6330959cf28ec2a8",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/cuenta-corriente-inflight-llc.md",
+			"x": 20,
+			"y": 40,
+			"width": 300,
+			"height": 60,
+			"color": "4"
+		},
+		{
+			"id": "0ddfa1c59038d92d",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/tarjetas-de-credito-inflight-llc.md",
+			"x": 20,
+			"y": 116,
+			"width": 300,
+			"height": 60,
+			"color": "4"
+		},
+		{
+			"id": "55a751bf6a50f9bb",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/tarjetas-subordinadas.md",
+			"x": 20,
+			"y": 192,
+			"width": 300,
+			"height": 60,
+			"color": "3"
+		},
+		{
+			"id": "f3d5603dfdbb8561",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/cuentas-de-colombia-bancolombia.md",
+			"x": 20,
+			"y": 268,
+			"width": 300,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "67585038e06bfda2",
+			"type": "group",
+			"label": "2. Nómina",
+			"x": 0,
+			"y": 394,
+			"width": 340,
+			"height": 126
+		},
+		{
+			"id": "e38a94e278564020",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/proveedor-de-nomina.md",
+			"x": 20,
+			"y": 434,
+			"width": 300,
+			"height": 60,
+			"color": "3"
+		},
+		{
+			"id": "3645a8abc4d23808",
+			"type": "group",
+			"label": "3. Reservas de viaje",
+			"x": 0,
+			"y": 560,
+			"width": 340,
+			"height": 202
+		},
+		{
+			"id": "d4e58fe103d49111",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/expedia.md",
+			"x": 20,
+			"y": 600,
+			"width": 300,
+			"height": 60,
+			"color": "3"
+		},
+		{
+			"id": "5c8438bef7c60cf6",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/booking.md",
+			"x": 20,
+			"y": 676,
+			"width": 300,
+			"height": 60,
+			"color": "5"
+		},
+		{
+			"id": "aa34765b85659869",
+			"type": "group",
+			"label": "4. Aerolíneas y puntos",
+			"x": 0,
+			"y": 802,
+			"width": 340,
+			"height": 354
+		},
+		{
+			"id": "a8f82844ab06e3a6",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/american-airlines-empresarial.md",
+			"x": 20,
+			"y": 842,
+			"width": 300,
+			"height": 60,
+			"color": "3"
+		},
+		{
+			"id": "165991d099544458",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/avianca.md",
+			"x": 20,
+			"y": 918,
+			"width": 300,
+			"height": 60,
+			"color": "5"
+		},
+		{
+			"id": "ca13d153a5fcee98",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/iberia.md",
+			"x": 20,
+			"y": 994,
+			"width": 300,
+			"height": 60,
+			"color": "5"
+		},
+		{
+			"id": "6550d3e5a23e799b",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/aerolineas-cuentas-personales.md",
+			"x": 20,
+			"y": 1070,
+			"width": 300,
+			"height": 60,
+			"color": "1"
+		},
+		{
+			"id": "f60d4997e1f8dd33",
+			"type": "group",
+			"label": "5. Transporte y alojamiento",
+			"x": 0,
+			"y": 1196,
+			"width": 340,
+			"height": 278
+		},
+		{
+			"id": "92553f8122d87418",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/uber.md",
+			"x": 20,
+			"y": 1236,
+			"width": 300,
+			"height": 60,
+			"color": "5"
+		},
+		{
+			"id": "fcfb9ba7defeb050",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/lyft.md",
+			"x": 20,
+			"y": 1312,
+			"width": 300,
+			"height": 60,
+			"color": "5"
+		},
+		{
+			"id": "7592fa175d6eef57",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/airbnb.md",
+			"x": 20,
+			"y": 1388,
+			"width": 300,
+			"height": 60,
+			"color": "5"
+		},
+		{
+			"id": "f9cee2a2fe5ccf49",
+			"type": "group",
+			"label": "6. Correos",
+			"x": 0,
+			"y": 1514,
+			"width": 340,
+			"height": 278
+		},
+		{
+			"id": "91220c6304156fe2",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/correo-de-extractos.md",
+			"x": 20,
+			"y": 1554,
+			"width": 300,
+			"height": 60
+		},
+		{
+			"id": "6d6b4612f715e773",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/correo-de-cancelaciones.md",
+			"x": 20,
+			"y": 1630,
+			"width": 300,
+			"height": 60,
+			"color": "3"
+		},
+		{
+			"id": "d2b94f2cb94a4801",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/correos-de-facturas.md",
+			"x": 20,
+			"y": 1706,
+			"width": 300,
+			"height": 60,
+			"color": "5"
+		},
+		{
+			"id": "0a5c40eab1ed7e47",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-de-captura.md",
+			"x": 520,
+			"y": 0,
+			"width": 320,
+			"height": 140,
+			"color": "4"
+		},
+		{
+			"id": "a2f4a201c69df36c",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-categorizador.md",
+			"x": 520,
+			"y": 200,
+			"width": 320,
+			"height": 140,
+			"color": "4"
+		},
+		{
+			"id": "91869a33a913dc5a",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-de-revision-de-gastos.md",
+			"x": 520,
+			"y": 400,
+			"width": 320,
+			"height": 140
+		},
+		{
+			"id": "d28bb26ce6d9808d",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md",
+			"x": 520,
+			"y": 600,
+			"width": 320,
+			"height": 140,
+			"color": "3"
+		},
+		{
+			"id": "1dcb1fd6dad0af6e",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-de-reembolsos.md",
+			"x": 520,
+			"y": 800,
+			"width": 320,
+			"height": 140,
+			"color": "3"
+		},
+		{
+			"id": "b78033ecdd5e49f4",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-de-facturas-y-recibos.md",
+			"x": 520,
+			"y": 1000,
+			"width": 320,
+			"height": 140,
+			"color": "5"
+		},
+		{
+			"id": "21a26684fb2bd625",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-de-proyectos-y-po.md",
+			"x": 520,
+			"y": 1200,
+			"width": 320,
+			"height": 140,
+			"color": "6"
+		},
+		{
+			"id": "b5f927bae9a11c29",
+			"type": "text",
+			"text": "**Revisión y aprobación de Daniel**\nCada propuesta llega con su evidencia. Nada se escribe sin aprobación (R4).",
+			"x": 960,
+			"y": 560,
+			"width": 300,
+			"height": 160
+		},
+		{
+			"id": "bca6a7978a2239af",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-de-registro.md",
+			"x": 1340,
+			"y": 560,
+			"width": 320,
+			"height": 140,
+			"color": "4"
+		},
+		{
+			"id": "98f987ae10bd7d4d",
+			"type": "group",
+			"label": "7. Destinos",
+			"x": 1740,
+			"y": 480,
+			"width": 340,
+			"height": 202
+		},
+		{
+			"id": "e6980ec664f24bb8",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/excel-financiero.md",
+			"x": 1760,
+			"y": 520,
+			"width": 300,
+			"height": 60,
+			"color": "4"
+		},
+		{
+			"id": "c8faeddd69177cee",
+			"type": "file",
+			"file": "docs/02-entendimiento/cuentas/erp-modulo-de-gastos.md",
+			"x": 1760,
+			"y": 596,
+			"width": 300,
+			"height": 60,
+			"color": "4"
+		},
+		{
+			"id": "8766d280573bbebf",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-de-informes.md",
+			"x": 2160,
+			"y": 400,
+			"width": 320,
+			"height": 140,
+			"color": "6"
+		},
+		{
+			"id": "97559886a7c7f3b4",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/agentes/agente-de-alertas.md",
+			"x": 2160,
+			"y": 600,
+			"width": 320,
+			"height": 140,
+			"color": "6"
+		},
+		{
+			"id": "1ca5e8125c3802cb",
+			"type": "file",
+			"file": "docs/04-propuesta-agentica/propuesta-agentica.md",
+			"x": 520,
+			"y": -360,
+			"width": 420,
+			"height": 300
+		}
+	],
+	"edges": [
+		{
+			"id": "3456c9b1796d4c09",
+			"fromNode": "9e1bfb0675ab4b16",
+			"fromSide": "right",
+			"toNode": "0a5c40eab1ed7e47",
+			"toSide": "left"
+		},
+		{
+			"id": "ebc52e737df2ed6a",
+			"fromNode": "9e1bfb0675ab4b16",
+			"fromSide": "right",
+			"toNode": "d28bb26ce6d9808d",
+			"toSide": "left"
+		},
+		{
+			"id": "0076f770c17c8e09",
+			"fromNode": "9e1bfb0675ab4b16",
+			"fromSide": "right",
+			"toNode": "1dcb1fd6dad0af6e",
+			"toSide": "left"
+		},
+		{
+			"id": "871c538149bcc4d5",
+			"fromNode": "9e1bfb0675ab4b16",
+			"fromSide": "right",
+			"toNode": "b78033ecdd5e49f4",
+			"toSide": "left"
+		},
+		{
+			"id": "b03734e2f437da8a",
+			"fromNode": "67585038e06bfda2",
+			"fromSide": "right",
+			"toNode": "0a5c40eab1ed7e47",
+			"toSide": "left"
+		},
+		{
+			"id": "c39b8e96853b2ec0",
+			"fromNode": "3645a8abc4d23808",
+			"fromSide": "right",
+			"toNode": "d28bb26ce6d9808d",
+			"toSide": "left"
+		},
+		{
+			"id": "0bd9b8cf15fcae63",
+			"fromNode": "3645a8abc4d23808",
+			"fromSide": "right",
+			"toNode": "1dcb1fd6dad0af6e",
+			"toSide": "left"
+		},
+		{
+			"id": "a963bf4fbbb23ed8",
+			"fromNode": "3645a8abc4d23808",
+			"fromSide": "right",
+			"toNode": "b78033ecdd5e49f4",
+			"toSide": "left"
+		},
+		{
+			"id": "22137287a30be670",
+			"fromNode": "aa34765b85659869",
+			"fromSide": "right",
+			"toNode": "d28bb26ce6d9808d",
+			"toSide": "left"
+		},
+		{
+			"id": "6cd629efbc9e0b9c",
+			"fromNode": "f60d4997e1f8dd33",
+			"fromSide": "right",
+			"toNode": "b78033ecdd5e49f4",
+			"toSide": "left"
+		},
+		{
+			"id": "61c7c1f0019daef5",
+			"fromNode": "f9cee2a2fe5ccf49",
+			"fromSide": "right",
+			"toNode": "0a5c40eab1ed7e47",
+			"toSide": "left"
+		},
+		{
+			"id": "a349391da46effe9",
+			"fromNode": "f9cee2a2fe5ccf49",
+			"fromSide": "right",
+			"toNode": "1dcb1fd6dad0af6e",
+			"toSide": "left"
+		},
+		{
+			"id": "f9dfb5881f1227f2",
+			"fromNode": "f9cee2a2fe5ccf49",
+			"fromSide": "right",
+			"toNode": "b78033ecdd5e49f4",
+			"toSide": "left"
+		},
+		{
+			"id": "80b8925ea07a4015",
+			"fromNode": "0a5c40eab1ed7e47",
+			"fromSide": "right",
+			"toNode": "a2f4a201c69df36c",
+			"toSide": "left"
+		},
+		{
+			"id": "ff437b0f9803d315",
+			"fromNode": "a2f4a201c69df36c",
+			"fromSide": "right",
+			"toNode": "b5f927bae9a11c29",
+			"toSide": "left"
+		},
+		{
+			"id": "f796add74dd44981",
+			"fromNode": "91869a33a913dc5a",
+			"fromSide": "right",
+			"toNode": "b5f927bae9a11c29",
+			"toSide": "left"
+		},
+		{
+			"id": "5ae1877b79d49167",
+			"fromNode": "d28bb26ce6d9808d",
+			"fromSide": "right",
+			"toNode": "b5f927bae9a11c29",
+			"toSide": "left"
+		},
+		{
+			"id": "c49c74070bf87249",
+			"fromNode": "1dcb1fd6dad0af6e",
+			"fromSide": "right",
+			"toNode": "b5f927bae9a11c29",
+			"toSide": "left"
+		},
+		{
+			"id": "20fcdea0272a43fd",
+			"fromNode": "b78033ecdd5e49f4",
+			"fromSide": "right",
+			"toNode": "b5f927bae9a11c29",
+			"toSide": "left"
+		},
+		{
+			"id": "852bd588d87b4b5a",
+			"fromNode": "21a26684fb2bd625",
+			"fromSide": "right",
+			"toNode": "b5f927bae9a11c29",
+			"toSide": "left"
+		},
+		{
+			"id": "e63aa479ff6c3cde",
+			"fromNode": "b5f927bae9a11c29",
+			"fromSide": "right",
+			"toNode": "bca6a7978a2239af",
+			"toSide": "left",
+			"label": "lo aprobado"
+		},
+		{
+			"id": "426f1082baac15c9",
+			"fromNode": "bca6a7978a2239af",
+			"fromSide": "right",
+			"toNode": "98f987ae10bd7d4d",
+			"toSide": "left"
+		},
+		{
+			"id": "fad0b1d2b79bd58d",
+			"fromNode": "98f987ae10bd7d4d",
+			"fromSide": "right",
+			"toNode": "8766d280573bbebf",
+			"toSide": "left"
+		},
+		{
+			"id": "9b7be4d8220a6248",
+			"fromNode": "98f987ae10bd7d4d",
+			"fromSide": "right",
+			"toNode": "97559886a7c7f3b4",
+			"toSide": "left"
+		}
+	]
+}

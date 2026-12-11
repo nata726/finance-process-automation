@@ -46,7 +46,7 @@ Lectura propuesta. La fila de los «retornos de dinero» ya está confirmada; el
 
 ## Cuentas y accesos que usa el proceso
 
-Desde qué cuenta se extrae cada dato y quién la usa. La vista gráfica, el orden para revisar las cuentas y el tratamiento del inicio de sesión están en el [mapa de flujos y accesos](IFCORE-619-mapa-de-flujos-y-accesos.md). Se documenta **sin contraseñas ni códigos**; el inventario completo lo entrega Daniel ([P-28](../01-contexto/preguntas-abiertas.md), [RG-06](../03-restricciones-y-riesgos/riesgos-iniciales.md)).
+Desde qué cuenta se extrae cada dato y quién la usa. La vista gráfica, el orden para revisar las cuentas y el tratamiento del inicio de sesión están en el [mapa de flujos y accesos](IFCORE-619-mapa-de-flujos-y-accesos.md). Cada cuenta tiene su nota en la carpeta `cuentas/`, enlazada desde la tabla de la sección 3 del mapa, y los agentes que las usarían están en la [propuesta agéntica](../04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis. Se documenta **sin contraseñas ni códigos**; el inventario completo lo entrega Daniel ([P-28](../01-contexto/preguntas-abiertas.md), [RG-06](../03-restricciones-y-riesgos/riesgos-iniciales.md)).
 
 | Sistema | Tarea | Para qué | Cuenta de la empresa o personal | Quién inicia sesión y cómo | Código de verificación | Fuente | Estado |
 |---|---|---|---|---|---|---|---|
