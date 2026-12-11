@@ -48,7 +48,7 @@ Desde el 2026-12-10 el trabajo tiene un ticket, [IFCORE-619](https://inflightllc
 - **T6:** los «vuelos».
 - **T9:** los «retornos de dinero», es decir, los reembolsos de vuelos cancelados.
 
-T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en el [levantamiento de IFCORE-619](IFCORE-619-levantamiento.md). — Inferido; lo confirman Daniel y Fabián ([P-25](../01-contexto/preguntas-abiertas.md))
+T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en el [levantamiento de IFCORE-619](IFCORE-619-levantamiento.md). — T9, Explícito (lo dijo Daniel en la sesión, según recuerda Natalia, 2026-12-10); T4 y T6, Inferido; los confirman Daniel y Fabián ([P-25](../01-contexto/preguntas-abiertas.md))
 
 **Relación con la skill de Daniel.** Las reglas que pide documentar el ticket son, probablemente, las que viven en la skill que Daniel ya usa. Su auditoría, descrita en la [metodología](../00-metodologia.md), cubre el primer criterio. — Inferido
 
@@ -189,7 +189,7 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Cuando un vuelo pagado se cancela, debe haber un reembolso. Se detecta en los itinerarios de Expedia, en los correos de Alejandro y en las notificaciones de Expedia [S 45:01–46:56]. — Explícito
 - El control es que el importe cancelado coincida con el abono registrado [S 47:31]. — Explícito
 - Daniel propuso que un agente revise esos correos y concilie el cargo con el reembolso [S 47:16]. — Explícito
-- Es, probablemente, lo que el ticket llama «retornos de dinero». — Inferido ([P-25](../01-contexto/preguntas-abiertas.md))
+- Es lo que el ticket llama «retornos de dinero»: lo dijo Daniel en la sesión, según recuerda Natalia (2026-12-10). — Explícito ([P-25](../01-contexto/preguntas-abiertas.md))
 
 **Qué falta saber**
 - Cuántas cancelaciones hay al mes y cuánto tarda en llegar un reembolso.

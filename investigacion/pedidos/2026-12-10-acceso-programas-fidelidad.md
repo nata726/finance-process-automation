@@ -3,6 +3,8 @@ fecha: 2026-12-10
 solicita: Natalia
 tipo: pedido
 estado: pendiente
+tarea: T6
+respuesta: ../plataformas/acceso-programas-fidelidad.md
 ---
 
 # Consultar puntos de fidelidad sin compartir contraseñas
@@ -23,3 +25,7 @@ T6 (sesión [S 31:01–31:26], [S 38:16], [S 41:18]) y la pregunta P-28 de la do
 ## Qué se espera
 
 Opciones por aerolínea o programa, con requisitos, riesgos y fuentes oficiales. No se piden ni se manejan credenciales.
+
+## Respuesta para revisión
+
+[Borrador de respuesta](../plataformas/acceso-programas-fidelidad.md). Entregado como investigación o modelado documental; pendiente de revisión. El estado del pedido se mantiene pendiente hasta la aceptación; no significa ausencia de respuesta.
