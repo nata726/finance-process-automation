@@ -1,6 +1,6 @@
 # Cómo contribuir
 
-**Estado:** borrador · **Fecha:** 2026-12-10
+**Estado:** borrador · **Fecha:** 2026-12-10 · **Actualizado:** 2026-12-11
 
 Este repositorio documenta la automatización del trabajo manual de Finanzas. Sigue el flujo de git del equipo técnico, descrito en la guía [Development workflow](https://inflightllc-team.atlassian.net/wiki/x/AQCH) de Confluence, con las adaptaciones de abajo para un repositorio de documentación.
 
@@ -14,10 +14,20 @@ Este repositorio documenta la automatización del trabajo manual de Finanzas. Si
 4. **PR pequeños.**
    - Un mismo trabajo puede tener varios PR.
    - Si un PR mezcla temas independientes (por ejemplo, dos procesos distintos, o contenido y formato), se divide.
-5. **Revisión de dos personas**, de las que al menos una aprueba formalmente.
+5. **Revisión de dos personas**, de las que al menos una aprueba formalmente. Mientras rija el modo de una sola responsable, se aplica la sección siguiente.
    - La aprobación es «Approve» en GitHub; un comentario «LGTM» no cuenta como aprobación.
    - Hay que tener en cuenta la disponibilidad de quien revisa.
 6. **Un cambio está terminado solo cuando su PR está aprobado e integrado.** Antes de eso sigue en curso.
+
+## Modo actual: una sola responsable
+
+Desde el 2026-12-11, solo Natalia maneja el repositorio (decisión de Natalia). Fabián y Daniel todavía no tienen acceso en GitHub ([P-23](docs/01-contexto/preguntas-abiertas.md)). Mientras tanto:
+
+- **Revisión:** Natalia revisa cada PR antes de integrarlo y lo deja en la sección «Evidencia» («Revisado por: Natalia, fecha»). GitHub no permite aprobar un PR propio.
+- **Validación del contenido:** Daniel y Miki validan fuera de GitHub, en las reuniones de validación. Quién validó y cuándo se registra en la [bitácora](docs/00-bitacora.md), y el PR lo cita.
+- **Sin PR apilados:** cada rama sale de `dev` actualizada, y su PR se integra antes de abrir el siguiente.
+- **Integración con merge commit,** para que cada commit llegue a `dev` con su mensaje. GitHub borra la rama al integrar.
+- **Cuando Fabián y Daniel tengan acceso,** vuelven la revisión de dos personas (regla 5) y la aprobación obligatoria de Daniel en las validaciones.
 
 ## Ramas
 
@@ -58,7 +68,7 @@ Este repositorio documenta la automatización del trabajo manual de Finanzas. Si
 
 ## Pull requests
 
-- **Título:** con el mismo formato que un commit. Con squash and merge, el título se convierte en el commit que queda en `dev`.
+- **Título:** con el mismo formato que un commit. Con merge commit, el título queda en el mensaje del merge, y los commits de la rama se conservan.
 - **Cuerpo:**
   - sigue la plantilla del repositorio, [.github/pull_request_template.md](.github/pull_request_template.md);
   - se rellena en la descripción del PR;
@@ -69,8 +79,8 @@ Este repositorio documenta la automatización del trabajo manual de Finanzas. Si
   - el resultado de la verificación de documentos (solo ubicaciones, nunca el texto encontrado);
   - quién validó el contenido y cuándo;
   - **nunca** capturas con datos de la empresa.
-- **Integración:** squash and merge hacia `dev`, y después se borra la rama.
-- **PR que dependen de otro:** van contra la rama del PR anterior y lo dicen en «Notas». Cuando el anterior se integra, se actualizan con `dev` y su base pasa a `dev`.
+- **Integración:** merge commit hacia `dev`, y después se borra la rama.
+- **PR que dependen de otro:** en el modo actual no se usan. Si vuelven a hacer falta, van contra la rama del PR anterior y lo dicen en «Notas»; cuando el anterior se integra, su base pasa a `dev`.
 
 ## Revisores
 
@@ -84,7 +94,7 @@ Cuando un PR cierra la validación de un modelo (fase 2 de la [metodología](doc
 - la aprobación de Daniel es obligatoria;
 - su validación se registra también en la [bitácora](docs/00-bitacora.md).
 
-Los usuarios de GitHub de los revisores están pendientes ([P-23](docs/01-contexto/preguntas-abiertas.md)).
+Los usuarios de GitHub de los revisores están pendientes ([P-23](docs/01-contexto/preguntas-abiertas.md)). Hasta entonces no se piden revisores en GitHub (ver «Modo actual: una sola responsable»).
 
 ## Confidencialidad
 
@@ -107,7 +117,7 @@ Si el PR lo abre otra persona, Natalia ejecuta la verificación durante la revis
 
 Algunas reglas del equipo técnico todavía no están definidas, por ejemplo:
 
-- el método de merge oficial;
+- el método de merge oficial (en este repositorio, merge commit desde el 2026-12-11);
 - qué hacer con las casillas de pruebas que no aplican;
 - el plazo de respuesta de una revisión.
 

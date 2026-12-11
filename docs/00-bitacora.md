@@ -615,3 +615,31 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - [ ] Decidir si los borradores de T4 de la investigación pasan a «usado», ahora que el modelo de T4 está en `docs/`.
 - [ ] Llevar a FigJam la cadena de procesos y T4 por roles.
 - [ ] Contrastar la lectura de la investigación con los archivos de Daniel.
+
+---
+
+## 2026-12-11 — Organización del repositorio con una sola responsable
+
+**Participantes:** Natalia
+
+**Decisión de Natalia:** por ahora solo ella maneja el repositorio. Fabián y Daniel todavía no tienen acceso en GitHub (P-23), así que nadie más puede revisar ni aprobar los PR.
+
+**Lo que esto cambia** (detalle en [CONTRIBUTING.md](../CONTRIBUTING.md), «Modo actual: una sola responsable»):
+
+- Natalia revisa cada PR antes de integrarlo; GitHub no permite aprobar un PR propio.
+- Daniel y Miki validan el contenido fuera de GitHub, y su validación se registra en esta bitácora.
+- No se apilan PR: cada rama sale de `dev` actualizada y su PR se integra antes de abrir el siguiente.
+- Se integra con merge commit, que conserva cada commit en `dev`. Con PR apilados, el squash obliga a reconciliar cada PR de la cadena.
+
+**Situación de partida:**
+
+- `dev` y `main` siguen en el commit inicial.
+- Siete PR abiertos y apilados (#2 a #8), más los tres commits de la ingeniería de procesos. La cadena es lineal: cada rama contiene a la anterior.
+- El repositorio es privado, en el plan gratuito: GitHub no permite proteger ramas, y solo está activado el squash.
+- Se guardaron dos respaldos locales, fuera del repositorio: el de la fusión del 2026-12-10, que estaba en una carpeta temporal, y uno completo de todas las ramas antes de integrar.
+
+**Pendientes:**
+
+- [ ] Activar el merge commit en la configuración del repositorio.
+- [ ] Abrir el PR de la ingeniería de procesos e integrar la cadena en orden (#2 a #8 y el nuevo), comprobando cada paso.
+- [ ] Borrar las ramas locales ya integradas y decidir qué hacer con el stash del 2026-12-10, que quedó en el respaldo.
