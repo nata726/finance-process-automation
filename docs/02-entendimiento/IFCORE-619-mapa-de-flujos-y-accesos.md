@@ -215,10 +215,45 @@ Orden propuesto según el riesgo y el uso. Es Inferido, y se confirma con Daniel
 - Llegan al titular de cada cuenta y no se reenvían de forma automática.
 - Un gestor de contraseñas de la empresa ayuda a centralizar y revocar accesos, pero no da permiso para usar la identidad de otra persona.
 
+### Hasta dónde llega el acceso
+
+Para cada cuenta se define un nivel de acceso. Es una propuesta (Inferido) que se decide con Daniel y Miki, y con Fabián en lo que pase por el ERP ([P-30](../01-contexto/preguntas-abiertas.md)).
+
+| Nivel | Qué tiene Natalia | Credenciales |
+|---|---|---|
+| A. Archivos | Daniel exporta y comparte los archivos; nadie entra a la cuenta desde fuera | Ninguna |
+| B. Correo | Lectura del buzón donde llegan los extractos, facturas o avisos, o de un buzón al que se reenvían | Las del correo, con permiso del titular ([P-11](../01-contexto/preguntas-abiertas.md)) |
+| C. Integración | El dato llega al módulo de gastos por Plaid o por una API, y se exporta desde ahí | Las maneja el equipo técnico |
+| D. Usuario propio | Un usuario a su nombre, con un rol de consulta en la plataforma | Propias; el código le llega a ella |
+| E. Sesión supervisada | El titular inicia sesión y el proceso solo lee | Ninguna compartida; solo si las condiciones de la plataforma lo permiten |
+
+**Propuesta por segmento:**
+
+| Segmento | Ahora | Hacia dónde | Por confirmar |
+|---|---|---|---|
+| Bancos y tarjetas de Inflight LLC (MVP) | A: los CSV que descarga Daniel | C: exportar desde el módulo de gastos ([P-29](../01-contexto/preguntas-abiertas.md)) | Si los bancos envían el extracto por correo con el archivo o solo un aviso |
+| Bancolombia y cuentas personales | A, si hace falta | — | Fuera por ahora |
+| Nómina | A: los cargos en el extracto | C: la API en gestión | — |
+| Expedia | A: lo que Daniel exporte | D, si existe un rol o un informe para empresas | Qué producto usa la empresa. Sin sesión automatizada |
+| American Airlines empresarial e Iberia | A | D: un rol de gestor de viajes | Qué roles ofrece cada programa |
+| Avianca | A | D, si existe | — |
+| Uber, Lyft, Airbnb y Booking | A: los recibos que envía cada persona | D con cuentas empresariales [R 58:16], o B | Si la empresa abrirá esas cuentas |
+| Correos de cancelaciones y de facturas | — | B, con permiso del titular | P-11 |
+| Excel financiero | A: una copia | Permiso de lectura o edición sobre el archivo | Dónde está guardado |
+
+**Trabajar solo desde el correo** sirve si el extracto llega adjunto. Muchos bancos solo avisan que el extracto está disponible y piden entrar a su página; en ese caso el correo no basta y el nivel posible es A o C. — Inferido, por confirmar con Daniel.
+
+**Las credenciales:**
+
+- Cada acceso es un usuario propio o un permiso de lectura que se puede quitar al terminar.
+- Si hay que compartir un acceso de la empresa, va en un gestor de contraseñas de la empresa, con la autorización de Miki. Está por confirmar si existe uno.
+- Ninguna credencial va al repositorio, a documentos, a mensajes ni a herramientas de IA.
+- Nunca se usan contraseñas de otra persona ni códigos reenviados, ni se entra a cuentas personales.
+
 **Por confirmar:**
 
 - qué producto usa la empresa en cada plataforma;
 - si existen roles o APIs para estas cuentas concretas;
 - qué condiciones de uso rigen cada cuenta.
 
-Las preguntas ya están en [P-28](../01-contexto/preguntas-abiertas.md) y [P-29](../01-contexto/preguntas-abiertas.md).
+Las preguntas ya están en [P-28](../01-contexto/preguntas-abiertas.md), [P-29](../01-contexto/preguntas-abiertas.md) y [P-30](../01-contexto/preguntas-abiertas.md).
