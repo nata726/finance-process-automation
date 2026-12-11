@@ -378,3 +378,60 @@ por Fabián el 2026-12-10. Está dentro de la épica
       Fabián por la exportación del ERP (P-29).
 - [ ] Reunión de validación con Finanzas antes del cierre del sprint
       (2026-12-18).
+
+---
+
+## 2026-12-10 — Repositorio único, rama de integración y primeras revisiones
+
+**Participantes:** Natalia
+
+**Decisiones** (todas de Natalia, 2026-12-10):
+
+- **Dos ramas largas:**
+  - `dev` es la rama de integración; `main` es la versión estable.
+  - Todo cambio entra por pull request a `dev`.
+  - De `dev` a `main` se pasa con un pull request al cerrar un hito.
+  - Ver [CONTRIBUTING.md](../CONTRIBUTING.md).
+- **Un solo repositorio** para la documentación, la investigación de apoyo y el
+  laboratorio, que además es la bóveda de Obsidian del proyecto:
+  - [`investigacion/`](../investigacion/README.md): plataformas, hipótesis
+    técnicas, fuentes externas, pedidos y borradores de modelos;
+  - [`laboratorio/facturas/`](../laboratorio/facturas/README.md): la
+    exploración técnica de T7 con datos ficticios;
+  - lo que se valida pasa a `docs/` por pull request;
+  - la investigación no duplica `docs/`: lo que deba cambiar allí se anota en
+    [pendientes para la documentación](../investigacion/pendientes-para-documentacion.md).
+- **Historia limpia.**
+  - Una copia de trabajo paralela subió por error contenido a `main` y abrió
+    ramas propias.
+  - Se restableció `main` al commit inicial y se borraron esas ramas.
+  - Su contenido entró ordenado por el pull request de investigación, con un
+    respaldo local de lo original.
+- **Configuración del repositorio en GitHub:**
+  - rama por defecto `dev`;
+  - solo squash and merge;
+  - borrado automático de la rama al integrar.
+- **Las subidas las ejecuta Natalia** en su terminal; cada commit y cada pull
+  request llevan su autorización.
+
+**Qué se hizo:**
+
+- Se abrieron cuatro pull requests apilados en orden cronológico, sin
+  revisores todavía (P-23):
+  - #2 metodología y guía;
+  - #3 flujo de trabajo;
+  - #4 sesión y levantamiento;
+  - #5 investigación y laboratorio.
+- El verificador de documentos ahora revisa también `investigacion/`.
+
+**Pendientes:**
+
+- [ ] P-23: usuarios de GitHub de Fabián y Daniel, invitarlos al repositorio y
+      pedirles la revisión.
+- [ ] Integrar los pull requests en orden (#2, #3, #4, #5), cada uno con la
+      aprobación formal de un revisor.
+- [ ] Decidir qué hacer con el pull request #1, cerrado, de la copia paralela:
+      sigue visible en GitHub, y solo el soporte de GitHub puede eliminarlo.
+- [ ] Revisar con Natalia los
+      [pendientes para la documentación](../investigacion/pendientes-para-documentacion.md),
+      entre ellos qué es «Conceptos de Abad».
