@@ -23,7 +23,7 @@ Punto de entrada a la bóveda en Obsidian. En GitHub, el índice es el [README](
 | Entendimiento | [Inventario de tareas](02-entendimiento/inventario-de-tareas.md) | [Sesión de observación](02-entendimiento/sesiones/2026-12-09-observacion.md), [levantamiento de IFCORE-619](02-entendimiento/IFCORE-619-levantamiento.md), [guía de observación](02-entendimiento/guia-observacion-daniel.md) |
 | Cuentas y accesos | [Mapa de flujos y accesos](02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Una nota por cuenta en `02-entendimiento/cuentas/` |
 | Restricciones y riesgos | [Restricciones y criterios](03-restricciones-y-riesgos/restricciones-y-criterios.md) | [Riesgos](03-restricciones-y-riesgos/riesgos-iniciales.md) |
-| Propuesta agéntica | [Propuesta](04-propuesta-agentica/propuesta-agentica.md) | [Canvas](04-propuesta-agentica/propuesta-agentica.canvas) y una nota por agente en `04-propuesta-agentica/agentes/` |
+| Propuesta agéntica | [Propuesta](04-propuesta-agentica/propuesta-agentica.md) | [Canvas](04-propuesta-agentica/propuesta-agentica.canvas), [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md) y una nota por agente en `04-propuesta-agentica/agentes/` |
 | Investigación | [Índice de la investigación](../investigacion/README.md) | [Laboratorio de facturas](../laboratorio/facturas/README.md) |
 | Tableros | [Tablero de cuentas y agentes](00-tablero.base) | El de la investigación se enlaza cuando entre al repositorio |
 

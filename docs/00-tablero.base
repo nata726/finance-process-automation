@@ -23,6 +23,10 @@ properties:
     displayName: Autonomía inicial
   note.estado:
     displayName: Estado
+  note.veredicto:
+    displayName: Veredicto
+  note.fecha:
+    displayName: Fecha
 views:
 - type: table
   name: Cuentas por segmento
@@ -78,3 +82,16 @@ views:
   - file.name
   - note.ola
   - note.autonomia_inicial
+- type: table
+  name: Revisiones de viabilidad
+  filters:
+    and:
+    - note.tipo == "viabilidad"
+  groupBy:
+    property: note.veredicto
+    direction: ASC
+  order:
+  - file.name
+  - note.tareas
+  - note.agentes
+  - note.fecha

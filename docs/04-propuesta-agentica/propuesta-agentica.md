@@ -12,6 +12,8 @@ fecha: 2026-12-11
 
 Las marcas `[R mm:ss]` son de la [reunión de arranque](../01-contexto/2026-12-09-reunion-arranque.md), y las `[S mm:ss]`, de la [sesión de observación](../02-entendimiento/sesiones/2026-12-09-observacion.md); las dos son del 2026-12-09.
 
+Cada diseño nuevo se revisa con los [criterios de viabilidad](criterios-de-viabilidad.md) antes de llevarlo a Daniel y a Fabián.
+
 El detalle está en una nota por agente (sección 6) y en una nota por cuenta ([mapa de flujos y accesos](../02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md), sección 3). El [canvas](propuesta-agentica.canvas) las muestra juntas, y el [tablero](../00-tablero.base) las agrupa por segmento, por ola y por tarea.
 
 ## 1. Qué es y qué no es
