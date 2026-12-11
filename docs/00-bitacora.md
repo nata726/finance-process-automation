@@ -189,3 +189,72 @@ dentro del proyecto, en `fuentes/`. Esa carpeta nunca se versiona.
       (Miki).
 - [ ] P-20: versión del protocolo MCP del servidor del ERP (Fabián).
 - [ ] Observar en vivo T1 (lunes 2026-12-14) y T2 (martes 2026-12-15).
+
+---
+
+## 2026-12-10 — Flujo de git y colaboración en GitHub
+
+**Participantes:** Natalia
+
+**Fuentes:**
+
+- Anuncio de Fabián sobre el flujo de git del equipo (2026-12-10).
+- Guía [Development workflow](https://inflightllc-team.atlassian.net/wiki/x/AQCH), versión 2.
+- Documentos del equipo sobre ramas, commits y pull requests, entregados por Natalia.
+- Plantilla de pull request del repositorio de infraestructura, en su versión limpia.
+
+**Decisiones:**
+
+- **Los commits se hacen solo cuando hace falta** y siempre con la
+  autorización explícita de Natalia, cada vez. Lo decidió Natalia el
+  2026-12-09.
+- **El repositorio adopta el flujo del equipo técnico**, según
+  [CONTRIBUTING.md](../CONTRIBUTING.md):
+  - nunca un commit en `main`;
+  - una rama por cambio;
+  - pull requests pequeños con dos revisores, de los que al menos uno aprueba;
+  - un cambio está terminado solo después del merge.
+  - Lo validó Natalia el 2026-12-10.
+- **Adaptaciones para documentación:**
+  - mensajes en Conventional Commits, con el tipo en inglés y la descripción
+    en español, en infinitivo;
+  - sin ticket de Jira por ahora;
+  - squash and merge;
+  - la evidencia del PR es la verificación de documentos y el registro de
+    validación, nunca capturas con datos.
+- **Revisores:** Fabián (líder técnico, convenciones) y Daniel (contenido).
+  Daniel aprueba de forma obligatoria cuando un PR cierra la validación de
+  un modelo.
+- **El repositorio en GitHub es propio y lo administra Natalia.** Se llama
+  `finance-process-automation`, es privado y está en su cuenta. Se creó el
+  2026-12-10 y queda vacío hasta la primera subida, que hace ella. Lo decidió
+  Natalia el 2026-12-10.
+- **`automations` no cambia.** Ya tiene versionado el flujo del equipo, así que
+  ahí no se instala nada. Lo decidió Natalia el 2026-12-10.
+- **Controles locales, no versionados:**
+  - impiden commits en `main`;
+  - revisan el formato de los mensajes y que no lleven cifras ni líneas de
+    coautoría;
+  - ejecutan la verificación de documentos antes de cada commit.
+
+**Qué se hizo:**
+
+- Se revisaron las fuentes del equipo. Hay contradicciones (por ejemplo,
+  prefijos de rama y método de merge) y huecos. Se aplican reglas
+  provisionales y las dudas se recogieron en P-21.
+- Se crearon [CONTRIBUTING.md](../CONTRIBUTING.md) y la plantilla de pull
+  request en `.github/`.
+- La verificación de documentos ahora muestra solo `archivo:línea`, nunca el
+  texto encontrado, para poder usarla como evidencia en un PR.
+- En [actores](01-contexto/actores.md) se anotó que Fabián es el líder del
+  equipo técnico (lo confirmó Natalia el 2026-12-10).
+
+**Pendientes:**
+
+- [ ] P-21: dudas del flujo de git (Fabián).
+- [x] P-22: ticket o épica de Jira para este trabajo. Hay ticket: IFCORE-619 (2026-12-10).
+- [ ] P-23: usuarios de GitHub de Fabián y Daniel, y su acceso al repositorio.
+- [ ] P-24: avisar a Fabián del problema de la plantilla de PR del
+      repositorio de infraestructura.
+- [x] Crear el repositorio en GitHub (2026-12-10).
+- [ ] Hacer la primera subida (Natalia).

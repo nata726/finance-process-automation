@@ -46,11 +46,14 @@ El objetivo no es la solución más rápida, sino un proceso serio de automatiza
 | [Guía de observación](docs/02-entendimiento/guia-observacion-daniel.md) | Protocolo y plantilla para observar el trabajo de Daniel |
 | [Restricciones y criterios](docs/03-restricciones-y-riesgos/restricciones-y-criterios.md) | Restricciones, criterios de priorización y de éxito |
 | [Riesgos iniciales](docs/03-restricciones-y-riesgos/riesgos-iniciales.md) | Riesgos generales y sus controles |
+| [Cómo contribuir](CONTRIBUTING.md) | Flujo de git: ramas, commits, pull requests, revisores y confidencialidad |
 
 ## Estructura
 
 ```
 README.md
+CONTRIBUTING.md                 flujo de git y de pull requests
+.github/                        plantilla de pull request
 fuentes/                        originales confidenciales (transcripciones, extractos); nunca se versiona
 docs/
   00-metodologia.md
@@ -67,4 +70,9 @@ docs/
 - Cada documento indica su estado: **borrador**, **revisado** o **aprobado**.
 - Las fuentes se citan con la marca de tiempo de la transcripción `[mm:ss]` o con la fecha de la sesión.
 - Diagramas en Mermaid dentro del Markdown; reglas en tablas de decisión.
-- Control de versiones con git (rama `main`). `fuentes/` nunca se versiona.
+- Control de versiones con git y GitHub según [CONTRIBUTING.md](CONTRIBUTING.md):
+  - `dev` es la rama de integración y `main` la versión estable;
+  - una rama por cambio, que sale de `dev` y vuelve por pull request a `dev`;
+  - pull requests pequeños, con dos revisores;
+  - nunca un commit directo en `dev` ni en `main`.
+- `fuentes/` nunca se versiona.
