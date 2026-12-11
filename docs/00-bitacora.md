@@ -524,3 +524,17 @@ por Fabián el 2026-12-10. Está dentro de la épica
   - Veredicto: viable con condiciones, como catálogo de patrones y no como base de código. Su pieza central es un SDK cerrado, en beta y en la nube ([revisión](04-propuesta-agentica/viabilidad/2026-12-11-plantilla-persistent-agent.md)).
 - Se propuso una [arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md): un asistente, herramientas de código, un registro de accesos, un runtime 24/7 y un canal. Es una hipótesis; la elección del lugar donde corre depende de P-03.
 
+**Decisión de Natalia: el agente entra a las páginas para sacar los extractos.**
+
+- Se agrega a la arquitectura mínima un **navegador supervisado** (nivel E), basado en el patrón de «Browser use in Managed Deep Agents» (LangChain, 2026-10-29).
+- **Inicio de sesión:** por defecto, el titular inicia sesión y devuelve el navegador al agente. El inicio de sesión automático, con la credencial en un gestor de secretos y escrita por código, solo se usa en cuentas de la empresa autorizadas por Miki.
+- **Reglas:**
+  - solo navega y descarga;
+  - lista blanca de dominios;
+  - recorridos grabados que se repiten sin modelo;
+  - el modelo no lee las páginas con cifras;
+  - nunca se eluden CAPTCHA ni se reenvían códigos.
+- Pregunta nueva: P-32, sobre las condiciones de uso de cada banco y el inicio de sesión automático.
+- La revisión de la plantilla pasa el navegador de «no se adopta» a «se adopta con condiciones».
+- **Análisis de posibilidades del navegador** ([viabilidad](04-propuesta-agentica/viabilidad/2026-12-11-navegador-posibilidades.md)): se evaluaron cuatro escenarios (gestionado, propio, tercero y sin navegador). La recomendación es combinar la vía sin navegador donde exista con un navegador propio que repite recorridos grabados, con el titular iniciando sesión. Pregunta nueva: P-33, sobre si hace falta el extracto oficial en archivo.
+

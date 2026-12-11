@@ -49,7 +49,7 @@ La plantilla es un asistente para equipos que vive en Slack: siempre activo, con
 
 | # | Criterio | Resultado | Evidencia | Condición o motivo |
 |---|---|---|---|---|
-| 1 | Acceso | Con condiciones | `browser.py` mantiene un navegador con las sesiones iniciadas de cada persona, e `instructions.md` lo usa por defecto para lo que el gateway no cubre | Quitar el navegador. El MVP usa solo los niveles A y C del [mapa de accesos](../../02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md), sin entrar a bancos |
+| 1 | Acceso | Con condiciones | `browser.py` mantiene un navegador con las sesiones iniciadas de cada persona, e `instructions.md` lo usa por defecto para lo que el gateway no cubre | Usar el navegador solo como acceso supervisado (nivel E del [mapa de accesos](../../02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md)): el titular inicia sesión, sin sesiones guardadas por defecto y solo donde las condiciones de uso lo permitan ([P-32](../../01-contexto/preguntas-abiertas.md)) |
 | 2 | Integración | Con condiciones | Un MCP propio se registra en el Tool Gateway (README, «Add MCP server») | Fabián confirma qué ofrece el MCP del ERP y si puede exponerse ([P-29](../../01-contexto/preguntas-abiertas.md), R8) |
 | 3 | Datos | Con condiciones | La plantilla no trae nada sobre formatos | Depende de [P-26](../../01-contexto/preguntas-abiertas.md), [P-27](../../01-contexto/preguntas-abiertas.md) y de las dudas E-1 a E-7 |
 | 4 | Cálculo | Con condiciones | Las herramientas propias con `@tool` permiten código probado; pero `instructions.md` pide escribir código en el sandbox «en lugar de adivinar» | Las cifras solo salen de herramientas propias con pruebas; se quita esa instrucción |
@@ -75,12 +75,15 @@ La plantilla es un asistente para equipos que vive en Slack: siempre activo, con
 | Credenciales que el modelo nunca ve | Tool Gateway; el modelo escribe `{browser_link}` y el sistema pone el enlace | Credenciales fuera del modelo |
 | Identidad de servicio para lo que corre sin nadie | `TOOLS_PROFILE`: «un perfil con sus propios accesos y los permisos de un compañero, no de un administrador» (`docs/architecture.md`) | Que funcione sin Daniel y sin usar su identidad |
 | Estado de los accesos y enlace para conectar lo que falta | `tools/connect.py` | Que el agente sepa qué cuentas tiene y pida las que faltan |
+| Navegador con entrega del inicio de sesión al titular | `browser.py`; `instructions.md` pide entregar el navegador a la persona para iniciar sesión o poner el código de verificación; artículo «Browser use in Managed Deep Agents» (`browser_handoff`) | Que el agente entre a las páginas a traer los extractos sin ver la contraseña (decisión de Natalia, 2026-12-11) |
+| Recorridos grabados que se repiten sin modelo | Artículo «Browser use in Managed Deep Agents» | Descargas predecibles, sin que el modelo lea las cifras |
 
 | No se adopta | Motivo |
 |---|---|
 | Latido proactivo cada hora | Actúa sin que se lo pidan y gasta llamadas al modelo sin parar |
 | Memoria que se reescribe sola («dreaming») | Cambia el comportamiento sin versionar ni validar |
-| Navegador con sesiones guardadas | Choca con las condiciones de uso de plataformas como Expedia ([P-31](../../01-contexto/preguntas-abiertas.md)) |
+| Sesiones del navegador guardadas por persona de forma predeterminada (`scope="user"`) | Guardan material sensible de bancos en la nube. Solo con aprobación de Miki y donde el sitio lo permita |
+| Usar el navegador «por defecto» para todo lo que no cubre una integración | El navegador se usa solo en las cuentas autorizadas y nunca en plataformas cuyas condiciones lo prohíben, como Expedia ([P-31](../../01-contexto/preguntas-abiertas.md)) |
 | Subagentes que heredan todas las herramientas | Rompe la separación entre leer correo y escribir |
 | Reacciones con emoji elegidas por un modelo | Manda cada mensaje a un modelo sin necesidad |
 | Cálculos improvisados en el sandbox | Las cifras deben salir de código probado |
@@ -89,6 +92,7 @@ La plantilla es un asistente para equipos que vive en Slack: siempre activo, con
 
 - La propuesta se puede resolver con **un solo asistente** con una *skill* por tarea, en lugar de diez agentes desplegados por separado. Las notas de agente siguen describiendo cada capacidad. Ver la [arquitectura mínima](../arquitectura-minima.md).
 - Se agrega un **registro de accesos**, que hace que el asistente sepa qué cuentas tiene habilitadas.
+- Se agrega un **navegador supervisado** que entra a las páginas a traer los extractos, por decisión de Natalia (2026-12-11), con las reglas de la [arquitectura mínima](../arquitectura-minima.md).
 
 ## Validación
 
