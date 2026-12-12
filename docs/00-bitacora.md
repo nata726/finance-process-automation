@@ -658,3 +658,25 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - [x] Abrir el PR de la ingeniería de procesos e integrar la cadena en orden: #2 a #9 (2026-12-11).
 - [x] Borrar las ramas locales ya integradas y el stash del 2026-12-10, que quedó en el respaldo (2026-12-11).
 - [ ] Llevar `dev` a `main` cuando Natalia lo pida; por ejemplo, al cerrar el sprint el 2026-12-18.
+
+---
+
+## 2026-12-11 — Guía de lectura de la investigación y uso de los archivos de Daniel
+
+**Participantes:** Natalia
+
+**Decisión de Natalia:** confirma que autorizó que la investigación, hecha con una herramienta de IA externa, leyera los cuatro archivos MD de Daniel (AS-1). De esa lectura salen las notas de la investigación que citan esos archivos, como la [lectura de Finanzas](../investigacion/referencias/lectura-finanzas-daniel.md) y la [lectura operativa de T4](../investigacion/modelos/t4-lectura-operativa.md).
+
+- La autorización cubre este caso. La pregunta general sigue abierta en [P-03](01-contexto/preguntas-abiertas.md): qué datos de la empresa se pueden procesar con herramientas externas, con cuáles y en qué entorno.
+
+**Revisión de la guía de lectura** que la investigación agregó a su [índice](../investigacion/README.md):
+
+- Solo cambió ese archivo: nada en `docs/`, en el README del repositorio ni en las ramas.
+- Sin cifras ni menciones no permitidas; las rutas que enlaza existen.
+- Las citas se sostienen frente a la sesión de observación, la duda E-6 del levantamiento y el archivo de la LLC.
+- Se corrigió una etiqueta: la consecuencia que se deduce de la regla del corte es Inferido, no Explícito.
+- El tablero de FigJam de la investigación que enlaza la guía no tiene importes, números de cuenta, correos ni nombres de personas. Es distinto del tablero preparado para presentar a Fabián.
+
+**Pendientes:**
+
+- [ ] Decidir qué tablero de FigJam se enlaza para Fabián: el de la investigación, el de la documentación o los dos.
