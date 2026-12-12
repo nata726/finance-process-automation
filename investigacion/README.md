@@ -4,6 +4,30 @@
 
 Aquí se guarda la investigación que sostiene el proyecto: plataformas, alternativas técnicas, fuentes externas y borradores de modelos. Es material de trabajo. La documentación de referencia, con lo validado, está en [docs/](../docs/00-metodologia.md).
 
+## Finanzas · guía de lectura para Natalia y Fabián
+
+**Objetivo explícito.** Daniel quiere que la operación pueda continuar en su ausencia y que alimente el Excel mientras siga siendo el destino de trabajo. **Estado explícito.** La evaluación técnica del agente es favorable con condiciones y sigue en borrador. La reproducción de T4 con un lote de referencia es una comprobación pendiente. [Observación de Daniel](../docs/02-entendimiento/sesiones/2026-12-09-observacion.md) [S 33:15–33:55, 51:26–52:54] · [Evaluación de viabilidad](../docs/04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md)
+
+| Pregunta de revisión | Dónde encontrar la respuesta |
+|---|---|
+| ¿Qué trabajo llega, quién lo hace y cuál es la salida? | [Panorama de procesos](arquitectura/panorama-operativo-finanzas.md) · [Índice visual de FigJam](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=11-740) · [Mapa de dependencias](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=10-527) |
+| ¿De qué entidad, documento o parte de la sesión procede una regla? | [Inventario de las cuatro guías](referencias/lectura-finanzas-daniel.md) · [Levantamiento del ticket](../docs/02-entendimiento/IFCORE-619-levantamiento.md) |
+| ¿Qué está documentado para T4 y qué sigue en discusión? | [Proceso, datos, reglas y controles](modelos/t4-borradores.md) · [Contraste con las guías recibidas](modelos/t4-lectura-operativa.md) · [Recorrido actual en FigJam](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=8-378) |
+| ¿Qué solución se propone y bajo qué condiciones sería viable? | [Resumen para Fabián](diseno/2026-12-11-agente-finanzas/resumen-para-fabian.md) · [Tecnología por operación](arquitectura/t4-tecnologia-por-operacion.md) · [Evaluación y ajustes pedidos](../docs/04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md) |
+| ¿Cómo se comprueba antes de delegar la operación? | [Extracto ficticio en FigJam](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=9-450) · [Contrato y pruebas de T4](arquitectura/contrato-y-pruebas-t4.md) · [Preguntas y responsables](../docs/01-contexto/preguntas-abiertas.md) |
+
+### Un caso que une las piezas
+
+| Etapa | Cargo contabilizado antes del corte que llega en un extracto posterior |
+|---|---|
+| Evidencia · Explícito | La guía de la LLC combina fecha de contabilización y comprobación contra el libro. **Inferido:** un cargo puede quedar fuera por fecha aunque falte en Excel. [Lectura de T4, S04 líneas 78–80](modelos/t4-lectura-operativa.md) |
+| Decisión de negocio · Por confirmar | Daniel contrasta un caso ficticio y señala qué resultado espera en el libro y en el informe. La forma de recuperar un movimiento tardío sigue abierta. [Levantamiento, E-6](../docs/02-entendimiento/IFCORE-619-levantamiento.md) |
+| Diseño · Inferido | Conservar el cargo como excepción identificable y permitir que el resto del lote avance si la política lo admite. El informe distingue lote procesado de cargo conciliado. [Ejemplo visual](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=9-450) |
+| Prueba · Inferido | Usar el libro inicial y un extracto ficticio con un cargo nuevo, uno repetido y uno tardío. Comparar cada destino con el resultado acordado y repetir el lote para comprobar que no se duplica el efecto. [Contrato de pruebas](arquitectura/contrato-y-pruebas-t4.md) |
+| Integración · Por confirmar | Fabián verifica qué ofrece el conector existente del ERP, los permisos, la equivalencia con el extracto y el destino autorizado. Estos resultados orientan la vía de entrada del piloto operativo. [Revisión técnica, acceso e integración](../docs/04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md) |
+
+**Mantenimiento propuesto · Inferido.** Cuando cambie una regla, actualizar su nota de investigación con la entidad, fuente y estado; ajustar el ejemplo o prueba afectada y después su vista en FigJam. Las propuestas de cambio a la documentación se registran en [pendientes para documentación](pendientes-para-documentacion.md). El [tablero de Obsidian](tablero.base) permite encontrar los pedidos y modelos relacionados. La versión revisada de las decisiones sigue el circuito de la [metodología del proyecto](../docs/00-metodologia.md).
+
 ## Empezar aquí
 
 1. Abrir el [mapa del proyecto](mapa-del-proyecto.canvas) en Obsidian para recorrer las categorías y el flujo.
