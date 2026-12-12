@@ -638,8 +638,23 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - El repositorio es privado, en el plan gratuito: GitHub no permite proteger ramas, y solo está activado el squash.
 - Se guardaron dos respaldos locales, fuera del repositorio: el de la fusión del 2026-12-10, que estaba en una carpeta temporal, y uno completo de todas las ramas antes de integrar.
 
+**Revisión antes de integrar:**
+
+- **Historial:** en los 17 commits de la cadena no entró ningún archivo local ni binario con datos, y ninguna línea agregada trae cifras reales, claves ni menciones no permitidas. La única coincidencia es un importe de prueba del portal ficticio del laboratorio.
+- **PR #2 a #8:** sus descripciones están limpias, cubren todos sus commits y se podían integrar sin conflictos.
+- **Estado final:** el verificador de documentos sin fallos y los diagramas sin errores.
+
+**Qué se hizo** (autorizado por Natalia):
+
+- En la configuración del repositorio se activó el merge commit y se desactivó el squash.
+- Se abrió el PR #9 con la ingeniería de procesos, y se integraron en orden los PR #2 a #9 con merge commit. GitHub cambió sola la base de cada PR a `dev`, y no hubo conflictos.
+- `dev` queda con 18 commits de contenido y 8 merges. No quedan PR abiertos, y en GitHub solo existen `dev` y `main`.
+- Se borraron las ramas locales integradas y el stash del 2026-12-10, que queda en el respaldo.
+- Este PR pone al día el [README](../README.md), el índice que se ve en GitHub: el mapa de procesos, los expedientes, las candidatas T13 a T16 y el modo de una sola responsable.
+
 **Pendientes:**
 
-- [ ] Activar el merge commit en la configuración del repositorio.
-- [ ] Abrir el PR de la ingeniería de procesos e integrar la cadena en orden (#2 a #8 y el nuevo), comprobando cada paso.
-- [ ] Borrar las ramas locales ya integradas y decidir qué hacer con el stash del 2026-12-10, que quedó en el respaldo.
+- [x] Activar el merge commit en la configuración del repositorio (2026-12-11).
+- [x] Abrir el PR de la ingeniería de procesos e integrar la cadena en orden: #2 a #9 (2026-12-11).
+- [x] Borrar las ramas locales ya integradas y el stash del 2026-12-10, que quedó en el respaldo (2026-12-11).
+- [ ] Llevar `dev` a `main` cuando Natalia lo pida; por ejemplo, al cerrar el sprint el 2026-12-18.
