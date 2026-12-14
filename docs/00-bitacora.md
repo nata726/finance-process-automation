@@ -750,3 +750,39 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - [ ] Enviar a Miki las decisiones que le tocan: qué espera de la revisión de millas, alcance, datos externos (P-03) y autonomía (P-13) (Natalia).
 - [ ] Registrar las respuestas de Daniel en el registro de validación de cada expediente.
 - [ ] Resolver el resto de los hallazgos de la auditoría del 2026-12-11 que no cambian el entendimiento (bloques 2, 6 y 8).
+
+---
+
+## 2026-12-14 — Propuesta de automatización de la investigación
+
+**Participantes:** Natalia
+
+**Qué entregó la investigación** (2026-12-14):
+- una presentación de 14 páginas, «Automatización de Finanzas por proceso», que no se versiona;
+- una nota nueva, `investigacion/arquitectura/propuesta-automatizacion-finanzas.md`, que todavía no se versiona;
+- doce secciones nuevas, de la 14 a la 25, en el [tablero de FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=43-1867) de la documentación. Son una ficha por proceso, con su flujo propuesto.
+
+La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe-de-procesos.md) y cita sus páginas.
+
+**Revisión:**
+- **Coherencia:** coincide con el informe, los expedientes de [T4](tareas/T4-categorizacion/1-entendimiento.md), [T6](tareas/T6-millas-y-puntos/1-entendimiento.md) y [T9](tareas/T9-vuelos-cancelados/1-entendimiento.md) y las [herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md). Cada página separa lo explícito, lo inferido y lo que falta confirmar.
+- **Citas:** se contrastó una muestra con los archivos de Daniel y se sostienen.
+- **Confidencialidad:** no tiene cifras, nombres de terceros ni menciones a herramientas de IA.
+- **Aportes útiles:**
+  - poder reanudar un lote sin perder ni duplicar movimientos;
+  - turnos de edición entre PR-07 y PR-08, que escriben en el mismo libro;
+  - que ningún paso autorice pagos ni renovaciones.
+- **Es una hipótesis de diseño:** propone flujos para los once procesos, pero solo T4, T6 y T9 están entendidos a fondo y ninguno está validado.
+
+**Decisión de Natalia:** las secciones 14 a 25 se quedan en el tablero de la documentación, marcadas como «Propuesta de la investigación · hipótesis de diseño, por validar» y listadas en la portada del tablero. Es una excepción a la separación de tableros del 2026-12-11.
+
+**Detalles que debe corregir la investigación, en su zona:**
+- en T9, decir que parece un control ocasional, que es la primera pregunta para Daniel;
+- alinear con el [mapa de procesos](02-entendimiento/mapa-de-procesos.md) los nombres de PR-06 y PR-07;
+- no citar la bóveda de notas como fuente;
+- citar la sección de conversión de la guía de Droneview.
+
+**Pendientes:**
+
+- [ ] Revisar, antes de versionarlos, la nota nueva de la investigación y sus cambios en el índice y en los pendientes para la documentación.
+- [ ] Acordar con la investigación que no agregue contenido al tablero de la documentación sin una decisión previa.
