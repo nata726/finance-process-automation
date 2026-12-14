@@ -19,7 +19,7 @@ tareas:
 
 ## En dos minutos
 
-- **T4, categorización.** El código lee, selecciona y categoriza. El modelo solo explica los casos dudosos. Daniel aprueba el lote antes de que se escriba en una copia del Excel, y el libro maestro sigue siendo manual. Fuentes: [VD](viabilidad/2026-12-11-diseno-agente-finanzas.md), [T4-M](../tareas/T4-categorizacion/2-modelo.md). — Inferido
+- **T4, categorización.** El código lee, selecciona y categoriza. El modelo solo explica los casos dudosos. Daniel aprueba el lote antes de que se escriba en una copia del Excel, y el libro maestro sigue siendo manual. Esta es una de cuatro rutas para T4; se recomienda ensayar primero el refuerzo de la habilidad que Daniel ya usa ([VP](viabilidad/2026-12-14-propuesta-por-proceso.md), P-40). Fuentes: [VD](viabilidad/2026-12-11-diseno-agente-finanzas.md), [T4-M](../tareas/T4-categorizacion/2-modelo.md). — Inferido
 - **T6, millas y puntos.** El código puede listar los cargos de vuelo, proponer la cuenta de puntos y comparar con la actividad del programa; Daniel decide. Expedia y la cuenta empresarial de la aerolínea esperan una vía permitida, y las cuentas personales quedan fuera. Fuentes: [AG-T6](agentes/agente-de-millas-y-puntos.md), [VN](viabilidad/2026-12-11-navegador-posibilidades.md). — Inferido
 - **T9, vuelos cancelados.** Parece un control ocasional, por evento, más que una rutina (Por confirmar con Daniel). El código busca el abono y compara importes; Daniel confirma. Detectar la cancelación depende de leer correo o Expedia, que son frentes posteriores. Fuentes: [AG-T9](agentes/agente-de-reembolsos.md), [T9-E](../tareas/T9-vuelos-cancelados/1-entendimiento.md). — Inferido
 
@@ -31,6 +31,7 @@ tareas:
 | [AM](arquitectura-minima.md) | Arquitectura mínima | Las seis piezas; hipótesis |
 | [VD](viabilidad/2026-12-11-diseno-agente-finanzas.md) | Viabilidad del diseño del agente | Veredicto, condiciones y vista corta del primer ensayo |
 | [VN](viabilidad/2026-12-11-navegador-posibilidades.md) | Viabilidad del navegador | Vía por cuenta y condiciones |
+| [VP](viabilidad/2026-12-14-propuesta-por-proceso.md) | Viabilidad de la propuesta por proceso | Veredicto por proceso, las cuatro rutas de T4 y la escritura en el Excel |
 | [CV](criterios-de-viabilidad.md) | Criterios de viabilidad | Los ocho criterios |
 | [T4-E](../tareas/T4-categorizacion/1-entendimiento.md), [T4-M](../tareas/T4-categorizacion/2-modelo.md), [T6-E](../tareas/T6-millas-y-puntos/1-entendimiento.md), [T9-E](../tareas/T9-vuelos-cancelados/1-entendimiento.md) | Expedientes de las tareas | Cómo se trabaja hoy; en borrador |
 | [AG-T6](agentes/agente-de-millas-y-puntos.md), [AG-T9](agentes/agente-de-reembolsos.md) | Notas de agente | Hipótesis por tarea |
@@ -54,7 +55,7 @@ tareas:
 
 ## T4 — Categorización de los movimientos bancarios
 
-Base: la vista corta del primer ensayo ([VD](viabilidad/2026-12-11-diseno-agente-finanzas.md), «Ajustes pedidos»). El orden y los nombres de los pasos son generales; el detalle está en [T4-E](../tareas/T4-categorizacion/1-entendimiento.md).
+Base: la vista corta del primer ensayo ([VD](viabilidad/2026-12-11-diseno-agente-finanzas.md), «Ajustes pedidos»). Describe la ruta del asistente nuevo; las otras rutas para T4 están en [VP](viabilidad/2026-12-14-propuesta-por-proceso.md). El orden y los nombres de los pasos son generales; el detalle está en [T4-E](../tareas/T4-categorizacion/1-entendimiento.md).
 
 | Paso | Hoy (quién/cómo) | Propuesta | Herramienta propuesta | Condición o pregunta | Fuente |
 |---|---|---|---|---|---|
@@ -64,7 +65,7 @@ Base: la vista corta del primer ensayo ([VD](viabilidad/2026-12-11-diseno-agente
 | Categorizar | El asistente aplica una cascada de reglas, historial y palabras clave, y marca en naranja lo nuevo | **Automatizar** con código; lo que no tiene regla queda «sin clasificar» para revisión | Herramienta «categorizar» con la tabla de reglas versionada | Modelo de reglas validado por Daniel; umbrales de fidelidad (P-19); archivo de reglas (P-34) | [T4-M](../tareas/T4-categorizacion/2-modelo.md); [MET](../00-metodologia.md) «Tablas de decisión»; [AM](arquitectura-minima.md). Hoy: Explícito |
 | Explicar los casos dudosos | El asistente pregunta a Daniel en el chat y espera su respuesta | **Asistir**: el modelo explica con evidencia; no decide ni calcula | `create_agent` con una skill de T4 de solo lectura, sin shell ni escritura libre; proveedor del modelo | P-03 (qué datos pueden ir al proveedor del modelo); P-13 | [VD](viabilidad/2026-12-11-diseno-agente-finanzas.md) «Lo que aporta»; [HT](../../investigacion/arquitectura/harness-y-tools-t4.md). Hoy: Explícito |
 | Aprobar antes de escribir | No hay aprobación previa: el asistente escribe y Daniel revisa después las filas naranjas | **Manual**: Daniel aprueba el lote | LangGraph pausa y reanuda; SQLite guarda el estado. En el ensayo, aprobación simulada; después, un chat en el teléfono, como pidió Daniel [S 35:42–36:00]: Slack o WhatsApp, por decidir | P-13; canal por decidir | [T4-M](../tareas/T4-categorizacion/2-modelo.md) «Autonomía actual por etapa»; [VD](viabilidad/2026-12-11-diseno-agente-finanzas.md); [AM](arquitectura-minima.md). Hoy: Explícito |
-| Registrar en el Excel | El asistente escribe el archivo de trabajo en Drive, con protección por fecha | **Automatizar** después de la aprobación, sobre una copia | Herramienta «registrar», precedida por el control de publicación; openpyxl, candidato | Estructura del Excel (P-27); recálculo de fórmulas Por confirmar | [T4-E](../tareas/T4-categorizacion/1-entendimiento.md); [VD](viabilidad/2026-12-11-diseno-agente-finanzas.md) «Lo que aporta»; [HC](../../investigacion/diseno/2026-12-11-agente-finanzas/herramientas-y-controles.md). Hoy: Explícito |
+| Registrar en el Excel | El asistente escribe el archivo de trabajo en Drive, con protección por fecha | **Automatizar** después de la aprobación. El archivo de trabajo ya es una copia del libro maestro; falta decidir si se escribe en él o en una copia suya | Herramienta «registrar», precedida por el control de publicación. Método por decidir: la edición localizada que ya usa el asistente de Daniel, o entregar las filas listas para pegar. Guardar el libro completo con una biblioteca queda descartado, porque ya lo dañó [LLC L176] | Estructura del Excel (P-27); prueba de escritura con un libro ficticio; recálculo de fórmulas Por confirmar | [T4-E](../tareas/T4-categorizacion/1-entendimiento.md); [VD](viabilidad/2026-12-11-diseno-agente-finanzas.md) «Lo que aporta»; [HC](../../investigacion/diseno/2026-12-11-agente-finanzas/herramientas-y-controles.md); [VP](viabilidad/2026-12-14-propuesta-por-proceso.md) «La escritura en el Excel». Hoy: Explícito |
 | Ajustes reservados a Daniel | Daniel divide la línea del préstamo, asigna el PO ADM, confirma proveedores nuevos y resuelve asuntos abiertos | **Manual**; el sistema solo los señala | Ninguna nueva | Validación del modelo con Daniel | [T4-M](../tareas/T4-categorizacion/2-modelo.md) «Decisiones reservadas a Daniel». Hoy: Explícito |
 | Copiar al libro maestro | Daniel, a mano; no hay procedimiento escrito | **Manual** | Ninguna | P-38 | [T4-M](../tareas/T4-categorizacion/2-modelo.md); [PA](../01-contexto/preguntas-abiertas.md). Hoy: Explícito; cómo se copia, Por confirmar |
 | Actualizar las reglas | Tras una corrección; no se sabe quién cambia el archivo de reglas | **Manual**: una corrección no se vuelve regla sin que Daniel la valide; un cambio vuelve al modo sombra | Tabla de reglas versionada | P-34 | [VD](viabilidad/2026-12-11-diseno-agente-finanzas.md), criterio 7; [AM](arquitectura-minima.md). Hoy: Por confirmar |
@@ -209,6 +210,8 @@ flowchart LR
 | E-14 | Qué corre dentro del ERP y qué en local; servidor, base de datos y responsable | Fabián |
 | P-13 y P-19 | Hasta dónde actúa sin aprobación y con qué umbrales | Miki |
 | P-34 y P-38 | Archivo de reglas de T4 y cómo se copia al libro maestro | Daniel |
+| P-40 | Qué ruta se ensaya primero para T4 | Fabián y Miki |
+| P-41 | Quién aprueba cuando Daniel no está | Miki |
 | P-32 y P-33 | Dónde puede entrar el navegador y si hace falta el extracto oficial | Daniel, Miki y Fabián |
 | Piloto con bancos | Si el piloto se amplía a los bancos | Natalia |
 | P-31 | Vía permitida para Expedia | Fabián y Miki |

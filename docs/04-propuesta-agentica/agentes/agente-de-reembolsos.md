@@ -3,13 +3,13 @@ tipo: agente
 tareas:
   - T9
 ola: ola-2
-autonomia_inicial: sugerencia
+autonomia_inicial: sombra
 estado: hipótesis
 ---
 
 # Agente de reembolsos de vuelos cancelados
 
-**Tareas:** T9 · **Ola:** Segunda ola · **Autonomía inicial:** sugerencia · **Estado:** hipótesis
+**Tareas:** T9 · **Ola:** Segunda ola · **Autonomía inicial:** modo sombra · **Estado:** hipótesis
 
 > **Hipótesis.** No compromete el diseño. Pasa a la fase 3 cuando el modelo de su tarea esté validado. Ver la [propuesta agéntica](../propuesta-agentica.md) y el [inventario de tareas](../../02-entendimiento/inventario-de-tareas.md).
 
@@ -38,7 +38,7 @@ Detecta los vuelos cancelados, busca el abono en los movimientos y concilia el i
 | Decidir | — | — | Daniel confirma la conciliación y decide qué reclamar |
 | Ejecutar | Marca el estado de cada reembolso | — | — |
 
-Empieza en sugerencia y sube de escalón por tipo de caso, solo con los umbrales que fije Miki ([metodología](../../00-metodologia.md), sección «Autonomía»).
+Empieza en modo sombra y sube de escalón por tipo de caso, solo con los umbrales que fije Miki ([metodología](../../00-metodologia.md), sección «Autonomía»).
 
 ## Límites
 
