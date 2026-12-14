@@ -10,6 +10,7 @@ Aquí se guarda la investigación que sostiene el proyecto: plataformas, alterna
 
 | Pregunta de revisión | Dónde encontrar la respuesta |
 |---|---|
+| ¿Qué se propone automatizar y cómo se comprueba cada resultado? | [Propuesta por proceso](arquitectura/propuesta-automatizacion-finanzas.md) · [Once flujos para revisión en FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=43-1867) |
 | ¿Qué trabajo llega, quién lo hace y cuál es la salida? | [Panorama de procesos](arquitectura/panorama-operativo-finanzas.md) · [Índice visual de FigJam](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=11-740) · [Mapa de dependencias](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=10-527) |
 | ¿De qué entidad, documento o parte de la sesión procede una regla? | [Inventario de las cuatro guías](referencias/lectura-finanzas-daniel.md) · [Levantamiento del ticket](../docs/02-entendimiento/IFCORE-619-levantamiento.md) |
 | ¿Qué está documentado para T4 y qué sigue en discusión? | [Proceso, datos, reglas y controles](modelos/t4-borradores.md) · [Contraste con las guías recibidas](modelos/t4-lectura-operativa.md) · [Recorrido actual en FigJam](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=8-378) |
