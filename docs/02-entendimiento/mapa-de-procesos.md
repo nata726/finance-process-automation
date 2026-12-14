@@ -140,6 +140,8 @@ Este mapa reúne los procesos de Finanzas que Daniel hace hoy con su asistente d
 
 ## 4. Cadena entre procesos
 
+La misma cadena, para presentarla, está en la [sección 7 del tablero de FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=18-710), con un color por tipo de elemento.
+
 ```mermaid
 flowchart LR
   subgraph fuentes["Fuentes"]

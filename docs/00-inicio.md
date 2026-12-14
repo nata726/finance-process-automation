@@ -11,7 +11,7 @@ Punto de entrada a la bóveda en Obsidian. En GitHub, el índice es el [README](
 
 - **Fase:** las doce tareas están en la fase 1, entendimiento ([inventario](02-entendimiento/inventario-de-tareas.md)).
 - **Ticket IFCORE-619:** es el levantamiento de T4, T6 y T9. La entrega es hasta el 2026-12-18, fin del sprint ([plan día por día](02-entendimiento/IFCORE-619-levantamiento.md), en «Espacio para mejorar el entendimiento»).
-- **Ingeniería de procesos:** la pidió Fabián el 2026-12-11. Hay un [mapa de procesos de Finanzas](02-entendimiento/mapa-de-procesos.md) y expedientes de [T4](tareas/T4-categorizacion/1-entendimiento.md), [T6](tareas/T6-millas-y-puntos/1-entendimiento.md) y [T9](tareas/T9-vuelos-cancelados/1-entendimiento.md), en borrador, a la espera de la validación de Daniel.
+- **Ingeniería de procesos:** la pidió Fabián el 2026-12-11. Hay un [mapa de procesos de Finanzas](02-entendimiento/mapa-de-procesos.md) y expedientes de [T4](tareas/T4-categorizacion/1-entendimiento.md), [T6](tareas/T6-millas-y-puntos/1-entendimiento.md) y [T9](tareas/T9-vuelos-cancelados/1-entendimiento.md), en borrador, a la espera de la validación de Daniel. Para presentarlos a Fabián, el [tablero de FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=10-455) reúne los diagramas: la propuesta (secciones 1 a 6), la cadena de procesos (7) y T4 por roles (8).
 - **Recibido de Daniel:** cuatro archivos MD de su asistente (2026-12-11).
 - **Esperando de Daniel:** el motor de categorización con `rules/inflight.json`, el material de T6 y T9, la lista de cuentas, el Excel y los extractos.
 - **Propuesta agéntica:** es una hipótesis por validar ([propuesta](04-propuesta-agentica/propuesta-agentica.md), [canvas](04-propuesta-agentica/propuesta-agentica.canvas)).
@@ -28,7 +28,7 @@ Punto de entrada a la bóveda en Obsidian. En GitHub, el índice es el [README](
 | Restricciones y riesgos | [Restricciones y criterios](03-restricciones-y-riesgos/restricciones-y-criterios.md) | [Riesgos](03-restricciones-y-riesgos/riesgos-iniciales.md) |
 | Propuesta agéntica | [Propuesta](04-propuesta-agentica/propuesta-agentica.md) | [Conceptos de la arquitectura](04-propuesta-agentica/conceptos-de-la-arquitectura.md), [canvas](04-propuesta-agentica/propuesta-agentica.canvas), [arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md), [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md), [revisión de la plantilla Persistent-Agent](04-propuesta-agentica/viabilidad/2026-12-11-plantilla-persistent-agent.md) y una nota por agente en `04-propuesta-agentica/agentes/` |
 | Investigación | [Índice de la investigación](../investigacion/README.md) | [Laboratorio de facturas](../laboratorio/facturas/README.md) |
-| Tableros | [Tablero de cuentas, agentes y expedientes](00-tablero.base) | [Tablero de la investigación](../investigacion/tablero.base): pedidos, modelos en borrador e investigación por tema |
+| Tableros | [Tablero de cuentas, agentes y expedientes](00-tablero.base) | [Tablero de la investigación](../investigacion/tablero.base): pedidos, modelos en borrador e investigación por tema; [tablero de FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=10-455) para presentar los diagramas |
 
 ## Cuentas por segmento
 

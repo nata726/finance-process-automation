@@ -105,6 +105,8 @@ tarea: T4
 
 ## 5. Diagrama descriptivo
 
+El mismo diagrama, para presentarlo, está en la [sección 8 del tablero de FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=18-713), con un carril por rol.
+
 ```mermaid
 flowchart TB
     subgraph banco["Banco"]

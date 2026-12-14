@@ -613,7 +613,7 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - [ ] Actualizar las notas de cuenta que cambian con los archivos: cuenta corriente y tarjetas de Inflight LLC, Excel financiero y ERP.
 - [ ] En Obsidian (Natalia): desactivar el complemento Sync mientras P-03 siga abierta, y añadir `fuentes/` a los archivos excluidos.
 - [ ] Decidir si los borradores de T4 de la investigación pasan a «usado», ahora que el modelo de T4 está en `docs/`.
-- [ ] Llevar a FigJam la cadena de procesos y T4 por roles.
+- [x] Llevar a FigJam la cadena de procesos y T4 por roles: secciones 7 y 8 del [tablero](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=10-455) (2026-12-11).
 - [ ] Contrastar la lectura de la investigación con los archivos de Daniel.
 
 ---
@@ -679,4 +679,7 @@ por Fabián el 2026-12-10. Está dentro de la épica
 
 **Pendientes:**
 
-- [ ] Decidir qué tablero de FigJam se enlaza para Fabián: el de la investigación, el de la documentación o los dos.
+- [x] Decidir qué tablero de FigJam se enlaza para Fabián (Natalia, 2026-12-11):
+  - el de la documentación, que se enlaza desde el [inicio](00-inicio.md), el [mapa de procesos](02-entendimiento/mapa-de-procesos.md) y el [expediente de T4](tareas/T4-categorizacion/1-entendimiento.md);
+  - el de la investigación queda como material de trabajo, enlazado solo desde su índice.
+- [ ] Compartir con Fabián el tablero de FigJam de la documentación, que está en el espacio personal de Natalia (Natalia).
