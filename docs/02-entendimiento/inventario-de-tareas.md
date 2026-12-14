@@ -158,20 +158,20 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
   - si faltan millas, avisar a Daniel dejando alrededor de una semana después del vuelo.
 - Resultado esperado: un informe de millas o puntos por programa (aerolíneas, hoteles, plataformas de viaje), cuando se pida [47:26]. — Explícito
 - Daniel tiene la lista de programas. Según él, el principal de la empresa es «Advantage» [47:49]–[48:08]. — Explícito
-- Hay que separar los puntos de la empresa de los personales de Alejandro y otras personas [48:08]. — Explícito
+- Hay que separar los puntos de la empresa de los personales del socio y otras personas [48:08]. — Explícito
 - Se empieza solo con el programa de Inflight LLC; los personales, después del módulo de gastos personal [51:19]. — Explícito
 - Fabián propuso consultarlo desde un asistente de IA a través del MCP de la plataforma [46:37]. — Explícito
 
 **Lo observado en la sesión** (detalle en la [nota de la sesión](sesiones/2026-12-09-observacion.md))
 - Expedia ya está en un proyecto del asistente de IA: abre el navegador de Daniel, con la sesión iniciada, y revisa las reservas línea por línea (ticket, itinerario, viajero, recorrido) para asociar cada cargo a su vuelo [S 27:15–30:32]. — Explícito
 - Las cuentas de las aerolíneas (American Airlines, Iberia y otras) se revisan a mano [S 53:58–54:17]. — Explícito
-- Criterio inicial: vuelo pagado con la tarjeta de Alejandro → su cuenta personal; con otra tarjeta del equipo → la cuenta de la empresa [S 41:18]. — Explícito
+- Criterio inicial: vuelo pagado con la tarjeta del socio → su cuenta personal; con otra tarjeta del equipo → la cuenta de la empresa [S 41:18]. — Explícito. Si decide por el viajero o por la tarjeta: Por confirmar ([expediente de T6](../tareas/T6-millas-y-puntos/1-entendimiento.md))
 - Lo prioritario es confirmar que se generaron puntos; la cantidad es opcional [S 44:35]. — Explícito
 - Algunas cuentas envían el código de acceso al correo de cada persona [S 31:01–31:26]. — Explícito
 - Forma parte de [IFCORE-619](IFCORE-619-levantamiento.md). — Inferido
 
 **Lo que dicen los archivos de Daniel** (2026-12-11)
-- Ninguno trae esta tarea. Se pide el material o una sesión corta ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../tareas/T6-millas-y-puntos/1-entendimiento.md). — Explícito
+- Ninguno trae esta tarea. Se pide el material y dos casos grabados; la validación es por mensajes ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../tareas/T6-millas-y-puntos/1-entendimiento.md), y el modelo propuesto, sin validar, en su [modelo](../tareas/T6-millas-y-puntos/2-modelo.md) (2026-12-14). — Explícito
 
 **Qué falta saber**
 - Con qué frecuencia lo hace y cuánto tiempo le lleva.
@@ -207,18 +207,18 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 ## T9 — Vuelos cancelados y reembolsos
 
 **Qué sabemos**
-- Cuando un vuelo pagado se cancela, debe haber un reembolso. Se detecta en los itinerarios de Expedia, en los correos de Alejandro y en las notificaciones de Expedia [S 45:01–46:56]. — Explícito
+- Cuando quien compró cancela un vuelo pagado, Daniel lo da como muy probable reembolso. Se detecta en los itinerarios de Expedia, en los avisos que el socio envía a Finanzas, solo algunas veces, y en las notificaciones de Expedia [S 45:01–46:56]. — Explícito. Corregido el 2026-12-14 ([expediente de T9](../tareas/T9-vuelos-cancelados/1-entendimiento.md))
 - El control es que el importe cancelado coincida con el abono registrado [S 47:31]. — Explícito
 - Daniel propuso que un agente revise esos correos y concilie el cargo con el reembolso [S 47:16]. — Explícito
 - Es lo que el ticket llama «retornos de dinero»: lo dijo Daniel en la sesión, según recuerda Natalia (2026-12-10). — Explícito ([P-25](../01-contexto/preguntas-abiertas.md))
 
 **Lo que dicen los archivos de Daniel** (2026-12-11)
-- Ninguno trae esta tarea; la conciliación con el ERP ignora los reembolsos [LLC L244]. Se pide el material o una sesión corta ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../tareas/T9-vuelos-cancelados/1-entendimiento.md). — Explícito
+- Ninguno trae esta tarea; la conciliación con el ERP ignora los reembolsos [LLC L244]. Se pide el material y dos casos grabados; la validación es por mensajes ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../tareas/T9-vuelos-cancelados/1-entendimiento.md), y el modelo propuesto, sin validar, en su [modelo](../tareas/T9-vuelos-cancelados/2-modelo.md) (2026-12-14). — Explícito
 
 **Qué falta saber**
 - Cuántas cancelaciones hay al mes y cuánto tarda en llegar un reembolso.
 - Si hay reembolsos de otro tipo (hoteles, otras plataformas).
-- Autorización para leer los correos de Alejandro ([P-11](../01-contexto/preguntas-abiertas.md), [RG-05](../03-restricciones-y-riesgos/riesgos-iniciales.md)).
+- Autorización para leer el buzón que recibe los avisos, que también trae reservas de otros viajeros ([P-11](../01-contexto/preguntas-abiertas.md), [RG-05](../03-restricciones-y-riesgos/riesgos-iniciales.md)).
 
 ## T10 — Informe de transacciones sin recibo
 

@@ -6,7 +6,62 @@ fecha: 2026-12-11
 
 # Mapa de procesos de Finanzas
 
-**Estado:** borrador · **Fecha:** 2026-12-11
+**Estado:** borrador · **Fecha:** 2026-12-11 · **Panorama agregado:** 2026-12-14
+
+## Panorama en una página
+
+**Cuántos procesos hay** (detalle en la [tabla general](#3-tabla-general-de-procesos)):
+
+| Grupo | Cantidad | Cuáles |
+|---|---|---|
+| Documentados por Daniel en sus cuatro archivos | 9 | PR-01 a PR-09 |
+| Observados en la sesión, sin material escrito | 2 | T6 y T9 |
+| **Con material, documentado u observado** | **11** | |
+| Del inventario, sin material todavía | 6 | T1, T3, T5, T7, T8 y T12 |
+| Del ticket IFCORE-619 | 3 | T4, T6 y T9 |
+
+El [inventario](inventario-de-tareas.md) tiene 16 tareas: de T1 a T12, más las candidatas T13 a T16, que salieron de los archivos. — Explícito
+
+**Cada proceso con material, en una línea**
+
+| Id | Proceso | Qué entra → qué sale | Quién lo hace | Estado del conocimiento |
+|---|---|---|---|---|
+| PR-01 · T4 | Categorizar los movimientos bancarios de Inflight LLC | CSV de la tarjeta y de la cuenta corriente → filas categorizadas en el archivo de trabajo; después, copia manual al archivo principal | El asistente ejecuta; Daniel descarga, revisa y decide | Documentado y observado; [listo para validar](../tareas/T4-categorizacion/1-entendimiento.md) |
+| PR-02 · T10 y T11 | Conciliar recibos y PO con el ERP | Cargos de tarjeta y partidas del ERP → lista de recibos que faltan, por titular (T10), y gastos de viaje asignados a cada proyecto (T11) | El asistente; Daniel asigna PO a mano | Documentado y observado |
+| PR-03 · T13 | Comparar con la categorización del LLM de TI | Hoja del LLM y archivo de trabajo → diferencias para TI | El asistente; decide Daniel | Documentado |
+| PR-04 · T2 | Flujo de caja semanal | Pestañas de banco y de tarjetas, cobros y nómina → plan de caja y PDF semanal | Daniel, con la pestaña que construyó el asistente | La construcción, documentada; la rutina, sin observar |
+| PR-05 · T14 | Registro de seguros | PDF de las pólizas → registro de coberturas y alertas | El asistente; decide Daniel | Documentado |
+| PR-06 | Categorizar los movimientos de Droneview | CSV mensual de su cuenta → transacciones y resumen | Quien ejecute la guía; Daniel confirma | Documentado |
+| PR-07 | Categorizar los movimientos de 36PP | CSV de varias cuentas → libro consolidado, P&L y NOI por entidad | El asistente; Daniel aprueba | Documentado |
+| PR-08 · T15 | Libro mayor de 36PP | Exportación mensual del libro mayor → pestañas del mayor, P&L y NOI | El asistente; Daniel reclasifica | Documentado |
+| PR-09 · T16 | Resumen semanal de ventas | PDF semanal de la Finance DB → comparación y alertas | El asistente; Daniel aclara | Documentado y ya automatizado |
+| T6 | Revisión de millas y puntos de los vuelos | Reservas de Expedia y cuentas de las aerolíneas → vuelo «chequeado», que hoy no se anota | Daniel, con su asistente en Expedia | Observado; [listo para validar](../tareas/T6-millas-y-puntos/1-entendimiento.md) |
+| T9 | Vuelos cancelados y reembolsos | Aviso del socio o de Expedia → abono emparejado o caso pendiente | Daniel | Observado; parece un control ocasional; [listo para validar](../tareas/T9-vuelos-cancelados/1-entendimiento.md) |
+
+Fuentes: la [tabla general](#3-tabla-general-de-procesos) y los expedientes de cada tarea. — Explícito. La lectura de T9 como control ocasional es Inferida y la confirma Daniel.
+
+**Cómo se unen.** Casi todo gira alrededor de dos archivos de Excel. T4 es la puerta de entrada: agrega cada movimiento al archivo de trabajo. Ahí escriben también PR-02 y PR-03. Daniel copia a mano al archivo principal, y de él sale el flujo de caja (PR-04). T6 y T9 usan los movimientos ya categorizados: los cargos de vuelo y los abonos. Van aparte, con su propio archivo o entidad, PR-05, PR-06, PR-07, PR-08 y PR-09 (este último, desde la Finance DB). El detalle está en la [sección 4](#4-cadena-entre-procesos). — Explícito; que T6 y T9 lean del archivo de trabajo es Inferido ([T6](../tareas/T6-millas-y-puntos/1-entendimiento.md), [T9](../tareas/T9-vuelos-cancelados/1-entendimiento.md)).
+
+**Cómo se incorporarían.** Es una propuesta de olas, que se apoya en lo que deja T4. Está en la [propuesta agéntica](../04-propuesta-agentica/propuesta-agentica.md), sección 7. — Inferido; el orden lo confirma Miki.
+
+**Correspondencia con las fichas del tablero de la investigación.** Ese tablero tiene 12 fichas que cubren los mismos 11 procesos, agrupados de otra manera ([índice de la investigación](../../investigacion/README.md)):
+
+| Ficha del tablero de la investigación | Proceso de este mapa | Tarea |
+|---|---|---|
+| T4 · Registro bancario de la LLC | PR-01 | T4 |
+| Nómina · Desglose dentro de T4 | Subproceso de PR-01: el préstamo y la nómina que se dividen a mano | T4 |
+| Recibos pendientes · Seguimiento por tarjeta | PR-02, producto «recibos» | T10 |
+| Gastos de viaje por proyecto | PR-02, producto «PO y viajes» | T11 |
+| Comparación de clasificaciones · LLC | PR-03 | T13 |
+| Tesorería · Previsión de caja | PR-04 | T2 |
+| Seguros · Registro de coberturas | PR-05 | T14 |
+| Referencia · Droneview | PR-06 | Variante de T4 |
+| Referencia · Grupo inmobiliario | PR-07 y PR-08 | Variante de T4 y T15 |
+| Ventas y cobros · Informe semanal | PR-09 | T16, base de T12 |
+| T6 · Reservas y puntos | T6 | T6 |
+| T9 · Vuelos cancelados y devoluciones | T9 | T9 |
+
+Las dos lecturas son coherentes. El tablero de la investigación parte PR-02 en dos fichas, muestra la nómina como ficha propia, junta PR-07 y PR-08, y no incluye las tareas sin material. Este mapa es el de referencia. — Explícito
 
 ## 1. Para qué sirve este mapa y cómo leerlo
 

@@ -683,3 +683,70 @@ por Fabián el 2026-12-10. Está dentro de la épica
   - el de la documentación, que se enlaza desde el [inicio](00-inicio.md), el [mapa de procesos](02-entendimiento/mapa-de-procesos.md) y el [expediente de T4](tareas/T4-categorizacion/1-entendimiento.md);
   - el de la investigación queda como material de trabajo, enlazado solo desde su índice.
 - [ ] Compartir con Fabián el tablero de FigJam de la documentación, que está en el espacio personal de Natalia (Natalia).
+
+---
+
+## 2026-12-14 — Categorización, millas y vuelos cancelados listos para validar
+
+**Participantes:** Natalia
+
+**Pedido de Natalia:** tener hoy cada proceso claro y listo para validar antes de automatizar, con las herramientas que se usarían y el material para compartir. También pidió el panorama de todos los procesos, cómo se unen y cómo se incorporarían, para seguir el pedido de Fabián del 2026-12-11: claridad e ingeniería detallada de los procesos, con cuidado. — Explícito (Natalia, 2026-12-14)
+
+**Decisiones de Natalia:**
+
+- **Formato:** expedientes en `docs/`, diagramas en el [tablero de FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=10-455) y un PDF corto por proceso, que no se versiona.
+- **Herramientas:** como propuesta por validar, por proceso. Se deciden en la fase 3, cuando Daniel valide cada proceso ([metodología](00-metodologia.md)).
+- **Validación:** Daniel valida por mensajes, en tandas cortas, con dos casos grabados por tarea. Ya no hay sesión corta.
+
+**Desviación del método, registrada:** T6 y T9 siguen en la fase 1, pero su modelo se redacta antes de cerrarla, para validar entendimiento y modelo en la misma ronda de mensajes. Cada modelo lleva «borrador: propuesta sin validar».
+
+**Qué quedó listo:**
+
+- **T4:** [entendimiento](tareas/T4-categorizacion/1-entendimiento.md) y [modelo](tareas/T4-categorizacion/2-modelo.md) revisados contra la guía de la LLC:
+  - citas corregidas;
+  - precedencia de la guía: el archivo de reglas, después el bloque de estado actual y, al final, el texto anterior;
+  - dos diagramas que cubren los caminos del texto;
+  - datos con tipo, obligatoriedad y regla de calidad;
+  - tablas de decisión con un ejemplo sintético por regla;
+  - matriz de riesgo, control, evidencia y responsable;
+  - un cuaderno de validación de 15 casos sintéticos con preguntas en tandas.
+
+  El orden entre regla fija e historial no está escrito: lo confirma Daniel (P-T4-17).
+- **T6:** [entendimiento](tareas/T6-millas-y-puntos/1-entendimiento.md) en tres capas (lo observado, lo que Daniel pediría a un agente y la hipótesis de la investigación) y [modelo](tareas/T6-millas-y-puntos/2-modelo.md) nuevo.
+- **T9:** [entendimiento](tareas/T9-vuelos-cancelados/1-entendimiento.md) en tres capas y [modelo](tareas/T9-vuelos-cancelados/2-modelo.md) nuevo. Lo observado apunta a un control ocasional, por evento, más que a una rutina; es lo primero que confirma Daniel.
+- **Herramientas:** [herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md), como propuesta: qué se automatiza, qué se asiste, qué queda manual y qué todavía no, con su condición.
+- **FigJam:** secciones 9 (T6), 10 (T9), 11 (herramientas), 12 (panorama de los procesos) y 13 (incorporación por olas), y la portada al día.
+- **Panorama:** sección «Panorama en una página» del [mapa de procesos](02-entendimiento/mapa-de-procesos.md), con:
+  - 11 procesos con material (9 documentados por Daniel y 2 observados) y 6 tareas sin material;
+  - una línea por proceso;
+  - cómo se unen;
+  - la correspondencia con las 12 fichas del tablero de la investigación.
+- **Informe único para Fabián y la dirección** (pedido de Natalia): [informe de procesos](02-entendimiento/IFCORE-619-informe-de-procesos.md). Reúne:
+  - el panorama;
+  - qué aporta el material de Daniel, archivo por archivo y bloque por bloque, con sus límites;
+  - los tres procesos del ticket;
+  - las herramientas propuestas y las olas;
+  - los riesgos transversales y las decisiones pendientes.
+
+  Se entrega también en PDF, que no se versiona.
+- **Incorporación por olas,** en la [propuesta agéntica](04-propuesta-agentica/propuesta-agentica.md), sección 7: un solo asistente, que reutiliza lo que deja T4. Droneview y 36PP entran como variantes del mismo motor. Es una propuesta: el orden lo confirma Miki.
+
+**Correcciones que cambian el entendimiento,** comprobadas en la transcripción:
+
+- En T9, los avisos de cancelación los envía el socio a Finanzas, solo algunas veces. No hace falta leer el buzón del socio, pero sí autorizar la lectura del buzón que los recibe, porque también trae reservas de otros viajeros (P-11, P-30).
+- En T6, la rama de la cuenta de la empresa no se observó con un caso positivo, y anotar los puntos no se ha implementado.
+- Daniel pidió aprobar desde un chat en el teléfono; el canal, Slack o WhatsApp, está por decidir.
+
+**Comprobaciones:**
+
+- El verificador de documentos corre sin fallos y el revisor de diagramas no da errores en lo nuevo.
+- Se contrastó una muestra de citas: unas 10 por tarea, con la grabación y con la guía de la LLC.
+- En el inventario, el nombre del socio se reemplazó por su rol en las líneas de T6 y T9.
+- En los PDF no hay cifras, cuentas, correos, nombres de terceros ni menciones a herramientas de IA.
+
+**Pendientes:**
+
+- [ ] Enviar a Daniel los tres PDF y el mensaje de validación (Natalia).
+- [ ] Enviar a Miki las decisiones que le tocan: qué espera de la revisión de millas, alcance, datos externos (P-03) y autonomía (P-13) (Natalia).
+- [ ] Registrar las respuestas de Daniel en el registro de validación de cada expediente.
+- [ ] Resolver el resto de los hallazgos de la auditoría del 2026-12-11 que no cambian el entendimiento (bloques 2, 6 y 8).
