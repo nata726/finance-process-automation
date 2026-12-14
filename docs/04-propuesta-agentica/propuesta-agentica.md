@@ -154,6 +154,53 @@ El orden es Inferido. Las prioridades las fija Miki con los [criterios de priori
 - **Futuro:** informes, proyectos y PO, y alertas. Cada una necesita su propio entendimiento y depende de que T4 funcione.
 - **Por definir con el equipo técnico:** la revisión de gastos (T5).
 
+**Cómo se reutiliza lo que deja T4** (agregado el 2026-12-14). No se arma un sistema por proceso. Es un solo asistente, con una *skill* por proceso ([arquitectura mínima](arquitectura-minima.md)), y cada ola reutiliza la base que deja T4: los movimientos categorizados, las reglas versionadas, la aprobación de Daniel y la escritura en una copia del Excel. — Inferido
+
+- **Variantes del mismo motor:** Droneview (PR-06) y 36PP (PR-07 y PR-08) usan el motor de T4 con sus propias reglas y su propio libro ([mapa de procesos](../02-entendimiento/mapa-de-procesos.md)). — Explícito el motor común [LLC L65]; que entren como variantes es Inferido.
+- **Por decidir:** las candidatas T13 (comparación con TI) y T14 (seguros), que salieron de los archivos de Daniel, además de T5.
+- **Las herramientas por proceso,** como propuesta por validar, están en [herramientas por proceso](herramientas-por-proceso.md).
+
+```mermaid
+flowchart LR
+    subgraph ola1 ["MVP"]
+        t4["T4 Categorización de Inflight"]
+    end
+    subgraph base ["Lo que deja T4"]
+        baseComun["Movimientos, reglas y aprobación"]
+    end
+    subgraph ola2 ["Segunda ola"]
+        t6["T6 Millas y puntos"]
+        t9["T9 Reembolsos de vuelos"]
+    end
+    subgraph ola3 ["Tercera ola"]
+        t10["T10 Recibos"]
+        t7["T7 Facturas y recibos"]
+    end
+    subgraph futuro ["Futuro"]
+        informes["T1 a T3 Informes"]
+        t11["T11 PO por proyecto"]
+        alertas["T12 Alertas"]
+    end
+    subgraph variantes ["Variantes del mismo motor"]
+        droneview["PR-06 Droneview"]
+        pp36["PR-07 y PR-08 36PP"]
+    end
+    subgraph porDecidir ["Por decidir"]
+        t5["T5 Revisión de gastos"]
+        t13["T13 Comparación con TI"]
+        t14["T14 Seguros"]
+    end
+    t4 -->|"Deja"| baseComun
+    baseComun -->|"Cargos de vuelo"| t6
+    baseComun -->|"Abonos"| t9
+    baseComun -->|"Cargos sin recibo"| t10
+    t10 -->|"Recibos que faltan"| t7
+    baseComun -->|"Vía el libro maestro"| informes
+    baseComun -->|"Gastos por proyecto"| t11
+    baseComun -->|"Mismo motor, otras reglas"| droneview
+    baseComun -->|"Mismo motor, otras reglas"| pp36
+```
+
 ## 8. Tensiones abiertas
 
 1. **Expedia.** En la reunión se acordó un navegador con una persona que supervise (D6, [R 01:00:07–01:00:29]), pero sus condiciones de uso prohíben el acceso con robots ([investigación](../../investigacion/plataformas/acceso-reservas-expedia.md)). Se resuelve con Fabián y Miki ([P-31](../01-contexto/preguntas-abiertas.md)).
