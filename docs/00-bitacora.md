@@ -786,3 +786,59 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 - [ ] Revisar, antes de versionarlos, la nota nueva de la investigación y sus cambios en el índice y en los pendientes para la documentación.
 - [ ] Acordar con la investigación que no agregue contenido al tablero de la documentación sin una decisión previa.
+
+---
+
+## 2026-12-14 — Viabilidad de la propuesta por proceso
+
+**Participantes:** Natalia
+
+**Pedido de Natalia:** explicar a Fabián y a Finanzas la viabilidad de la propuesta de automatización, trazar cada proceso y pasar a modelar la propuesta. — Explícito (Natalia, 2026-12-14)
+
+**Decisiones de Natalia:**
+
+- **Rutas para T4.** Se presentan cuatro: reforzar la habilidad que Daniel ya usa, usar el módulo de gastos con exportación, construir el asistente nuevo o no automatizar más. Se recomienda ensayar la primera y pedir en paralelo las respuestas de la segunda. La elección es de Fabián y de Miki ([P-40](01-contexto/preguntas-abiertas.md)).
+- **Dos pruebas de viabilidad con datos ficticios:** la escritura en el Excel, y la pausa con reanudación. Son pruebas del criterio 8 de los [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md): comprueban un riesgo técnico y no construyen el producto.
+- **Modelo propuesto.** El de T4, T6 y T9 se redacta en el `2-modelo.md` de cada tarea, sin nombrar herramientas, como pide la [metodología](00-metodologia.md).
+
+**Qué se hizo:**
+
+- Se revisó la [propuesta por proceso](../investigacion/arquitectura/propuesta-automatizacion-finanzas.md) de la investigación, en sus tres formas, desde cinco ángulos:
+  - página por página;
+  - la traza del proceso actual al propuesto;
+  - la viabilidad técnica, contra la documentación oficial de las herramientas;
+  - el riesgo y las autorizaciones;
+  - lo que pidió el negocio.
+- [Revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): viable con condiciones, solo para el ensayo de T4 con datos ficticios. Trae el veredicto de cada uno de los once procesos, las cuatro rutas de T4, los ocho criterios y los ajustes pedidos a la propuesta.
+- Documentos ajustados con la revisión:
+  - [herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md): la escritura del Excel ya no nombra una biblioteca;
+  - [propuesta agéntica](04-propuesta-agentica/propuesta-agentica.md), sección 7: las rutas, la segunda ola y el significado de ensayo, piloto y MVP;
+  - notas de agente de T6 y T9: empiezan en modo sombra;
+  - [mapa de procesos](02-entendimiento/mapa-de-procesos.md): el orden entre reglas fijas e historial es Inferido;
+  - [informe de procesos](02-entendimiento/IFCORE-619-informe-de-procesos.md): enlaza la revisión;
+  - preguntas nuevas: P-40, P-41 y P-42.
+
+**Hallazgos que cambian la propuesta:**
+
+- **T4 ya tiene dos soluciones.** La ejecuta la habilidad del asistente de Daniel, y el agente del módulo de gastos también categoriza [S 10:08–10:24]. La propuesta agregaba una tercera sin compararlas.
+- **Guardar el libro completo con una biblioteca no es viable.** Ya lo dañó una vez [LLC L176], y la documentación de la biblioteca confirma que no conserva todos los elementos. Quedan la edición localizada que se usa hoy o entregar las filas para pegar.
+- **«El trabajo continúa sin Daniel» es continuidad del estado, no del proceso.** El lote se prepara y espera; no hay quien apruebe en su ausencia (P-41).
+- **Las fichas de PR-02 a PR-09 describen el proceso actual,** no un diseño: esos procesos no tienen expediente ni modelo.
+- **Reforzar la habilidad actual no resuelve la operación:** sigue en el equipo y en la cuenta de Daniel (RG-13). Sirve para cerrar pronto los riesgos de hoy, no como destino.
+
+**Comprobaciones:**
+
+- Las afirmaciones técnicas se comprobaron en la documentación oficial el 2026-12-14; los enlaces están en la revisión.
+- Las citas de la revisión se contrastaron con los expedientes de T4, T6 y T9, el mapa de procesos y la nota de la sesión.
+- El verificador de documentos corre sin fallos.
+
+**Por decidir:** la validación de T6 y T9 prevé dos casos grabados por tarea, y la metodología pide recorrer de tres a cinco, con al menos uno excepcional. Natalia decide si se piden más casos o se registra como desviación.
+
+**Pendientes:**
+
+- [ ] Enviar los mensajes a Daniel, a Miki y a Fabián (Natalia).
+- [ ] Que Miki deje por escrito qué se puede procesar con herramientas externas, incluido lo que ya se hizo (P-03).
+- [ ] Ejecutar las dos pruebas con datos ficticios y anotar el resultado en la revisión.
+- [ ] Redactar el modelo propuesto de T4, T6 y T9.
+- [ ] Pedir a la investigación los ajustes de la propuesta.
+- [ ] Pasar a modo sombra las otras cinco notas de agente que empiezan en sugerencia.
