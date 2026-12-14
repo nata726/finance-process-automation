@@ -43,6 +43,7 @@ El detalle vive en los documentos que se enlazan; aquí va lo necesario para ent
 | Confirmar que los tres procesos están bien descritos y responder las preguntas | Daniel | Sin su validación no se pasa a diseñar |
 | Qué datos de la empresa pueden ir a herramientas externas y cuánta autonomía puede tener el sistema | Miki | Define qué soluciones son viables (P-03, P-13) |
 | Acceso de solo lectura al módulo de gastos y qué puede exportar | Fabián | Es la entrada candidata del primer ensayo (P-05, P-29) |
+| Qué ruta se ensaya primero para la categorización | Fabián y Miki | Hay cuatro, y elegir bien evita un tercer categorizador (P-40) |
 
 **Próximo paso:** enviar a Daniel el material de validación por mensajes, con dos casos grabados por tarea, e integrar sus respuestas antes del viernes 2026-12-18.
 
@@ -319,7 +320,7 @@ Detalle: [entendimiento](../tareas/T9-vuelos-cancelados/1-entendimiento.md) y [m
 
 ## 6. Herramientas propuestas
 
-**Es una propuesta por validar.** Las herramientas se deciden en la fase 3, cuando el modelo de cada tarea esté validado ([metodología](../00-metodologia.md)). Salen de la [arquitectura mínima](../04-propuesta-agentica/arquitectura-minima.md) y de la [revisión de viabilidad](../04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md), que dio un veredicto de «viable con condiciones».
+**Es una propuesta por validar.** Las herramientas se deciden en la fase 3, cuando el modelo de cada tarea esté validado ([metodología](../00-metodologia.md)). Salen de la [arquitectura mínima](../04-propuesta-agentica/arquitectura-minima.md) y de la [revisión de viabilidad](../04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md), que dio un veredicto de «viable con condiciones». La [revisión del 2026-12-14](../04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md) agrega el veredicto por proceso y compara cuatro rutas para la categorización: reforzar la habilidad que Daniel ya usa, usar el módulo de gastos con exportación, construir el asistente nuevo o no automatizar más. Se recomienda ensayar la primera. La tabla de abajo describe la ruta del asistente nuevo.
 
 **Principios:**
 - El código calcula y una persona aprueba toda escritura.
@@ -391,7 +392,7 @@ Fuentes: [mapa de procesos](mapa-de-procesos.md), sección 4, y [riesgos inicial
 3. **Integración de las respuestas.** Lo que no llegue queda como pendiente aceptado por escrito, y así se puede cerrar la fase 1 de las tres tareas.
 4. **Cierre del ticket:** qué se entendió, qué se modeló, qué quedó abierto y quién lo responde.
 
-Hasta que los procesos estén validados no se construye nada. Solo después se diseña y se ensaya, empezando por la categorización con datos ficticios.
+Hasta que los procesos estén validados no se construye nada. Solo después se diseña y se ensaya, empezando por la categorización con datos ficticios. Antes solo se hacen pruebas de viabilidad con datos ficticios: comprueban un riesgo técnico, como la escritura en el Excel, y no construyen el producto.
 
 ## Anexo A. Fuentes
 

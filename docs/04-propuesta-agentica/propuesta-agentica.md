@@ -149,10 +149,14 @@ flowchart LR
 El orden es Inferido. Las prioridades las fija Miki con los [criterios de priorización](../03-restricciones-y-riesgos/restricciones-y-criterios.md).
 
 - **MVP:** captura, categorizador y registro, sobre las cuentas de Inflight LLC en EE. UU., el Excel y el módulo de gastos. Sin iniciar sesión en ningún banco.
-- **Segunda ola:** millas y puntos, y reembolsos. Usan Expedia por una vía permitida, la cuenta empresarial de American Airlines y el correo de cancelaciones con autorización. También entran las subtarjetas y la API de nómina.
+- **Segunda ola:** millas y puntos, y reembolsos. Empiezan como registro y seguimiento, con la evidencia que aporta Daniel. Expedia, la cuenta empresarial de American Airlines y el correo de cancelaciones entran cuando haya una vía permitida y autorización ([P-31](../01-contexto/preguntas-abiertas.md), P-28, P-11). También entran las subtarjetas y la API de nómina.
 - **Tercera ola:** facturas y recibos, con Uber, Lyft, Airbnb, Booking, Avianca, Iberia y los correos del equipo.
 - **Futuro:** informes, proyectos y PO, y alertas. Cada una necesita su propio entendimiento y depende de que T4 funcione.
 - **Por definir con el equipo técnico:** la revisión de gastos (T5).
+
+**Términos** (agregado el 2026-12-14). Un *ensayo* usa datos ficticios. Un *piloto* es la primera ejecución con datos reales, en paralelo con el proceso manual. El *MVP* es lo primero que se pilotearía, que es T4. — Inferido del uso en el [informe de procesos](../02-entendimiento/IFCORE-619-informe-de-procesos.md)
+
+**Rutas para T4** (agregado el 2026-12-14). La categorización se puede lograr por cuatro rutas: reforzar la habilidad que Daniel ya usa, usar el módulo de gastos con exportación, construir el asistente nuevo o no automatizar más. Se recomienda ensayar la primera y pedir en paralelo las respuestas de la segunda. La elección es de Fabián y de Miki ([P-40](../01-contexto/preguntas-abiertas.md)); la comparación está en la [revisión de viabilidad](viabilidad/2026-12-14-propuesta-por-proceso.md). Lo que sigue describe la ruta del asistente nuevo. — Explícito la recomendación (Natalia, 2026-12-14); Inferido el resto
 
 **Cómo se reutiliza lo que deja T4** (agregado el 2026-12-14). No se arma un sistema por proceso. Es un solo asistente, con una *skill* por proceso ([arquitectura mínima](arquitectura-minima.md)), y cada ola reutiliza la base que deja T4: los movimientos categorizados, las reglas versionadas, la aprobación de Daniel y la escritura en una copia del Excel. — Inferido
 

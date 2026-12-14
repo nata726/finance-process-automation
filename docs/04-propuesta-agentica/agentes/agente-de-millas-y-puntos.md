@@ -3,13 +3,13 @@ tipo: agente
 tareas:
   - T6
 ola: ola-2
-autonomia_inicial: sugerencia
+autonomia_inicial: sombra
 estado: hipótesis
 ---
 
 # Agente de millas y puntos
 
-**Tareas:** T6 · **Ola:** Segunda ola · **Autonomía inicial:** sugerencia · **Estado:** hipótesis
+**Tareas:** T6 · **Ola:** Segunda ola · **Autonomía inicial:** modo sombra · **Estado:** hipótesis
 
 > **Hipótesis.** No compromete el diseño. Pasa a la fase 3 cuando el modelo de su tarea esté validado. Ver la [propuesta agéntica](../propuesta-agentica.md) y el [inventario de tareas](../../02-entendimiento/inventario-de-tareas.md).
 
@@ -42,7 +42,7 @@ Cruza los vuelos pagados con la actividad del programa de fidelidad de Inflight 
 | Decidir | — | — | Daniel decide si reclama; crear un programa siempre con aprobación |
 | Ejecutar | Envía el aviso a Daniel | — | — |
 
-Empieza en sugerencia y sube de escalón por tipo de caso, solo con los umbrales que fije Miki ([metodología](../../00-metodologia.md), sección «Autonomía»).
+Empieza en modo sombra y sube de escalón por tipo de caso, solo con los umbrales que fije Miki ([metodología](../../00-metodologia.md), sección «Autonomía»).
 
 ## Límites
 
