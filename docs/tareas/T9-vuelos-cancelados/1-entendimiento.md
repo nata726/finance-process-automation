@@ -1,366 +1,449 @@
 ---
 tipo: entendimiento
 estado: borrador
-fecha: 2026-12-11
+fecha: 2026-12-14
 tarea: T9
 ---
 
 # T9 — Vuelos cancelados y reembolsos: entendimiento
 
-**Estado:** borrador · **Fecha:** 2026-12-11
+**Estado:** borrador · **Creado:** 2026-12-11 · **Revisado:** 2026-12-14, contra la transcripción de la sesión
 
-Expediente de la fase 1 de la [metodología](../../00-metodologia.md) para la tarea T9 del [inventario](../../02-entendimiento/inventario-de-tareas.md), dentro del ticket [IFCORE-619](../../02-entendimiento/IFCORE-619-levantamiento.md). Lo valida Daniel.
+Expediente de la fase 1 de la [metodología](../../00-metodologia.md) para la tarea T9 del [inventario](../../02-entendimiento/inventario-de-tareas.md), dentro del ticket [IFCORE-619](../../02-entendimiento/IFCORE-619-levantamiento.md). Lo valida Daniel. La propuesta de los cuatro modelos está en [2-modelo.md](2-modelo.md).
 
-**Cómo leer este documento**
+## Para validar
+
+1. **Qué es.** Cuando se cancela un vuelo ya pagado, Daniel comprueba que el dinero vuelva: ubica el abono que corresponde a ese vuelo [S 45:28–46:10]. — Explícito
+2. **Disparador.** Un evento, no un calendario: el aviso por correo que a veces envía el socio a Finanzas, la notificación de cancelación de Expedia o el vuelo cancelado que aparece en el itinerario [S 45:01], [S 46:10–46:56]. — Explícito
+3. **Salida.** El abono localizado junto al vuelo cancelado; si no aparece, el caso queda pendiente [S 45:45–46:10], [S 46:56]. — Explícito. Dónde queda constancia: Por confirmar.
+4. **Lectura de las fuentes.** Parece un control ocasional, por evento, más que una rutina con frecuencia fija ([sección 3](#3-primera-pregunta-rutina-o-control-ocasional)). — Inferido
+5. **Daniel confirma:** si es una rutina o un control ocasional; qué anota en el Excel y dónde; con qué dato une el aviso y el abono; y qué hace si el abono no llega o no cuadra. Las preguntas están en la [sección 10](#10-tandas-de-preguntas-por-mensaje).
+
+## Cómo leer este documento
 
 - **Fuentes:**
-  - `[S mm:ss]`: [sesión de observación del 2026-12-09](../../02-entendimiento/sesiones/2026-12-09-observacion.md);
+  - `[S mm:ss]`: [sesión de observación del 2026-12-09](../../02-entendimiento/sesiones/2026-12-09-observacion.md). Solo hay transcripción, no video: lo que estaba en pantalla se deduce de lo dicho;
   - `[R mm:ss]`: [reunión de arranque del 2026-12-09](../../01-contexto/2026-12-09-reunion-arranque.md);
-  - `[LLC Lnn]`: línea del blueprint de T4 que envió Daniel, que no se versiona.
-  - Los códigos P-xx remiten a las [preguntas abiertas](../../01-contexto/preguntas-abiertas.md); E-xx, al [levantamiento](../../02-entendimiento/IFCORE-619-levantamiento.md); RG-xx, a los [riesgos](../../03-restricciones-y-riesgos/riesgos-iniciales.md); D1 a D7, a las decisiones de la reunión; AS-1, a los acuerdos de la sesión.
+  - `[LLC Lnn]`: línea del blueprint de Inflight LLC que envió Daniel. No se versiona y se leyó con los dígitos enmascarados;
+  - P-xx remite a las [preguntas abiertas](../../01-contexto/preguntas-abiertas.md); E-xx, al [levantamiento](../../02-entendimiento/IFCORE-619-levantamiento.md); RG-xx, a los [riesgos](../../03-restricciones-y-riesgos/riesgos-iniciales.md); D1 a D7, a las decisiones de la reunión; AS-1, a los acuerdos de la sesión;
+  - P-T9-xx son las preguntas para Daniel de la sección 10; D-T9-xx, las dudas de la sección 9.
+- **Tres capas, siempre separadas:**
+  - **Capa A — Observado:** lo que Daniel mostró o dijo que hace hoy (sección 4).
+  - **Capa B — Pedido para un agente:** lo que Daniel le pediría a un agente. No describe el proceso de hoy (sección 5).
+  - **Capa C — Investigación:** hipótesis para formular preguntas. No describe lo que hace Daniel (sección 6).
 - **Etiquetas:**
   - **Explícito:** se dijo o se vio.
-  - **Inferido:** se deduce de lo dicho.
-  - **Por confirmar.**
-  - **«Sin material de Daniel»:** no hay ninguna fuente. Se anota la pregunta que lo resolvería.
+  - **Inferido:** se deduce de lo dicho; se indica de qué.
+  - **Por confirmar:** no hay fuente o la fuente no alcanza; se indica la pregunta que lo resolvería.
 - **Datos:**
   - no hay cifras, importes ni números de cuenta, de tarjeta, de ticket, de itinerario o de reserva, ni direcciones de correo;
-  - las personas que no son Daniel, Miki, Fabián o Natalia se nombran por su rol;
-  - el socio que aparece en RC-9 se nombra «socio titular de la tarjeta».
+  - las personas que no son Daniel, Miki, Fabián o Natalia se nombran por su rol: «el socio», «otro viajero».
 
 ## 1. Propósito y alcance
 
 **Propósito:**
-- describir cómo detecta hoy Daniel los vuelos pagados que se cancelan y cómo comprueba que llegó el reembolso;
-- separar lo que se sabe de lo que falta;
-- preparar la sesión corta con Daniel.
+- describir cómo detecta hoy Daniel los vuelos pagados que se cancelan y cómo comprueba que llega el abono;
+- separar lo observado, lo que Daniel pediría a un agente y lo que propone la investigación;
+- preparar la validación por mensajes con Daniel, que decidió Natalia en el plan de trabajo del 2026-12-11.
 
 **Qué es T9**
 
-- Si un vuelo pagado se cancela, debe haber un reembolso [S 45:28]. — Explícito
-- El caso que mostró Daniel es una cancelación del viajero: el socio titular de la tarjeta ya no iba a tomar el vuelo. No era una cancelación de la aerolínea [S 45:28]. — Explícito
-- El control consiste en que el importe cancelado coincida con el abono [S 47:31]. — Explícito
-- Daniel quiere que un agente revise los correos y las notificaciones y concilie el cargo con el reembolso [S 47:16]. — Explícito
-- Es lo que el ticket llama «retornos de dinero». Lo dijo Daniel en la sesión, según recuerda Natalia, pero no quedó grabado con esas palabras (P-25). — Explícito
+| Afirmación | Fuente | Etiqueta |
+|---|---|---|
+| La cancelación que importa es la que hace quien compró y ya no tomará el vuelo, no la que hace la aerolínea. Daniel lo aclaró cuando se propuso consultar el estado del vuelo por su número | [S 45:17–45:28] | Explícito |
+| En el ejemplo, quien canceló fue el socio | [S 45:28] | Explícito |
+| Daniel da el reembolso como muy probable, no como seguro. En los casos que mostró, dice que el vuelo debe reembolsarse | [S 45:28]; [S 45:45], [S 46:10], [S 46:56] | Explícito |
+| Lo que el ticket llama «retornos de dinero» sería T9. La expresión no aparece en la transcripción: es un recuerdo de Natalia (P-25) | — | Por confirmar |
+| Daniel trató las cancelaciones dentro del mismo tema que los puntos y se imagina un solo agente para Expedia, vuelos y puntos. Separar T9 de T6 es una decisión del análisis | [S 47:48], [S 51:07] | Inferido |
 
-**Qué no es T9: los otros «reembolsos» del proyecto**
+**Qué no es T9: los cuatro sentidos de «reembolso»**
 
-| Término | Qué es | Dónde va | Fuente | Etiqueta |
+| Sentido | Qué es | Dónde va | Fuente | Etiqueta |
 |---|---|---|---|---|
-| Reembolso de un vuelo cancelado | Abono que devuelve lo pagado por un vuelo que se canceló | T9 | [S 45:28] | Explícito |
+| Abono por un vuelo cancelado | Dinero que vuelve por un vuelo pagado que quien compró canceló | T9 | [S 45:28–46:10] | Explícito |
 | «Travel reimbursement» | Total de los gastos de viaje de un proyecto que se cobra al cliente | T11 | [S 05:42], [S 06:58] | Explícito |
-| Reembolso de un gasto personal | Lo que se devuelve cuando hay un gasto personal de por medio; el flujo no está mapeado | Módulo de gastos | [R 10:31] | Explícito |
-| Pagos de proveedores tomados como reembolsos | Abonos que el sistema trata como devoluciones y que podrían ser ingresos | Módulo de gastos | [R 56:36–57:06] | Por confirmar |
+| Reembolso de un gasto personal | Lo que corresponde cuando un gasto personal se paga con una tarjeta propia; el flujo no está mapeado | Módulo de gastos | [R 10:31] | Explícito |
+| «Refund» del módulo de gastos | Abonos de la cuenta corriente que el módulo clasifica como devoluciones y que serían pagos de terceros; la lógica está pendiente | Módulo de gastos (Fabián) | [R 56:36–57:06] | Explícito. Consecuencia para T9: esa clase no sirve hoy para identificar reembolsos de vuelos — Inferido |
 
 **Alcance**
 
 | Tema | Situación | Fuente | Etiqueta |
 |---|---|---|---|
-| Cancelaciones de vuelos pagados que se detectan en Expedia o por correo | Dentro | [S 45:01–46:56] | Explícito |
-| Cancelaciones o cambios que hace la aerolínea | No se habló de ellas | [S 45:28] | Por confirmar (D-T9-07) |
-| Vuelos comprados directamente a la aerolínea | Uno de los correos era de American Airlines; no se sabe si se compró por Expedia | [S 46:56] | Por confirmar (D-T9-07) |
-| Hoteles y otras plataformas | Están entre las dudas del inventario | [Inventario](../../02-entendimiento/inventario-de-tareas.md) | Por confirmar (D-T9-07) |
-| Proceso futuro y diseño del agente | Fuera: son las fases 2 y 3 | [Metodología](../../00-metodologia.md) | Explícito |
+| Cancelaciones hechas por quien compró, de vuelos ya pagados | Dentro | [S 45:17–45:28] | Explícito |
+| Vuelos comprados por Expedia | Dentro: el caso con abono fue un vuelo de JetBlue comprado por Expedia | [S 45:45] | Explícito |
+| Cancelaciones o cambios que hace la aerolínea | Daniel aclaró que no se refería a ellas; no dijo si quedan fuera del control | [S 45:17–45:28] | Por confirmar (P-T9-10) |
+| Vuelos comprados directamente a la aerolínea | No se habló de ellos. En un aviso, la aerolínea del vuelo cancelado era American Airlines; no se dijo quién envió ese correo ni por dónde se compró el vuelo | [S 46:56] | Por confirmar (P-T9-10) |
+| Hoteles, otras plataformas y viajes de otras personas | No se habló de ellos | — | Por confirmar (P-T9-10) |
+| Entidad | Daniel trabaja en el Excel financiero de Inflight LLC; si entran cuentas personales u otras entidades no se dijo | [S 26:22] | Inferido; Por confirmar (P-T9-10) |
+| Proceso futuro y diseño de un agente | Fuera: son las fases 2 y 3 | [Metodología](../../00-metodologia.md) | Explícito |
 
 ## 2. Estado del conocimiento
 
-**Solo hay observación, y es breve. No hay material de Daniel sobre T9.**
+**Solo hay un tramo corto de observación. No hay material escrito de Daniel sobre T9.**
 
 | Material | Estado | Qué aporta | Fuente | Etiqueta |
 |---|---|---|---|---|
-| Sesión de observación | Disponible: un tramo corto | Tres formas de detectar la cancelación, un ejemplo de abono encontrado y RC-11 | [S 45:01–47:31] | Explícito |
-| Reunión de arranque | Disponible | No se habló de vuelos cancelados. «Reembolso» aparece solo en otros sentidos | [R 10:31], [R 56:36–57:06] | Explícito |
-| Material de Daniel sobre T9: instrucciones, MD, ejemplos | No recibido. No se sabe si existe | — | — | Sin material de Daniel |
-| Material de T4 que envió Daniel | Recibido | Solo menciones indirectas: T4 importa todas las líneas del banco y aplica la categoría de pasajes aéreos | [LLC L78], [LLC L80], [LLC L101] | Explícito |
-| [Investigación sobre conciliación de reembolsos](../../../investigacion/referencias/conciliacion-reembolsos-vuelos.md) | Borrador | Insumo para formular preguntas y excepciones. No describe el proceso de Daniel | Pedido del 2026-12-10 | Por confirmar |
-| Pedido del material de T9 a Daniel | Pendiente | Natalia decidió pedírselo | Decisión de Natalia, 2026-12-11 | Explícito |
-| Sesión corta grabada, solo sobre T6 y T9, de 30 a 45 minutos | Pendiente, sin fecha | Se hace si Daniel no tiene el material escrito. El guion está en la sección 11 | Decisión de Natalia, 2026-12-11 | Explícito |
+| Sesión de observación | Disponible: un tramo corto | Dos casos, tres vías de detección, un paso manual en una vista filtrada y el pedido para un agente | [S 45:01–47:48] | Explícito |
+| Reunión de arranque | Disponible | No se habló de vuelos cancelados; «reembolso» aparece en otros sentidos | [R 10:31], [R 56:36–57:06] | Explícito |
+| Blueprints de Daniel | Recibidos | Ninguno describe T9 y Expedia casi no aparece. Solo hay menciones indirectas: T4 importa toda línea del banco, la guardia de American Airlines y que la conciliación con el ERP ignora los reembolsos | [LLC L78], [LLC L101], [LLC L244] | Explícito |
+| [Investigación sobre conciliación de reembolsos](../../../investigacion/referencias/conciliacion-reembolsos-vuelos.md) | Borrador | Hipótesis para formular preguntas (capa C). No describe el proceso de Daniel | Pedido del 2026-12-10 | Por confirmar |
+| Material de T9 de Daniel o del proyecto de Expedia | No recibido; no se sabe si existe | — | P-35 | Por confirmar |
+| Validación por mensajes y grabación corta de dos casos | Propuesta en la sección 10. Reemplaza la sesión corta | — | Plan de trabajo de Natalia, 2026-12-11 | Explícito |
+| Consentimiento escrito para la grabación | Pendiente | — | [Guía de observación](../../02-entendimiento/guia-observacion-daniel.md) | Explícito |
 
 **Qué significa para este documento**
 
-- De las tareas del ticket, T9 es la que menos se conoce. Daniel la presentó con ejemplos, no como un proceso paso a paso. — Inferido
-- En la sesión no se vio al asistente participar en T9. — Explícito
-- Las reglas de la sección 6 son candidatas. Las hipótesis de la investigación quedan como Por confirmar y no reemplazan lo que diga Daniel. — Explícito
-- Si el material no llega antes de la reunión de validación, las reglas exactas quedan como incidencia abierta, aceptada por escrito (plan del levantamiento). — Explícito
+- De las tareas del ticket, T9 es la que menos se conoce. Daniel la presentó con dos ejemplos, en una demostración, no como un proceso paso a paso. — Inferido
+- En el tramo no se vio al asistente de IA de Daniel participar en T9 [S 45:01–47:48]. — Explícito
+- En el tramo no se dijo nada sobre la frecuencia, quién reclama ni quién decide [S 45:01–47:48]. — Explícito (ausencia comprobada)
+- Si las respuestas no llegan antes de cerrar la fase 1, lo que falte queda como incidencia abierta, aceptada por escrito (sección 9). — Explícito ([metodología](../../00-metodologia.md))
 
-## 3. Disparador, frecuencia, roles y sistemas
+## 3. Primera pregunta: ¿rutina o control ocasional?
 
-### Disparador y frecuencia
+Es la primera pregunta para Daniel (P-T9-01), porque cambia qué se modela y cómo se mide.
 
-| Aspecto | Lo que se sabe | Fuente | Etiqueta |
+| Indicio | Hacia dónde apunta | Fuente | Etiqueta |
 |---|---|---|---|
-| Aviso por correo del socio titular de la tarjeta | A veces avisa de la cancelación con el ticket | [S 46:10–46:29] | Explícito |
-| Notificación de cancelación de Expedia | Llega con el importe y el aviso de reembolso | [S 46:56] | Explícito |
-| Itinerario de Expedia | Muestra dentro del mismo itinerario los vuelos que se cancelaron | [S 45:01], [S 45:45–46:10] | Explícito |
-| Cuál de las tres fuentes usa primero y cada cuánto revisa | No se dijo | — | Por confirmar (E-8) |
-| Volumen de cancelaciones | No se dijo | — | Por confirmar (D-T9-01) |
-| Tiempo que lleva | Sin medir | P-09 | Por confirmar |
+| Daniel abre el tema diciendo que habría que ver cómo se maneja | No hay una forma establecida | [S 45:01] | Explícito lo dicho; la lectura, Inferido |
+| El socio avisa por correo solo algunas veces | Disparador por evento e irregular | [S 46:10] | Explícito |
+| Daniel dice que hay que estar pendiente de que llegue el abono | Atención caso por caso, no un calendario | [S 46:56] | Explícito |
+| Lo presenta como otro punto, a continuación de los puntos, y lo cierra como parte de ese tema | Control ligado a la revisión de vuelos | [S 45:01], [S 47:48] | Explícito |
+| No menciona una frecuencia, una lista de pendientes ni quién reclama | — | [S 45:01–47:48] | Explícito (ausencia comprobada) |
+| Antes de quitar el filtro, Daniel dice que pone algo en la vista | Puede existir un registro manual de cancelaciones | [S 45:45] | Explícito lo dicho; que sea un registro, Inferido |
 
-### Roles
+**Lectura:** las fuentes apuntan a un **control ocasional**. Daniel actúa cuando aparece una cancelación, por aviso, notificación o itinerario, y quizá deja una marca en el Excel. No hay indicios de una revisión periódica. — Inferido. Lo confirma Daniel (P-T9-01).
+
+**Qué cambia según la respuesta:**
+- **Control ocasional:** el modelo describe qué se hace con cada cancelación, la línea base se mide por caso, y «no automatizar» o «automatizar una parte» siguen siendo resultados válidos ([metodología](../../00-metodologia.md)). — Explícito (metodología)
+- **Rutina:** hay que conocer su frecuencia, su lista de pendientes y su cierre. — Inferido
+
+## 4. Capa A — Lo que Daniel hace hoy (observado)
+
+### 4.1 Casos vistos en la sesión
+
+| Caso | Qué se vio | Fuente | Etiqueta |
+|---|---|---|---|
+| A. Vuelo de JetBlue comprado por Expedia y cancelado | Daniel pone algo en una vista filtrada y dice que el vuelo se canceló y debe reembolsarse; quita el filtro y aparece el abono. Después muestra el itinerario de Expedia con el vuelo cancelado y lo empareja con el abono | [S 45:45–46:10] | Explícito |
+| B. Aviso de un vuelo cancelado de American Airlines | Daniel muestra un aviso con la aerolínea y el importe, y dice que hay que estar pendiente de que ese importe vuelva. En el tramo no se busca su abono | [S 46:56] | Explícito. Que el abono no hubiera llegado: Inferido |
+| Correo que no era una cancelación | Entre los correos, uno era la reserva de otro viajero | [S 46:29] | Explícito |
+| Notificación de cancelación de Expedia | Trae el importe y el aviso de que habrá reembolso; el resto de su contenido no se entiende en la transcripción | [S 46:56] | Explícito |
+
+Ninguno de los dos casos se recorrió de principio a fin con un mismo disparador: del caso A no se dijo cómo se supo de la cancelación, y el caso B no llegó al abono. — Explícito
+
+### 4.2 Disparador y vías de detección
+
+| Vía | Lo que se sabe | Fuente | Etiqueta |
+|---|---|---|---|
+| Aviso por correo del socio | **Lo envía el socio a Finanzas**, solo algunas veces, con palabras de cancelación o de reembolso y el ticket. Con eso se sabe qué vuelo se canceló y su importe | [S 46:10–46:29] | Explícito |
+| Notificación de cancelación de Expedia | Llega con el importe y el aviso de reembolso | [S 46:56] | Explícito |
+| Itinerario de Expedia | Muestra dentro del mismo itinerario los vuelos cancelados | [S 45:01], [S 46:10] | Explícito |
+| Buzón que recibe los avisos | Daniel abre los avisos en su pantalla y habla de los correos que el socio manda a Finanzas. Apunta al buzón de Daniel o a uno de Finanzas, no al del socio | [S 46:10–47:16] | Inferido. Cuál es: Por confirmar (P-T9-09) |
+| Qué vía llega primero y cada cuánto se revisa | No se dijo | [S 45:01–47:48] | Por confirmar (P-T9-01) |
+| Volumen y tiempo que lleva | No se dijo; no se ha medido | P-09 | Por confirmar (P-T9-16) |
+
+**Corrección del 2026-12-14.** Notas anteriores decían que hacía falta leer el buzón del socio. La transcripción dice otra cosa: el socio **envía** los avisos a Finanzas [S 46:10], [S 47:16]. Sigue haciendo falta autorización para leer el buzón que los recibe, porque también trae reservas de otros viajeros [S 46:29] (P-11, P-30, RG-05). — Explícito lo dicho; el alcance de la autorización, Por confirmar.
+
+### 4.3 Roles
 
 | Rol | Qué hace en T9 | Fuente | Etiqueta |
 |---|---|---|---|
-| Daniel | Detecta la cancelación, identifica el vuelo y el importe, busca el abono y compara | [S 45:01–47:31] | Explícito |
-| Socio titular de la tarjeta | Cancela el vuelo y a veces avisa por correo | [S 45:28], [S 46:10] | Explícito |
-| Otros viajeros | Sus reservas llegan al mismo correo que los avisos | [S 46:29] | Explícito |
-| Asistente de IA de Daniel | No se le vio en T9. Daniel quiere un agente que revise los correos y las notificaciones | [S 47:16] | Explícito el deseo. Participación actual: Por confirmar (D-T9-08) |
+| El socio | Cancela un vuelo pagado que ya no tomará; a veces avisa a Finanzas por correo, con el ticket | [S 45:28], [S 46:10–46:29] | Explícito. Dónde cancela (Expedia o la aerolínea) y si pide el reembolso: Por confirmar (P-T9-08) |
+| Daniel | Lee los avisos; identifica el vuelo, la aerolínea y el importe; pone una marca en una vista filtrada; quita el filtro, busca el abono y lo empareja con el vuelo | [S 45:45–46:56] | Explícito. Que la vista sea el Excel financiero: Inferido |
+| Expedia | Muestra la cancelación en el itinerario y envía la notificación con el importe y el aviso de reembolso | [S 45:01], [S 46:56] | Explícito. Quién emite el abono, Expedia o la aerolínea: Por confirmar (P-T9-06) |
+| Otros viajeros | Sus reservas llegan al mismo buzón | [S 46:29] | Explícito |
+| Asistente de IA de Daniel | No se le vio en T9 | [S 45:01–47:48] | Explícito. Si el proyecto de Expedia ya señala cancelaciones: Por confirmar (P-T9-12) |
+| Miki | No se habló de su papel en T9 | — | Por confirmar (P-T9-17) |
 
-### Sistemas
+### 4.4 Sistemas
 
 | Sistema | Uso en T9 | Quién accede y cómo | Fuente | Etiqueta |
 |---|---|---|---|---|
-| Expedia | Itinerarios con los vuelos cancelados; notificaciones de cancelación | Daniel, con su sesión | [S 45:01], [S 45:45–46:10], [S 46:56] | Explícito. Una vía compatible con sus condiciones de uso: Por confirmar (P-31) |
-| Aerolíneas | Aparecen como la aerolínea del vuelo cancelado: American Airlines y otra comprada por Expedia (JetBlue). No se vio a Daniel entrar en ellas para T9 | — | [S 45:45], [S 46:56] | Explícito. Si se consultan: Por confirmar |
-| Correo | Avisos del socio titular de la tarjeta, con palabras como «fly canceled» o «refund» y el ticket; notificaciones de Expedia | Buzón por confirmar | [S 46:10–46:56] | Explícito. Qué buzón y quién autoriza su lectura: Por confirmar (P-11) |
-| Extractos y Excel financiero | Abono del reembolso | Daniel; T4 los carga | [S 45:45], [LLC L78] | Inferido |
-| ERP, módulo de gastos | Recibe las transacciones de EE. UU. por Plaid. No se vio en T9 | — | [R 40:24] | Inferido: el abono también llegaría ahí |
+| Expedia | Itinerarios con los vuelos cancelados; notificaciones de cancelación | Daniel inicia sesión él mismo y tiende a no dar credenciales al asistente [S 28:27] | [S 45:01], [S 46:10], [S 46:56] | Explícito. Una vía compatible con sus condiciones de uso: Por confirmar (P-31) |
+| Correo | Avisos del socio y notificaciones de Expedia | Daniel los abre en su pantalla | [S 46:10–46:56] | Explícito. Qué buzón y quién autoriza su lectura: Por confirmar (P-T9-09; P-11, P-30) |
+| Excel financiero, pestaña de la tarjeta | Vista filtrada donde Daniel marca el vuelo y donde aparece el abono al quitar el filtro | Daniel | [S 45:45]; contexto: Daniel identifica en el Excel los vuelos de Expedia y de American Airlines [S 26:22] | Inferido (P-T9-02, P-T9-06) |
+| ERP, módulo de gastos | No se vio en T9. Su conciliación con el Excel ignora las partidas de reembolso, y el módulo clasifica como «refund» pagos que no lo son | — | [LLC L244], [R 56:36–57:06] | Explícito. Que no sirva hoy para T9: Inferido |
+| Aerolíneas | Aparecen como aerolínea del vuelo cancelado: JetBlue y American Airlines. No se vio a Daniel entrar en ellas para T9 | — | [S 45:45], [S 46:56] | Explícito |
 
-## 4. Diagrama descriptivo
+### 4.5 Paso a paso trazado
 
-Muestra el proceso tal como se observó el 2026-12-09; no es el proceso futuro. Cada `(falta …)` remite a una pregunta o duda abierta.
+| n.º | Rol | Acción | Entrada | Salida | Sistema | Fuente | Etiqueta |
+|---|---|---|---|---|---|---|---|
+| 1 | El socio | Cancelar un vuelo pagado que ya no va a tomar | Reserva pagada | Cancelación | Por confirmar | [S 45:28] | Explícito. Dónde cancela: Por confirmar (P-T9-08) |
+| 2 | El socio | Avisar a Finanzas por correo, algunas veces, con el ticket | Cancelación | Aviso | Correo | [S 46:10–46:29] | Explícito |
+| 3 | Expedia | Mostrar el vuelo cancelado en el itinerario y enviar la notificación con el importe y el aviso de reembolso | Cancelación | Itinerario actualizado; notificación | Expedia; correo | [S 45:01], [S 46:56] | Explícito |
+| 4 | Daniel | Distinguir si un correo es una cancelación o, por ejemplo, la reserva de otro viajero | Correo | Correo de T9 o descartado | Correo | [S 46:29] | Explícito |
+| 5 | Daniel | Identificar el vuelo, la aerolínea y el importe cancelado | Aviso, notificación o itinerario | Vuelo e importe que deben volver | Correo; Expedia | [S 45:45], [S 46:29–46:56] | Explícito |
+| 6 | Daniel | **Paso manual en el Excel:** poner una marca en la vista filtrada sobre el vuelo cancelado que debe reembolsarse | Vista filtrada | Marca | Excel financiero | [S 45:45] | Explícito que pone algo y que dice que el vuelo se canceló y debe reembolsarse. Que sea una anotación en la fila del cargo del Excel: Inferido. Qué escribe y en qué columna: Por confirmar (P-T9-02) |
+| 7 | Daniel | Quitar el filtro y buscar el abono | Vista sin filtro | Abono localizado | Excel financiero | [S 45:45] | Explícito que el filtro ocultaba el abono. Que la vista sea el Excel: Inferido |
+| 8 | Daniel | Confirmar en el itinerario de Expedia que el vuelo se canceló y emparejarlo con el abono | Itinerario y abono | Cancelación con su abono | Expedia; Excel | [S 46:10] | Explícito |
+| 9 | Daniel | Si el abono no aparece, estar pendiente de que llegue | Vuelo e importe | Caso pendiente | Por confirmar | [S 46:56] | Explícito que hay que estar pendiente. Cómo lo sigue y cuánto espera: Por confirmar (P-T9-04, P-T9-05) |
+| 10 | Daniel | Comparar importes y dejar constancia del cierre | — | — | — | — | No se vio. Comparar importes es lo que Daniel le pediría a un agente (sección 5). Dónde queda constancia: Por confirmar (P-T9-04) |
+
+### 4.6 Diagrama descriptivo
+
+Muestra solo lo observado o dicho en [S 45:01–46:56]; no es el proceso futuro. Cada `(falta …)` remite a una pregunta de la sección 10.
 
 ```mermaid
 flowchart LR
+    subgraph carrilSocio ["El socio"]
+        cancelarVuelo["Cancelar vuelo que no tomará"]
+        enviarAviso["Avisar a Finanzas, a veces"]
+    end
+    subgraph carrilExpedia ["Expedia"]
+        itinerarioExpedia["Itinerario con vuelo cancelado"]
+        notificacionExpedia["Notificación con importe y reembolso"]
+    end
     subgraph carrilDaniel ["Daniel"]
         inicio(["Inicio"])
-        decFuente{"¿Por dónde llega la cancelación?"}
-        leerAviso["Leer aviso de cancelación"]
+        decVia{"¿Por qué vía se entera? (falta P-T9-01)"}
+        leerCorreo["Leer correo de aviso"]
+        decCancelacion{"¿Es una cancelación?"}
         revisarItinerario["Revisar itinerario en Expedia"]
-        identificarVuelo["Identificar vuelo e importe cancelado"]
-        buscarAbono["Buscar abono del reembolso"]
+        identificarVuelo["Identificar vuelo, aerolínea e importe"]
+        marcarVista["Marcar vuelo en vista filtrada (falta P-T9-02)"]
+        quitarFiltro["Quitar filtro y buscar abono"]
         decAbono{"¿Aparece el abono?"}
-        definirPendiente["Definir trato del pendiente (falta D-T9-03)"]
-        decImporte{"¿Abono igual al importe cancelado?"}
-        registrarConciliacion["Registrar reembolso conciliado (falta E-11)"]
-        tratarDiferencia["Tratar la diferencia (falta D-T9-04)"]
+        emparejarAbono["Emparejar abono con la cancelación"]
+        quedarPendiente["Quedar pendiente del abono (falta P-T9-05)"]
         fin(["Fin"])
     end
-    subgraph carrilAsistente ["Asistente de IA de Daniel"]
-        senalarCancelaciones["Señalar cancelaciones en Expedia (falta E-12)"]
+    subgraph carrilExcel ["Excel financiero"]
+        movimientosTarjeta["Movimientos de la tarjeta (falta P-T9-06)"]
     end
-    subgraph carrilExternos ["Sistemas externos"]
-        correoAvisos["Correo con avisos (falta P-11)"]
-        expedia["Expedia, itinerarios (falta P-31)"]
-        movimientos["Movimientos con el abono (falta E-10)"]
-    end
-    inicio --> decFuente
-    decFuente -->|"Correo"| leerAviso
-    decFuente -->|"Itinerario"| revisarItinerario
-    leerAviso -.->|"Lee el aviso"| correoAvisos
-    revisarItinerario -.->|"Consulta el estado"| expedia
-    senalarCancelaciones -.->|"Avisaría la cancelación"| revisarItinerario
-    leerAviso --> identificarVuelo
+    cancelarVuelo -.->|"Genera"| enviarAviso
+    cancelarVuelo -.->|"Se refleja en"| itinerarioExpedia
+    cancelarVuelo -.->|"Genera"| notificacionExpedia
+    inicio --> decVia
+    decVia -->|"Correo"| leerCorreo
+    decVia -->|"Itinerario"| revisarItinerario
+    leerCorreo -.->|"Lee"| enviarAviso
+    leerCorreo -.->|"Lee"| notificacionExpedia
+    revisarItinerario -.->|"Consulta"| itinerarioExpedia
+    leerCorreo --> decCancelacion
+    decCancelacion -->|"No, es una reserva"| fin
+    decCancelacion -->|"Sí"| identificarVuelo
     revisarItinerario --> identificarVuelo
-    identificarVuelo --> buscarAbono
-    buscarAbono -.->|"Busca el abono"| movimientos
-    buscarAbono --> decAbono
-    decAbono -->|"No"| definirPendiente
-    definirPendiente --> fin
-    decAbono -->|"Sí"| decImporte
-    decImporte -->|"Sí"| registrarConciliacion
-    decImporte -->|"No"| tratarDiferencia
-    registrarConciliacion --> fin
-    tratarDiferencia --> fin
+    identificarVuelo --> marcarVista
+    marcarVista --> quitarFiltro
+    quitarFiltro -.->|"Busca en"| movimientosTarjeta
+    quitarFiltro --> decAbono
+    decAbono -->|"Sí"| emparejarAbono
+    decAbono -->|"No"| quedarPendiente
+    emparejarAbono --> fin
+    quedarPendiente --> fin
 ```
-
-El diagrama tiene 16 nodos y pasa el revisor de Mermaid del proyecto con 0 errores.
 
 **Notas de lectura**
 
-- El carril del asistente tiene un único nodo, marcado como faltante. En la sesión no se vio al asistente intervenir en T9. Si el proyecto de Expedia ya señala cancelaciones es la duda D-T9-08. — Explícito
-- La rama «Correo» agrupa los avisos del socio titular de la tarjeta y las notificaciones de Expedia [S 46:10–46:56]. — Explícito
-- No se observaron las salidas «No» de las dos decisiones ni el registro de la conciliación. Van marcados como faltantes. — Explícito
+- No hay carril del asistente: en el tramo no se le vio intervenir en T9. — Explícito
+- El caso A recorrió marcar, quitar el filtro, encontrar el abono y emparejarlo [S 45:45–46:10], pero no se dijo por qué vía se supo de la cancelación. El caso B llegó por correo y se vio hasta identificar el vuelo y el importe [S 46:56]. Que después de un correo Daniel siga los mismos pasos que en el caso A: Inferido.
+- La rama «No» termina en «quedar pendiente» porque Daniel dijo que hay que estar pendiente [S 46:56]. Qué hace después no se dijo (P-T9-05). — Explícito
+- No se vio comparar importes ni dejar constancia del cierre. La comparación de importes es un pedido para un agente (sección 5). — Explícito
+- Que la vista filtrada sea la pestaña de la tarjeta del Excel financiero: Inferido de [S 26:22] y de [S 45:45].
 
-## 5. Paso a paso trazado
+### 4.7 Datos observados y clave de cruce
 
-| n.º | Rol | Acción | Entrada | Salida | Sistema | Regla | Control | Excepción | Fuente | Etiqueta |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Socio titular de la tarjeta | Cancelar un vuelo pagado que ya no va a tomar | Reserva pagada | Cancelación | Expedia o la aerolínea | — | — | Que cancele la aerolínea: Por confirmar | [S 45:28] | Explícito |
-| 2 | Socio titular de la tarjeta | Avisar por correo, con el ticket, a veces | Cancelación | Correo de aviso | Correo | — | — | No siempre avisa | [S 46:10–46:29] | Explícito |
-| 3 | Expedia | Enviar la notificación de cancelación con el importe y el aviso de reembolso | Cancelación | Notificación | Correo | — | — | — | [S 46:56] | Explícito |
-| 4 | Daniel | Leer el aviso e identificar el vuelo, la aerolínea y el importe cancelado | Correo o notificación | Vuelo e importe que deben reembolsarse | Correo | — | — | Un correo de la misma bandeja era la reserva de otro viajero, no una cancelación | [S 46:29–46:56] | Explícito |
-| 5 | Daniel | Revisar el itinerario en Expedia, que muestra dentro del mismo itinerario los vuelos cancelados | Itinerario | Vuelo cancelado y su aerolínea | Expedia | — | — | Vuelo de otra aerolínea comprado por Expedia | [S 45:01], [S 45:45–46:10] | Explícito |
-| 6 | Daniel | Seguir el reembolso pendiente | Vuelo cancelado e importe | Pendiente de abono | Por confirmar | — | Estar atento a que el abono llegue | — | [S 46:56] | Explícito que hay que estar atento. Cómo lo sigue: Sin material de Daniel. ¿Dónde anota los reembolsos que esperan abono? |
-| 7 | Daniel | Buscar el abono del reembolso. En la sesión apareció al quitar un filtro | Vista de movimientos | Abono localizado | Excel financiero o extracto | — | — | El filtro ocultaba el abono | [S 45:45] | Explícito que lo encontró. Que la vista fuera el Excel: Inferido (D-T9-02) |
-| 8 | Daniel | Comparar el cargo original, el importe cancelado y el abono | Cargo, aviso y abono | Coincide o no coincide | — | RC-11 | Igualdad de importes | — | [S 47:31] | Explícito |
-| 9 | Daniel | Registrar la conciliación | Resultado de la comparación | Por confirmar | Por confirmar | — | — | — | Sin material de Daniel | Por confirmar (D-T9-05). ¿Dónde queda constancia de que un reembolso ya está conciliado? |
-| 10 | Daniel | Actuar si el abono no llega o no coincide | — | — | — | — | — | — | Sin material de Daniel | Por confirmar (D-T9-03, D-T9-04). ¿Cuánto espera, a quién reclama y qué hace con una diferencia? |
+| Fuente | Campos que se vieron o se dijeron | Sensibilidad | Fuente | Etiqueta |
+|---|---|---|---|---|
+| Aviso del socio | Palabras de cancelación o de reembolso, ticket, vuelo e importe | Alta: datos de viaje e importes | [S 46:29] | Explícito |
+| Notificación de Expedia | Cancelación, importe y aviso de reembolso. Si trae un identificador propio: el fragmento no se entiende | Alta | [S 46:56] | Explícito; el identificador, Por confirmar (P-T9-03) |
+| Itinerario de Expedia | Vuelos del itinerario con su estado de cancelación; aerolínea y canal de compra | Alta: datos de viaje de personas | [S 45:01], [S 45:45], [S 46:10] | Explícito. Si muestra importe y estado del reembolso: Por confirmar (P-T9-11) |
+| Recibo de Expedia (visto en T6) | Número de ticket, número de itinerario de Expedia, viajero y recorrido | Alta | [S 29:57–30:15] | Explícito |
+| Cargo original del vuelo | Importe | Confidencial (D1) | [S 47:31] | Explícito. Fecha, descripción y tarjeta, por la estructura de la pestaña [LLC L126]: Inferido |
+| Abono | Aparece como una línea al quitar el filtro | Confidencial (D1) | [S 45:45] | Explícito. Cuenta, fecha, descripción y quién lo emite: Por confirmar (P-T9-06) |
+| Marca manual de Daniel | Que el vuelo se canceló y debe reembolsarse | — | [S 45:45] | Explícito que existe. Su forma y su columna: Por confirmar (P-T9-02). La pestaña de la tarjeta tiene una columna «Action» que T4 deja en blanco [LLC L76], [LLC L126]; es una candidata — Inferido |
 
-## 6. Reglas observadas
+**Clave de cruce**
 
-### RC-11 — Abono igual al importe cancelado
-
-**Enunciado.** Si un vuelo pagado se cancela, debe existir un abono igual al importe cancelado [S 45:28], [S 47:31]. — Explícito
-
-**Cómo se aplicó en la sesión.** Daniel describió tres datos que deben cuadrar: lo que se gastó, lo que se informó como cancelado y lo que entró [S 47:31]. — Explícito
-
-**Huecos**
-
-| # | Hueco | Fuente | Etiqueta |
-|---|---|---|---|
-| a | Si la igualdad es exacta o admite diferencias por comisión, moneda, reembolso parcial o varios abonos | — | Sin material de Daniel (D-T9-04). ¿Alguna vez el abono fue distinto del cargo y qué se hizo? |
-| b | Cuánto se espera el abono antes de actuar | — | Sin material de Daniel (D-T9-03, E-10) |
-| c | Si a veces el reembolso llega como crédito para otro viaje y no como dinero | — | Por confirmar (E-10). La investigación lo señala como caso frecuente |
-| d | Quién emite el abono (Expedia o la aerolínea) y cómo aparece en el extracto | [S 45:45] | Por confirmar (D-T9-02). La investigación recomienda identificar quién cobró |
-| e | Si la regla cubre las cancelaciones de la aerolínea, o solo las del viajero, que fueron las que se observaron | [S 45:28] | Por confirmar (D-T9-07) |
-| f | Dónde se registra que el reembolso está conciliado | — | Sin material de Daniel (D-T9-05, E-11) |
-
-### Otras reglas mencionadas, todavía sin número
-
-| # | Regla | Fuente | Etiqueta |
-|---|---|---|---|
-| T9-a | Toda cancelación de un vuelo pagado queda pendiente hasta que se ve el abono | [S 46:56] | Explícito: Daniel dijo que hay que estar atento. Como regla: Inferido |
-| T9-b | La cancelación se detecta por tres vías: el itinerario de Expedia, el correo del socio titular de la tarjeta y la notificación de Expedia | [S 45:01–46:56] | Explícito |
-
-### Hipótesis de la investigación (insumo)
-
-Son ideas para formular preguntas. No describen lo que hace Daniel. — Por confirmar todas
-
-- Separar tres momentos: el derecho al reembolso, el importe esperado y el abono en el banco. La igualdad de importes sirve para el caso simple, no para todos.
-- Un crédito para un viaje futuro no es dinero devuelto, y se controla aparte.
-- En una compra por agencia en línea, conviene saber qué entidad cobró, porque de ella depende quién devuelve.
-- Los plazos de devolución dependen de la norma aplicable, del medio de pago y del momento en que se pide el reembolso. No se fija ninguno sin confirmarlo.
-- Una cancelación voluntaria con una tarifa restringida puede no dar derecho a devolución en dinero.
-
-## 7. Datos
-
-| Fuente | Campos conocidos | Cómo se obtiene hoy | Sensibilidad | Fuente | Etiqueta |
-|---|---|---|---|---|---|
-| Correo del socio titular de la tarjeta | Palabras como «fly canceled» o «refund», ticket, vuelo, aerolínea e importe | Daniel lo lee | Alta: correo de otra persona (P-11, RG-05). Los identificadores y los importes nunca van al repositorio | [S 46:10–46:56] | Explícito |
-| Notificación de Expedia | Cancelación, importe y aviso de reembolso | Daniel la lee | Alta: datos de viaje e importes | [S 46:56] | Explícito |
-| Itinerario de Expedia | Vuelos del itinerario, con su estado de cancelación, y la aerolínea | Daniel, con su sesión | Datos de viaje de personas | [S 45:01], [S 45:45–46:10] | Explícito |
-| Cargo original del vuelo | Importe y fecha | Excel o extracto | Confidencial (D1) | [S 47:31] | Explícito el dato. De dónde lo toma: Por confirmar |
-| Movimientos con el abono | Fecha, descripción e importe del abono | Excel financiero o extracto | Confidencial (D1) | [S 45:45], [LLC L78] | Inferido (D-T9-02) |
-| ERP, módulo de gastos | Transacciones de EE. UU. que llegan por Plaid | No se usa hoy en T9 | Confidencial | [R 40:24] | Inferido: el abono llegaría ahí |
-| Datos que propone la investigación para el control: entidad que cobró, forma de resolución (dinero o crédito) y estado del abono | — | — | Confidencial | Insumo de investigación | Por confirmar |
+- El aviso del socio trae el ticket [S 46:29]. — Explícito
+- En T6, Daniel toma el número de ticket del recibo de Expedia y lo busca; el recibo trae también el número de itinerario [S 29:57–30:15]. — Explícito
+- Por eso, el ticket o el número de itinerario son los candidatos para unir el aviso, el itinerario y el cargo original. — Inferido
+- Que la notificación de Expedia traiga un identificador propio no se puede afirmar: esa parte de la transcripción no se entiende [S 46:56]. — Por confirmar (P-T9-03)
+- Con qué dato une Daniel la cancelación con el abono (importe, fecha, aerolínea o un identificador en la descripción del banco) no se dijo. En el caso A, el abono apareció al quitar el filtro [S 45:45]. — Por confirmar (P-T9-03)
 
 **Manejo de los datos**
 
-- Leer correos de otra persona exige su autorización (P-11, RG-05). El titular depende de qué buzón recibe los avisos: el de Daniel, uno compartido de Finanzas o el del socio titular de la tarjeta. — Explícito el requisito. El buzón: Por confirmar (D-T9-06)
-- Los datos reales se comparten solo con Natalia, por un canal privado, y se guardan solo en `fuentes/`. En la documentación queda la estructura, nunca una cifra (levantamiento). — Explícito
-- Los avisos pueden traer datos de otros viajeros [S 46:29]. — Explícito
+- El buzón que recibe los avisos también recibe reservas de otros viajeros [S 46:29]. Leerlo exige autorización de su titular y de Miki (P-11, P-30, RG-05). — Explícito el requisito; el buzón, Por confirmar (P-T9-09)
+- Los datos reales se comparten solo con Natalia, por un canal privado, y se guardan solo en `fuentes/`. En la documentación queda la estructura, nunca un importe ni un identificador ([levantamiento](../../02-entendimiento/IFCORE-619-levantamiento.md)). — Explícito
 
-## 8. Controles y excepciones observados
+### 4.8 Controles y excepciones observados
 
-### Controles
+**Controles**
 
 | Control | Quién | Fuente | Etiqueta |
 |---|---|---|---|
-| Compara el importe cancelado con el abono | Daniel | [S 47:31] | Explícito |
-| Mantiene la cancelación como pendiente hasta ver el abono | Daniel | [S 46:56] | Explícito que hay que estar atento. Cómo lo controla: Sin material de Daniel |
+| Emparejar la cancelación con su abono | Daniel | [S 46:10] | Explícito |
+| Estar pendiente del abono mientras no llega | Daniel | [S 46:56] | Explícito lo dicho. Cómo lo controla: Por confirmar (P-T9-04) |
+| Quitar los filtros antes de concluir que el abono no llegó | Daniel | [S 45:45] | Explícito que el filtro lo ocultaba; como control, Inferido |
+| Distinguir una cancelación de una reserva | Daniel | [S 46:29] | Explícito |
 
-### Excepciones observadas
+**Excepciones**
 
 | Excepción | Qué hizo Daniel | Frecuencia | Fuente | Etiqueta |
 |---|---|---|---|---|
-| Un correo de la misma bandeja era la reserva de otro viajero, no una cancelación | Lo identificó como reserva | Por confirmar | [S 46:29] | Explícito |
-| El socio titular de la tarjeta no siempre avisa | Revisa también Expedia | Por confirmar | [S 46:10], [S 45:01] | Explícito que no siempre avisa. Que entonces revise Expedia: Inferido |
-| El abono no aparecía hasta quitar un filtro de la vista | Quitó el filtro | Por confirmar | [S 45:45] | Explícito |
-| Vuelo de otra aerolínea comprado por Expedia y cancelado | Lo vio en el itinerario | Por confirmar | [S 45:45] | Explícito |
-| Vuelo cancelado que debe reembolsarse | Lo tiene en cuenta para buscar el abono | Por confirmar | [S 45:01–46:56] | Explícito |
+| El correo es la reserva de otro viajero, no una cancelación | Lo identificó como reserva | Por confirmar | [S 46:29] | Explícito |
+| El socio no siempre avisa | La cancelación se ve también en Expedia (itinerario o notificación) | Por confirmar | [S 46:10], [S 45:01], [S 46:56] | Explícito que no siempre avisa. Que entonces la detecte por Expedia: Inferido |
+| El abono no aparece hasta quitar un filtro | Quitó el filtro | Por confirmar | [S 45:45] | Explícito |
+| Vuelo de una aerolínea comprado por Expedia | Lo vio en el itinerario de Expedia | Por confirmar | [S 45:45] | Explícito |
 
-### Excepciones que plantea la investigación (Por confirmar con Daniel)
+El vuelo cancelado que debe reembolsarse es el caso base, no una excepción.
 
-- El reembolso se resuelve con un crédito para un viaje futuro.
-- El reembolso es parcial, por ejemplo cuando un tramo se usó.
-- El reembolso llega en varios abonos.
-- El abono llega en otra moneda o con una referencia distinta.
-- Cobraron dos entidades distintas: la agencia y la aerolínea.
-- Un abono que ya se concilió vuelve a usarse para otra cancelación.
-- La tarifa no da derecho a devolución.
+## 5. Capa B — Lo que Daniel le pediría a un agente
 
-## 9. Relación con otras tareas
+Esto **no describe el proceso de hoy**. Son pedidos para un agente futuro, que se diseñan en la fase 3.
+
+| # | Pedido | Fuente | Etiqueta |
+|---|---|---|---|
+| B-1 | Que un agente revise los correos que envía el socio y las notificaciones de Expedia | [S 47:16] | Explícito |
+| B-2 (RC-11) | Que el agente haga el chequeo de tres datos: lo que se gastó, lo que se informó como cancelado y lo que entró. El único ejemplo tenía el mismo importe en el cargo y en el abono | [S 47:31] | Explícito el pedido y el ejemplo. Que sea una regla general de igualdad exacta: Por confirmar (P-T9-07) |
+| B-3 | Un agente especializado en revisar Expedia, vuelos y puntos, que use el blueprint del proyecto de Expedia como conocimiento | [S 50:29–51:07] | Explícito |
+| B-4 | Que alimente el Excel mientras exista, y el ERP cuando lo reemplace | [S 51:26] | Explícito; se dijo en general, no solo para T9 |
+| B-5 | Que el proceso no dependa de que Daniel esté | [S 52:38–52:54] | Explícito; se dijo en general |
+
+**RC-11 — Abono igual al importe cancelado**
+
+- **Enunciado:** si un vuelo pagado se cancela, el abono que entra debe coincidir con el importe que se informó como cancelado [S 47:31]. — Explícito como pedido para un agente
+- **Respaldo:** un solo ejemplo, con importes iguales [S 47:31]. — Explícito
+- **Huecos:** si la igualdad es exacta o admite diferencias; si cubre abonos parciales, en varias partes, en otra moneda o como crédito para otro viaje; cuánto se espera. — Por confirmar (P-T9-05, P-T9-07)
+- La regla se modela en [2-modelo.md](2-modelo.md), tabla 3.2.
+
+## 6. Capa C — Hipótesis de la investigación (insumo)
+
+Vienen de la [investigación sobre conciliación de reembolsos](../../../investigacion/referencias/conciliacion-reembolsos-vuelos.md). Sirven para formular preguntas; no describen lo que hace Daniel. — Por confirmar todas
+
+- Separar tres momentos: el derecho al reembolso, el importe esperado y el abono en el banco. La igualdad de importes sirve para el caso simple, no para todos.
+- Un crédito para un viaje futuro no es dinero devuelto y se controla aparte.
+- En una compra por una agencia en línea conviene saber qué entidad cobró, porque de ella depende quién devuelve.
+- Los plazos de devolución dependen de la norma aplicable, del medio de pago y del momento en que se pide el reembolso. No se fija ninguno sin confirmarlo.
+- Una cancelación voluntaria con una tarifa restringida puede no dar derecho a devolución en dinero. Es coherente con que Daniel diera el reembolso como muy probable y no como seguro [S 45:28]. — Inferido
+- Excepciones posibles: reembolso parcial porque se usó un tramo; abono en varias partes; abono en otra moneda o con otra referencia; cobro repartido entre la agencia y la aerolínea; un abono ya conciliado que se vuelve a usar; tarifa sin derecho a devolución.
+
+## 7. Relación con otras tareas
 
 ### T4: categorización en el Excel financiero
 
-- El abono del reembolso aparece en el extracto que T4 carga y categoriza. — Inferido. T4 importa todas las líneas reales del banco, sin descartar ninguna [LLC L78]. — Explícito
-- Las filas sin importe, que están pendientes en el banco, no se importan hasta una ejecución posterior [LLC L80]. — Explícito. Por eso, un reembolso en trámite puede tardar en verse en el Excel. — Inferido
-- No se sabe cómo categoriza T4 un abono de reembolso de un vuelo (E-7). American Airlines va siempre a pasajes aéreos [LLC L101]. — Explícito. Si un abono de esa aerolínea queda en la misma categoría, en negativo: Por confirmar (D-T9-05)
-- En la sesión, el abono apareció al quitar un filtro [S 45:45]. — Explícito. Que fuera la pestaña de tarjetas que alimenta T4: Inferido
+- T4 importa todas las líneas reales del banco, sin descartar ninguna [LLC L78]. — Explícito. Por eso el abono estaría en la pestaña de la tarjeta. — Inferido
+- Las filas sin importe, pendientes en el banco, no se importan hasta una ejecución posterior [LLC L80]. — Explícito. Un reembolso en trámite puede tardar en verse en el Excel. — Inferido
+- American Airlines va siempre a pasajes aéreos [LLC L101]. — Explícito. Cómo queda categorizada la línea de un abono, y si T4 tiene regla para las devoluciones en la tarjeta: Por confirmar (P-T9-13; hueco H-10 del [modelo de T4](../T4-categorizacion/2-modelo.md))
+- Si la marca de Daniel del paso 6 sobrevive a las ejecuciones de T4 depende de su forma (texto o color). — Por confirmar (P-T9-02)
 
 ### T6: millas y puntos
 
-- Usan la misma fuente: el itinerario de Expedia muestra los vuelos cancelados [S 45:01], y el proyecto de Expedia lee esos itinerarios para T6 [S 28:44–30:32]. — Explícito
-- Un vuelo pagado lleva a T6; si se cancela, lleva a T9 y no debería esperar puntos. — Inferido (D-T6-13)
+- Usan la misma fuente: el itinerario de Expedia muestra los vuelos cancelados [S 45:01], y en T6 Daniel revisa los itinerarios y recibos de Expedia [S 28:44–30:32]. — Explícito
+- Daniel trata cancelaciones y puntos como un mismo frente [S 47:48], [S 51:07]. — Explícito
+- Un vuelo cancelado no debería figurar en T6 como vuelo sin puntos. — Inferido (D-T6-13)
 - Si el reembolso llega como crédito para otro viaje, el vuelo nuevo podría no generar un cargo, y T6 no lo vería si parte de los cargos. — Inferido; Por confirmar (D-T9-11)
 
 ### T11: reembolso de viajes por proyecto
 
 - La revisión de los viajes de Las Vegas pertenece a T11 [LLC L302–L304]. — Explícito
-- El «travel reimbursement» de T11 se calcula sumando por PO los gastos de cada viaje [S 06:58]. Si un vuelo de un proyecto se cancela y se reembolsa, ese total debería reflejarlo. — Inferido; Por confirmar (D-T9-09)
+- El «travel reimbursement» se calcula sumando por PO los gastos de cada viaje [S 06:58]. Si un vuelo de proyecto se cancela y se reembolsa, ese total debería reflejarlo. — Inferido; Por confirmar (D-T9-09)
 
-## 10. Dudas
+### ERP, módulo de gastos
 
-| ID | Duda | Conecta con | Se resuelve con | Estado |
-|---|---|---|---|---|
-| D-T9-01 | Qué dispara la revisión, cada cuánto se hace y cuántas cancelaciones hay en un periodo normal | E-8, P-09 | Daniel, en la sesión corta | Abierta |
-| D-T9-02 | Dónde se ve el abono (tarjeta original, cuenta corriente, Excel o ERP), cuánto tarda y qué filtro lo ocultaba en la sesión | E-10 | Daniel, caso T9-1 | Abierta |
-| D-T9-03 | Qué hace Daniel mientras el abono no llega: cuánto espera, a quién reclama (Expedia o la aerolínea) y quién reclama | E-10, P-13 | Daniel, caso T9-3 | Abierta |
-| D-T9-04 | Qué hace si el abono no coincide: si es parcial, si hay comisión, si llega en otra moneda, en varios abonos o como crédito para otro viaje | E-10, E-7 | Daniel, caso T9-3 | Abierta |
-| D-T9-05 | Dónde y cómo registra la conciliación, y cómo categoriza T4 el abono | E-7, E-11, P-29 | Daniel; Fabián, para el ERP | Abierta |
-| D-T9-06 | Qué buzón recibe los avisos del socio titular de la tarjeta y las notificaciones de Expedia, y quién autoriza su lectura | P-11, P-30, RG-05 | Daniel y Miki | Abierta |
-| D-T9-07 | Alcance: cancelaciones del viajero o también de la aerolínea; vuelos comprados directamente; hoteles y otras plataformas; otros viajeros además del socio titular de la tarjeta | P-25 | Daniel y Miki | Abierta |
-| D-T9-08 | Si el proyecto de Expedia ya señala hoy cancelaciones o reembolsos | E-12, AS-1 | Material de Daniel | Abierta |
-| D-T9-09 | Cómo se refleja en el reembolso de viaje al cliente (T11) un vuelo de proyecto que se cancela | — | Daniel | Abierta |
-| D-T9-10 | Qué vía de consulta de Expedia es compatible con sus condiciones de uso | P-31 | Fabián y Miki | Abierta |
-| D-T9-11 | Si un vuelo cancelado revierte puntos, y si un crédito para otro viaje deja vuelos sin cargo que T6 no vería | D-T6-13, E-9 | Daniel | Abierta |
+- La conciliación del Excel con el ERP ignora las partidas de reembolso [LLC L244]. — Explícito
+- El módulo clasifica como «refund» abonos que serían pagos de terceros [R 56:36–57:06]. — Explícito. Hoy esa clase no sirve como fuente para T9. — Inferido
 
-## 11. Guion de la sesión corta
+## 8. Línea base
 
-### Formato
+- **No hay línea base.** Los tiempos de la sesión no lo son, porque Daniel explicaba mientras mostraba ([metodología](../../00-metodologia.md), «Línea base»). — Explícito
+- Si T9 es un control ocasional, se mide **por caso**, no por ejecución. — Inferido
+- Las definiciones se fijan ahora y se reutilizan sin cambios en la fase 5. Ningún valor se escribe aquí hasta medirlo.
 
-- La sesión es común a T6 y T9: de 30 a 45 minutos, grabada y solo sobre estas dos tareas. Este guion cubre la parte de T9; la de T6 está en su [expediente](../T6-millas-y-puntos/1-entendimiento.md). — Explícito (decisión de Natalia)
-- Al empezar, Daniel da su consentimiento para grabar. También queda por escrito ([guía](../../02-entendimiento/guia-observacion-daniel.md)). — Explícito
-- Los correos se muestran en la pantalla de Daniel. No se reenvían correos de otra persona sin su autorización (P-11). No se anotan importes, tickets ni números de reserva. — Explícito (RG-05, levantamiento)
+| Métrica | Definición | Unidad y desglose | Cómo se mide | Procedencia prevista | Valor | Confianza |
+|---|---|---|---|---|---|---|
+| M-1 Cancelaciones | Cancelaciones de vuelos pagados que Daniel conoce en el periodo | Número por mes, por vía de detección (aviso del socio, notificación, itinerario, otra) | Autorregistro por caso; historial de avisos en el entorno restringido | Autorregistro e historial | Pendiente | — |
+| M-2 Tiempo de trabajo por caso | Minutos de Daniel desde que conoce la cancelación hasta que la cierra o la deja pendiente. Se separa en: identificar el vuelo; marcar en el Excel; buscar el abono; comparar y dejar constancia. Sin la espera | Minutos: mediana, rango y número de casos | Autorregistro por caso | Autorregistro | Pendiente | — |
+| M-3 Espera hasta el abono | Días calendario desde que Daniel conoce la cancelación hasta que ve el abono | Días: mediana, rango y número de casos | Autorregistro; fechas del aviso y del extracto en el entorno restringido | Autorregistro e historial | Pendiente | — |
+| M-4 Retrabajo | Veces que Daniel vuelve a buscar el abono de un mismo caso | Búsquedas por caso | Autorregistro | Autorregistro | Pendiente | — |
+| M-5 Resultado por caso | Abono igual; abono distinto; varios abonos; crédito para otro viaje; sin abono al cierre del mes; sin derecho a reembolso | Número por resultado | Autorregistro | Autorregistro | Pendiente | — |
+| M-6 Cancelaciones sin aviso | Cancelaciones que Daniel encuentra en Expedia o en el Excel sin un aviso previo | Número y porcentaje de M-1 | Autorregistro | Autorregistro | Pendiente | — |
 
-### Reparto del tiempo
+**Cómo se hace el autorregistro**
 
-| Bloque | Minutos | Contenido |
-|---|---|---|
-| Apertura | 0–3 | Consentimiento y objetivo |
-| T6 | 3–22 | Ver el expediente de T6 |
-| T9 | 22–37 | Casos T9-1 a T9-4 |
-| Cierre | 37–45 | Artefactos y próximos pasos |
+- Una línea por caso, que Daniel guarda en un lugar privado y no en el repositorio, con seis datos y **sin importes ni identificadores**: fecha en que conoce la cancelación; vía; fecha en que ve el abono; resultado; minutos de trabajo; número de búsquedas.
+- Periodo: el que se acuerde con Daniel (P-T9-16); por ejemplo, hasta reunir un número mínimo de casos o hasta un cierre de mes.
+- Al terminar, Daniel comparte solo el resumen (mediana, rango y número de casos), que se anota aquí con su procedencia y su confianza.
 
-### Qué observar
+## 9. Dudas
 
-- Por qué vía se entera Daniel de la cancelación y cuál consulta primero (D-T9-01).
-- Dónde busca el abono y con qué filtro (D-T9-02).
-- Con qué datos compara: cargo, aviso y abono (RC-11).
-- Qué hace si el abono no llega o no cuadra (D-T9-03, D-T9-04).
-- Dónde deja constancia de la conciliación (D-T9-05).
-- Si el asistente participa en algún punto (D-T9-08).
-- En cada paso, preguntar: «¿qué pasa si el dato falta, llega tarde o está mal?».
-- En cada regla, preguntar: «¿hay otra opción?».
+| ID | Duda | Conecta con | Pregunta | ¿Puede quedar abierta al cerrar la fase 1? | Estado |
+|---|---|---|---|---|---|
+| D-T9-01 | Si hay una rutina o un control ocasional; qué dispara la revisión, con qué frecuencia y cuántas cancelaciones hay | E-8, P-09 | P-T9-01, P-T9-16 | No | Abierta |
+| D-T9-02 | Dónde se ve el abono (tarjeta del cargo, otra cuenta, Excel o ERP), quién lo emite, cuánto tarda y qué filtro lo ocultaba; si el itinerario muestra el reembolso | E-10 | P-T9-06, P-T9-11 | No | Abierta |
+| D-T9-03 | Qué hace Daniel mientras el abono no llega: cuánto espera, a quién se reclama y quién reclama | E-10, P-13 | P-T9-05 | El seguimiento de pendientes, no; el reclamo, sí, aceptado por escrito | Abierta |
+| D-T9-04 | Qué hace si el abono no coincide: parcial, comisión, otra moneda, varios abonos o crédito para otro viaje | E-10, E-7 | P-T9-07 | Sí, aceptada por escrito | Abierta |
+| D-T9-05 | Dónde queda constancia de la conciliación y cómo categoriza T4 el abono | E-7, E-11, P-29 | P-T9-04, P-T9-13 | No | Abierta |
+| D-T9-06 | Qué buzón recibe los avisos del socio y las notificaciones de Expedia, y quién autoriza su lectura | P-11, P-30, RG-05 | P-T9-09; la autorización, Miki | Sí, aceptada por escrito | Abierta |
+| D-T9-07 | Alcance: cancelaciones o cambios de la aerolínea; vuelos comprados directamente; hoteles y otras plataformas; otros viajeros; otras entidades | P-25 | P-T9-10 | Sí, aceptada por escrito | Abierta |
+| D-T9-08 | Si el proyecto de Expedia ya señala hoy cancelaciones o reembolsos | E-12, AS-1 | P-T9-12 | Sí | Abierta |
+| D-T9-09 | Cómo se refleja en el reembolso de viaje al cliente (T11) un vuelo de proyecto que se cancela | — | P-T9-14 | Sí | Abierta |
+| D-T9-10 | Qué vía de consulta de Expedia es compatible con sus condiciones de uso | P-31 | Fabián y Miki; no va a Daniel | Sí | Abierta |
+| D-T9-11 | Si un vuelo cancelado revierte puntos, y si un crédito para otro viaje deja vuelos sin cargo que T6 no vería | D-T6-13, E-9 | P-T9-15 | Sí | Abierta |
+| D-T9-12 | Qué marca Daniel en la vista filtrada, en qué archivo, hoja y columna [S 45:45] | — | P-T9-02 | No | Abierta |
+| D-T9-13 | Con qué dato se unen el aviso, el itinerario y el abono; qué pasa si la misma cancelación llega por dos vías | — | P-T9-03 | No | Abierta |
+| D-T9-14 | Dónde cancela el socio y si alguien tiene que pedir el reembolso | — | P-T9-08 | Sí | Abierta |
+| D-T9-15 | Quién decide sobre una diferencia o un crédito, a quién se escala y qué papel tiene Miki | P-13 | P-T9-17 | Sí, aceptada por escrito | Abierta |
 
-### Casos para recorrer
+## 10. Tandas de preguntas por mensaje
 
-| # | Caso | Qué pone a prueba | Tipo |
-|---|---|---|---|
-| T9-1 | Cancelación avisada por correo por el socio titular de la tarjeta, con el abono ya recibido | RC-11 en el caso simple; dónde se ve el abono | Normal |
-| T9-2 | Cancelación que solo se vio en el itinerario o en la notificación de Expedia | Detección sin el correo del socio titular de la tarjeta | Normal |
-| T9-3 | Cancelación sin abono todavía, con abono parcial o resuelta con un crédito para otro viaje | Pendientes y diferencias | Excepcional |
-| T9-4 | Cancelación o cambio hecho por la aerolínea, o vuelo comprado directamente a la aerolínea | Alcance de RC-11 | Excepcional |
+**Formato**
 
-Daniel elige los casos. En el repositorio solo se anota el identificador del caso (T9-1…), sin sus datos. — Explícito (levantamiento)
+- Daniel valida solo por mensajes, sin reunión (plan de trabajo de Natalia, 2026-12-11). — Explícito
+- Una tanda por mensaje, por un canal privado. La siguiente se envía cuando llega la respuesta de la anterior.
+- Las preguntas van de mayor a menor impacto. Cada una cabe en una línea y remite a su duda.
+- Las respuestas no llevan importes, tickets, itinerarios ni correos. Si hace falta un ejemplo real, va por canal privado a `fuentes/`.
+- D-T9-10 y las autorizaciones son para Fabián y Miki; no van en estas tandas.
 
-### Artefactos que pedir
+**Tanda 1 — ¿Hay un proceso y cómo se sigue?**
 
-| Artefacto | Para qué | Cómo se entrega |
-|---|---|---|
-| Ejemplos de avisos de cancelación: un correo del socio titular de la tarjeta y una notificación de Expedia | Campos del aviso (T9); E-10, P-11 | Por un canal privado, a `fuentes/`, con la autorización del titular del correo |
-| Una captura de cómo aparece un abono de reembolso en la vista donde Daniel lo busca, sin importes ni números | D-T9-02 | Igual |
-| Instrucciones del proyecto de Expedia, si tratan cancelaciones o reembolsos | AS-1, D-T9-08 (T6 y T9) | Igual. Se congelan con su huella al llegar |
-| Lista de cuentas de puntos, sin contraseñas, códigos ni números de socio | P-08, P-28 (T6) | Igual |
+1. **P-T9-01.** ¿Revisas las cancelaciones con alguna frecuencia, o solo cuando llega un aviso o las ves en Expedia? ¿Qué vía te llega primero casi siempre? (D-T9-01)
+2. **P-T9-02.** En la sesión, antes de quitar el filtro, pusiste algo en la vista. ¿Qué anotas, en qué archivo, hoja y columna? (D-T9-12)
+3. **P-T9-03.** ¿Con qué dato unes el aviso con el abono: importe, fecha, aerolínea, ticket o número de itinerario? ¿Te ha llegado la misma cancelación por dos vías? (D-T9-13)
+4. **P-T9-04.** ¿Dónde queda que un reembolso ya llegó y cuadró? ¿Llevas una lista de los pendientes? (D-T9-05)
 
-### Después de la sesión
+**Tanda 2 — El abono**
 
-- Actualizar las secciones 3 a 8 y cerrar las dudas que se hayan respondido.
-- Anotar en la [bitácora](../../00-bitacora.md) y en la sección 12 qué se validó y qué se corrigió.
+5. **P-T9-05.** Si el abono no llega, ¿cuánto esperas, a quién se le reclama y quién lo hace? (D-T9-03)
+6. **P-T9-06.** ¿Dónde aparece el abono: en la misma tarjeta del cargo, en otra cuenta o en el ERP? ¿Lo emite Expedia o la aerolínea? ¿Qué filtro lo ocultaba en la sesión? (D-T9-02)
+7. **P-T9-07.** ¿Alguna vez el abono fue distinto del cargo, llegó en varias partes, en otra moneda o como crédito para otro viaje? ¿Qué hiciste? (D-T9-04)
+8. **P-T9-08.** ¿Dónde cancela el socio, en Expedia o en la aerolínea? ¿El reembolso sale solo o alguien tiene que pedirlo? (D-T9-14)
 
-## 12. Registro de validación
+**Tanda 3 — Avisos y alcance**
+
+9. **P-T9-09.** ¿A qué buzón llegan los avisos del socio y las notificaciones de Expedia? ¿Los recibe alguien más? (D-T9-06)
+10. **P-T9-10.** ¿Entran también las cancelaciones o los cambios de la aerolínea, los vuelos comprados directamente, los hoteles, los viajes de otras personas u otras entidades? (D-T9-07)
+11. **P-T9-11.** ¿El itinerario de Expedia muestra el importe y el estado del reembolso? (D-T9-02)
+12. **P-T9-12.** ¿El proyecto de Expedia de tu asistente ya señala cancelaciones o reembolsos? (D-T9-08)
+
+**Tanda 4 — Relaciones y medición**
+
+13. **P-T9-13.** ¿Cómo queda categorizada en el Excel la línea del abono después de la categorización? (D-T9-05)
+14. **P-T9-14.** Si el vuelo cancelado era de un proyecto, ¿cambia lo que se cobra al cliente como reembolso de viaje? (D-T9-09)
+15. **P-T9-15.** ¿Un vuelo cancelado revierte puntos? ¿Lo sacas de la revisión de puntos? (D-T9-11)
+16. **P-T9-16.** ¿Cuántas cancelaciones hay en un mes normal? ¿Podrías anotar durante unas semanas, por caso, los seis datos de la sección 8, sin importes? (D-T9-01; P-09)
+17. **P-T9-17.** Cuando el abono no cuadra, ¿quién decide qué hacer? ¿Miki aprueba algo o solo se le informa? (D-T9-15)
+
+**Pedido: grabación corta de pantalla de dos casos**
+
+- **Qué:** una grabación de pocos minutos con dos casos reales:
+  - T9-1: una cancelación cuyo abono ya llegó;
+  - T9-2: una cancelación pendiente o con diferencia: abono parcial, distinto o crédito para otro viaje.
+- **Qué mostrar:** de dónde sale el aviso, qué marca Daniel en el Excel y dónde y cómo busca el abono.
+- **Cómo se entrega:** por un canal privado, solo a Natalia. Se guarda en `fuentes/`, que no se versiona. En el repositorio solo queda el identificador del caso (T9-1, T9-2) y lo que se aprende, sin datos.
+- **Condiciones:**
+  - consentimiento por escrito antes de grabar ([guía de observación](../../02-entendimiento/guia-observacion-daniel.md));
+  - los correos de otra persona se muestran solo con la autorización de su titular (P-11);
+  - la grabación sirve para validar el entendimiento, no como línea base, porque Daniel explica mientras trabaja.
+- Con los dos casos de la sesión y estos dos, la validación cubre cuatro casos reales, al menos uno excepcional, como pide la metodología para cerrar la fase 1. — Inferido
+
+**Después de las respuestas**
+
+- Actualizar las secciones 3 a 8 y [2-modelo.md](2-modelo.md), y cerrar las dudas respondidas.
+- Anotar en la [bitácora](../../00-bitacora.md) y en la sección 11 qué se validó y qué se corrigió.
+
+## 11. Registro de validación
 
 | Fecha | Quién valida | Qué se validó (sección, regla o paso) | Casos recorridos | Resultado | Correcciones | Incidencias abiertas aceptadas por escrito |
 |---|---|---|---|---|---|---|
 | | | | | | | |
-
