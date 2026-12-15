@@ -30,6 +30,9 @@ Recibe las transacciones de las cuentas de EE. UU. y es el destino a largo plazo
 - Daniel quiere categorizar y revisar dentro del ERP, y exportar de ahí al Excel [S 14:29–15:37]. — Explícito
 - La plataforma expone un MCP, y Fabián propuso gestionar las integraciones con él [R 01:00:40]. — Explícito
 - Lo que se construya debe poder pasar después al ERP [R 02:24]. — Explícito
+- Hoy tiene tres flujos: gastos (EXPENSES), ingresos (INCOME) e inventario (INVENTARIO) (Slack con Fabián, 2026-12-14). — Explícito
+- Los cargos de la tarjeta ya entran como fuente, pero todavía no se exponen por el MCP. Del MCP, algunos temas ya están y otros no (Slack con Fabián, 2026-12-14). — Explícito
+- Lo que Daniel lleva en Excel, como los movimientos y los reportes, no está en el ERP (Slack con Fabián, 2026-12-14). — Explícito
 
 ## Acceso
 
@@ -42,6 +45,7 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 ## Por confirmar
 
 - Si podrá exportar las transacciones categorizadas y qué puede escribir un agente ([P-29](../../01-contexto/preguntas-abiertas.md)).
+- Qué temas expone hoy el MCP y cuándo se exponen la tarjeta, las millas y el inventario ([P-05](../../01-contexto/preguntas-abiertas.md)).
 
 ## Agentes que la usarían
 

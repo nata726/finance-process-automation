@@ -200,6 +200,20 @@ flowchart LR
 - **Dónde llega el abono de T9.** La [AG-T9](agentes/agente-de-reembolsos.md) parte de la cuenta corriente; el [T9-E](../tareas/T9-vuelos-cancelados/1-entendimiento.md) lo deja abierto: tarjeta, cuenta corriente, Excel o ERP (E-10). — Por confirmar
 - **Expedia.** En la reunión se acordó un navegador supervisado para Expedia, pero sus condiciones prohíben el acceso con robots. Ya está registrado como P-31. — Explícito
 
+## Vía de cada proceso según Fabián
+
+Fuente: Slack con Fabián, 2026-12-14.
+
+| Proceso | Vía | Etiqueta |
+|---|---|---|
+| T4 · Categorización del banco, con los CSV y el Excel de Daniel | Local, sin desplegar | Explícito |
+| T9 · Vuelos cancelados: el abono se busca en la pestaña de la tarjeta, que T4 carga desde los CSV | Local | Inferido |
+| T6 · Millas y puntos | Las millas, por el MCP, que todavía no las expone | Explícito |
+| Cargos de la tarjeta e inventario en el ERP | Por el MCP, que todavía no los expone | Explícito |
+| Recibos y órdenes, sobre los gastos del ERP | Por el MCP; falta saber si el flujo de gastos ya se expone | Por confirmar |
+
+Fabián propone empezar por los procesos locales que no dependen del ERP; los que dependen, el equipo técnico los irá habilitando. — Explícito
+
 ## Qué falta decidir y quién
 
 | Pregunta | Qué decide | Quién |
@@ -207,7 +221,7 @@ flowchart LR
 | P-03 | Qué datos pueden ir al proveedor del modelo o a otros servicios externos | Miki; Daniel informa su herramienta y su plan |
 | P-05 | Acceso de solo lectura al módulo de gastos y al MCP | Miki y Fabián |
 | P-29 | Qué exporta el módulo y qué puede escribir un agente | Fabián |
-| E-14 | Qué corre dentro del ERP y qué en local; servidor, base de datos y responsable | Fabián |
+| E-14 | Qué corre dentro del ERP y qué en local; servidor, base de datos y responsable. Respondida en parte (Slack con Fabián, 2026-12-14): lo local, en el escritorio con Python y SQLite; lo del ERP, por el MCP. Falta en qué equipo corre y quién lo opera | Fabián |
 | P-13 y P-19 | Hasta dónde actúa sin aprobación y con qué umbrales | Miki |
 | P-34 y P-38 | Archivo de reglas de T4 y cómo se copia al libro maestro | Daniel |
 | P-40 | Qué ruta se ensaya primero para T4 | Fabián y Miki |

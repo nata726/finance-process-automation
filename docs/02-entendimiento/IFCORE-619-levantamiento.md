@@ -146,7 +146,7 @@ Sección viva. Se actualiza cada vez que llega una fuente nueva (archivos MD, Ex
 | E-11 | Alcance del ticket y destino del resultado: Excel, ERP o ambos | Todas | P-25, P-29, P-39 | Abierta |
 | E-12 | Qué decide el asistente y qué decide Daniel en cada paso | T4, T6 | Archivos MD y grabación | T4: borrador en el [modelo de T4](../tareas/T4-categorizacion/2-modelo.md), secciones 4.1 y 4.2, que valida Daniel. T6: abierta |
 | E-13 | Mapa de dependencias: qué archivos y carpetas genera cada flujo, cuáles consume y qué informes se arman con otros informes | T4 y los informes que dependen del Excel | Archivos MD, carpetas de Daniel; Fabián ofreció ayuda | Respuesta propuesta (2026-12-11) en el [mapa de procesos](mapa-de-procesos.md), sección 4. La validan Daniel y Fabián |
-| E-14 | Qué partes del proceso deben quedar dentro del ERP y cuáles pueden ejecutarse en local; si hace falta una base de datos o basta con el agente | Todas | Fabián; es una decisión de diseño (fase 3), relacionada con P-29 | Abierta |
+| E-14 | Qué partes del proceso deben quedar dentro del ERP y cuáles pueden ejecutarse en local; si hace falta una base de datos o basta con el agente | Todas | Fabián; es una decisión de diseño (fase 3), relacionada con P-29 | Respondida en parte (Slack con Fabián, 2026-12-14): lo local corre en el escritorio con Python y SQLite, sin desplegar; lo que depende del ERP irá por el MCP. Falta en qué equipo corre y quién lo opera |
 
 ### Registro de aprendizajes
 
@@ -159,6 +159,7 @@ Una fila por cada fuente nueva.
 | 2026-12-10 | Conversación con Fabián (Slack, 12:39–12:44) | Que Daniel trabaja con flujos basados en MD; el ticket IFCORE-619 | Los flujos no son independientes: dependen de archivos generados en una carpeta, y algunos informes se arman con otros informes | E-13, E-14 |
 | 2026-12-11 | Reunión de Natalia con Fabián | — | Fabián pide una ingeniería detallada de los procesos, lo antes posible. Se responde con el [mapa de procesos](mapa-de-procesos.md) y los expedientes de T4, T6 y T9 | — |
 | 2026-12-11 | Los cuatro archivos MD de Daniel (AS-1) | Los pasos de T4 y las reglas RC-1 a RC-7, que quedan precisadas o corregidas; que los informes se encadenan (E-13) | Un blueprint por espacio de trabajo, no un proyecto por tarea. Las reglas que mandan en T4 están en un archivo de reglas que no llegó. T4 existe en tres entidades. Aparecen nueve procesos y cuatro tareas candidatas. RC-8 a RC-11 no aparecen: son de T6, T9 y T11 | D-T4-01 a D-T4-22; P-34 a P-39 |
+| 2026-12-14 | Conversación con Fabián (Slack, 13:52–13:58) | Que lo local no necesita despliegue; que el ERP tiene los flujos de gastos, ingresos e inventario | Lo que Daniel hace en Excel no está en el ERP. Los cargos de la tarjeta, las millas y el inventario faltan por exponer en el MCP | — |
 
 ### Preparación de la reunión de validación
 
