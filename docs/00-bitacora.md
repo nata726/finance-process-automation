@@ -842,3 +842,40 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Redactar el modelo propuesto de T4, T6 y T9.
 - [ ] Pedir a la investigación los ajustes de la propuesta.
 - [ ] Pasar a modo sombra las otras cinco notas de agente que empiezan en sugerencia.
+
+---
+
+## 2026-12-14 — Fabián: qué corre en local y qué irá por el MCP
+
+**Participantes:** Natalia y Fabián, por Slack (13:52–13:58).
+
+**Contexto:** Natalia le pidió a Fabián aclarar qué acceso a la información tendrá la automatización y qué falta para implementarla. — Explícito (Natalia, 2026-12-14)
+
+**Qué dijo Fabián:**
+
+- Del MCP, algunos temas ya están y otros no. — Explícito
+- Si se usa Python con SQLite, no hace falta desplegar: puede correr en el escritorio. — Explícito
+- Las millas y el inventario tendrían que llegar por el MCP. — Explícito
+- Lo que Daniel necesita de los CSV locales se trabaja en local, sin desplegar. — Explícito
+- Los cargos de la tarjeta ya entran como fuente, pero falta exponerlos por el MCP. — Explícito
+- Propone empezar por los procesos locales que no dependen del ERP; los que dependen, el equipo técnico los irá habilitando. — Explícito
+- Mucho de lo que hace Daniel, como los movimientos y los reportes, está en Excel y no en el ERP. — Explícito
+- Hoy el ERP tiene tres flujos: gastos, ingresos e inventario. — Explícito
+
+**Qué cambia:**
+
+- Se confirma el orden de la [revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): primero el ensayo local de T4; T9 puede seguir en local; T6 espera a que el MCP exponga las millas. — Inferido
+- [P-04 y P-05](01-contexto/preguntas-abiertas.md) quedan respondidas en parte, y también E-14 del [levantamiento](02-entendimiento/IFCORE-619-levantamiento.md). — Explícito
+- Lo que depende del ERP no se arma por fuera: espera al MCP, para no duplicar el trabajo del equipo técnico ([RG-02](03-restricciones-y-riesgos/riesgos-iniciales.md)). — Inferido
+
+**Documentos actualizados:**
+
+- las preguntas abiertas (P-04 y P-05);
+- el levantamiento (E-14 y la tabla de conversaciones);
+- [herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md), con la vía de cada proceso;
+- la [nota del ERP](02-entendimiento/cuentas/erp-modulo-de-gastos.md).
+
+**Pendientes:**
+
+- [ ] Espacio técnico con Fabián: qué temas del MCP están, cuándo se exponen la tarjeta, las millas y el inventario, en qué equipo corre lo local y quién lo opera, el acceso de Natalia (P-05) y la versión del MCP (P-20). (Natalia)
+- [ ] Actualizar en la revisión de viabilidad los criterios 2 y 6 con lo que dijo Fabián.
