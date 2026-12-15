@@ -27,6 +27,7 @@ Recibe las transacciones de las cuentas de EE. UU. y es el destino a largo plazo
 ## Cómo se obtiene hoy
 
 - Recibe las cuentas de EE. UU. por Plaid [R 40:24]. — Explícito
+- Miki pidió llevar el módulo también a las entidades personales ([glosario](../../01-contexto/glosario.md)) [R 01:05:08]. Fabián explicó que el módulo está abierto por organización: al crear esas organizaciones y enlazar sus cuentas por Plaid, se verían [R 01:05:35]. — Explícito
 - Daniel quiere categorizar y revisar dentro del ERP, y exportar de ahí al Excel [S 14:29–15:37]. — Explícito
 - La plataforma expone un MCP, y Fabián propuso gestionar las integraciones con él [R 01:00:40]. — Explícito
 - Lo que se construya debe poder pasar después al ERP [R 02:24]. — Explícito

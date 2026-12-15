@@ -41,6 +41,7 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 
 - Cómo se concilia lo acordado en la reunión con sus condiciones de uso ([P-31](../../01-contexto/preguntas-abiertas.md)).
 - Si existe un rol o un informe para empresas ([P-30](../../01-contexto/preguntas-abiertas.md)).
+- Si la cuenta que usa Daniel es de la empresa o personal: Miki propuso abrir cuentas empresariales de Expedia [R 58:16], y el [levantamiento](../IFCORE-619-levantamiento.md) deja el titular por confirmar.
 
 ## Agentes que la usarían
 

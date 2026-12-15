@@ -38,7 +38,7 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 
 ## Por confirmar
 
-- Dónde está guardado y quién es su dueño ([P-27](../../01-contexto/preguntas-abiertas.md)). El acceso objetivo es un permiso de lectura o edición sobre el archivo, que se define cuando se sepa eso.
+- Quién es su dueño y cuál de los dos libros es el vivo ([P-27](../../01-contexto/preguntas-abiertas.md)). Según los archivos de Daniel, son dos libros en el Drive compartido, el archivo de trabajo y el maestro ([levantamiento](../IFCORE-619-levantamiento.md), tabla de cuentas). El acceso objetivo es un permiso de lectura o edición sobre el archivo, que se define cuando se sepa eso.
 - Qué fórmulas dependen de cada pestaña (duda E-5 del [levantamiento](../IFCORE-619-levantamiento.md)).
 
 ## Agentes que la usarían

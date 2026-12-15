@@ -22,7 +22,10 @@ Los puntos de vuelos pagados con la tarjeta de una persona, que van a su cuenta 
 
 ## Cómo se obtiene hoy
 
-- El código de acceso llega al correo de cada titular [S 31:01–31:26]. — Explícito
+- Cada persona maneja su propia cuenta individual [S 38:16]. — Explícito
+- Para la cuenta personal del socio, a veces hay que pedirle autorización; en el caso que se mostró, Daniel pudo consultarla [S 38:32]. — Explícito
+- Algunas contraseñas están guardadas en el navegador, y en otro programa habría que pedir las credenciales [S 42:11–43:23]. — Explícito
+- El código que siempre llega al correo de una persona se dijo de la [cuenta empresarial de American Airlines](american-airlines-empresarial.md) [S 31:01–31:26], no de estas cuentas. — Explícito
 - Los puntos personales se separan de los de la empresa [R 48:08] y se tratan cuando exista el módulo de gastos personal [R 51:19]. — Explícito
 
 ## Acceso

@@ -167,7 +167,7 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Las cuentas de las aerolíneas (American Airlines, Iberia y otras) se revisan a mano [S 53:58–54:17]. — Explícito
 - Criterio inicial: vuelo pagado con la tarjeta del socio → su cuenta personal; con otra tarjeta del equipo → la cuenta de la empresa [S 41:18]. — Explícito. Si decide por el viajero o por la tarjeta: Por confirmar ([expediente de T6](../tareas/T6-millas-y-puntos/1-entendimiento.md))
 - Lo prioritario es confirmar que se generaron puntos; la cantidad es opcional [S 44:35]. — Explícito
-- Algunas cuentas envían el código de acceso al correo de cada persona [S 31:01–31:26]. — Explícito
+- La cuenta empresarial de American Airlines siempre pide un código, que llega al correo de una persona [S 31:01–31:26]. — Explícito
 - Forma parte de [IFCORE-619](IFCORE-619-levantamiento.md). — Inferido
 
 **Lo que dicen los archivos de Daniel** (2026-12-11)

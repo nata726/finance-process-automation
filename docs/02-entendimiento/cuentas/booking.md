@@ -23,6 +23,7 @@ Recibos de alojamiento.
 ## Cómo se obtiene hoy
 
 - Se mencionó como una de las plataformas que se usan [R 59:45–59:52]. — Explícito
+- Fabián dijo que Expedia y Booking «son las que tenemos» [R 59:52]. — Explícito la frase; si se refiere a cuentas de la empresa, por confirmar
 
 ## Acceso
 

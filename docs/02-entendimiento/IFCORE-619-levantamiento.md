@@ -60,7 +60,7 @@ Desde qué cuenta se extrae cada dato y quién la usa. La vista gráfica, el ord
 | ERP (módulo de gastos) | T10 | El Excel se conecta para listar transacciones sin recibo | De la empresa | Con el navegador, la sesión de Daniel y una interfaz de solo lectura | Por confirmar | [S 03:50], [LLC L244] | Falta una vía autorizada para leerlo (P-05) |
 | Expedia | T6, T9 | Reservas, viajeros, cancelaciones | Por confirmar | Daniel inicia la sesión en su navegador y el asistente la usa | Por confirmar | [S 27:15–28:27] | Por confirmar |
 | American Airlines, cuenta empresarial | T6 | Comprobar puntos | De la empresa | Daniel, como administrador | Por confirmar | [S 38:16] | Por confirmar |
-| Cuentas personales de aerolíneas (Alejandro y otros) | T6 | Comprobar puntos | Personal | Cada titular | Llega al correo de cada persona | [S 31:01–31:26], [S 38:32] | Por confirmar el acceso |
+| Cuentas personales de aerolíneas (el socio y otros) | T6 | Comprobar puntos | Personal | Cada titular | A veces hace falta la autorización del titular [S 38:32]; el código que siempre llega al correo de una persona se dijo de la cuenta empresarial de American Airlines [S 31:01–31:26] | [S 38:16–38:32], [S 42:11–43:23] | Por confirmar el acceso |
 | Otras aerolíneas (Iberia y otras) | T6 | Comprobar puntos | Por confirmar | Daniel, a mano | Por confirmar | [S 53:58–54:17] | Por confirmar |
 | Correo (avisos de cancelación y notificaciones de Expedia) | T9 | Detectar cancelaciones | Por confirmar | Por confirmar | — | [S 46:10–46:56] | Requiere autorización (P-11) |
 | Proveedor de nómina | T4 | Desglose de los cargos | De la empresa | En gestión un acceso para crear una API | Por confirmar | [S 21:28–23:37] | Por confirmar |

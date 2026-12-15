@@ -879,3 +879,66 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 - [ ] Espacio técnico con Fabián: qué temas del MCP están, cuándo se exponen la tarjeta, las millas y el inventario, en qué equipo corre lo local y quién lo opera, el acceso de Natalia (P-05) y la versión del MCP (P-20). (Natalia)
 - [ ] Actualizar en la revisión de viabilidad los criterios 2 y 6 con lo que dijo Fabián.
+
+---
+
+## 2026-12-15 — Autonomía del agente, rutas de T4 y el inicio de sesión en las cuentas
+
+**Participantes:** Natalia
+
+**Pedido de Natalia:** un agente persistente muy autónomo que aplique las reglas de negocio de Daniel y actúe por su cuenta; Daniel recibiría el resultado de la actualización contable de su Excel. Además pidió:
+- analizar los procesos uno por uno, del más fácil al más completo, como pidió Fabián, con el estado del arte de cada uno;
+- decidir rápido la tecnología, incluida la opción del Hermes Agent;
+- detallar la ingeniería de cada acción: herramienta, objetivo y respuesta esperada;
+- tener claridad sobre el acceso del agente a las cuentas de administración de donde salen los gastos, los puntos y las millas.
+
+— Explícito (Natalia, 2026-12-15)
+
+**Decisiones de Natalia:**
+
+- **Autonomía.** La autonomía total es el destino. Se llega por los escalones de la [metodología](00-metodologia.md): modo sombra, sugerencia, aprobación previa y ejecución con revisión. Cada escalón se gana con evidencia y por tipo de caso, y los umbrales los fija Miki ([P-13 y P-19](01-contexto/preguntas-abiertas.md)).
+- **Rutas de T4.** Se unen la primera y la tercera de la [revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): el destino es el agente persistente, y su motor de reglas parte de lo que ya usa Daniel. Esto cambia la recomendación del 2026-12-14. La elección formal sigue siendo de Fabián y de Miki ([P-40](01-contexto/preguntas-abiertas.md)).
+- **Entregables para el 2026-12-18:**
+  - la aplicabilidad de los once procesos, ordenados del más fácil al más completo;
+  - la decisión de tecnología, con la reevaluación de Hermes, que se había dejado fuera del piloto el 2026-12-11;
+  - el acceso del agente, cuenta por cuenta;
+  - la ingeniería de T4.
+
+  No incluye prototipo: construir sigue sujeto a que Daniel valide el modelo (fase 2) y a que se apruebe el diseño (fase 3).
+
+**Qué se hizo:** se releyeron completas las dos transcripciones del 9 de diciembre en lo que toca al inicio de sesión y a las cuentas, y se corrigieron los documentos donde la cita no coincidía con lo dicho.
+
+**Hallazgos sobre el inicio de sesión:**
+
+- Daniel y Miki quieren que el agente entre solo — Explícito:
+  - Daniel, para que funcione en otros equipos y aunque él no esté [S 33:15–34:33];
+  - Miki, para conciliar el transporte y el alojamiento con cuentas empresariales [R 58:16] y para buscar las facturas en los buzones [R 57:32–58:14].
+- Lo único que se acordó con un asistente dentro de una cuenta fue Expedia: el asistente abre el navegador y una persona presente le indica qué hacer [R 01:00:07–01:00:29]. — Explícito. Sus condiciones de uso lo impiden ([P-31](01-contexto/preguntas-abiertas.md)).
+- En las reuniones no se autorizó ningún acceso concreto para el agente. — Explícito. Cada cuenta necesita su alcance y su responsable por escrito ([P-30 y P-32](01-contexto/preguntas-abiertas.md)).
+- Daniel prefiere seguir con su asistente y no abrir otra plataforma, porque lo ve más fácil de pasar después al ERP [S 49:47–50:10]. — Explícito
+- Fabián planteó que lo más fácil puede ser una habilidad, adaptar el MCP o una aplicación sencilla en el escritorio, según el tiempo y el beneficio de cada caso [R 01:04:14]. — Explícito
+- Daniel arma un Excel con los usuarios de los programas de puntos para revisarlo con Natalia [S 42:34], [S 54:17]. — Explícito. Ese archivo no se recibe ([RG-06](03-restricciones-y-riesgos/riesgos-iniciales.md)), y hay que decírselo.
+
+**Documentos corregidos:**
+
+- **Cuenta empresarial de American Airlines:** siempre pide un código que llega al correo de una persona [S 31:01–31:26]. En el levantamiento y en las cuentas personales se atribuía a estas últimas.
+- **Cuentas personales de aerolíneas:** autorización del titular y contraseñas guardadas [S 38:16–38:32], [S 42:11–43:23].
+- **Iberia:** Daniel dijo que va dentro del programa principal de la empresa [R 48:08].
+- **Uber y Booking:**
+  - Uber permite integración con la suscripción de empresa [R 59:16];
+  - Fabián dijo que Expedia y Booking «son las que tenemos» [R 59:52].
+- **Lyft y Airbnb:** se revisa una a una qué plataformas permiten integración [R 59:16].
+- **Proveedor de nómina:** el acceso para crear la API, y que el código sale de una app autenticadora [S 21:28–22:38].
+- **Subtarjetas:** para conectarlas, el desarrollador le pregunta a Miki [R 27:11].
+- **Módulo de gastos:** las entidades personales entrarían como organizaciones, con sus cuentas por Plaid [R 01:05:08–01:05:35].
+- **Expedia:** el titular, por confirmar [R 58:16].
+- **Excel financiero:** su ubicación según los archivos de Daniel.
+- **[RG-06](03-restricciones-y-riesgos/riesgos-iniciales.md):** lo acordado en [R 01:00:21] es una persona que le indica qué hacer al asistente, no que inicia la sesión.
+- **[Arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md):** Daniel pidió escribirle desde el teléfono, dentro de su asistente o por WhatsApp [S 35:42–36:00]; Slack es una propuesta.
+- **[Inventario de tareas](02-entendimiento/inventario-de-tareas.md):** la misma precisión sobre el código.
+
+**Pendientes:**
+
+- [ ] Escribir la aplicabilidad por proceso, la decisión de tecnología, el acceso del agente y la ingeniería de T4.
+- [ ] Pedirle a Daniel que no envíe el Excel de usuarios y que mande, sin contraseñas, el inventario de cuentas: titular, rol y a dónde llega el código. (Natalia)
+- [ ] Que Miki deje por escrito qué cuentas puede usar el agente, con qué identidad y en cuáles se permite el inicio automático ([P-30 y P-32](01-contexto/preguntas-abiertas.md)).
