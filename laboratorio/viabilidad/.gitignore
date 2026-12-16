@@ -1,0 +1,10 @@
+# Libros de prueba, salidas y bases locales: no se versionan.
+.venv/
+.pytest_cache/
+__pycache__/
+insumos/
+salidas/
+*.xlsx
+*.xlsm
+*.sqlite
+*.sqlite3
