@@ -61,7 +61,7 @@ Se contrastó con:
 
 **Límites de esta revisión:**
 - Los veredictos son Inferidos: salen de contrastar documentos, no de un ensayo.
-- Las dos pruebas con datos ficticios todavía no se han ejecutado (sección «Prueba mínima»).
+- De las dos pruebas con datos ficticios, la de pausa y reanudación se ejecutó el 2026-12-15 y pasa. La de escritura en el Excel sigue sin ejecutar: falta el libro de la prueba (sección «Prueba mínima»).
 - No se revisaron las condiciones de uso de cada plataforma; solo consta la de Expedia ([P-31](../../01-contexto/preguntas-abiertas.md)).
 
 ## Veredicto por proceso
@@ -140,7 +140,7 @@ Aplicados a la propuesta en conjunto.
 | 5 | Seguridad | Cumple en el diseño de T4; con condiciones en el conjunto | La aprobación va ligada al contenido del lote y las credenciales quedan fuera del asistente (propuesta, pasos 5 y «Límites») | P-03: qué dato iría a qué servicio. El ensayo debe poder correr sin un modelo externo |
 | 6 | Operación | No cumple todavía | No está decidido dónde corre ni quién lo opera (AM, «Qué falta decidir»; E-14). No hay aprobador suplente | E-14; un responsable con nombre; quién aprueba si Daniel no está (P-41) |
 | 7 | Autonomía | Con condiciones | No hay umbrales (P-13, P-19). La propuesta aprueba el lote completo, y la metodología sube por tipo de caso y pide controles contra la aprobación por inercia (MET, «Autonomía») | Umbrales de Miki antes de medir; empezar en modo sombra |
-| 8 | Prueba mínima | Con condiciones | Sin ejecutar. El [laboratorio](../../../laboratorio/facturas/README.md) existente guarda su estado en SQLite, pero no pausa para una aprobación ni escribe un Excel | Las dos pruebas de la sección «Prueba mínima» |
+| 8 | Prueba mínima | Con condiciones | La pausa con reanudación pasa con datos ficticios. La escritura en el Excel está sin ejecutar: falta el libro de la prueba ([pruebas de viabilidad](../../../laboratorio/viabilidad/README.md), 2026-12-15) | Crear el libro ficticio en Excel, ejecutar la prueba de escritura y abrir el resultado en Excel |
 
 **Qué significa «el trabajo continúa sin Daniel».** En la propuesta significa que el lote se prepara, que su estado sobrevive a un reinicio y que el silencio de Daniel lo deja pendiente (propuesta, paso 4). Es continuidad del estado, no del proceso. Daniel pidió que funcione aunque él no esté [S 33:55], [S 52:38–52:54]; para eso hace falta que Miki nombre a quien aprueba en su ausencia (P-41). — Explícito lo que dice la propuesta y lo que pidió Daniel; Inferido lo demás
 
@@ -181,6 +181,8 @@ Pausar un lote para que una persona apruebe, y retomarlo después de un reinicio
 - el guardado en SQLite se describe como adecuado para experimentar y para flujos locales, y el de PostgreSQL, para producción ([guardado del estado](https://docs.langchain.com/oss/python/langgraph/checkpointers)).
 
 Para el ensayo, SQLite es suficiente. Pasar después a un servidor obliga a repetir las pruebas de estado. — Inferido
+
+La prueba del 2026-12-15 lo comprobó con datos ficticios y deja tres condiciones para el diseño (sección «Prueba mínima»).
 
 ## Qué se puede hacer ya y dónde está la línea
 
@@ -243,14 +245,58 @@ Además, es un diseño: le corresponde `investigacion/diseno/`, con estado de hi
 
 ## Prueba mínima
 
-Dos pruebas con datos ficticios, todavía **sin ejecutar**. Son pruebas del criterio 8 y no construyen el producto.
+Dos pruebas con datos ficticios, en [`laboratorio/viabilidad/`](../../../laboratorio/viabilidad/README.md). Son pruebas del criterio 8 y no construyen el producto: nada de esa carpeta está pensado para operar.
 
-| Prueba | Qué comprueba | Pasa si |
-|---|---|---|
-| Escritura en el Excel | Si un libro hecho en Excel, con fórmulas, formato condicional, validaciones, comentarios y filas ocultas, sobrevive a cada método de escritura | Solo cambian las partes esperadas y los recuentos son iguales antes y después |
-| Pausa y reanudación | Pausar para aprobar, cortar el proceso y retomar; rechazar; repetir la aprobación; cambiar el lote después de aprobar | No se pierde ni se duplica ninguna fila; sin aprobación vigente no se escribe |
+| Prueba | Qué comprueba | Pasa si | Estado al 2026-12-15 |
+|---|---|---|---|
+| Escritura en el Excel | Si un libro hecho en Excel, con fórmulas, formato condicional, validaciones, comentarios y filas ocultas, sobrevive a cada método de escritura | Solo cambian las partes esperadas y los recuentos son iguales antes y después | **Sin ejecutar** sobre el libro de la prueba |
+| Pausa y reanudación | Pausar para aprobar, cortar el proceso y retomar; rechazar; repetir la aprobación; cambiar el lote después de aprobar | No se pierde ni se duplica ninguna fila; sin aprobación vigente no se escribe | **Ejecutada: pasa,** con límites |
 
-El resultado se anotará aquí.
+Las dos se corrieron dos veces el 2026-12-15, con el mismo resultado. Una revisión independiente de la primera versión encontró tres fallos graves en las herramientas, que se corrigieron antes de tomar estos resultados; el detalle está en la nota de cada prueba.
+
+### Pausa y reanudación
+
+**Resultado:** pasa. Sus 24 comprobaciones pasan en las dos corridas ([nota de la prueba](../../../laboratorio/viabilidad/pausa-y-reanudacion/README.md)). — Explícito (prueba del 2026-12-15)
+
+**Qué se observó** — Explícito (prueba del 2026-12-15):
+- Mientras dura la pausa no se escribe nada.
+- Después de cortar el proceso durante la pausa, otro proceso encuentra la misma pausa, aprueba y escribe las filas una sola vez.
+- Un rechazo cierra el lote sin escribir.
+- Repetir la aprobación, o relanzar un lote ya escrito, no duplica filas.
+- Si el lote cambia después de mostrarse, la aprobación anterior no escribe y se vuelve a pedir con el contenido nuevo.
+- Un corte justo antes o justo después de confirmar la escritura no deja filas a medias ni duplicadas al reintentar.
+
+**Condiciones que deja para el diseño** — Inferido:
+1. **El destino registra qué lote recibió.** El estado guardado y el destino no forman una sola transacción: después de un corte, el estado no sabe si se escribió. No se duplica porque el destino lo registra.
+2. **Comprobar la aprobación y escribir van en el mismo paso.** Separados, un fallo entre los dos permitió escribir con una aprobación que ya no valía, porque el lote había cambiado.
+3. **Una respuesta solo se acepta si hay una pausa que la espera.** Sin esa regla, un rechazo que llegaba tarde terminó en una escritura.
+
+**Qué no comprueba:**
+- quién aprueba ni por qué canal;
+- retirar una aprobación ya dada;
+- filas repetidas entre lotes distintos, que es una regla del proceso;
+- el modo de guardado por defecto de la biblioteca: se usó el que guarda antes de pasar al paso siguiente;
+- dos procesos a la vez, otro almacenamiento que no sea SQLite local, ni pausas de varios días;
+- la escritura en un libro de Excel: el destino de esta prueba es una tabla.
+
+### Escritura en el Excel
+
+**Resultado:** sin ejecutar. Falta el libro ficticio, que una persona tiene que crear a mano en Excel: uno generado con una biblioteca solo trae lo que esa biblioteca sabe escribir y daría un resultado favorable falso. Las instrucciones están en la [nota de la prueba](../../../laboratorio/viabilidad/escritura-excel/README.md).
+
+**Lo que hay** — Explícito (2026-12-15):
+- **Las herramientas de la prueba:** tres métodos de escritura, once comprobaciones y un informe. Tienen 130 comprobaciones propias, hechas sobre un paquete mínimo escrito a mano. No son evidencia de la prueba.
+- **Una corrida preliminar** sobre un libro de muestra público, escrito por Excel, que no trae nada de lo que pide la prueba:
+  - Al abrirlo y guardarlo con la biblioteca, de sus 26 partes queda igual una, cambian 11 y desaparecen 14. Entre ellas están las ocho de XML personalizado y los ajustes de impresora. La tabla de textos también desaparece, pero su contenido pasa a la hoja.
+  - La edición localizada de la prueba se negó a escribir, porque la hoja tiene una tabla y no sabe desplazarla.
+
+**Lo que esa corrida no dice:**
+- nada sobre fórmulas, formato condicional, validaciones, comentarios ni filas ocultas, porque ese libro no los trae;
+- nada sobre el libro real;
+- que la edición localizada conserve un libro con todo eso.
+
+Ningún archivo resultante se ha abierto en Excel.
+
+**Qué falta:** crear el libro, ejecutar la prueba y abrir el resultado en Excel. Hasta entonces, la conclusión de «La escritura en el Excel» se apoya en la documentación de la biblioteca y en los incidentes registrados, no en esta prueba.
 
 ## Qué cambia en la propuesta
 
