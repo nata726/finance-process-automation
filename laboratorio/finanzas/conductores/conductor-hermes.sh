@@ -114,6 +114,8 @@ if [ "$MODO" = agente ]; then
       --timezone "$ZONA" "${RECUPERAR[@]}" >&2
     echo "$HORARIO|$ZONA|$CASO" > "$PERFIL/horario"
   fi
+  # Hermes no repite un ciclo que se cortó: esperaría al siguiente horario. Si quedó uno a medias, se retoma ya.
+  [ ! -e "$CASO/salida/.en-curso" ] || dentro /bin/bash "$PERFIL/scripts/ciclo.sh" >&2 || true
   exec env -i HOME="$BASE/hogar" HERMES_HOME="$PERFIL" TMPDIR="$BASE/tmp" PATH=/usr/bin:/bin LANG=es_ES.UTF-8 \
     PYTHONDONTWRITEBYTECODE=1 /usr/bin/sandbox-exec -f "$JAULA" "$HERMES" gateway run --quiet
 fi
