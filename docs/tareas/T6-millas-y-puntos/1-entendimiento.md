@@ -15,7 +15,7 @@ tarea: T6
 - **Disparador:** en la sesión fue una tarea del correo del día que Daniel reservó para mostrarla [S 24:58–25:34]. — Inferido. El disparador habitual y la frecuencia: Por confirmar (P-T6-02).
 - **Salida:** el vuelo queda «chequeado», con el canal de compra y los puntos generados [S 40:37]. No se anota en ningún sitio: el registro no se ha empezado a implementar [S 39:26]. — Explícito. Dónde debería quedar: Por confirmar (P-T6-04).
 - **Qué debe confirmar Daniel:** (1) que la sección 3 describe lo que hace hoy; (2) qué hace cuando un vuelo no tiene puntos; (3) cómo se ve un vuelo con puntos en la cuenta de la empresa, que no se observó; (4) si RC-9 y RC-10 son criterios que ya aplica o los que le pondría a un agente; (5) los supuestos del [modelo](2-modelo.md).
-- **Cómo:** por mensajes, en tres tandas cortas, y con una grabación de pantalla de dos casos (sección 10).
+- **Cómo:** por mensajes, en tres tandas cortas sobre el proceso actual y una pregunta posterior sobre el modelo propuesto, y con una grabación de pantalla de dos casos (sección 10).
 
 Expediente de la fase 1 de la [metodología](../../00-metodologia.md) para la tarea T6 del [inventario](../../02-entendimiento/inventario-de-tareas.md), dentro del ticket [IFCORE-619](../../02-entendimiento/IFCORE-619-levantamiento.md). Lo valida Daniel. El modelo propuesto, sin validar, está en [2-modelo.md](2-modelo.md).
 
@@ -447,7 +447,7 @@ La última columna dice si la duda puede quedar como incidencia abierta, aceptad
 ### 10.1 Cómo se valida
 
 - Daniel valida por mensajes, sin reunión (plan de validación, decisión de Natalia del 2026-12-11). — Explícito
-- Las preguntas van en tres tandas cortas, de mayor a menor impacto. Cada respuesta se anota con su fecha en la [bitácora](../../00-bitacora.md) y en la sección 11. — Explícito (plan)
+- Las preguntas sobre el proceso actual van en tres tandas cortas, de mayor a menor impacto. La tanda 4 es sobre el modelo propuesto y se envía después de su primera respuesta. Cada respuesta se anota con su fecha en la [bitácora](../../00-bitacora.md) y en la sección 11. — Explícito (plan)
 - Casos: los tres que se vieron en la sesión (vuelo con puntos en la cuenta personal, intento en Avianca y cargo descartado) y los dos de la grabación, uno de ellos excepcional. Con eso se llega a los 3 a 5 casos reales que pide la metodología. — Inferido
 - Nunca se piden contraseñas, códigos ni números de socio, de ticket o de reserva (RG-06). — Explícito
 
@@ -485,6 +485,12 @@ La última columna dice si la duda puede quedar como incidencia abierta, aceptad
 | P-T6-16 | ¿Qué pasa si la sesión de Expedia caduca mientras el asistente revisa? | D-T6-16 |
 | P-T6-17 | En tus próximas revisiones, ¿puedes anotar inicio, fin, esperas, vuelos revisados y hallazgos, como en la sección 8? | Línea base |
 
+**Tanda 4 — Sobre el modelo propuesto** (se envía después de su primera respuesta)
+
+| ID | Pregunta | Cierra |
+|---|---|---|
+| P-T6-18 | Si recibieras la lista de los vuelos por revisar, ¿te serviría anotar por vuelo el viajero, el recorrido, la fecha y si tiene puntos, o te daría más trabajo que hoy? ¿Dónde te resultaría más fácil anotarlo? | CP-T6-01 y CP-T6-03 del [modelo](2-modelo.md); P-42 |
+
 ### 10.3 Pedido de una grabación corta de pantalla
 
 Se le pide a Daniel una grabación corta de pantalla, de unos minutos, con dos casos reales, hecha mientras trabaja y sin pensar en voz alta.
@@ -508,6 +514,7 @@ Se le pide a Daniel una grabación corta de pantalla, de unos minutos, con dos c
 | P-T6-M01 | ¿Qué espera recibir de T6: una confirmación por vuelo de que generó puntos en la cuenta correcta, un informe con las millas de cada programa o los dos? ¿Con qué frecuencia y para quién? | D-T6-12 |
 | P-T6-M02 | ¿Entran en IFCORE-619 las cuentas personales, que hoy también se revisan, o esperan al módulo de gastos personal (D4)? ¿Y los hoteles? | D-T6-08, D-T6-09 |
 | P-T6-M03 | ¿Cuántos días se espera desde el vuelo antes de dar por faltantes los puntos? ¿Quién aprueba crear un programa o reclamar millas a una aerolínea? | RC-10, P-13, P-19 |
+| P-T6-M04 | Mientras no haya una vía permitida a Expedia (P-31), ¿Daniel sigue leyéndola con su asistente o se detiene esa lectura? Se decide con Fabián | CP-T6-04 del [modelo](2-modelo.md); D-T6-11 |
 
 Quedan para Fabián la vía de consulta de Expedia (D-T6-11, P-31) y si el ERP tendrá un campo de puntos (D-T6-04, P-29).
 
