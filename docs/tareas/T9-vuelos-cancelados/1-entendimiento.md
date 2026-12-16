@@ -424,6 +424,10 @@ Vienen de la [investigación sobre conciliación de reembolsos](../../../investi
 16. **P-T9-16.** ¿Cuántas cancelaciones hay en un mes normal? ¿Podrías anotar durante unas semanas, por caso, los seis datos de la sección 8, sin importes? (D-T9-01; P-09)
 17. **P-T9-17.** Cuando el abono no cuadra, ¿quién decide qué hacer? ¿Miki aprueba algo o solo se le informa? (D-T9-15)
 
+**Tanda 5 — Sobre el modelo propuesto** (se envía después de su primera respuesta)
+
+18. **P-T9-18.** Si se llevara una lista de las cancelaciones pendientes, con su fecha y su estado, ¿dónde te sirve verla y cada cuánto quieres que te avise? ([modelo](2-modelo.md), 7.5)
+
 **Pedido: grabación corta de pantalla de dos casos**
 
 - **Qué:** una grabación de pocos minutos con dos casos reales:

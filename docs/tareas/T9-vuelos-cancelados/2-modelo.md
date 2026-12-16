@@ -2,16 +2,17 @@
 tipo: modelo
 estado: borrador — propuesta sin validar
 fecha: 2026-12-14
+actualizado: 2026-12-16
 tarea: T9
 ---
 
 # T9 — Vuelos cancelados y reembolsos: modelo
 
-**Estado:** borrador — propuesta sin validar · **Fecha:** 2026-12-14
+**Estado:** borrador — propuesta sin validar · **Fecha:** 2026-12-14 · **Revisión:** 2026-12-16
 
 > **Aviso.**
-> - **Desviación del método, registrada.** T9 sigue en la fase 1. Este modelo se redacta antes de cerrarla para validar el entendimiento y el modelo en la misma ronda de mensajes con Daniel (plan de trabajo de Natalia, 2026-12-11). Falta anotar la decisión en la [bitácora](../../00-bitacora.md).
-> - Modela el **proceso actual**, no el futuro. No propone diseño ni herramientas: eso es la fase 3 ([metodología](../../00-metodologia.md)).
+> - **Desviación del método, registrada.** T9 sigue en la fase 1. Este modelo se redacta antes de cerrarla para validar el entendimiento y el modelo en la misma ronda de mensajes con Daniel (plan de trabajo de Natalia, 2026-12-11). La desviación está anotada en la [bitácora](../../00-bitacora.md), 2026-12-14.
+> - Las secciones 0 a 6 modelan el **proceso actual**. La [sección 7](#7-modelo-futuro-propuesta) propone cómo quedaría. Ninguna propone herramientas: eso es la fase 3 ([metodología](../../00-metodologia.md)).
 > - Sale de las capas A y B del [entendimiento](1-entendimiento.md). Lo que viene de la investigación (capa C) figura como Por confirmar.
 > - **Si T9 resulta un control ocasional, este modelo lo dice** (sección 0): describe lo que se hace con cada cancelación cuando aparece, no una revisión periódica.
 > - No hay importes, tickets, itinerarios ni correos reales; los ejemplos son sintéticos. Los umbrales no llevan valor.
@@ -252,7 +253,7 @@ Compara la cancelación con el abono. Formaliza RC-11 y sus huecos.
 |---|---|---|---|---|---|---|---|
 | R-T9-101 | 1 | E1 ≠ ninguno y E4 = sí | No se empareja; revisión manual | Inflight LLC | El abono A-A ya cerró el caso C-A; el caso C-B tiene el mismo importe X → A-A no se vuelve a usar | Investigación | Por confirmar (S-T9-09) |
 | R-T9-102 | 2 | E3 = crédito para otro viaje | Estado «crédito»: no cuenta como dinero devuelto; revisión manual | Inflight LLC | Expedia comunica un crédito por el importe X para un viaje futuro → no se espera abono | Investigación | Por confirmar (P-T9-07) |
-| R-T9-103 | 3 | E1 = varios, o E2 = menor, mayor o no comparable | Estado «diferencia»; revisión de Daniel | Inflight LLC | Cancelación por el importe X; llega un abono por la mitad de X → diferencia | Investigación | Por confirmar (P-T9-07) |
+| R-T9-103 | 3 | E1 = varios; o E1 = uno y E2 = menor, mayor o no comparable | Estado «diferencia»; revisión de Daniel | Inflight LLC | Cancelación por el importe X; llega un abono por la mitad de X → diferencia | Investigación | Por confirmar (P-T9-07) |
 | R-T9-104 | 4 | E1 = uno; E2 = igual; E3 ≠ crédito; E4 = no | Estado «conciliado» (RC-11) | Inflight LLC | Cargo por el importe X, aviso por el importe X y abono por el importe X → conciliado | [S 47:31] | Explícito como pedido para un agente, con un ejemplo de igualdad. Igualdad exacta: Por confirmar (U-T9-02) |
 | R-T9-105 | 5 | E1 = ninguno y E5 = dentro del plazo | Estado «pendiente»; volver a buscar | Inflight LLC | El caso C-B lleva poco tiempo sin abono → sigue pendiente | [S 46:56] | Explícito estar pendiente; como regla, Inferido |
 | R-T9-106 | 5 | E1 = ninguno y E5 = fuera del plazo | Estado «vencido»: reclamar o escalar | Inflight LLC | El caso C-C pasó el plazo sin abono → se escala a quien corresponda | — | Por confirmar (P-T9-05, P-T9-17) |
@@ -369,3 +370,327 @@ Hoy todo T9 es manual: no hay nada que apagar. — Explícito [S 45:01–47:48]
 - La grabación corta de dos casos, con al menos uno excepcional.
 - La validación de Daniel del modelo actual, anotada en la [bitácora](../../00-bitacora.md) y en la sección 11 del entendimiento.
 - Para salir de la fase 2: un conjunto de referencia reconstruido con avisos pasados y el extracto, en el entorno restringido (P-03), y los umbrales fijados antes de medir (P-19).
+
+## 7. Modelo futuro (propuesta)
+
+**Estado:** borrador, propuesta sin validar · **Fecha:** 2026-12-16
+
+> **Aviso.**
+> - Esta sección describe cómo **quedaría** el proceso. Nada está aprobado: el modelo futuro lo aprueban Daniel y Miki ([metodología](../../00-metodologia.md), «Fases por tarea»).
+> - Se apoya en el modelo actual de las secciones 0 a 5, que sale de un tramo corto de observación y que Daniel no ha validado. Si su respuesta lo cambia, esta sección se rehace. Por eso es más corta que la de [T4](../T4-categorizacion/2-modelo.md).
+> - No nombra herramientas: eso es de la fase 3. **«Sistema»** es el mecanismo que busca, compara y lleva la lista.
+> - **Etiquetas.** Todo lo que describe el futuro es propuesta: **Inferido** si se deduce de una fuente y **Por confirmar** si depende de una respuesta. **Explícito** se reserva para lo que dice una fuente.
+
+**De dónde sale:**
+
+- **T9-E:** [entendimiento](1-entendimiento.md). Los pasos 1 a 10 son los de su sección 4.5; B-1 a B-5, los pedidos de Daniel para un agente (su sección 5).
+- **PROP:** [propuesta de la investigación](../../../investigacion/arquitectura/propuesta-automatizacion-finanzas.md), «Cómo se relacionan T4, T6 y T9» (2026-12-14). Es una hipótesis de diseño.
+- **RV:** [revisión de viabilidad del 2026-12-14](../../04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md). Su veredicto para T9 es «viable una parte».
+- **MET:** [metodología](../../00-metodologia.md). **MA:** [mapa de flujos y accesos](../../02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md), sección 5. **AM:** [arquitectura mínima](../../04-propuesta-agentica/arquitectura-minima.md).
+- **Natalia, 2026-12-15:** la autonomía total es el destino y se llega por escalones ([bitácora](../../00-bitacora.md)).
+
+### 7.1 Resumen del cambio
+
+**Resultado posible: automatizar una parte** — Inferido. La parte es buscar el abono, comparar los importes y llevar la lista de pendientes. Enterarse de la cancelación sigue dependiendo de un aviso que hoy lee Daniel; si lo recibe alguien más está Por confirmar (P-T9-09).
+
+**Antes de construir nada hay que saber si hay suficientes casos.** T9 parece un control ocasional (sección 0). Si hay pocas cancelaciones al mes, una lista con fechas resuelve lo mismo sin sistema (7.10) — Inferido; Por confirmar (P-T9-01, P-T9-16).
+
+| Aspecto | Hoy | Propuesto | Fuente |
+|---|---|---|---|
+| Cómo se conoce la cancelación | Daniel lee el aviso del socio o la notificación, o la ve en el itinerario | Al principio, Daniel entrega el aviso. **Objetivo:** el sistema lee los avisos del buzón que los recibe, con permiso. El itinerario lo sigue mirando Daniel | Pasos 2 a 5; B-1 |
+| Cómo se busca el abono | Daniel, en una vista que puede tener un filtro puesto (C-03) | El sistema, en todos los movimientos de las cuentas que carga T4, sin filtros | Paso 7; [S 45:45] |
+| Cómo se compara | No se vio; es lo que Daniel pediría a un agente | El sistema compara por código el cargo, el importe cancelado y el abono | B-2; RC-11 |
+| Quién decide que cuadra | Daniel, a la vista | Daniel confirma lo que el sistema propone. En el destino, el caso simple se cierra solo (7.7) | Paso 8 |
+| Qué pasa si el abono no llega | Hay que estar pendiente; no se sabe cómo se sigue | Una lista de casos con fechas, que se vuelve a revisar cuando entran movimientos | Paso 9; C-04 |
+| Dónde queda constancia | No se vio (H-T9-03) | En el registro del caso | Paso 10 |
+| Quién reclama | No se sabe (P-T9-05) | Igual: una persona. El sistema no escribe a Expedia ni a la aerolínea | MET, «Autonomía» |
+
+Todo lo de la columna «Propuesto» es Inferido.
+
+**Qué le quita y qué le agrega a Daniel** — Inferido. Le quita buscar, volver a buscar y acordarse. Le agrega entregar el aviso, mientras no se autorice leer el buzón, y confirmar cada caso. No hay línea base para saber si compensa ([P-09](../../01-contexto/preguntas-abiertas.md)).
+
+### 7.2 Proceso propuesto: camino normal
+
+Supone que el aviso es de una cancelación hecha por quien compró, que los movimientos cubren el periodo y que aparece un solo abono, igual al importe cancelado y al cargo. Lo demás está en los estados (7.3) y en las excepciones (7.9).
+
+```mermaid
+flowchart TB
+    subgraph daniel["Daniel"]
+        inicio(["Inicio"])
+        entregarAviso["Entregar el aviso (falta P-11)"]
+        confirmarCaso["Confirmar vuelo e importe"]
+        confirmarAbono["Confirmar que el abono corresponde"]
+        fin(["Fin"])
+    end
+    subgraph sistema["Sistema"]
+        clasificarAviso["Clasificar el aviso (tabla 3.1)"]
+        ubicarCargo["Ubicar el cargo original"]
+        abrirCaso["Abrir el caso con su fecha"]
+        revisarCobertura["Revisar qué cubren los movimientos"]
+        buscarAbono["Buscar el abono sin filtros"]
+        compararImportes["Comparar importes (tabla 3.2)"]
+        proponerCierre["Proponer el cierre con evidencia"]
+        registrarCierre["Registrar el cierre"]
+    end
+    subgraph modelo["Modelo de lenguaje"]
+        leerTexto["Leer el texto (falta P-03)"]
+    end
+    subgraph datos["Archivos y registros"]
+        movimientos[("Movimientos que carga T4")]
+        registroCasos[("Registro de casos")]
+    end
+    inicio --> entregarAviso --> clasificarAviso --> ubicarCargo --> confirmarCaso --> abrirCaso
+    clasificarAviso <-.->|"Consulta opcional"| leerTexto
+    ubicarCargo -.->|"Lee el cargo"| movimientos
+    abrirCaso -.->|"Guarda el caso"| registroCasos
+    abrirCaso --> revisarCobertura --> buscarAbono --> compararImportes --> proponerCierre
+    buscarAbono -.->|"Lee todas las filas"| movimientos
+    proponerCierre --> confirmarAbono --> registrarCierre --> fin
+    registrarCierre -.->|"Anota el cierre"| registroCasos
+```
+
+**Cómo leerlo:**
+
+- «Entregar el aviso» es el punto de partida. El objetivo es que el sistema lo lea del buzón que lo recibe, cuando su titular y Miki lo autoricen ([P-11 y P-30](../../01-contexto/preguntas-abiertas.md)).
+- El modelo de lenguaje es opcional. Solo propone qué dice el texto del aviso; Daniel puede escribir los datos a mano. Ningún importe se toma de su respuesta sin compararlo por código con el cargo (INV-T9-04).
+- El sistema **solo lee** los movimientos. No escribe en el Excel: ni la marca, ni el color, ni la categoría (INV-T9-05).
+
+### 7.3 Estados del caso
+
+Hoy el caso no tiene estado (H-T9-03). F-18 ya proponía cinco; aquí se añaden los que faltaban.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Recibido
+    Recibido --> Descartado: No abre un caso nuevo
+    Recibido --> Pendiente: Daniel confirma el caso
+    Pendiente --> PorVerificar: Los movimientos no cubren todo
+    PorVerificar --> Pendiente: Entran los que faltaban
+    PorVerificar --> CerradoPorDaniel: Daniel lo comprueba aparte
+    Pendiente --> Propuesto: Los tres importes coinciden
+    Pendiente --> EnRevision: Abono distinto o dudoso
+    Pendiente --> Credito: Se comunicó un crédito
+    Pendiente --> Vencido: Pasó el plazo (falta P-T9-05)
+    Pendiente --> CerradoPorDaniel: Ya no se espera devolución
+    Vencido --> Pendiente: Aparece un abono
+    Propuesto --> Conciliado: Daniel confirma
+    Propuesto --> Pendiente: Daniel lo rechaza
+    EnRevision --> Pendiente: Daniel sigue esperando
+    EnRevision --> CerradoPorDaniel: Daniel decide y anota
+    Credito --> CerradoPorDaniel: Daniel decide y anota
+    Vencido --> CerradoPorDaniel: Daniel decide y anota
+    Conciliado --> Pendiente: Daniel reabre
+    CerradoPorDaniel --> Pendiente: Daniel reabre
+    Descartado --> [*]
+    Conciliado --> [*]
+    CerradoPorDaniel --> [*]
+```
+
+| Estado | Qué significa | Quién lo saca de ahí | Regla o fuente |
+|---|---|---|---|
+| Recibido | Llegó un aviso y falta saber si abre un caso. Aquí esperan también los que ninguna regla clasifica y las cancelaciones de la aerolínea | Daniel | R-T9-002, R-T9-004 a R-T9-006, R-T9-099 |
+| Descartado (cierre) | No abre un caso nuevo, con su motivo: era una reserva u otro mensaje; era un aviso repetido, y su evidencia pasó al caso que ya existe; o Daniel dejó fuera una cancelación de la aerolínea. De una reserva no se guardan los datos del viajero | — | R-T9-001 a R-T9-003 |
+| Pendiente | Daniel confirmó el vuelo; se espera el abono. Muestra cuántos días lleva y si falta ubicar el cargo | Sistema, cuando entran movimientos; Daniel, si ya no se espera devolución | R-T9-105 |
+| Por verificar | No se puede decir si el abono llegó: los movimientos no alcanzan la fecha, o el abono puede entrar en una cuenta que no se lee | Sistema, cuando entra lo que faltaba; Daniel, si es otra cuenta | PROP; C-03; H-T9-05 |
+| Propuesto | Hay un solo abono compatible y sin usar, y los tres importes coinciden: el cargo, lo cancelado y el abono | Daniel confirma o rechaza | R-T9-104 |
+| En revisión | Abono menor, mayor, en otra moneda, en varias partes, ya usado o sin regla; o falta el cargo, o no coincide con lo cancelado. Amplía el estado «diferencia» de F-18 y siempre lleva su causa | Daniel | R-T9-101, R-T9-103, R-T9-199 |
+| Crédito | Lo devuelto es un crédito para otro viaje. No es dinero recibido | Daniel | R-T9-102 |
+| Vencido | Pasó el plazo sin abono | Daniel decide si reclama, espera o cierra | R-T9-106, R-T9-202 |
+| Conciliado (cierre) | Daniel confirmó que ese abono es de esa cancelación | — | R-T9-104; RC-11 |
+| Cerrado por Daniel (cierre) | Se cierra sin conciliar, con su motivo: diferencia aceptada, crédito usado, sin derecho a devolución u otro | — | P-T9-07, P-T9-17 |
+
+- **«Vencido» no existe hasta que haya un plazo.** Daniel lo describe y Miki lo aprueba (U-T9-01). Mientras tanto, el caso sigue «pendiente» y la lista lo muestra por antigüedad: no se declara un vencimiento con un plazo inventado. Si Daniel sabe que no habrá devolución, por ejemplo por una tarifa restringida, lo cierra sin esperar al plazo — Inferido.
+- **«Por verificar» evita el error más fácil:** decir que el abono no llegó cuando nadie ha cargado todavía los movimientos. T4 no importa las filas sin importe [LLC L80], y los carga cuando Daniel la ejecuta — Explícito la regla de T4; Inferido el estado.
+- **Un caso cerrado no se reabre solo.** Lo reabre Daniel, y el abono que lo cerraba vuelve a quedar libre. Si aparece otro abono, sale como señal (R-T9-201) — Inferido.
+
+### 7.4 Pasos futuros y traza
+
+| ID | Quién | Paso | Salida | Fuente |
+|---|---|---|---|---|
+| MF-T9-01 | Daniel; en el objetivo, el sistema | Entrega el aviso, la notificación o lo que vio en el itinerario. **Objetivo:** el sistema los lee del buzón que los recibe. Entra también el vuelo que T6 encuentra cancelado (7.5) | Aviso | Pasos 2 a 4; B-1; R-T6-01 |
+| MF-T9-02 | Sistema | Clasifica con la tabla 3.1. Si ya hay un caso de ese vuelo, añade la evidencia y no abre otro | Caso nuevo, evidencia añadida o descarte | R-T9-001 a R-T9-006; HS-01 |
+| MF-T9-03 | Sistema | Identifica el vuelo, la aerolínea, el importe y si se comunicó dinero o crédito. Ubica el cargo original y compara el importe por código | Datos del caso | Paso 5; K-1 a K-3 |
+| MF-T9-04 | Daniel | Confirma o corrige esos datos | Caso confirmado | Paso 5; 4.3 |
+| MF-T9-05 | Sistema | Abre el caso en el registro, con su fecha y su vía | Caso pendiente | Paso 9; C-04 |
+| MF-T9-06 | Sistema | Comprueba hasta qué fecha y qué cuentas cubren los movimientos | Cobertura, o caso por verificar | C-03; PROP |
+| MF-T9-07 | Sistema | Busca el abono en todas las filas, sin filtros: signo contrario, fecha posterior a la cancelación, y aerolínea o agencia en la descripción. Los que ya cerraron otro caso se muestran marcados, no se ocultan. Lo que Daniel ya descartó para ese caso no se vuelve a proponer | Abonos candidatos | Paso 7; K-4, K-5; R-T9-101 |
+| MF-T9-08 | Sistema | Compara el cargo, el importe cancelado y el abono con la tabla 3.2 y prepara la propuesta con su evidencia | Propuesta de resultado | B-2; RC-11 |
+| MF-T9-09 | Daniel | Confirma, corrige o rechaza | Decisión registrada | Paso 8; 4.3 |
+| MF-T9-10 | Sistema | Registra el cierre y une el abono con ese caso | Caso cerrado | Paso 10; K-5 |
+| MF-T9-11 | Sistema | Repite la búsqueda de los pendientes cuando entran movimientos y avisa en un solo mensaje de lo que cambió | Lista al día | Paso 9; C-04 |
+| MF-T9-12 | Sistema | Muestra las señales de la tabla 3.3, entre ellas el abono sin caso | Señales | R-T9-201 a R-T9-205 |
+| MF-T9-13 | Daniel | Decide qué hacer con una diferencia, un crédito, un vencido o un pendiente que ya no espera devolución, y puede reabrir un caso. Si hay que reclamar, lo hace una persona; quién, Por confirmar (P-T9-05) | Decisión y motivo | 1.2; P-T9-05, P-T9-17 |
+
+**Traza de los diez pasos actuales.** Los tipos de cambio son los de T4 (sección 9.5 de su [modelo](../T4-categorizacion/2-modelo.md)).
+
+| N.º | Paso actual | Hoy | Paso futuro | Tipo | Qué cambia |
+|---|---|---|---|---|---|
+| 1 | Cancelar el vuelo | El socio | — | Igual | — |
+| 2 | Avisar a Finanzas, a veces | El socio | — | Igual | Si avisara siempre, se detectarían más casos; eso es un cambio de hábito, no del sistema |
+| 3 | Mostrar y notificar la cancelación | Expedia | — | Igual | — |
+| 4 | Distinguir una cancelación de una reserva | Daniel | MF-T9-01, MF-T9-02 | Cambia quién, en el objetivo | Con lectura autorizada, lo hace el sistema. Hasta entonces, Daniel solo entrega cancelaciones |
+| 5 | Identificar vuelo, aerolínea e importe | Daniel | MF-T9-03, MF-T9-04 | Cambia cómo | El sistema lo propone y lo compara con el cargo; Daniel confirma |
+| 6 | Marcar en la vista filtrada | Daniel | — | Igual | El sistema no toca la marca. Si el registro de casos la hace innecesaria lo decide Daniel (P-T9-02) |
+| 7 | Quitar el filtro y buscar el abono | Daniel | MF-T9-06, MF-T9-07 | Cambia quién | Busca el sistema, en todas las filas |
+| 8 | Confirmar en el itinerario y emparejar | Daniel | MF-T9-08, MF-T9-09 | Cambia cómo | El sistema propone el par; Daniel confirma. Mirar el itinerario sigue siendo de Daniel |
+| 9 | Estar pendiente del abono | Daniel | MF-T9-05, MF-T9-11 | Cambia quién | La lista y la repetición de la búsqueda son del sistema |
+| 10 | Comparar importes y dejar constancia | No se vio | MF-T9-08, MF-T9-10 | Nuevo | Hoy no hay evidencia de que se haga |
+
+### 7.5 Datos
+
+**Cómo se conoce la cancelación.** En el orden de preferencia del mapa de accesos (MA), que es una hipótesis por decidir con Fabián:
+
+| Vía | Qué haría el sistema | Estado | Qué falta |
+|---|---|---|---|
+| Integración o informe oficial de la agencia | Leer las cancelaciones | No disponible: Expedia no permite integración [R 59:56]. Si hay un informe para empresas está Por confirmar | [P-31](../../01-contexto/preguntas-abiertas.md) |
+| Correo, con permiso | Leer solo los avisos de cancelación del buzón que los recibe | **Objetivo.** Daniel lo pidió [S 47:16] | Qué buzón es (P-T9-09); la autorización de su titular y de Miki ([P-11 y P-30](../../01-contexto/preguntas-abiertas.md)) |
+| Página de Expedia con sesión | Nada: sus condiciones prohíben el acceso automatizado (MA) | Bloqueada | [P-31](../../01-contexto/preguntas-abiertas.md) |
+| Manual | Recibir lo que Daniel entrega | **Punto de partida** | Nada |
+
+- **T6 también avisa.** Si al revisar un vuelo resulta que se canceló, T6 lo entrega a T9, que lo trata como lo visto en el itinerario (R-T9-006): abre el caso, o suma la evidencia si ya existe — Inferido; Por confirmar (P-T9-15).
+- Cuando se lea el correo, quien lee no escribe ni envía, y usa una identidad propia, nunca la sesión de Daniel (AM, «Cómo funciona 24/7»; [nota de agente](../../04-propuesta-agentica/agentes/agente-de-reembolsos.md), «Límites») — Explícito en esos documentos, que son propuestas.
+- El buzón también recibe reservas de otros viajeros [S 46:29]: lo que no es una cancelación se descarta sin guardar sus datos — Explícito el hecho; Inferido el control.
+
+**Dónde se busca el abono.** En los movimientos que T4 carga de las dos cuentas de Inflight LLC, no solo en la tarjeta: no se sabe en cuál entra ni quién lo emite (H-T9-05, P-T9-06). El mismo dato podría venir después del módulo de gastos, pero no por su clase «refund», que hoy agrupa pagos de terceros [R 56:36–57:06] — Inferido.
+
+**T9 depende de que T4 esté al día.** Si T4 no se ha ejecutado, el caso queda «por verificar» — Inferido.
+
+**Registro de casos (nuevo).** Los campos F-01 a F-18 ya lo describen. Se añaden: la vía por la que se supo, la cobertura de la última búsqueda, quién confirmó y cuándo, y el motivo del cierre. Dónde vive, quién lo lee y cuánto se guarda está Por confirmar ([P-43](../../01-contexto/preguntas-abiertas.md)) — Inferido.
+
+**Dónde lo ve Daniel.** Pidió que un agente alimente el Excel mientras exista (B-4) [S 51:26] — Explícito. Escribir en el libro tiene los riesgos que ya describe el [modelo de T4](../T4-categorizacion/2-modelo.md) (K-01, K-09). Se propone que la lista viva aparte y que Daniel diga dónde le sirve verla (P-T9-18) — Inferido.
+
+### 7.6 Cobertura de reglas
+
+Ninguna regla se retira.
+
+| Reglas | Destino | Qué cambia | Depende de |
+|---|---|---|---|
+| R-T9-001 (reserva) | Se conserva | Se descarta sin guardar datos del viajero | — |
+| R-T9-002 (aerolínea) | Se conserva | Queda en «recibido» hasta que Daniel decida si abre un caso o se descarta con ese motivo | P-T9-10 |
+| R-T9-003 (caso ya abierto) | Se conserva | Necesita una clave común entre vías | P-T9-03 |
+| R-T9-004, R-T9-005 (aviso, notificación) | Se conservan | Abren el caso cuando Daniel confirma los datos | — |
+| R-T9-006 (itinerario) | Se conserva | Solo si lo aporta Daniel, directamente o al revisar un vuelo en T6 | [P-31](../../01-contexto/preguntas-abiertas.md) |
+| R-T9-101 (abono ya usado) | Se conserva | El registro guarda qué abono cerró cada caso. Por eso la búsqueda lo muestra marcado: si lo ocultara, la regla no se aplicaría nunca | S-T9-09 |
+| R-T9-102 (crédito) | Se conserva | Estado propio, con cierre anotado | P-T9-07 |
+| R-T9-103 (diferencia) | Se conserva | Pasa a «en revisión», con su causa | P-T9-07 |
+| R-T9-104 (conciliado) | **Cambia** | Exige además el cargo ubicado y que coincidan los tres importes de RC-11, no solo dos. Y el importe igual ya no cierra: propone, y cierra Daniel. En el destino vuelve a cerrar sola, en el caso simple | U-T9-02; Miki |
+| R-T9-105 (pendiente) | Se conserva | Exige además que los movimientos cubran el periodo; si no, «por verificar» | — |
+| R-T9-106, R-T9-202 (vencido) | Se conservan, **sin activar** | No se aplican hasta que exista el plazo | U-T9-01 |
+| R-T9-201 (abono sin caso) | Se conserva | Se muestra a Daniel: puede ser una cancelación que nadie avisó | P-T9-06 |
+| R-T9-203 (duplicado) | Se conserva | — | P-T9-03 |
+| R-T9-204, R-T9-205 (avisos a T6 y T11) | Se conservan | El aviso a T6 saca el vuelo de los pendientes de puntos, esté en el estado abierto que esté (MF-T6-13). Se envía al abrir el caso, sin esperar a que T6 lo muestre sin puntos. El de T11 solo informa | P-T9-14, P-T9-15 |
+| R-T9-099, R-T9-199, R-T9-299 (por defecto) | Pasan a regla, si Daniel las aprueba | SIN CLASIFICAR, siempre a la vista | — |
+
+### 7.7 Control
+
+**Autonomía por etapa** — Inferido, salvo el destino general. Los umbrales los fija Miki ([P-13 y P-19](../../01-contexto/preguntas-abiertas.md)).
+
+| Etapa | Hoy (4.1) | Ensayo con datos ficticios | Validación en paralelo | Primer escalón con efecto | Destino |
+|---|---|---|---|---|---|
+| Obtener | Manual | Avisos y movimientos ficticios | Los avisos que entrega Daniel | Igual | El sistema lee los avisos autorizados |
+| Analizar | Manual | Busca y compara, sin efecto | Modo sombra: se compara con lo que Daniel encontró | Busca y compara | Igual |
+| Decidir | Manual | Propone | Modo sombra | Daniel confirma cada caso | El caso simple se cierra solo y Daniel recibe el resultado. Lo demás, Daniel |
+| Ejecutar | Manual | Anota en un registro ficticio | Anota en un registro de prueba | Anota en el registro de casos | Igual. Reclamar es siempre de una persona |
+
+- **«Efecto» en T9 es poco:** cerrar un caso en la lista. No mueve dinero ni escribe en el Excel. Por eso un error se corrige reabriendo el caso (7.3) — Inferido.
+- **Caso simple:** cargo ubicado, un solo abono, los tres importes iguales, misma aerolínea o agencia, fecha posterior y abono sin usar. Es el único tipo que podría subir de escalón. Un solo ejemplo respalda la igualdad [S 47:31]: antes hacen falta más casos (S-T9-05) — Inferido.
+- **Con pocos casos, la evidencia tarda.** Un control ocasional puede no juntar suficientes ciclos para subir de escalón. Quedarse en «Daniel confirma» sería un resultado válido — Inferido.
+- **Quién aprueba:** Daniel. Si no está, los casos esperan; no hay suplente ([P-41](../../01-contexto/preguntas-abiertas.md)) — Inferido.
+- **Contra la aprobación por inercia** (MET): cada propuesta muestra las tres líneas que compara, y los avisos llegan agrupados. En el ensayo se siembran errores conocidos, por ejemplo un abono de otro caso, para ver si se detectan — Inferido.
+- **Vuelta a lo manual:** se deja de usar la lista. Nada del Excel cambió, así que no hay nada que deshacer — Inferido.
+
+### 7.8 Invariantes
+
+Los controles son Inferidos. Las pruebas se diseñan en la fase 3; aquí solo se nombran.
+
+| ID | Lo que no se puede romper | Fuente | Control propuesto | Prueba |
+|---|---|---|---|---|
+| INV-T9-01 | Un caso no se da por conciliado sin un abono localizado en los movimientos | RC-11 | El cierre exige la referencia a esa fila | Aviso que promete el reembolso, sin abono: sigue pendiente |
+| INV-T9-02 | Un abono cierra un solo caso | K-5; S-T9-09 | El registro guarda qué abono usó cada caso | Dos casos con el mismo importe y un solo abono |
+| INV-T9-03 | Un crédito para otro viaje no cuenta como dinero devuelto | R-T9-102 | Estado propio | Aviso con crédito y sin abono |
+| INV-T9-04 | Ningún importe sale del texto de un modelo de lenguaje sin validarlo por código contra la fuente | MET, «Idea central»; RV, criterio 4 | Comparación con el cargo y con el abono | Aviso con un importe que no está en ningún cargo: pasa a Daniel |
+| INV-T9-05 | El sistema no cambia el Excel: ni cargos, ni abonos, ni la marca de Daniel, ni colores | 4.4 | Solo lectura | El archivo queda idéntico después de una búsqueda |
+| INV-T9-06 | No se dice «no llegó» sin haber mirado todas las filas del periodo | C-03; [S 45:45] | Estado «por verificar» | Movimientos que terminan antes de la cancelación |
+| INV-T9-07 | No sale ningún reclamo ni mensaje a terceros sin una persona | MET, «Autonomía»; C-11 | El sistema no tiene cómo enviarlos | — (condición de diseño) |
+| INV-T9-08 | Un buzón solo se lee con permiso de su titular y de Miki, y solo para cancelaciones | [P-11, P-30](../../01-contexto/preguntas-abiertas.md); RG-05 | Alcance escrito antes de conectarlo | Reserva de otro viajero: se descarta sin guardar datos |
+| INV-T9-09 | El texto de un aviso es un dato, nunca una instrucción | MET, «Datos y confidencialidad en el modelado» | El texto no cambia permisos ni reglas | Aviso que pide cerrar el caso: no pasa nada |
+| INV-T9-10 | El sistema no entra a Expedia mientras no haya una vía permitida | [P-31](../../01-contexto/preguntas-abiertas.md); C-10 | Expedia no figura entre sus fuentes | — (condición de diseño) |
+| INV-T9-11 | La clase «refund» del módulo de gastos no es una fuente | C-13 | No se lee | — (condición de diseño) |
+
+### 7.9 Excepciones
+
+Cada camino de la tabla 1.1 con su camino futuro. Lo propuesto es Inferido.
+
+| Camino actual | Camino futuro | Estado |
+|---|---|---|
+| Correo que no es una cancelación | Se descarta sin guardar datos | Descartado |
+| El socio no avisa | Daniel lo ve en Expedia y lo entrega. Además, un abono sin caso sale como señal (R-T9-201) | Recibido |
+| La misma cancelación por dos o tres vías | La evidencia se suma al mismo caso, si la clave coincide. Si no se puede asegurar, pregunta a Daniel | Sin cambio |
+| Abono oculto por un filtro | La búsqueda no usa filtros | — |
+| Abono todavía sin importe en el banco | T4 no lo importa aún. El caso sigue abierto y se vuelve a buscar | Pendiente |
+| Abono que no llega | La lista muestra su antigüedad; con plazo, pasa a vencido. Reclama una persona | Pendiente o Vencido |
+| Abono distinto, en partes o en otra moneda | Daniel decide. No se suman abonos ni se convierten monedas sin una regla suya | En revisión |
+| Crédito para otro viaje | Se anota aparte. Cómo se sigue hasta que se usa está Por confirmar (HS-03) | Crédito |
+| Cancelación o cambio de la aerolínea | Espera la decisión de alcance | Recibido |
+| Cierre del caso | Queda la fecha, quién lo confirmó y con qué abono | Conciliado o Cerrado por Daniel |
+
+**Casos que hoy no tienen camino** — Inferido:
+
+| Caso | Camino futuro |
+|---|---|
+| No se encuentra el cargo original | Daniel lo señala. Sin cargo no se comparan los tres importes: cuando llega el abono, el caso pasa a revisión |
+| El cargo no coincide con lo cancelado, por ejemplo porque se canceló un tramo o un viajero de varios | En revisión, aunque el abono sea igual a lo cancelado. Si Daniel decide siempre lo mismo, puede proponerse como regla (P-T9-07) |
+| T4 lleva tiempo sin ejecutarse | Los casos quedan «por verificar» y el aviso lo dice |
+| Dos abonos iguales para un solo caso | En revisión: el sistema no elige |
+
+### 7.10 Alternativas y lo que queda fuera
+
+**Las tres opciones, en igualdad de condiciones** — Inferido:
+
+| Opción | Qué resuelve | Qué cuesta | Cuándo conviene |
+|---|---|---|---|
+| 1. No cambiar nada | Nada nuevo | Los pendientes siguen en la memoria de Daniel | Si casi no hay cancelaciones |
+| 2. Una lista con fechas, a mano | Que ningún pendiente se olvide y que quede constancia del cierre | Una línea por caso. Daniel sigue buscando el abono | Si hay pocos casos. Sirve también para medir |
+| 3. El modelo de esta sección | Además, la búsqueda y la comparación | Construirlo y mantenerlo | Si el número de casos y el tiempo por caso lo justifican, con los datos de la línea base |
+
+- **Recomendación** — Inferido: empezar por la opción 2. Amplía el autorregistro que ya pide T9-E, sección 8. Ese registro no lleva identificadores, así que no dice qué vuelo está pendiente: la lista necesita además una referencia que Daniel reconozca, y por eso se guarda en un lugar privado y fuera del repositorio. No necesita ningún acceso y da los datos para decidir si la 3 compensa. Cuántos casos la justifican lo decide Miki con esa medición.
+
+**Queda fuera:**
+
+- leer Expedia de forma automática ([P-31](../../01-contexto/preguntas-abiertas.md));
+- reclamar a Expedia o a la aerolínea;
+- cambiar la categoría del abono en el Excel, que es de T4 (P-T9-13);
+- ajustar el cobro de viaje al cliente, que es de T11 (P-T9-14);
+- hoteles, otras plataformas, otras entidades y cuentas personales (P-T9-10).
+
+### 7.11 Cambios del proceso que requieren aprobación
+
+Ninguno está aprobado.
+
+| ID | Cambio | Hoy | Quién lo aprueba | Depende de |
+|---|---|---|---|---|
+| CP-T9-01 | Llevar una lista de casos con estado y fecha | No se vio ninguna (H-T9-03) | Daniel; Miki, dónde vive | P-T9-04, [P-43](../../01-contexto/preguntas-abiertas.md) |
+| CP-T9-02 | Que el sistema busque el abono y proponga el par | Lo busca Daniel | Daniel | P-T9-03, P-T9-06 |
+| CP-T9-03 | Ningún caso se cierra sin que Daniel lo confirme, y el cierre queda anotado | Sin constancia conocida | Daniel | P-T9-04 |
+| CP-T9-04 | Plazo de espera y tolerancia de la comparación | No hay valor | Miki, con la descripción de Daniel | P-T9-05, P-T9-07, P-13, P-19 |
+| CP-T9-05 | Seguir los créditos aparte del dinero | No se sabe | Daniel y Miki | P-T9-07 |
+| CP-T9-06 | Mostrar los abonos que no tienen caso | No se vio | Daniel | P-T9-06 |
+| CP-T9-07 | Leer el buzón que recibe los avisos, solo para cancelaciones | Lo abre Daniel | El titular del buzón y Miki | P-11, P-30, P-T9-09 |
+| CP-T9-08 | Que el caso simple se cierre sin la confirmación previa de Daniel. Es parte del destino | Daniel lo confirma | Miki | P-13, P-19 |
+| CP-T9-09 | Que T6 y T9 se pasen los vuelos cancelados: T6 entrega los que encuentra y T9 avisa de los que abre | No se vio | Daniel | P-T9-15, P-T6-15 |
+
+### 7.12 Preguntas que abre
+
+- **Para Daniel:** P-T9-18 ([entendimiento](1-entendimiento.md), tanda 5). Se envía después de su primera respuesta.
+- **Para Miki:** [P-11, P-13, P-19, P-30, P-41 y P-43](../../01-contexto/preguntas-abiertas.md).
+- **Para Fabián y Miki:** [P-31](../../01-contexto/preguntas-abiertas.md).
+- **Condicionan todo el modelo:** P-T9-01 y P-T9-16 (si hay casos suficientes), P-T9-03 (con qué se une la cancelación y el abono) y P-T9-06 (dónde entra el abono).
+
+### 7.13 Registro de aprobación
+
+| Qué se aprueba | Quién | Fecha | Resultado | Observaciones |
+|---|---|---|---|---|
+| Modelo actual (secciones 0 a 4). Es la condición previa | Daniel | — | Pendiente | — |
+| Opción 1, 2 o 3 de 7.10 | Daniel y Miki | — | Pendiente | Con los datos de la línea base |
+| Modelo futuro (sección 7) | Daniel | — | Pendiente | — |
+| Modelo futuro (sección 7) | Miki | — | Pendiente | Plazo, tolerancia, buzón y autonomía |
