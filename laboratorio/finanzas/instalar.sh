@@ -13,4 +13,4 @@ UV="$(command -v uv)"
   UV_PYTHON_INSTALL_DIR="$BASE/python" UV_MANAGED_PYTHON=1 uv sync --frozen --no-dev --python 3.14 --extra mcp ${EXTRA_HERMES:+--extra "$EXTRA_HERMES"})
 (cd "$LAB" && UV_PROJECT_ENVIRONMENT="$BASE/entorno-nucleo" uv sync --frozen)
 PLAYWRIGHT_BROWSERS_PATH="$BASE/navegadores" "$BASE/entorno-nucleo/bin/python" -m playwright install --only-shell chromium
-echo "Listo. Prueba: $LAB/demo.sh"
+echo "Listo. Prueba: $LAB/finanzas.sh demo"

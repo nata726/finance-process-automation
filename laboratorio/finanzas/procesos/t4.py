@@ -21,7 +21,7 @@ from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_EVEN
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "comun"))
 
 from comparar import evaluar  # noqa: E402
 from escritores import EstructuraNoAdmitida, insertar_con_edicion_localizada  # noqa: E402
@@ -97,7 +97,8 @@ def leer_libro(ruta):
             raise LoteDetenido(f"libro, fila {numero}: fecha o importe que no es un número")
         filas.append({"cuenta": celda.get("B"), "id": celda.get("A") or "",
                       "fecha": DIA_CERO + timedelta(days=int(celda["C"])), "descripcion": celda.get("D"),
-                      "importe": Decimal(repr(celda["E"])).quantize(Decimal("0.01"), ROUND_HALF_EVEN)})
+                      "importe": Decimal(repr(celda["E"])).quantize(Decimal("0.01"), ROUND_HALF_EVEN),
+                      "categoria": celda.get("F") or ""})
     return filas
 
 
@@ -181,7 +182,7 @@ class Registro:
     def en_estado(self, *estados):
         marcas = ",".join("?" * len(estados))
         return [(l, e, b, s, json.loads(d)) for l, e, b, s, d in self._hacer(
-            f"SELECT * FROM lotes WHERE estado IN ({marcas})", *estados)]
+            f"SELECT * FROM lotes WHERE estado IN ({marcas}) ORDER BY rowid", *estados)]
 
     def resumen(self):
         return [{"lote": l, "estado": e} for l, e in self._hacer("SELECT lote, estado FROM lotes ORDER BY rowid")]
@@ -413,6 +414,17 @@ class Lote:
                     "movimientos_en_la_copia": len(libro), "comprobaciones": comprobaciones,
                     "recalculo": "pendiente: se calcula al abrir el libro en Excel"}
         return self._paso(hacer)
+
+    def ultimo(self):
+        """El lote recién escrito, si fue lo último que pasó y la copia sigue igual. Sirve para informar."""
+        def hacer(registro):
+            lotes = registro.en_estado("entregado", "sin_cambios", "propuesto", "aislado", "requiere_autorizacion",
+                                       "propuesta_invalidada")
+            if not lotes or lotes[-1][1] != "entregado" or lotes[-1][3] != huella(self.copia):
+                return {"estado": "nada"}
+            return {"estado": "entregado", "lote": lotes[-1][0], "filas": lotes[-1][4]}
+        hecho = self._paso(hacer)
+        return hecho if hecho["estado"] == "entregado" else None
 
     def estado(self):
         """Resume el registro: qué lotes hubo y cómo terminó cada uno."""

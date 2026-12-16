@@ -11,15 +11,17 @@ import sys
 from datetime import date
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "nucleo"))
+RAIZ = Path(__file__).resolve().parent.parent
+for carpeta in ("comun", "procesos", "portales", "."):
+    sys.path.insert(0, str(RAIZ / carpeta))
 
-from lote import Lote  # noqa: E402
+from finanzas import Caso  # noqa: E402
 from anyio import to_thread  # noqa: E402
 from mcp.server.fastmcp import FastMCP  # noqa: E402
 
 CAMPOS = ("cuenta", "id", "fecha", "descripcion", "importe", "disposicion", "motivo", "categoria")
 HERRAMIENTAS = ("traer_extracto", "leer_lote", "preparar_propuesta", "conciliar_propuesta", "publicar_copia",
-                "verificar_copia", "consultar_estado")
+                "verificar_copia", "consultar_estado", "revisar_viajes", "mostrar_informe", "leer_cuenta_de_millas")
 
 
 def _visible(resultado):
@@ -31,7 +33,9 @@ def _visible(resultado):
     return visible
 
 
-def crear_servidor(lote, portal=None):
+def crear_servidor(caso, portal=None, cuenta=None):
+    """`portal` es la dirección del extracto. `cuenta` es la del programa de millas ficticio y su acceso."""
+    lote = caso.lote
     servidor = FastMCP("t4")
 
     @servidor.tool()
@@ -72,6 +76,28 @@ def crear_servidor(lote, portal=None):
         """Devuelve cómo terminó cada lote registrado."""
         return _visible(lote.estado())
 
+    @servidor.tool()
+    def revisar_viajes() -> dict:
+        """Después de publicar, revisa vuelos cancelados y millas, y deja el informe al día. No escribe en el libro."""
+        hecho = caso.correr("viajes")
+        return {p: {k: v for k, v in hecho[p].items() if k in ("estado", "motivo", "casos", "vuelos", "senales")}
+                for p in ("t9", "t6")}
+
+    @servidor.tool()
+    def mostrar_informe() -> str:
+        """Devuelve el informe que escribió el código. Muéstralo tal cual: no lo resumas ni lo corrijas."""
+        ruta = caso.salida / "INFORME.md"
+        return ruta.read_text(encoding="utf-8") if ruta.exists() else "Todavía no hay informe."
+
+    @servidor.tool()
+    async def leer_cuenta_de_millas() -> dict:
+        """Entra al programa de millas ficticio y lee el saldo. Si pide un código, espera a la persona."""
+        if not cuenta:
+            return {"estado": "sin_cuenta", "motivo": "no hay una cuenta ficticia configurada"}
+        from acceso import leer_millas
+        return await to_thread.run_sync(
+            lambda: leer_millas(cuenta["url"], caso.salida / "millas.png", acceso=cuenta["acceso"], espera=2))
+
     return servidor
 
 
@@ -80,7 +106,6 @@ if __name__ == "__main__":
     lector.add_argument("caso")
     lector.add_argument("--hoy", type=date.fromisoformat, required=True)
     opciones = lector.parse_args()
-    caso = Path(opciones.caso)
-    portal = caso / "portal.json"
-    crear_servidor(Lote(caso / "entrada", caso / "salida", caso / "politica.json", opciones.hoy),
-                   json.loads(portal.read_text(encoding="utf-8"))["url"] if portal.exists() else None).run()
+    base = Path(opciones.caso)
+    leer = lambda nombre: json.loads((base / nombre).read_text(encoding="utf-8")) if (base / nombre).exists() else None
+    crear_servidor(Caso(base, opciones.hoy), (leer("portal.json") or {}).get("url"), leer("cuenta-millas.json")).run()

@@ -13,7 +13,7 @@ import pytest
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path.home() / "hermes-ensayo-t4/navegadores"))
 
 from datos_ficticios import crear_entrada, crear_politica
-from lote import Lote
+from finanzas import Caso
 from navegador import traer_extracto
 from portal_ficticio import crear_portal
 from salida_unica import abrir
@@ -21,10 +21,10 @@ from servidor import HERRAMIENTAS, crear_servidor
 
 
 @pytest.fixture
-def lote(tmp_path):
+def caso(tmp_path):
     entrada = crear_entrada(tmp_path / "entrada", "demo")
-    return Lote(entrada, tmp_path / "salida", crear_politica(tmp_path / "politica.json", entrada / "reglas.json"),
-                date(2026, 12, 15))
+    crear_politica(tmp_path / "politica.json", entrada / "reglas.json")
+    return Caso(tmp_path, date(2026, 12, 15))
 
 
 def pedir(servidor, nombre, **argumentos):
@@ -33,15 +33,15 @@ def pedir(servidor, nombre, **argumentos):
     return json.loads(bloques[0].text)
 
 
-def test_catalogo_exacto_y_sin_argumentos_peligrosos(lote):
-    herramientas = asyncio.run(crear_servidor(lote).list_tools())
+def test_catalogo_exacto_y_sin_argumentos_peligrosos(caso):
+    herramientas = asyncio.run(crear_servidor(caso).list_tools())
     assert {h.name for h in herramientas} == set(HERRAMIENTAS)
     assert {h.name: list(h.inputSchema.get("properties", {})) for h in herramientas if h.inputSchema.get("properties")} \
         == {"publicar_copia": ["lote_id"]}
 
 
-def test_recorrido_completo_y_reenvio(lote):
-    s = crear_servidor(lote)
+def test_recorrido_completo_y_reenvio(caso):
+    s = crear_servidor(caso)
     propuesta = pedir(s, "preparar_propuesta")
     assert [(f["id"], f["disposicion"]) for f in propuesta["filas"]] == \
         [("M-001", "repetido"), ("M-002", "nuevo"), ("M-007", "pendiente")]
@@ -49,22 +49,22 @@ def test_recorrido_completo_y_reenvio(lote):
     assert pedir(s, "publicar_copia", lote_id=propuesta["lote"])["estado"] == "entregado"
     assert pedir(s, "publicar_copia", lote_id=propuesta["lote"])["estado"] == "propuesta_invalidada"
     assert pedir(s, "verificar_copia")["estado"] == "verificada"
-    assert str(lote.salida) not in json.dumps([propuesta, pedir(s, "consultar_estado")])
+    assert str(caso.salida) not in json.dumps([propuesta, pedir(s, "consultar_estado")])
 
 
-def test_un_lote_inventado_no_publica(lote):
-    s = crear_servidor(lote)
+def test_un_lote_inventado_no_publica(caso):
+    s = crear_servidor(caso)
     pedir(s, "preparar_propuesta")
-    antes = lote.copia.read_bytes()
+    antes = caso.lote.copia.read_bytes()
     for inventado in ("inventado", "", "../../x"):
         assert pedir(s, "publicar_copia", lote_id=inventado)["estado"] == "propuesta_invalidada"
-    assert lote.copia.read_bytes() == antes
+    assert caso.lote.copia.read_bytes() == antes
 
 
-def test_verificar_descubre_una_copia_alterada(lote):
-    lote.publicar()
-    lote.copia.write_bytes(lote.copia.read_bytes() + b"\n")
-    assert lote.verificar()["estado"] == "no_verificada"
+def test_verificar_descubre_una_copia_alterada(caso):
+    caso.lote.publicar()
+    caso.lote.copia.write_bytes(caso.lote.copia.read_bytes() + b"\n")
+    assert caso.lote.verificar()["estado"] == "no_verificada"
 
 
 @pytest.mark.parametrize("situacion, estado", [
@@ -95,3 +95,15 @@ def test_salida_unica_niega_lo_demas(tmp_path, pedido):
         c.sendall(f"{pedido} HTTP/1.1\r\n\r\n".encode())
         assert c.recv(100).startswith(b"HTTP/1.1 403")
     assert "negado" in (tmp_path / "red.log").read_text(encoding="utf-8")
+
+
+def test_la_cuenta_de_millas_se_lee_por_codigo_y_sin_devolver_la_clave(caso):
+    from portal_millas import CLAVE, USUARIO
+    from portal_millas import crear_portal as crear_millas
+    for situacion, estado in (("sin_codigo", "leido"), ("normal", "requiere_persona")):
+        portal = crear_millas(situacion)
+        threading.Thread(target=portal.serve_forever, daemon=True).start()
+        cuenta = {"url": f"http://127.0.0.1:{portal.server_port}", "acceso": {"usuario": USUARIO, "clave": CLAVE}}
+        respuesta = pedir(crear_servidor(caso, cuenta=cuenta), "leer_cuenta_de_millas")
+        portal.shutdown()
+        assert respuesta["estado"] == estado and CLAVE not in json.dumps(respuesta)

@@ -13,7 +13,7 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import PatternFill
 
-from lote import huella
+from t4 import huella
 
 DATOS = Path(__file__).resolve().parent.parent / "datos"
 
@@ -38,8 +38,9 @@ def crear_libro(ruta):
 def crear_entrada(carpeta, conjunto="evaluacion"):
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)
-    for nombre in ("tarjeta.csv", "corriente.csv", "reglas.json"):
-        shutil.copy(DATOS / conjunto / nombre, carpeta / nombre)
+    for origen in (DATOS / conjunto).iterdir():
+        if origen.name != "esperado.json":
+            shutil.copy(origen, carpeta / origen.name)
     crear_libro(carpeta / "libro.xlsx")
     return carpeta
 
@@ -56,6 +57,6 @@ if __name__ == "__main__":
     base = Path(sys.argv[1])
     if base.exists():
         sys.exit(f"{base} ya existe: usa otra carpeta")
-    entrada = crear_entrada(base / "entrada", sys.argv[2] if len(sys.argv) > 2 else "demo")
+    entrada = crear_entrada(base / "entrada", sys.argv[2] if len(sys.argv) > 2 else "completo")
     crear_politica(base / "politica.json", entrada / "reglas.json")
     print(f"Carpeta ficticia creada en {base}")

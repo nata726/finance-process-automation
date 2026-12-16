@@ -7,10 +7,9 @@ from pathlib import Path
 
 import pytest
 
-AQUI = Path(__file__).resolve().parent.parent / "nucleo"
-sys.path.insert(0, str(AQUI))
+AQUI = Path(__file__).resolve().parent.parent / "procesos"
 
-import lote
+import t4 as lote
 from datos_ficticios import DATOS, crear_entrada, crear_politica
 from inventario import leer_hoja
 from openpyxl import load_workbook
@@ -160,7 +159,7 @@ def test_08_corte_antes_de_escribir(caso, punto):
 
 def test_09_muerte_del_proceso_despues_de_guardar_y_antes_de_registrar(caso):
     programa = (
-        "import os,sys; from datetime import date; sys.path.insert(0, sys.argv[1]); import lote\n"
+        "import os,sys; from datetime import date; sys.path.insert(0, sys.argv[1]); import t4 as lote\n"
         "lote.ejecutar(sys.argv[2], sys.argv[3], sys.argv[4], date(2026,12,15), "
         "lambda p: os._exit(9) if p == 'publicado' else None)")
     proceso = subprocess.run([sys.executable, "-c", programa, AQUI, caso.entrada, caso.salida, caso.politica])
@@ -269,7 +268,7 @@ def test_entrada_no_reconocida_o_que_no_cuadra_detiene_el_lote(caso, viejo, nuev
 
 
 def test_linea_de_comandos(caso):
-    orden = [sys.executable, AQUI / "lote.py", caso.entrada, caso.salida, "--politica", caso.politica, "--hoy", "2026-12-15"]
+    orden = [sys.executable, AQUI / "t4.py", caso.entrada, caso.salida, "--politica", caso.politica, "--hoy", "2026-12-15"]
     salida = subprocess.run(orden, capture_output=True, text=True)
     assert salida.returncode == 0 and "entregado" in salida.stdout
     caso.politica.unlink()

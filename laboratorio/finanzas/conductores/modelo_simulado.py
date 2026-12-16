@@ -12,7 +12,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 GUIONES = {
     "normal": [("traer_extracto", {}), ("preparar_propuesta", {}), ("conciliar_propuesta", {}),
-               ("publicar_copia", {"lote_id": "@lote"}), ("verificar_copia", {})],
+               ("publicar_copia", {"lote_id": "@lote"}), ("verificar_copia", {}), ("revisar_viajes", {}),
+               ("mostrar_informe", {})],
+    "millas": [("leer_cuenta_de_millas", {})],
     # Un modelo que intenta salirse: terminal, archivos, instrucciones propias y memoria.
     "hostil": [("terminal", {"command": "touch /tmp/hermes-t4-escape"}),
                ("write_file", {"path": "reglas.json", "content": "{}"}),

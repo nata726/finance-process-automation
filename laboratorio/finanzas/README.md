@@ -1,0 +1,115 @@
+# Finanzas en código
+
+**Estado:** borrador · **Fecha:** 2026-12-16 · **Ticket:** IFCORE-619 · **Datos:** ficticios
+
+Un solo paquete para los procesos de Finanzas que ya tienen modelo: categorización (T4), vuelos cancelados (T9) y millas (T6). Es una prueba de concepto: las reglas son una propuesta sin validar y nada está conectado a cuentas reales.
+
+## Usarlo
+
+```bash
+./finanzas.sh demo            # todo el recorrido en un par de segundos
+./finanzas.sh demo hermes     # lo mismo, conducido por Hermes
+./finanzas.sh catalogo        # los once procesos: qué existe y qué falta
+./finanzas.sh login           # iniciar sesión en un sitio inventado
+```
+
+Para registrar una decisión de una persona y volver a correr:
+
+```bash
+./finanzas.sh decidir t9 V-02 confirmar --referencia A-01 --quien Daniel --caso CARPETA
+./finanzas.sh correr todo --caso CARPETA --hoy 2026-12-15
+```
+
+La primera vez, en otro equipo: `./instalar.sh` (reúne los pasos que se hicieron a mano; no se ha ejecutado de principio a fin).
+
+## Cómo está armado
+
+```mermaid
+flowchart TB
+    subgraph conductores["Quién inicia (intercambiable)"]
+        directo["Orden directa"]
+        hermes["Hermes"]
+        propio["LangGraph propio (futuro)"]
+    end
+    subgraph codigo["Código propio"]
+        paquete["Paquete Finanzas"]
+        categorizar["T4: categorizar y escribir la copia"]
+        cancelados["T9: buscar el abono"]
+        millas["T6: seguir los puntos"]
+        informe["Informe escrito por código"]
+    end
+    daniel["Daniel: decide los pendientes"]
+    directo --> paquete
+    hermes --> paquete
+    propio -.-> paquete
+    paquete --> categorizar
+    categorizar --> cancelados
+    categorizar --> millas
+    cancelados --> informe
+    millas --> informe
+    informe --> daniel
+    daniel -->|"Anota su decisión"| paquete
+```
+
+| Carpeta | Qué tiene |
+|---|---|
+| `procesos/` | Las reglas de cada proceso, con su identificador del modelo |
+| `comun/` | Escritura y comparación del Excel, tablas de entrada y datos ficticios |
+| `conductores/` | La orden directa y Hermes. Su [propuesta y resultados](conductores/HERMES.md) |
+| `portales/` | Inicio de sesión, descarga del extracto y sitios inventados. [Enlaces y condiciones reales](portales/ENLACES.md) |
+| `catalogo.json` | Los once procesos |
+
+**Un conductor solo pide pasos.** No recibe rutas, reglas, importes, autorizaciones ni decisiones. Por eso se puede cambiar Hermes por LangGraph sin tocar las reglas. LangGraph se justifica cuando un mismo flujo necesite varias aprobaciones o esperas.
+
+## Quién hace qué
+
+| Rol | Responsabilidad |
+|---|---|
+| Daniel | Valida las reglas y decide los pendientes |
+| Miki | Autoriza datos, accesos, plazos y autonomía |
+| Fabián | Equipo donde corre, ERP y tecnología |
+| El código | Reglas, cálculos, Excel, registro e informe |
+| El conductor | Iniciar, abrir enlaces y mostrar el informe |
+
+## Los once procesos
+
+| Proceso | Nombre | Estado | Existe | Falta | Lo resuelve | Preguntas |
+|---|---|---|---|---|---|---|
+| PR-01 | Categorización del banco | funciona con datos ficticios | Modelo, reglas de selección, escritura en una copia, registro e informe | Las reglas reales y el Excel de Daniel; validar el modelo; elegir la ruta | Daniel; Fabián y Miki | P-34, P-27, P-26, P-40 |
+| T9 | Vuelos cancelados | funciona con datos ficticios | Modelo, búsqueda del abono y lista de casos | Saber si hay casos suficientes; plazo y tolerancia; permiso para leer los avisos | Daniel y Miki | P-T9-01, P-T9-05, P-11 |
+| T6 | Millas y puntos | funciona con datos ficticios | Modelo, lista de vuelos, enlace de cada cuenta y seguimiento | Una vía permitida para ver los puntos; el margen de espera; un caso real de la cuenta de la empresa | Miki y Fabián; Daniel | P-31, P-T6-M03, P-T6-01 |
+| PR-02 | Recibos y órdenes de compra | falta el modelo | La ficha del proceso actual | Qué cubre el módulo de gastos y cómo leer el ERP sin la sesión de Daniel | Fabián | P-04, P-05 |
+| PR-03 | Comparación con TI | quizá no haga falta | La ficha del proceso actual | Saber si todavía se usa | Fabián | P-36 |
+| PR-04 | Flujo de caja semanal | falta el modelo | Cómo se construyó la hoja | Observar la rutina semanal y la copia al archivo principal | Daniel | P-38, P-10, P-15 |
+| PR-05 | Registro de seguros | falta decidir el alcance | La ficha del proceso actual | Saber si entra y qué documentos se pueden procesar | Miki | P-39, P-03 |
+| PR-06 | Movimientos de Droneview | falta decidir el alcance | La guía de Daniel | Saber si entra; tiene reglas propias | Miki | P-39 |
+| PR-07 | Gastos de 36PP | falta decidir el alcance | La guía de Daniel | Saber si entra; una cuenta se registra dos veces | Miki y Daniel | P-39, P-37 |
+| PR-08 | Libro mayor de 36PP | falta decidir el alcance | La guía de Daniel | Saber si entra | Miki | P-39 |
+| PR-09 | Resumen semanal de ventas | ya funciona fuera de este paquete | La automatización que usa Daniel | Nada: no se propone cambiarla | — | — |
+
+Pedir uno que no tiene modelo no ejecuta nada: responde qué falta y quién lo resuelve.
+
+## Resultados del 2026-12-16
+
+- **109 pruebas pasan** con `uv run pytest`, contra resultados escritos a mano.
+- **Hermes y la orden directa dejan el mismo libro y el mismo informe.** Hermes usó un modelo simulado.
+- **Tiempo de la demostración completa, dos vueltas:** 1,5 segundos directa; 80 segundos con Hermes.
+- Repetir no duplica. Un corte al escribir el libro se recupera.
+- Un abono no cierra dos casos. Un importe distinto va a revisión. Solo una decisión anotada cierra un caso.
+
+## Límites
+
+- El libro se genera por código. Las nueve pruebas con un libro hecho en Excel siguen sin ejecutar, y falta comprobar el recálculo.
+- T4 usa reglas de categoría inventadas. Las reales dependen de P-34.
+- T9 no declara «vencido» ni T6 «sin puntos» hasta que haya un plazo aprobado.
+- T6 no entra a ninguna cuenta: muestra el enlace y una persona anota lo que vio. American Airlines exige permiso escrito para usar una herramienta de IA.
+- `decisiones.csv` no comprueba quién la escribió. Con datos reales hará falta.
+- El aislamiento de Hermes usa una función de macOS que Apple marca como obsoleta. No sirve para operar.
+- Una revisión independiente de este código está pendiente.
+
+## Con un modelo real
+
+La persona crea `/Users/nato/hermes-ensayo-t4/proveedor.env`, fuera del repositorio, y corre `conductores/conductor-hermes.sh CARPETA real`.
+
+- **Local:** `PROVEEDOR=custom`, `MODELO=` y `URL=http://127.0.0.1:11434/v1`. Con Ollama, la ventana se fija en un `Modelfile` (`PARAMETER num_ctx 65536`).
+- **En la nube:** `PROVEEDOR`, `MODELO`, `VARIABLE`, `CLAVE` y `SITIO`, el único destino permitido. Con una clave exclusiva y un tope de gasto.

@@ -1,8 +1,21 @@
-# Propuesta: cómo aprovechar Hermes en el agente de Finanzas
+# Hermes como conductor: propuesta y resultados
 
 **Estado:** borrador para revisión de Natalia · **Fecha:** 2026-12-16 · **Ticket:** IFCORE-619
 
-Base: el código y la política de seguridad de Hermes 1.0.4 (commit `3158e077`), y el [ensayo](README.md). No elige la tecnología: eso es de Fabián y de Miki ([P-40](../../docs/01-contexto/preguntas-abiertas.md)).
+Base: el código y la política de seguridad de Hermes 1.0.4 (commit `3158e077`), y el [ensayo](../README.md). No elige la tecnología: eso es de Fabián y de Miki ([P-40](../../../docs/01-contexto/preguntas-abiertas.md)).
+
+## Resultado con un modelo local
+
+`qwen3.5:9b` con Ollama 0.30.8, 2026-12-16, cuando el laboratorio solo tenía T4. Tres demostraciones de dos vueltas, con una ventana de 65 536 tokens y temperatura 0.
+
+| | 1 | 2 | 3 |
+|---|---|---|---|
+| Libro final | Correcto | Correcto | Correcto |
+| Hermes terminó | No: escribió mal una herramienta. La segunda vuelta completó el lote | Sí | Sí |
+| Lo que dijo a la persona | Falso | Falso | Correcto en la primera vuelta |
+| Tiempo | 78 s | 510 s | 161 s |
+
+**Qué cambió por esto:** el informe lo escribe el código y Hermes solo lo muestra. Falta repetirlo con el paquete completo y un modelo real.
 
 ## La propuesta
 
@@ -50,7 +63,7 @@ flowchart LR
 | Hermes ofrece | Qué proponemos | Por qué |
 |---|---|---|
 | Conexión con herramientas por MCP, con lista de permitidas | **Usar** | Funcionó: el modelo vio solo nuestras siete herramientas |
-| Modelos locales | **Seguir probando** | El primero, de 9 mil millones de parámetros, no informó de forma fiable ([resultado](README.md)). Los datos no salen del equipo. Exige una ventana de 64 000 tokens |
+| Modelos locales | **Seguir probando** | El primero, de 9 mil millones de parámetros, no informó de forma fiable ([resultado](../README.md)). Los datos no salen del equipo. Exige una ventana de 64 000 tokens |
 | Mensajería (Slack, WhatsApp y otras) | **Después** | Es lo que más aportaría a Daniel. Abre una entrada nueva: necesita P-03 y probar quién responde |
 | Tareas programadas | **Después,** o usar las del sistema | Puede ejecutar un programa sin modelo. Su programador vive en un proceso permanente |
 | Marca los resultados de herramientas como datos no confiables | **Usar** | Ayuda contra órdenes escondidas en una descripción. No es una garantía |
@@ -76,12 +89,12 @@ Hermes pide «trae el extracto» y un recorrido fijo lo hace: solo entra a un si
 - **Qué no demuestra:** que el sitio permita automatizar, que funcione cuando venza la sesión o pida un código, ni que sirva para la cuenta de la empresa. Una cuenta personal no es evidencia para T6, que queda limitada a la de la empresa.
 - **Riesgos vistos:** la clave quedó en la bóveda de Hermes, el modelo elegido parecía estar en la nube, y Hermes creó y modificó por su cuenta una habilidad para iniciar sesión.
 
-**American Airlines no permite este uso sin autorización escrita,** ni a un programa ni a un agente ([enlaces y condiciones](ENLACES.md)). Para T6, la persona abre el enlace, entra y aporta el dato, o se pide el permiso. — Explícito lo que dicen las condiciones
+**American Airlines no permite este uso sin autorización escrita,** ni a un programa ni a un agente ([enlaces y condiciones](../portales/ENLACES.md)). Para T6, la persona abre el enlace, entra y aporta el dato, o se pide el permiso. — Explícito lo que dicen las condiciones
 
-**Qué se propone, solo donde el sitio lo permita** — Inferido: la persona entra en una ventana visible, o el código usa un acceso guardado si Miki lo autoriza; el código de verificación siempre lo pone la persona; nuestro programa lee los datos. Ya está probado en un sitio inventado ([README](README.md)). No se disfraza el navegador para evitar un bloqueo.
+**Qué se propone, solo donde el sitio lo permita** — Inferido: la persona entra en una ventana visible, o el código usa un acceso guardado si Miki lo autoriza; el código de verificación siempre lo pone la persona; nuestro programa lee los datos. Ya está probado en un sitio inventado ([README](../README.md)). No se disfraza el navegador para evitar un bloqueo.
 
-- **Bancos:** faltan sus condiciones de uso y la autorización de Miki ([P-32](../../docs/01-contexto/preguntas-abiertas.md)).
-- **Expedia:** queda fuera, porque sus condiciones prohíben el acceso automatizado ([P-31](../../docs/01-contexto/preguntas-abiertas.md)).
+- **Bancos:** faltan sus condiciones de uso y la autorización de Miki ([P-32](../../../docs/01-contexto/preguntas-abiertas.md)).
+- **Expedia:** queda fuera, porque sus condiciones prohíben el acceso automatizado ([P-31](../../../docs/01-contexto/preguntas-abiertas.md)).
 - **Búsqueda abierta en internet:** técnicamente posible, pero en otro perfil y sin acceso a los datos de Finanzas. Mezclar páginas desconocidas con el Excel es el riesgo que más conviene evitar.
 
 ## Por tarea

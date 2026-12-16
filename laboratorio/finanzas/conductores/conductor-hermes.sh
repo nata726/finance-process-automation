@@ -6,7 +6,7 @@
 #   PROVEEDOR=  MODELO=  VARIABLE=  CLAVE=  SITIO=   (modelo en la nube; SITIO es el único destino permitido)
 #   PROVEEDOR=custom  MODELO=  URL=                  (modelo local)
 set -euo pipefail
-LAB="$(cd "$(dirname "$0")" && pwd -P)"
+AQUI="$(cd "$(dirname "$0")" && pwd -P)"; LAB="$(dirname "$AQUI")"
 BASE="${HERMES_T4:-$HOME/hermes-ensayo-t4}"
 CASO="$(cd "$1" && pwd -P)"
 MODO="$2"
@@ -46,7 +46,7 @@ $EXTRA
 auth: {adopt_external_logins: false}
 memory: {memory_enabled: false, user_profile_enabled: false, nudge_interval: 0}
 skills: {creation_nudge_interval: 0}
-agent: {max_turns: 12, disabled_toolsets: [terminal, file, web, browser, browser-use, code_execution, skills, memory, cronjob, delegation, messaging, vision, video, tts, image_gen, session_search, todo, clarify]}
+agent: {max_turns: 16, disabled_toolsets: [terminal, file, web, browser, browser-use, code_execution, skills, memory, cronjob, delegation, messaging, vision, video, tts, image_gen, session_search, todo, clarify]}
 tools: {tool_search: {enabled: "off"}}
 auxiliary:
   title_generation: {enabled: false, model_upgrade_enabled: false}
@@ -58,10 +58,10 @@ platform_toolsets: {cli: [t4]}
 mcp_servers:
   t4:
     command: "$BASE/entorno-nucleo/bin/python"
-    args: ["$LAB/servidor.py", "$CASO", "--hoy", "$HOY"]
+    args: ["$AQUI/servidor.py", "$CASO", "--hoy", "$HOY"]
     env: {PYTHONDONTWRITEBYTECODE: "1", PLAYWRIGHT_BROWSERS_PATH: "$BASE/navegadores", TMPDIR: "$BASE/tmp"}
     tools:
-      include: [traer_extracto, leer_lote, preparar_propuesta, conciliar_propuesta, publicar_copia, verificar_copia, consultar_estado]
+      include: [traer_extracto, leer_lote, preparar_propuesta, conciliar_propuesta, publicar_copia, verificar_copia, consultar_estado, revisar_viajes, mostrar_informe, leer_cuenta_de_millas]
       resources: false
       prompts: false
 YAML
@@ -91,17 +91,17 @@ cerrar() {
   pkill -f "^$BASE/.* gateway run" 2>/dev/null || true
   for _ in $(seq 30); do pgrep -f "^$BASE/.* gateway run" >/dev/null || break; sleep 0.1; done
   pkill -9 -f "^$BASE/.* gateway run" 2>/dev/null || true
-  pkill -f "$LAB/servidor.py $CASO " 2>/dev/null || true
+  pkill -f "$AQUI/servidor.py $CASO " 2>/dev/null || true
 }
 trap cerrar EXIT
 if [ "$MODO" = real ] && [ -z "$DIRECCION" ]; then
   SITIO="$(leer SITIO)"; [ -n "$SITIO" ] || { echo "Falta SITIO en $ARCHIVO" >&2; exit 2; }
   PUERTO_EN="$(mktemp "$BASE/tmp/salida.XXXXXX")"
-  "$BASE/entorno-nucleo/bin/python" "$LAB/salida_unica.py" "$SITIO" --registro "$CASO/red.log" --puerto-en "$PUERTO_EN" & SALIDA_UNICA=$!
+  "$BASE/entorno-nucleo/bin/python" "$AQUI/salida_unica.py" "$SITIO" --registro "$CASO/red.log" --puerto-en "$PUERTO_EN" & SALIDA_UNICA=$!
   for _ in $(seq 50); do [ -s "$PUERTO_EN" ] && break; sleep 0.1; done
   CREDENCIAL+=("HTTPS_PROXY=http://127.0.0.1:$(cat "$PUERTO_EN")" "NO_PROXY=127.0.0.1,localhost"); rm -f "$PUERTO_EN"
 fi
 env -i HOME="$BASE/hogar" HERMES_HOME="$PERFIL" TMPDIR="$BASE/tmp" PATH=/usr/bin:/bin LANG=es_ES.UTF-8 \
   PYTHONDONTWRITEBYTECODE=1 ${CREDENCIAL[@]+"${CREDENCIAL[@]}"} \
   /usr/bin/sandbox-exec -f "$JAULA" "$BASE/hermes-v1.0.4/.venv/bin/hermes" \
-  --ignore-rules -t t4 --usage-file "$CASO/salida/uso.json" -z "$(cat "$LAB/instrucciones.md")"
+  --ignore-rules -t t4 --usage-file "$CASO/salida/uso.json" -z "$(cat "$AQUI/instrucciones.md")"
