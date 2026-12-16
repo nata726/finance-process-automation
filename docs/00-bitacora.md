@@ -879,3 +879,63 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 - [ ] Espacio técnico con Fabián: qué temas del MCP están, cuándo se exponen la tarjeta, las millas y el inventario, en qué equipo corre lo local y quién lo opera, el acceso de Natalia (P-05) y la versión del MCP (P-20). (Natalia)
 - [ ] Actualizar en la revisión de viabilidad los criterios 2 y 6 con lo que dijo Fabián.
+
+---
+
+## 2026-12-16 — Modelos futuros de T4, T9 y T6, en borrador
+
+**Participantes:** Natalia
+
+**Pedido de Natalia:** centrar el trabajo en la propuesta que se va a modelar (2026-12-15) y dejar lista la modelación (2026-12-16). — Explícito
+
+**Decisiones de Natalia que recogen los modelos** — Explícito:
+
+- **Obtención:** lo ideal es traer el extracto del correo o de las páginas con inicio de sesión (2026-12-15). Confirma su decisión del 2026-12-11, recogida en la [arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md).
+- **Autonomía:** la autonomía total es el destino, por escalones (2026-12-15).
+- **Ruta de T4:** las rutas A y C se unen; [P-40](01-contexto/preguntas-abiertas.md) sigue siendo de Fabián y de Miki (2026-12-15).
+
+**Qué se hizo:**
+
+- El `2-modelo.md` de cada tarea tiene ahora su «Modelo futuro (propuesta)»: [T4](tareas/T4-categorizacion/2-modelo.md), sección 9; [T9](tareas/T9-vuelos-cancelados/2-modelo.md), sección 7; [T6](tareas/T6-millas-y-puntos/2-modelo.md), sección 7.
+- Los tres traen el proceso propuesto, los estados, la traza de cada paso actual, la cobertura de las reglas, el control, las excepciones, las alternativas, los cambios que requieren aprobación y el registro de aprobación, vacío. No nombran herramientas. T9 y T6 son más cortos, porque hay menos evidencia.
+
+**Qué propone cada uno** — Inferido; nada está aprobado:
+
+- **T4, categorización.** El cambio de fondo es el orden: hoy se escribe y después se revisa; la propuesta revisa y después escribe. El lote tiene estados, cierres y registros que hoy no existen. Solo cambian de persona la obtención del extracto y, en el destino, el inicio del lote. Necesita la aprobación de diecinueve cambios. Mientras una fuente nueva no traiga la categoría del banco, la tarjeta y el saldo, el CSV sigue siendo la fuente.
+- **T9, vuelos cancelados.** El sistema busca el abono en todos los movimientos, compara los importes y lleva la lista de casos pendientes; Daniel confirma. Se recomienda empezar por una lista con fechas, sin construir nada, hasta saber cuántos casos hay.
+- **T6, millas y puntos.** El sistema lista los vuelos pagados, propone dónde buscar, registra uno de cinco resultados y recuerda los pendientes; los puntos los sigue viendo Daniel. Un vuelo que todavía no sale espera a su fecha, y los cancelados se pasan entre T6 y T9. Se recomienda usar primero la columna de puntos que ya existe en el Excel y pedir en paralelo la integración.
+
+**Lo que conviene saber de T6 antes de aprobarlo:**
+
+- No usa la lectura de Expedia que hoy hace el asistente de Daniel, porque las condiciones de uso la prohíben ([P-31](01-contexto/preguntas-abiertas.md)). En esa parte Daniel puede tener más trabajo que hoy.
+- La rama que entra en el alcance, la cuenta de la empresa, no se ha visto funcionar con un caso positivo.
+- Con solo esa cuenta no se puede concluir que un vuelo no dio puntos.
+
+**Correcciones al modelo actual:**
+
+- T6: el solape entre R-T6-01 y R-T6-04 que declaraba H-T6-19 no existe; C-T6-06 contempla que un pasaje sin reserva puede ser una compra directa.
+- T9: R-T9-103 solo da «diferencia» si hay algún abono.
+- Los avisos iniciales de T6 y T9 ya no dicen que falta registrar la desviación del método.
+
+**Preguntas nuevas:**
+
+- para Daniel: P-T4-40 a P-T4-43, P-T9-18 y P-T6-18. Se envían después de su primera respuesta sobre el modelo actual;
+- para Miki: [P-43](01-contexto/preguntas-abiertas.md), dónde se guardan los registros de las tres tareas, quién los lee y cuánto tiempo se conservan; y P-T6-M04, si sigue la lectura de Expedia mientras no haya una vía permitida;
+- para Fabián: [P-44](01-contexto/preguntas-abiertas.md), si lo que llega al módulo de gastos trae la categoría del banco, la tarjeta y el saldo.
+
+**Desviación:** el método pide hacer el modelo futuro después de validar el actual. Se redacta antes, como borrador, para tener la propuesta lista. Si la validación de Daniel cambia el modelo actual, la sección que dependa de ese cambio se rehace.
+
+**Comprobaciones:**
+
+- Todas las reglas y todos los pasos actuales tienen destino en el modelo futuro, y cada identificador citado existe.
+- Una revisión independiente contrastó los tres modelos con sus fuentes y dejó 25 hallazgos, tres de ellos graves: un vuelo cancelado sin abono no se podía cerrar, un vuelo reciente caía en dos estados y el paso de un vuelo cancelado entre T6 y T9 no estaba cerrado. Cada hallazgo se comprobó contra el texto. Se corrigieron 23; los otros dos se resuelven con esta entrada y al integrar las pruebas. Las correcciones no pasaron por una segunda revisión independiente.
+- Todos los estados de los tres modelos se alcanzan y tienen una salida hasta un cierre.
+- El revisor de diagramas no da errores y el verificador de documentos corre sin fallos.
+
+**Validación:** pendiente. Los modelos futuros los aprueban Daniel y Miki.
+
+**Pendientes:**
+
+- [ ] Enviar a Daniel las preguntas nuevas después de su primera respuesta (Natalia).
+- [ ] Enlazar la nota de la prueba de pausa desde la sección 9 de T4, cuando esté en `dev`.
+- [ ] Enlazar el acceso por cuenta desde los tres modelos, cuando esté en `dev`.
