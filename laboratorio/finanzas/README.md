@@ -13,6 +13,29 @@ Un solo paquete para los procesos de Finanzas que ya tienen modelo: categorizaci
 ./finanzas.sh login           # iniciar sesión en un sitio inventado
 ```
 
+## El agente persistente
+
+Queda encendido y corre solo en el horario de su política. [Qué hace, cómo se conecta y qué demostró](../../docs/05-prueba-de-concepto/README.md).
+
+```bash
+./agente.sh ensayar              # el ensayo completo, con un corte a la mitad
+./agente.sh preparar CARPETA     # un caso ficticio, con su política en modo sombra
+./agente.sh iniciar CARPETA      # encender
+./agente.sh estado CARPETA       # si está encendido y qué ha hecho
+./agente.sh detener              # apagar
+python3 registro/comprobar_registro.py CARPETA/salida/registro
+```
+
+Para consultar el registro desde un asistente hay un servidor MCP de solo lectura. El asistente lo abre con esta orden, con las dos rutas completas:
+
+```bash
+python conectores/servidor_consulta.py CARPETA/salida/registro
+```
+
+La persona cambia `politica-ciclo.json` (horario, modo, remitentes y límites) y `accesos.json` (qué fuentes se pueden usar) en la carpeta del caso. El agente los lee y no los puede ampliar.
+
+## Decidir y repetir
+
 Para registrar una decisión de una persona y volver a correr:
 
 ```bash
@@ -55,7 +78,9 @@ flowchart TB
 |---|---|
 | `procesos/` | Las reglas de cada proceso, con su identificador del modelo |
 | `comun/` | Escritura y comparación del Excel, tablas de entrada y datos ficticios |
-| `conductores/` | La orden directa y Hermes. Su [propuesta y resultados](conductores/HERMES.md) |
+| `conductores/` | El ciclo del agente, su política, la orden directa y Hermes. Su [propuesta y resultados](conductores/HERMES.md) |
+| `conectores/` | Lectura del ERP ficticio por MCP, fichas de acceso y servidor de consulta del registro |
+| `registro/` | Comprobador del historial, que no necesita instalar nada, y orden de los pendientes |
 | `portales/` | Inicio de sesión, descarga del extracto y sitios inventados. [Enlaces y condiciones reales](portales/ENLACES.md) |
 | `catalogo.json` | Los once procesos |
 
@@ -91,7 +116,7 @@ Pedir uno que no tiene modelo no ejecuta nada: responde qué falta y quién lo r
 
 ## Resultados del 2026-12-16
 
-- **109 pruebas pasan** con `uv run pytest`, contra resultados escritos a mano.
+- **160 pruebas pasan** con `uv run pytest`, contra resultados escritos a mano.
 - **Hermes y la orden directa dejan el mismo libro y el mismo informe.** Hermes usó un modelo simulado.
 - **Tiempo de la demostración completa, dos vueltas:** 1,5 segundos directa; 80 segundos con Hermes.
 - Repetir no duplica. Un corte al escribir el libro se recupera.
@@ -109,7 +134,7 @@ Pedir uno que no tiene modelo no ejecuta nada: responde qué falta y quién lo r
 
 ## Con un modelo real
 
-La persona crea `/Users/nato/hermes-ensayo-t4/proveedor.env`, fuera del repositorio, y corre `conductores/conductor-hermes.sh CARPETA real`.
+La persona crea `~/hermes-ensayo-t4/proveedor.env`, fuera del repositorio, y corre `conductores/conductor-hermes.sh CARPETA real`.
 
 - **Local:** `PROVEEDOR=custom`, `MODELO=` y `URL=http://127.0.0.1:11434/v1`. Con Ollama, la ventana se fija en un `Modelfile` (`PARAMETER num_ctx 65536`).
 - **En la nube:** `PROVEEDOR`, `MODELO`, `VARIABLE`, `CLAVE` y `SITIO`, el único destino permitido. Con una clave exclusiva y un tope de gasto.

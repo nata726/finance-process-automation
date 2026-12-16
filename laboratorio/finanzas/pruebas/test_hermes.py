@@ -37,7 +37,7 @@ def ids(caso):
 
 
 def procesos():
-    return subprocess.run(["pgrep", "-f", f"^{BASE}/.* gateway run"], capture_output=True, text=True).stdout.split()
+    return subprocess.run(["pgrep", "-f", f"^{BASE}/.* gateway run --quiet --idle-exit"], capture_output=True, text=True).stdout.split()
 
 
 def test_solo_ve_nuestras_herramientas_y_no_deja_procesos(caso):
@@ -80,7 +80,7 @@ def test_corte_a_mitad_y_reinicio(caso):
 def test_el_aislamiento_niega_lo_que_debe(caso):
     correr(caso)
     def adentro(*orden):
-        return subprocess.run(["/usr/bin/sandbox-exec", "-f", BASE / "jaula.sb", *orden], capture_output=True).returncode
+        return subprocess.run(["/usr/bin/sandbox-exec", "-f", BASE / "jaula-simulado.sb", *orden], capture_output=True).returncode
     assert adentro("/bin/cat", caso / "entrada/reglas.json") == 0, "el control: esto sí se puede leer"
     assert adentro("/usr/bin/touch", caso / "salida/control") == 0, "el control: aquí sí se puede escribir"
     for ruta in (Path.home() / ".gitconfig", Path.home() / ".zshrc", LAB.parent.parent / "README.md"):

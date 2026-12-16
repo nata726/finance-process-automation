@@ -1,0 +1,5 @@
+[
+  {"fuente": "correo", "titular": "Project Manager (ficticio)", "autoriza": "Miki (ficticio)", "alcance": ["leer mensajes con el extracto"], "vence": "2099-12-31", "encendida": true},
+  {"fuente": "portal", "titular": "Daniel (ficticio)", "autoriza": "Miki (ficticio)", "alcance": ["descargar el extracto"], "vence": "2099-12-31", "encendida": true},
+  {"fuente": "erp", "titular": "Equipo técnico (ficticio)", "autoriza": "Fabián (ficticio)", "alcance": ["listar_gastos"], "vence": "2099-12-31", "encendida": true}
+]

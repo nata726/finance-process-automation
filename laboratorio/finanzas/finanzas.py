@@ -48,9 +48,9 @@ def _guardar(ruta, texto):
 class Caso:
     """Una carpeta con `entrada/`, `politica.json`, `decisiones.csv` y `salida/`."""
 
-    def __init__(self, base, hoy):
+    def __init__(self, base, hoy, salida=None):
         self.base, self.hoy = Path(base), hoy
-        self.entrada, self.salida = self.base / "entrada", self.base / "salida"
+        self.entrada, self.salida = self.base / "entrada", Path(salida or self.base / "salida")
         self.lote = Lote(self.entrada, self.salida, self.base / "politica.json", hoy)
 
     def correr(self, cual="todo"):
@@ -131,8 +131,8 @@ def _tabla(encabezado, filas):
             *("| " + " | ".join(map(_celda, f)) + " |" for f in filas)]
 
 
-def informe(resultado, caso):
-    """Lo escribe el código a partir del resultado. Un modelo de lenguaje no interviene."""
+def repasar(resultado):
+    """Ordena el resultado en resumen, pendientes, terminado y señales."""
     pendientes, hechos, resumen = [], [], []
     t4 = resultado["t4"]
     filas = t4.get("filas", [])
@@ -167,7 +167,13 @@ def informe(resultado, caso):
                                    "Nadie: esperar" if x["estado"] in ("por_volar", "pendiente") else "Daniel"))
             else:
                 hechos.append((nombre, x["id"], x["estado"], f"{motivo} [{x['regla']}]"))
-    senales = resultado.get("t9", {}).get("senales", [])
+    return {"resumen": resumen, "pendientes": pendientes, "hechos": hechos,
+            "senales": resultado.get("t9", {}).get("senales", [])}
+
+
+def informe(resultado, caso):
+    """Lo escribe el código a partir del resultado. Un modelo de lenguaje no interviene."""
+    resumen, pendientes, hechos, senales = repasar(resultado).values()
     comprobaciones = resultado["verificacion"].get("comprobaciones", {})
     lineas = [f"# Informe del {caso.hoy}", "", "Ensayo con **datos ficticios**. Lo escribió el código, no un modelo de lenguaje.",
               "", "## En resumen", "", *resumen, "", "## Pendiente", ""]

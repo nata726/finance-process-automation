@@ -426,6 +426,12 @@ class Lote:
         hecho = self._paso(hacer)
         return hecho if hecho["estado"] == "entregado" else None
 
+    def entregados(self):
+        """Los movimientos que escribió cada lote entregado. Lo lee la historia del agente."""
+        hecho = self._paso(lambda registro: {"lotes": {
+            lote: [f for f in filas if f["disposicion"] == "nuevo"] for lote, _, _, _, filas in registro.en_estado("entregado")}})
+        return hecho.get("lotes", {})
+
     def estado(self):
         """Resume el registro: qué lotes hubo y cómo terminó cada uno."""
         return self._paso(lambda registro: {"estado": "consultado", "lotes": registro.resumen()})
