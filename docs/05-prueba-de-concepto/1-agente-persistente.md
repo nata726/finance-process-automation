@@ -8,7 +8,21 @@
 - **Recuerda.** Sabe qué correos ya procesó, qué quedó pendiente y qué hizo en cada ciclo.
 - **Se recupera.** Si se corta a la mitad, el ciclo siguiente lo nota, vuelve a mirar todo y no duplica.
 
-Para encenderse después de reiniciar el computador hace falta instalarlo como servicio. No se ha hecho: es una decisión para la operación.
+**Lo que falta para que sea persistente de verdad:**
+
+- **Encenderse solo.** Hace falta instalarlo como servicio que arranque al iniciar sesión. No se ha hecho: es una decisión para la operación.
+- **No dormirse.** Si el equipo se duerme o está apagado, el ciclo no corre a su hora. Para la prueba basta con cambiar el ajuste de reposo y dejarlo conectado; para operar conviene un equipo dedicado. No se ha ensayado qué hace el programador al despertar.
+
+## Hasta dónde llega solo
+
+Propuesta de niveles, para subir uno a la vez. — Por confirmar
+
+| Nivel | Qué hace solo | Estado |
+|---|---|---|
+| 1. Con una orden | Corre una vez, cuando alguien lo pide | Funciona con datos ficticios |
+| 2. Programado, en sombra | Despierta, propone e informa. No escribe | Funciona con datos ficticios |
+| 3. Programado, con copia | Además escribe la copia y la comprueba | Funciona con datos ficticios |
+| 4. Escribir en el libro maestro | — | Fuera de esta propuesta |
 
 **No usa un modelo de lenguaje en el ciclo.** Las reglas, los cálculos y el informe son código. En un ensayo anterior, un modelo local hizo bien el libro, pero contó cosas falsas en dos de tres corridas. Por eso el informe no lo redacta un modelo.
 

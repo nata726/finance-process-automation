@@ -24,14 +24,22 @@ Se encendió el agente y se dejó trabajar. Nadie inició los ciclos: solo se si
 
 ## Costo
 
-| Parte | Costo |
-|---|---|
-| Ciclo diario | Ninguno de modelo: es código |
-| Conversar con el agente | Opcional. Depende del modelo y del uso |
-| Lectura del registro en el proyecto de Daniel | Dentro de su plan; consumo por medir |
-| Equipo encendido y mantenimiento | Sin estimar |
+**El modelo es la parte pequeña. Pesan el equipo siempre encendido y las horas de las personas.** — Inferido
 
-No se afirma que reemplace ninguna suscripción: no se conoce el plan actual ni su uso.
+| Componente | Qué se sabe | Quién completa el dato |
+|---|---|---|
+| Modelo en el ciclo diario | Ninguno: es código | — |
+| Conversar con el agente | Opcional. Depende del modelo y del uso | Natalia |
+| Consulta desde el proyecto de Daniel | Dentro de su plan; consumo por medir | Daniel |
+| Equipo siempre encendido | La prueba usa uno que ya existe. Para operar, un equipo dedicado o un servidor | Fabián |
+| Buzón dedicado | Depende del proveedor de correo de la empresa | Fabián y Miki |
+| Respaldos y monitoreo | Sin estimar | Fabián |
+| Revisión y correcciones | Se miden en la prueba en sombra | Daniel |
+| Mantenimiento e instalación | Sin estimar | Fabián y Natalia |
+
+**Cuándo compensa.** Cuando los minutos que ahorra por semana superan la suma de revisarlo, corregirlo, mantenerlo y la parte de la instalación. Hoy no se puede afirmar que ahorre: no se ha medido cuánto tarda cada tarea (P-09).
+
+Los precios y el cálculo están en una hoja aparte, fuera del repositorio. No se afirma que reemplace ninguna suscripción: no se conoce el plan actual ni su uso.
 
 ## Límites
 
@@ -40,6 +48,8 @@ No se afirma que reemplace ninguna suscripción: no se conoce el plan actual ni 
 - El correo, el portal y el ERP son ficticios.
 - El servidor de consulta se probó con un cliente MCP, no todavía con el proyecto de registro de Daniel.
 - No se enciende solo al reiniciar el equipo.
+- El computador del ensayo está configurado para dormirse tras un minuto sin uso, también enchufado. Dormido, el ciclo no corre a su hora.
+- No se ha probado en un servidor Linux.
 - El archivo de decisiones no comprueba quién lo escribió.
 - El aislamiento sirve para ensayar, no para operar.
 - Falta que otra persona revise el código.
@@ -57,7 +67,7 @@ No se afirma que reemplace ninguna suscripción: no se conoce el plan actual ni 
 
 | Persona | Decisión |
 |---|---|
-| **Daniel** | Compartir las reglas (P-34) y el Excel (P-27); elegir la hora; decir si el registro le sirve |
+| **Daniel** | Compartir las reglas (P-34) y el Excel (P-27); cuánto tarda hoy cada tarea (P-09); elegir la hora; decir si el registro le sirve |
 | **Miki** | Qué datos se pueden usar (P-03), el buzón dedicado (P-11, P-30) y qué herramienta escribe |
 | **Fabián** | Acceso de lectura al MCP (P-05, P-20), equipo donde corre y quién lo mantiene; qué ruta se elige (P-40) |
 
