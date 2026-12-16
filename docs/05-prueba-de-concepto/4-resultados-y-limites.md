@@ -1,0 +1,64 @@
+# Resultados y límites
+
+**Estado:** borrador · **Fecha:** 2026-12-16 · **Datos:** ficticios
+
+## El ensayo
+
+Se encendió el agente y se dejó trabajar. Nadie inició los ciclos: solo se simuló lo que pasaría alrededor, es decir, llegan correos, una persona cambia el modo y el equipo se apaga.
+
+| Hora | Qué pasó | Qué hizo |
+|---|---|---|
+| 12:02:43 | Se despierta solo. No hay extracto | Sigue los casos abiertos |
+| 12:03:43 | Llega el extracto, en modo sombra | Propone 10 y no escribe |
+| 12:04:43 | Se corta a la fuerza, ya en modo copia | Había escrito 10, sin registrarlos |
+| 12:05:50 | Vuelve, revisa y continúa | Cuenta los 10 y no los repite |
+| 12:06:50 | No hay nada nuevo | Lo dice y no repite |
+| 12:07:50 | Llega un correo falso | Lo aparta; la copia no cambia |
+
+- El registro quedó íntegro, con cinco ciclos encadenados. Al detenerlo no quedó ningún proceso encendido.
+- Para ensayar corrió una vez por minuto. El horario diario de las 7:00 no se ha esperado.
+- Se repite con `./agente.sh ensayar`, desde el [laboratorio](../../laboratorio/finanzas/README.md).
+- 160 pruebas automáticas pasan. Nueve cubren el servidor de consulta y el orden de los pendientes.
+
+**Un error que encontró el ensayo.** En la primera corrida, el corte llegó justo después de escribir la copia. Nada se duplicó, pero el registro no contaba lo que escribió el ciclo cortado. Se corrigió, se agregó una prueba y el ensayo se repitió.
+
+## Costo
+
+| Parte | Costo |
+|---|---|
+| Ciclo diario | Ninguno de modelo: es código |
+| Conversar con el agente | Opcional. Depende del modelo y del uso |
+| Lectura del registro en el proyecto de Daniel | Dentro de su plan; consumo por medir |
+| Equipo encendido y mantenimiento | Sin estimar |
+
+No se afirma que reemplace ninguna suscripción: no se conoce el plan actual ni su uso.
+
+## Límites
+
+- Las reglas son inventadas y nadie de Finanzas las ha validado.
+- El libro lo generó el programa. Falta probar uno hecho en Excel y comprobar que las fórmulas se recalculan.
+- El correo, el portal y el ERP son ficticios.
+- El servidor de consulta se probó con un cliente MCP, no todavía con el proyecto de registro de Daniel.
+- No se enciende solo al reiniciar el equipo.
+- El archivo de decisiones no comprueba quién lo escribió.
+- El aislamiento sirve para ensayar, no para operar.
+- Falta que otra persona revise el código.
+
+## Riesgos
+
+| Riesgo | Qué se propone |
+|---|---|
+| **Dos herramientas escribiendo.** Daniel ya categoriza con la suya | Elegir una sola que escriba. La otra, en modo sombra, sirve para comparar |
+| Reglas distintas a las que usa Daniel | Comparar en sombra los mismos lotes antes de escribir |
+| Que nadie note que el agente está apagado | La lectura diaria avisa si no hay ciclos nuevos |
+| Que el registro guarde datos sensibles | Definir dónde vive, quién lo lee y cuánto se conserva |
+
+## Decisiones pendientes
+
+| Persona | Decisión |
+|---|---|
+| **Daniel** | Compartir las reglas (P-34) y el Excel (P-27); elegir la hora; decir si el registro le sirve |
+| **Miki** | Qué datos se pueden usar (P-03), el buzón dedicado (P-11, P-30) y qué herramienta escribe |
+| **Fabián** | Acceso de lectura al MCP (P-05, P-20), equipo donde corre y quién lo mantiene; qué ruta se elige (P-40) |
+
+**Siguiente paso propuesto:** correr en modo sombra la categorización de un lote que Daniel ya haya resuelto y comparar. Necesita sus reglas, una copia del Excel y la autorización de Miki.
