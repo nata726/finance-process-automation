@@ -5,6 +5,7 @@
   "procesos": ["t4", "t9", "t6"],
   "fuentes": {
     "remitentes": {"extractos@banco.invalid": "tarjeta"},
+    "etiqueta": "Extractos-Finanzas",
     "servidor_de_correo": "correo.empresa.invalid",
     "portal": true
   },

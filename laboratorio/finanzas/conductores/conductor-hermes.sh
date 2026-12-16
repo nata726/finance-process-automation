@@ -105,6 +105,7 @@ if [ "$MODO" = agente ]; then
     "$BASE/entorno-nucleo/bin/python" "$AQUI/ciclo.py" "$CASO" "${HOY_FICTICIO:+ --hoy $HOY_FICTICIO}" > "$PERFIL/scripts/ciclo.sh"
   IFS='|' read -r HORARIO ZONA _ <<< "$("$BASE/entorno-nucleo/bin/python" "$AQUI/ciclo.py" "$CASO" --comprobar-politica)"
   [ -n "$HORARIO" ] || exit 2
+  [ "${3:-}" != preparar ] || exit 0   # deja listos la jaula y el programa, sin encender
   HORARIO="${CADA:-$HORARIO}"
   if [ "$(cat "$PERFIL/horario" 2>/dev/null)" != "$HORARIO|$ZONA|$CASO" ]; then
     rm -rf "$PERFIL/cron"

@@ -23,7 +23,7 @@ def _puente(a, b):
             (b if origen is a else a).sendall(datos)
 
 
-def atender(cliente, permitido, registro):
+def atender(cliente, permitidos, registro):
     with cliente:
         try:
             cabecera = b""
@@ -33,12 +33,13 @@ def atender(cliente, permitido, registro):
                     return
                 cabecera += trozo
             metodo, destino = cabecera.split(b"\r\n", 1)[0].decode("latin-1").split(" ")[:2]
-            si = metodo == "CONNECT" and destino == f"{permitido}:443"
+            sitio = next((s for s in permitidos if destino == f"{s}:443"), None)
+            si = metodo == "CONNECT" and sitio is not None
             with open(registro, "a", encoding="utf-8") as archivo:
                 archivo.write(f"{'permitido' if si else 'negado'} {metodo} {destino[:120]}\n")
             if not si:
                 return cliente.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
-            with socket.create_connection((permitido, 443), timeout=15) as remoto:
+            with socket.create_connection((sitio, 443), timeout=15) as remoto:
                 cliente.sendall(b"HTTP/1.1 200 OK\r\n\r\n")
                 _puente(cliente, remoto)
         except (OSError, ValueError):
@@ -46,6 +47,8 @@ def atender(cliente, permitido, registro):
 
 
 def abrir(permitido, registro):
+    """`permitido` es un sitio o varios; nada más pasa."""
+    permitidos = (permitido,) if isinstance(permitido, str) else tuple(permitido)
     escucha = socket.create_server(("127.0.0.1", 0))
 
     def bucle():
@@ -54,7 +57,7 @@ def abrir(permitido, registro):
                 cliente, _ = escucha.accept()
             except OSError:
                 return
-            threading.Thread(target=atender, args=(cliente, permitido, registro), daemon=True).start()
+            threading.Thread(target=atender, args=(cliente, permitidos, registro), daemon=True).start()
     hilo = threading.Thread(target=bucle, daemon=True)
     hilo.start()
     return escucha, hilo

@@ -26,7 +26,7 @@ def _autenticado(mensaje, servidor):
     return True if all(f"{m}=pass" in primero for m in ("spf", "dkim", "dmarc")) else None
 
 
-def _revisar(crudo, fuentes, vistos, carpeta):
+def _revisar(crudo, fuentes, vistos, carpeta, leer):
     mensaje = BytesParser(policy=policy.default).parsebytes(crudo)
     de = [d.lower() for _, d in getaddresses([str(v) for v in mensaje.get_all("From", [])])]
     responder = [d.lower() for _, d in getaddresses([str(v) for v in mensaje.get_all("Reply-To", [])])]
@@ -60,7 +60,7 @@ def _revisar(crudo, fuentes, vistos, carpeta):
     prueba = carpeta / ".adjunto"
     prueba.write_bytes(contenido)
     try:
-        leer_csv(prueba, cuenta)
+        leer(prueba, cuenta)
     except (LoteDetenido, UnicodeDecodeError, ValueError) as error:
         return "en_revision", f"el archivo no tiene el formato esperado ({error})", None
     finally:
@@ -69,7 +69,7 @@ def _revisar(crudo, fuentes, vistos, carpeta):
         {"cuenta": cuenta, "contenido": contenido, "claves": [identidad, huella]}
 
 
-def revisar(origen, fuentes, vistos, carpeta):
+def revisar(origen, fuentes, vistos, carpeta, leer=leer_csv):
     """Devuelve (resultados, extracto por cuenta, claves para no repetir). `vistos` son las ya anotadas."""
     resultados, extractos, claves = [], {}, []
     for ruta in sorted(origen.glob("*.eml")) if origen.is_dir() else []:
@@ -78,7 +78,7 @@ def revisar(origen, fuentes, vistos, carpeta):
         if propia in vistos:
             continue
         claves.append(propia)
-        estado, motivo, extracto = _revisar(crudo, fuentes, vistos, carpeta)
+        estado, motivo, extracto = _revisar(crudo, fuentes, vistos, carpeta, leer)
         resultado = {"archivo": ruta.name, "estado": estado, "motivo": motivo}
         resultados.append(resultado)
         if extracto:

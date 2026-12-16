@@ -14,12 +14,13 @@ from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-for carpeta in ("comun", "procesos"):
+for carpeta in ("comun", "procesos", "conectores"):
     sys.path.insert(0, str(RAIZ / carpeta))
 
 import t6  # noqa: E402
 import t9  # noqa: E402
-from t4 import Lote, huella, leer_libro  # noqa: E402
+from t4 import Lote, huella  # noqa: E402
+from t4_llc import LoteLLC  # noqa: E402
 from tablas import DECISIONES, TablaNoReconocida, leer_tabla  # noqa: E402
 
 AL_DIA = {"entregado", "sin_cambios"}
@@ -51,7 +52,15 @@ class Caso:
     def __init__(self, base, hoy, salida=None):
         self.base, self.hoy = Path(base), hoy
         self.entrada, self.salida = self.base / "entrada", Path(salida or self.base / "salida")
-        self.lote = Lote(self.entrada, self.salida, self.base / "politica.json", hoy)
+        self.lote = self._formato()(self.entrada, self.salida, self.base / "politica.json", hoy)
+
+    def _formato(self):
+        """El archivo de reglas dice de qué formato son el extracto y el libro."""
+        try:
+            reglas = json.loads((self.entrada / "reglas.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return Lote  # el lote se detendrá al leerlas y dirá por qué
+        return LoteLLC if reglas.get("formato") == "inflight-llc" else Lote
 
     def correr(self, cual="todo"):
         if cual not in ("todo", "t4", "t9", "t6", "viajes"):
@@ -76,8 +85,8 @@ class Caso:
         return resultado
 
     def _viajes(self, cual, filas):
-        movimientos = leer_libro(self.lote.copia)
-        pendientes = [f for f in filas if f["disposicion"] == "pendiente"]
+        movimientos = self.lote.movimientos()
+        pendientes = self.lote.para_viajes([f for f in filas if f["disposicion"] == "pendiente"])
         hechos = {}
 
         def intentar(proceso, hacer):
@@ -108,7 +117,9 @@ class Caso:
         if proceso not in DECISIONES["proceso"] or decision not in DECISIONES["decision"] or not quien:
             raise ValueError("la decisión no es válida")
         resultado = json.loads((self.salida / "resultado.json").read_text(encoding="utf-8"))
-        lista = resultado.get(proceso, {}).get("casos" if proceso == "t9" else "vuelos", [])
+        r = resultado.get(proceso, {})
+        lista = r.get("casos" if proceso == "t9" else "vuelos", []) if proceso != "t4" else \
+            [f for f in r.get("filas", []) if f["disposicion"] == "pendiente"] + r.get("dudas", [])
         if id_ not in {x["id"] for x in lista}:
             raise ValueError(f"«{id_}» no está en la lista de {proceso}")
         ruta = self.base / "decisiones.csv"
@@ -131,6 +142,11 @@ def _tabla(encabezado, filas):
             *("| " + " | ".join(map(_celda, f)) + " |" for f in filas)]
 
 
+def _motivo(f):
+    """Con reglas numeradas se dice cuál y de qué movimiento se trata; el identificador solo no le sirve a una persona."""
+    return f"{f['descripcion'][:40]}: {f['motivo']} [{f['regla']}]" if f.get("regla") else f["motivo"]
+
+
 def repasar(resultado):
     """Ordena el resultado en resumen, pendientes, terminado y señales."""
     pendientes, hechos, resumen = [], [], []
@@ -146,8 +162,10 @@ def repasar(resultado):
         resumen.append(f"- **Categorización: no terminó** ({t4['estado']}). {t4.get('motivo', 'La copia no cambió')}.")
         pendientes.append(("Categorización", "el lote", t4["estado"], t4.get("motivo", "no se escribió nada"),
                            QUIEN.get(t4["estado"], "Daniel")))
-    pendientes += [("Categorización", f["id"] or "sin id", "pendiente", f["motivo"], "Daniel") for f in filas
-                   if f["disposicion"] == "pendiente"]
+    pendientes += [("Categorización", f["id"] or "sin id", "pendiente", _motivo(f), "Nadie: esperar" if f.get("regla") in
+                    ("R-002", "R-003") else "Daniel") for f in filas if f["disposicion"] == "pendiente"]
+    pendientes += [("Categorización", f["id"], "por revisar", f"{f['descripcion'][:40]}: {'; '.join(f['dudas'])}", "Daniel")
+                   for f in t4.get("dudas", [])]
     for proceso, nombre, lista, abiertos in (("t9", "Vuelos cancelados", "casos", t9.ABIERTOS),
                                              ("t6", "Millas", "vuelos", t6.ABIERTOS)):
         if proceso not in resultado:

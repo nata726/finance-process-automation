@@ -188,8 +188,11 @@ class Registro:
         return [{"lote": l, "estado": e} for l, e in self._hacer("SELECT lote, estado FROM lotes ORDER BY rowid")]
 
     def recordar(self, filas):
+        self.recordar_claves(map(_clave, filas))
+
+    def recordar_claves(self, claves):
         with closing(sqlite3.connect(self._ruta)) as c, c:
-            c.executemany("INSERT OR IGNORE INTO vistas VALUES (?, ?)", [_clave(f) for f in filas])
+            c.executemany("INSERT OR IGNORE INTO vistas VALUES (?, ?)", list(claves))
 
     def vistas(self):
         return set(self._hacer("SELECT cuenta, clave FROM vistas"))
@@ -256,7 +259,12 @@ def _recuperar(registro, salida, copia):
 
 
 class Lote:
-    """Los pasos del lote sobre una carpeta fija. Cada paso toma el turno y relee el disco."""
+    """Los pasos del lote sobre una carpeta fija. Cada paso toma el turno y relee el disco.
+
+    Otro formato de extracto y de libro hereda de aquí y cambia solo los métodos de «El formato».
+    """
+
+    DISPOSICIONES = ("nuevo", "repetido", "pendiente")
 
     def __init__(self, entrada, salida, politica, hoy, al_pasar=lambda punto: None):
         """`al_pasar` solo sirve para simular cortes."""
@@ -264,7 +272,38 @@ class Lote:
         self.hoy, self.al_pasar = hoy, al_pasar
         self.copia = self.salida / COPIA
         self.original = self.entrada / "libro.xlsx"
-        self.insumos = [*(self.entrada / f"{c}.csv" for c in CUENTAS), self.entrada / "reglas.json", self.copia]
+
+    @property
+    def insumos(self):
+        """Todo lo que decide el resultado. Las reglas van en tercer lugar y la copia, al final."""
+        return [*(self.entrada / f"{c}.csv" for c in CUENTAS), self.entrada / "reglas.json", self.copia]
+
+    # El formato
+
+    leer_extracto = staticmethod(leer_csv)
+    leer_libro = staticmethod(leer_libro)
+
+    def _decidir(self, filas, registro):
+        reglas = json.loads((self.entrada / "reglas.json").read_text(encoding="utf-8"))["reglas"]
+        decididas = decidir(filas, self.leer_libro(self.copia), reglas, self.hoy, registro.vistas())
+        registro.recordar([f for f in decididas if f["disposicion"] == "pendiente" and f["motivo"] != "tardío"])
+        return decididas
+
+    def _armar(self, preparada, nuevas):
+        """Escribe las filas en `preparada` y devuelve lo que no pasó la comprobación."""
+        valores = [[f["id"] or None, f["cuenta"], (f["fecha"] - DIA_CERO).days, f["descripcion"],
+                    float(f["importe"]), f["categoria"]] for f in nuevas]
+        insertar_con_edicion_localizada(self.copia, preparada, HOJA, valores)
+        return no_pasan(evaluar(self.copia, preparada, HOJA, valores))
+
+    def movimientos(self):
+        """Los movimientos de la copia, como los esperan los otros procesos."""
+        return self.leer_libro(self.copia)
+
+    def para_viajes(self, filas):
+        return filas
+
+    # Los pasos
 
     def _paso(self, hacer):
         self.salida.mkdir(parents=True, exist_ok=True)
@@ -292,11 +331,10 @@ class Lote:
             os.replace(parcial, self.copia)
         antes = [huella(ruta) for ruta in self.insumos]
         lote = hashlib.sha256("".join([*antes, self.hoy.isoformat()]).encode()).hexdigest()[:12]
-        reglas = json.loads((self.entrada / "reglas.json").read_text(encoding="utf-8"))["reglas"]
-        filas = decidir([f for c in CUENTAS for f in leer_csv(self.entrada / f"{c}.csv", c)],
-                        leer_libro(self.copia), reglas, self.hoy, registro.vistas())
-        registro.recordar([f for f in filas if f["disposicion"] == "pendiente" and f["motivo"] != "tardío"])
-        return lote, antes, filas
+        return lote, antes, self._decidir(self._leidas(), registro)
+
+    def _leidas(self):
+        return [f for c in CUENTAS for f in self.leer_extracto(self.entrada / f"{c}.csv", c)]
 
     def _cerrar(self, registro, estado, lote, antes, filas, detalle=""):
         informe = _informar(self.salida, lote, estado, filas, detalle)
@@ -306,8 +344,7 @@ class Lote:
     def leer(self):
         """Lee y valida los archivos de entrada, sin decidir nada."""
         def hacer(registro):
-            return {"estado": "leido", "filas": [f for c in CUENTAS for f in
-                                                  leer_csv(self.entrada / f"{c}.csv", c)]}
+            return {"estado": "leido", "filas": self._leidas()}
         return self._paso(hacer)
 
     def preparar(self):
@@ -330,10 +367,10 @@ class Lote:
     def _cuadre(self, filas):
         cuadre = {}
         for cuenta in CUENTAS:
-            leidas = leer_csv(self.entrada / f"{cuenta}.csv", cuenta)
+            leidas = self.leer_extracto(self.entrada / f"{cuenta}.csv", cuenta)
             suyas = [f for f in filas if f["cuenta"] == cuenta]
             partes_ = {d: [f["importe"] for f in suyas if f["disposicion"] == d]
-                       for d in ("nuevo", "repetido", "pendiente")}
+                       for d in self.DISPOSICIONES}
             total = sum((f["importe"] for f in leidas if f["importe"] is not None), Decimal(0))
             sumas = {d: sum((i for i in v if i is not None), Decimal(0)) for d, v in partes_.items()}
             if len(leidas) != sum(map(len, partes_.values())) or total != sum(sumas.values()):
@@ -359,12 +396,8 @@ class Lote:
             self.al_pasar("propuesto")
 
             preparada = self.salida / f".preparada-{lote}.xlsx"
-            valores = [[f["id"] or None, f["cuenta"], (f["fecha"] - DIA_CERO).days, f["descripcion"],
-                        float(f["importe"]), f["categoria"]] for f in nuevas]
-            insertar_con_edicion_localizada(self.copia, preparada, HOJA, valores)
-            fallas = [nombre for nombre, resultado, _ in evaluar(self.copia, preparada, HOJA, valores)["comprobaciones"]
-                      if resultado == "No pasa"]
-            if not fallas and _suma(preparada) != _suma(self.copia) + sum(f["importe"] for f in nuevas):
+            fallas = self._armar(preparada, nuevas)
+            if not fallas and self._suma(preparada) != self._suma(self.copia) + sum(f["importe"] for f in nuevas):
                 fallas = ["La suma del libro es la anterior más lo nuevo"]
             if fallas:
                 os.replace(preparada, self.salida / f"aislada-{lote}.xlsx")
@@ -394,7 +427,7 @@ class Lote:
         def hacer(registro):
             if not self.copia.exists():
                 return {"estado": "sin_copia", "motivo": "todavía no se ha preparado ningún lote"}
-            libro = leer_libro(self.copia)
+            libro = self.leer_libro(self.copia)
             ids = Counter((f["cuenta"], f["id"]) for f in libro if f["id"])
             conocidas = {s for *_, s, _ in registro.en_estado("entregado", "sin_cambios", "requiere_autorizacion",
                                                               "aislado", "propuesta_invalidada")}
@@ -432,13 +465,16 @@ class Lote:
             lote: [f for f in filas if f["disposicion"] == "nuevo"] for lote, _, _, _, filas in registro.en_estado("entregado")}})
         return hecho.get("lotes", {})
 
+    def _suma(self, ruta):
+        return sum((f["importe"] for f in self.leer_libro(ruta)), Decimal(0))
+
     def estado(self):
         """Resume el registro: qué lotes hubo y cómo terminó cada uno."""
         return self._paso(lambda registro: {"estado": "consultado", "lotes": registro.resumen()})
 
 
-def _suma(ruta):
-    return sum((f["importe"] for f in leer_libro(ruta)), Decimal(0))
+def no_pasan(evaluacion):
+    return [nombre for nombre, resultado, _ in evaluacion["comprobaciones"] if resultado == "No pasa"]
 
 
 def ejecutar(entrada, salida, politica, hoy, al_pasar=lambda punto: None):

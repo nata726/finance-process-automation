@@ -9,6 +9,7 @@ sonda de viabilidad con datos ficticios: la edición localizada solo escribe si
 conoce todo lo que hay en la hoja. Ante cualquier otra cosa se niega.
 """
 
+import copy
 import html
 import math
 import re
@@ -278,7 +279,42 @@ def _celda_nueva(referencia, valor, estilo):
     return celda
 
 
-def _editar_hoja(raiz, filas):
+def _vestidor(estilos):
+    """Da el estilo de una celda nueva: el de su columna, con el relleno pedido o sin ninguno.
+
+    Solo agrega al final: los estilos que ya existían conservan su contenido y su número.
+    """
+    rellenos, formatos = estilos.find(_q("fills")), estilos.find(_q("cellXfs"))
+    hechos = {}
+
+    def agregar(lista, elemento):
+        lista.append(elemento)
+        lista.set("count", str(len(lista)))
+        return str(len(lista) - 1)
+
+    def vestir(estilo, color):
+        if (estilo, color) not in hechos:
+            base = formatos[int(estilo or 0)]
+            if color is None and base.get("fillId", "0") == "0":
+                return estilo
+            nuevo = copy.deepcopy(base)
+            if color is None:
+                nuevo.set("fillId", "0")
+            else:
+                if color not in hechos:
+                    relleno = etree.Element(_q("fill"))
+                    patron = etree.SubElement(relleno, _q("patternFill"), patternType="solid")
+                    etree.SubElement(patron, _q("fgColor"), rgb=f"FF{color}")
+                    etree.SubElement(patron, _q("bgColor"), indexed="64")
+                    hechos[color] = agregar(rellenos, relleno)
+                nuevo.set("fillId", hechos[color])
+                nuevo.set("applyFill", "1")
+            hechos[estilo, color] = agregar(formatos, nuevo)
+        return hechos[estilo, color]
+    return vestir
+
+
+def _editar_hoja(raiz, filas, rellenos=None, vestir=None):
     cuantas = len(filas)
     datos = raiz.find(_q("sheetData"))
     desplazadas = [fila for fila in datos if int(fila.get("r")) >= FILA_DE_INSERCION]
@@ -304,8 +340,11 @@ def _editar_hoja(raiz, filas):
             fila.set(clave, valor)
         for j, valor in enumerate(valores):
             columna = _columna(j)
-            if valor is not None or estilos.get(columna) is not None:
-                fila.append(_celda_nueva(f"{columna}{numero}", valor, estilos.get(columna)))
+            estilo = estilos.get(columna)
+            if vestir:
+                estilo = vestir(estilo, rellenos[i].get(columna))
+            if valor is not None or estilo is not None:
+                fila.append(_celda_nueva(f"{columna}{numero}", valor, estilo))
         datos.insert(posicion + i, fila)
 
     for elemento in raiz.iter():
@@ -375,8 +414,11 @@ def _desplazar_notas_vml(texto, cuantas):
 
 # --- Edición localizada ---------------------------------------------------------------
 
-def insertar_con_edicion_localizada(origen, destino, hoja, filas):
+def insertar_con_edicion_localizada(origen, destino, hoja, filas, rellenos=None):
     """Inserta las filas debajo del encabezado cambiando solo las partes necesarias.
+
+    `rellenos` es, por fila, el color de cada columna; una columna sin color queda sin relleno,
+    aunque la fila de abajo lo tenga. Sin `rellenos`, las filas copian el formato de la de abajo.
 
     Devuelve la lista de partes que cambió. Si encuentra algo que no sabe
     desplazar, lanza EstructuraNoAdmitida y no crea el archivo de destino.
@@ -417,7 +459,13 @@ def insertar_con_edicion_localizada(origen, destino, hoja, filas):
             raise EstructuraNoAdmitida("La hoja tiene algo que esta edición no sabe desplazar: "
                                        + "; ".join(motivos))
 
-        _editar_hoja(raiz, filas)
+        vestir = None
+        if rellenos is not None:
+            estilos = etree.fromstring(paquete.read("xl/styles.xml"))
+            vestir = _vestidor(estilos)
+        _editar_hoja(raiz, filas, rellenos, vestir)
+        if vestir:
+            cambiadas["xl/styles.xml"] = _serializar(estilos)
         _editar_libro(libro, posicion, cuantas)
         cambiadas[parte_hoja] = _serializar(raiz)
         cambiadas["xl/workbook.xml"] = _serializar(libro)

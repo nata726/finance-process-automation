@@ -114,7 +114,38 @@ def _resultado(pasa, aplica=True):
 
 # --- Evaluación ---------------------------------------------------------------------------
 
-def evaluar(original, resultado, hoja, filas):
+def _estilos_intactos(original, resultado):
+    """Los estilos que ya existían siguen iguales y en su lugar; los nuevos van al final."""
+    def leer(ruta):
+        with zipfile.ZipFile(ruta) as paquete:
+            raiz = etree.fromstring(paquete.read("xl/styles.xml"))
+        return {etree.QName(e).localname: [etree.tostring(h, method="c14n") for h in e] for e in raiz if isinstance(e.tag, str)}
+    antes, despues = leer(original), leer(resultado)
+    return antes.keys() == despues.keys() and all(
+        despues[k][:len(v)] == v and (k in ("fills", "cellXfs") or len(despues[k]) == len(v)) for k, v in antes.items())
+
+
+def rellenos_de(ruta, hoja):
+    """Color de relleno de cada celda: (fila, columna) → «RRGGBB». Los del tema no tienen un color fijo: «tema»."""
+    with zipfile.ZipFile(ruta) as paquete:
+        estilos = etree.fromstring(paquete.read("xl/styles.xml"))
+        datos = etree.fromstring(paquete.read(localizar_hoja(paquete, hoja)[1]))
+    p = f"{{{PRINCIPAL}}}"
+    colores = []
+    for relleno in estilos.find(f"{p}fills"):
+        patron = relleno.find(f"{p}patternFill")
+        frente = patron.find(f"{p}fgColor") if patron is not None and patron.get("patternType") == "solid" else None
+        colores.append(None if frente is None else (frente.get("rgb") or "xxtema")[2:])
+    formatos = [colores[int(x.get("fillId", 0))] for x in estilos.find(f"{p}cellXfs")]
+    salida = {}
+    for celda in datos.iter(f"{p}c"):
+        if color := formatos[int(celda.get("s", 0))]:
+            columna, fila = re.fullmatch(r"([A-Z]+)(\d+)", celda.get("r")).groups()
+            salida[int(fila), columna] = color
+    return salida
+
+
+def evaluar(original, resultado, hoja, filas, rellenos=None):
     """Revisa un libro resultante contra el original, después de insertar `filas` en `hoja`.
 
     Con `filas` vacía revisa una ida y vuelta: no debería cambiar nada.
@@ -122,10 +153,13 @@ def evaluar(original, resultado, hoja, filas):
     cuantas = len(filas)
     diferencia = comparar_partes(partes(original), partes(resultado))
     esperadas = _partes_que_dependen_de_la_hoja(original, hoja) if cuantas else set()
+    if rellenos is not None:
+        esperadas = esperadas | {"xl/styles.xml"}
     inesperadas = [p for p in diferencia["cambiadas"] if p not in esperadas] + diferencia["nuevas"]
     cuenta_antes, cuenta_despues = recuentos(original), recuentos(resultado)
     distintos = [f"{clave}: {cuenta_antes[clave]} → {cuenta_despues[clave]}"
-                 for clave in cuenta_antes if cuenta_antes[clave] != cuenta_despues[clave]]
+                 for clave in cuenta_antes if cuenta_antes[clave] != cuenta_despues[clave]
+                 and not (rellenos is not None and clave == "formatos de celda")]
     antes, despues = leer_hoja(original, hoja), leer_hoja(resultado, hoja)
     nuevas = range(FILA_DE_INSERCION, FILA_DE_INSERCION + cuantas)
 
@@ -195,6 +229,16 @@ def evaluar(original, resultado, hoja, filas):
         ("El recálculo al abrir queda activo", _resultado(_recalculo_al_abrir(resultado), aplica=cuantas > 0),
          "el libro no pide recalcular al abrirse"),
     ]
+    if rellenos is not None:
+        antes_, despues_ = rellenos_de(original, hoja), rellenos_de(resultado, hoja)
+        pedidos = {(n, c): v for n, r in zip(nuevas, rellenos) for c, v in r.items()}
+        comprobaciones += [
+            ("Los estilos que ya existían no cambian", _resultado(_estilos_intactos(original, resultado)), "cambió un estilo anterior"),
+            ("Las filas nuevas llevan su color", _resultado({k: v for k, v in despues_.items() if k[0] in nuevas} == pedidos),
+             "el relleno de una fila nueva no es el pedido"),
+            ("Los colores que ya estaban siguen en su fila",
+             _resultado({k: v for k, v in despues_.items() if k[0] not in nuevas}
+                        == {(_desplazada(f, cuantas), c): v for (f, c), v in antes_.items()}), "se movió o cambió un color")]
     return {
         "partes": diferencia,
         "recuentos": cuenta_despues,

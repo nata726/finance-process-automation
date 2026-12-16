@@ -22,7 +22,7 @@ for carpeta_ in (".", "comun", "procesos", "portales", "registro", "conectores")
 import correo  # noqa: E402
 from accesos import leer_accesos  # noqa: E402
 from finanzas import AL_DIA, Caso, repasar  # noqa: E402
-from t4 import huella, leer_libro  # noqa: E402
+from t4 import huella  # noqa: E402
 
 CAMPOS = {"version", "disparador", "modo", "procesos", "fuentes", "limites", "permisos", "retencion_dias"}
 ATENCION = {"en_revision", "cuarentena"}
@@ -76,13 +76,13 @@ class Recorrido:
 
 
 def _entradas(base, modo, hoy):
-    rutas = [*sorted(p for p in (base / "entrada").iterdir() if p.is_file()), *(base / n for n in ("decisiones.csv", "politica.json", "accesos.json", "erp-ficticio.json"))]
+    rutas = [*sorted(p for p in (base / "entrada").iterdir() if p.is_file()), *(base / n for n in ("decisiones.csv", "politica.json", "accesos.json", "erp-ficticio.json", "recogida.json"))]
     if modo == "copia":
         rutas.append(base / "salida/copia.xlsx")
     return {"modo": modo, "fecha": hoy.isoformat(), **{r.name: huella(r) for r in rutas if r.exists()}}
 
 
-def _contrastar(base, copia, alcance):
+def _contrastar(base, movimientos, alcance):
     """Compara los cargos de la copia con los gastos del ERP. Solo señala: el banco manda sobre el dinero."""
     from mcp_lectura import ConsultaNoPermitida, RespuestaIncompleta, leer
     try:
@@ -93,10 +93,16 @@ def _contrastar(base, copia, alcance):
         return "sin concluir", str(error), []
     except (KeyError, TypeError, InvalidOperation):
         return "sin concluir", "la respuesta no tiene el formato esperado", []
-    cargos = [m for m in leer_libro(copia) if m["id"] and m["cuenta"] == "tarjeta" and m["importe"] < 0]
+    cargos = [m for m in movimientos if m["id"] and m["cuenta"] == "tarjeta" and m["importe"] < 0]
     notas = [(m["id"], "no está en el ERP" if m["id"] not in erp else "el importe del ERP es distinto")
              for m in cargos if erp.get(m["id"]) != m["importe"]]
     return "contrastado", f"{len(cargos)} cargos, {len(notas)} con diferencias", notas
+
+
+def _recogida(base):
+    """Lo que encontró el recolector, que corre aparte porque es el único con internet."""
+    ruta = base / "recogida.json"
+    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else []
 
 
 def _cierres(registro):
@@ -139,6 +145,9 @@ def _ciclo(base, salida, politica, hoy, al_pasar):
     c = {"estado": "fallido", "motivo": "", "correos": [], "escritos": 0, "lotes": {}, "propuestos": 0, "pendientes": [],
          "comprobaciones": {}}
     claves, informe, detalle = [], "", {}
+    recogida = _recogida(base)
+    for r in recogida:
+        recorrido.anotar("Bandeja", r["estado"], f"{r['archivo']}: {r['motivo']}")
     fuentes, cerradas = leer_accesos(base / "accesos.json", hoy)
     for fuente, motivo in cerradas.items():
         recorrido.anotar("Accesos", "no se usa", f"{fuente}: {motivo}")
@@ -146,7 +155,8 @@ def _ciclo(base, salida, politica, hoy, al_pasar):
     def intentar():
         nonlocal claves, informe
         al_pasar("correo")
-        c["correos"], extractos, claves = correo.revisar(base / "entrada/correos", politica["fuentes"], set(vistos), salida) \
+        c["correos"], extractos, claves = correo.revisar(base / "entrada/correos", politica["fuentes"], set(vistos), salida,
+                                                         Caso(base, hoy).lote.leer_extracto) \
             if "correo" in fuentes else ([], {}, [])
         for r in c["correos"]:
             recorrido.anotar("Correo", r["estado"], f"{r['archivo']}: {r['motivo']}")
@@ -172,7 +182,8 @@ def _ciclo(base, salida, politica, hoy, al_pasar):
         sombra = politica["modo"] == "sombra"
         if sombra:  # todo el proceso, sobre una copia que se desecha
             shutil.rmtree(salida / "sombra", ignore_errors=True)
-        resultado = Caso(base, hoy, salida / "sombra" if sombra else None).correr("todo")
+        caso = Caso(base, hoy, salida / "sombra" if sombra else None)
+        resultado = caso.correr("todo")
         detalle.update({p: {k: v for k, v in r.items() if k != "informe"} for p, r in resultado.items()})
         for proceso, r in resultado.items():
             recorrido.anotar({"t4": "Categorizar", "t9": "Vuelos cancelados", "t6": "Millas"}.get(proceso, "Comprobar la copia"),
@@ -189,7 +200,7 @@ def _ciclo(base, salida, politica, hoy, al_pasar):
             c.update(estado="fallido", motivo=t4.get("motivo") or f"categorización: {t4['estado']}")
             return t4["estado"] == "requiere_autorizacion"  # repetir no lo arregla
         if "erp" in fuentes and (base / "erp-ficticio.json").exists():
-            como, resumen, notas = _contrastar(base, (salida / "sombra" if sombra else salida) / "copia.xlsx", fuentes["erp"])
+            como, resumen, notas = _contrastar(base, caso.lote.movimientos(), fuentes["erp"])
             recorrido.anotar("Contrastar con el ERP", como, resumen)
             c["pendientes"] += [{"proceso": "ERP", "id": i, "estado": "por revisar", "motivo": m, "quien": "Daniel"} for i, m in notas]
             informe += f"\n## Contraste con el ERP (ficticio)\n\n{como.capitalize()}: {resumen}.\n" + \
@@ -223,6 +234,9 @@ def _ciclo(base, salida, politica, hoy, al_pasar):
             informe = f"> {nota}.\n\n" + informe
     c["pendientes"] += [{"proceso": "Correo", "id": r["archivo"], "estado": r["estado"], "motivo": r["motivo"], "quien": "Daniel"}
                         for r in c["correos"] if r["estado"] in ATENCION]
+    ya = {(p["proceso"], p["id"]) for p in c["pendientes"]}
+    c["pendientes"] += [{"proceso": "Bandeja", "id": r["archivo"], "estado": r["estado"], "motivo": r["motivo"], "quien": "Daniel"}
+                        for r in recogida if r["estado"] in ATENCION and ("Bandeja", r["archivo"]) not in ya]
     if c["estado"] in ("completo", "sin_novedades") and any(r["estado"] in ATENCION for r in c["correos"]):
         c["estado"] = "con_pendientes"
     al_pasar("registrar")

@@ -34,6 +34,15 @@ python conectores/servidor_consulta.py CARPETA/salida/registro
 
 La persona cambia `politica-ciclo.json` (horario, modo, remitentes y límites) y `accesos.json` (qué fuentes se pueden usar) en la carpeta del caso. El agente los lee y no los puede ampliar.
 
+## Instalado en el equipo, con las reglas de Inflight LLC
+
+```bash
+./instalar-local.sh              # crea ~/AgenteFinanzas, con un caso ficticio
+~/AgenteFinanzas/finanzas ahora
+```
+
+Usa el formato supuesto de Chase, las pestañas CC y ChK y las reglas del modelo. [Guía completa](../../docs/05-prueba-de-concepto/5-instalar-y-usar.md).
+
 ## Decidir y repetir
 
 Para registrar una decisión de una persona y volver a correr:
@@ -116,7 +125,7 @@ Pedir uno que no tiene modelo no ejecuta nada: responde qué falta y quién lo r
 
 ## Resultados del 2026-12-16
 
-- **160 pruebas pasan** con `uv run pytest`, contra resultados escritos a mano.
+- **285 pruebas pasan** con `uv run pytest`, contra resultados escritos a mano.
 - **Hermes y la orden directa dejan el mismo libro y el mismo informe.** Hermes usó un modelo simulado.
 - **Tiempo de la demostración completa, dos vueltas:** 1,5 segundos directa; 80 segundos con Hermes.
 - Repetir no duplica. Un corte al escribir el libro se recupera.
@@ -125,7 +134,7 @@ Pedir uno que no tiene modelo no ejecuta nada: responde qué falta y quién lo r
 ## Límites
 
 - El libro se genera por código. Las nueve pruebas con un libro hecho en Excel siguen sin ejecutar, y falta comprobar el recálculo.
-- T4 usa reglas de categoría inventadas. Las reales dependen de P-34.
+- T4 usa textos, cuentas e importes inventados. Los reales dependen de P-34. Las columnas de Chase y los encabezados del libro son un supuesto.
 - T9 no declara «vencido» ni T6 «sin puntos» hasta que haya un plazo aprobado.
 - T6 no entra a ninguna cuenta: muestra el enlace y una persona anota lo que vio. American Airlines exige permiso escrito para usar una herramienta de IA.
 - `decisiones.csv` no comprueba quién la escribió. Con datos reales hará falta.

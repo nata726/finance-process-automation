@@ -50,7 +50,7 @@ def _valor(texto, tipo):
     return texto
 
 
-DECISIONES = {"proceso": {"t9", "t6"}, "id": "id", "decision": {"confirmar", "cerrar"}, "referencia": None,
+DECISIONES = {"proceso": {"t4", "t9", "t6"}, "id": "id", "decision": {"confirmar", "cerrar"}, "referencia": None,
               "motivo": None, "quien": None}
 
 
