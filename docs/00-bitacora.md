@@ -879,3 +879,45 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 - [ ] Espacio técnico con Fabián: qué temas del MCP están, cuándo se exponen la tarjeta, las millas y el inventario, en qué equipo corre lo local y quién lo opera, el acceso de Natalia (P-05) y la versión del MCP (P-20). (Natalia)
 - [ ] Actualizar en la revisión de viabilidad los criterios 2 y 6 con lo que dijo Fabián.
+
+---
+
+## 2026-12-15 — Pruebas de viabilidad con datos ficticios
+
+**Participantes:** Natalia
+
+**Pedido de Natalia:** ejecutar las dos pruebas con datos ficticios previstas en la [revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md). — Explícito (Natalia, 2026-12-14)
+
+**Qué son:** pruebas del criterio 8 de los [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md). Comprueban un riesgo técnico y no construyen el producto: nada de [`laboratorio/viabilidad/`](../laboratorio/viabilidad/README.md) está pensado para operar. Usan solo datos ficticios y no envían nada a servicios externos.
+
+**Resultado:**
+
+- **Pausa y reanudación: pasa,** con límites. Sus 24 comprobaciones pasan en dos corridas con el mismo resultado. Un lote queda en pausa hasta que se aprueba, sobrevive a un corte del proceso, no se escribe si se rechaza, no se duplica si la aprobación se repite, y la aprobación deja de valer si el lote cambia. — Explícito (prueba del 2026-12-15)
+- **Escritura en el Excel: sin ejecutar.** Falta el libro ficticio, que tiene que crearse a mano en Excel. Están las herramientas de la prueba, con 130 comprobaciones propias que no son evidencia, y una corrida preliminar sobre un libro de muestra público que no trae lo que pide la prueba. — Explícito (2026-12-15)
+
+**Hallazgos para el diseño** — Inferido:
+
+- **El destino tiene que registrar qué lote recibió.** El estado guardado y el destino no forman una sola transacción; después de un corte, el estado no sabe si se escribió.
+- **Comprobar la aprobación y escribir van en el mismo paso,** y una respuesta solo se acepta si hay una pausa que la espera.
+- **La edición localizada solo es segura si se niega ante lo que no conoce.** La de la prueba escribe únicamente cuando reconoce todo lo que hay en la hoja; ante una tabla, un dibujo o una fórmula se niega y no crea ningún archivo.
+
+**Revisión independiente:** la primera versión de las herramientas se revisó antes de tomar resultados. La revisión encontró tres fallos graves, que se corrigieron, cada uno con una comprobación que primero fallaba:
+
+- el comparador de la escritura daba por bueno un libro dañado;
+- la edición localizada escribía en casos que no sabía manejar;
+- en la pausa, un rechazo podía terminar en una escritura si antes había fallado un paso.
+
+**Comprobaciones:**
+
+- La suite completa se ejecutó dos veces, con el mismo resultado prueba por prueba: 154 comprobaciones pasan y 9 se saltan. Las que se saltan son las de aceptación de la escritura, porque falta el libro.
+- El verificador de documentos corre sin fallos.
+
+**Desviación:** el plan daba un día para las dos pruebas. La de escritura no cupo, porque depende del libro hecho en Excel; la revisión de viabilidad la registra como «sin ejecutar».
+
+**Validación:** pendiente. Nadie más ha revisado estas pruebas.
+
+**Pendientes:**
+
+- [ ] Crear el libro ficticio en Excel, con las instrucciones de la [nota de la prueba](../laboratorio/viabilidad/escritura-excel/README.md) (Natalia).
+- [ ] Ejecutar la prueba de escritura sobre ese libro y abrir el resultado en Excel.
+- [ ] Anotar ese resultado en la revisión de viabilidad.
