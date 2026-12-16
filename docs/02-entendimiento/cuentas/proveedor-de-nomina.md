@@ -24,7 +24,8 @@ Desglosar cada cargo de nómina en ingreso neto e impuestos.
 
 - En el extracto del banco solo aparece el nombre del proveedor; Daniel sabe a quién se paga por historial [S 21:02–23:37]. — Explícito
 - Su asistente desglosa los cargos por historial [S 23:37–24:17]. — Explícito
-- Se gestionó un acceso para crear una API con el proveedor [S 21:28–23:37]. — Explícito; el resultado, por confirmar
+- Se gestionó un acceso para que Fabián entrara a la plataforma y creara una API con el proveedor [S 21:28–23:37]. — Explícito; el resultado, por confirmar
+- El código de verificación de esa cuenta sale de una app autenticadora, y en la llamada se compartió de viva voz [S 22:09–22:38]. — Explícito
 
 ## Acceso
 

@@ -25,6 +25,7 @@ Identificar quién hizo cada cargo cuando se usa una subtarjeta.
 - Hoy solo la tarjeta principal está conectada [R 25:35], [R 26:48]. — Explícito
 - Plaid no siempre informa qué subtarjeta se usó [R 26:19]. — Explícito
 - Miki pidió comprobar si conectarlas resuelve el problema antes de hacerlo [R 25:07–28:01]. — Explícito
+- Para conectarlas, Miki pidió que el desarrollador le pregunte lo que necesite [R 27:11]. — Explícito; quién da el acceso, por confirmar
 
 ## Acceso
 

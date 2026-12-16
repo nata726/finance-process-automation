@@ -23,6 +23,7 @@ Comprobar los puntos de los vuelos de esa aerolínea.
 ## Cómo se obtiene hoy
 
 - Daniel entra a mano [S 53:58–54:17]. — Explícito
+- Daniel dijo que el programa principal de la empresa incluye Iberia [R 48:08] ([cuenta empresarial de American Airlines](american-airlines-empresarial.md)). — Explícito
 - El programa para empresas tiene roles de consulta ([investigación](../../../investigacion/plataformas/acceso-programas-fidelidad.md)). — Por confirmar
 
 ## Acceso
@@ -35,7 +36,7 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 
 ## Por confirmar
 
-- Si la empresa tiene cuenta en ese programa y quién la administra.
+- Si la empresa tiene cuenta propia en ese programa y quién la administra, o si sus vuelos se acreditan en el programa principal [R 48:08].
 
 ## Agentes que la usarían
 

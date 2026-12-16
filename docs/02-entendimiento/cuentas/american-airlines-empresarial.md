@@ -23,7 +23,9 @@ Comprobar que cada vuelo de la empresa generó puntos en el programa de Inflight
 ## Cómo se obtiene hoy
 
 - Es el programa principal de la empresa, según Daniel [R 47:49–48:08]. — Explícito
+- Daniel dijo que ese programa incluye otras aerolíneas, entre ellas Iberia [R 48:08]. — Explícito; cómo se acreditan esos vuelos en la cuenta de la empresa, por confirmar
 - Daniel es administrador de la cuenta [S 38:16]. — Explícito
+- Para entrar, la página de la empresa siempre pide un código, y ese código llega al correo de la persona [S 31:01–31:26]. — Explícito. Daniel no sabía cómo lo resolvería otra persona o un agente [S 31:01]. — Explícito
 - Se empieza solo con el programa de Inflight LLC [R 51:19]. — Explícito
 - El programa para empresas tiene un portal para gestores de viaje ([investigación](../../../investigacion/plataformas/acceso-programas-fidelidad.md)). — Por confirmar
 
@@ -38,6 +40,7 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 ## Por confirmar
 
 - Qué rol permite consultar la actividad por vuelo sin usar la identidad de Daniel ([P-30](../../01-contexto/preguntas-abiertas.md)).
+- A qué correo llega el código y si un rol de consulta puede entrar sin código en cada ingreso (P-T6-08 en el [modelo de T6](../../tareas/T6-millas-y-puntos/2-modelo.md); [P-30](../../01-contexto/preguntas-abiertas.md)).
 
 ## Agentes que la usarían
 
