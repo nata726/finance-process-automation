@@ -52,6 +52,7 @@ flowchart LR
 3. [Conexiones y accesos](3-conexiones-y-accesos.md): MCP, correo oficial, banco y millas.
 4. [Resultados y límites](4-resultados-y-limites.md): evidencia, costo, riesgos y decisiones.
 5. [Instalar y usar](5-instalar-y-usar.md): órdenes, inicio de sesión, correo y reglas.
+6. [Comparativa de alternativas](6-comparativa.md): qué se evaluó, qué dio la prueba con LangGraph y qué haría cambiar de opción.
 
 Los diagramas para presentar están en el [tablero de Finanzas](https://www.figma.com/board/Whoif5XJxvSwXEHAqodZMZ), fichas 21 a 26.
 
