@@ -2,13 +2,13 @@
 tipo: modelo
 estado: borrador
 fecha: 2026-12-11
-actualizado: 2026-12-14
+actualizado: 2026-12-15
 tarea: T4
 ---
 
 # T4 — Categorización de los movimientos bancarios de Inflight LLC: modelo
 
-**Estado:** borrador, propuesta sin validar · **Fecha:** 2026-12-11 · **Revisión:** 2026-12-14
+**Estado:** borrador, propuesta sin validar · **Fecha:** 2026-12-11 · **Revisión:** 2026-12-14 · **Modelo futuro:** 2026-12-15 (sección 9)
 
 > **Aviso.**
 > - Este es un **primer borrador hecho desde el MD** de Daniel [LLC L58–L220] y la sesión del 2026-12-09. Nada de este documento está validado por Daniel.
@@ -16,6 +16,7 @@ tarea: T4
 > - Ningún umbral lleva su valor aquí: los valores se quedan en `fuentes/`.
 > - Lo marcado como **Método** es un aporte de la [metodología](../../00-metodologia.md): no es proceso actual y no cuenta para medir la fidelidad.
 > - El entendimiento, las dudas D-T4-nn y los pasos numerados están en [1-entendimiento.md](1-entendimiento.md). Los casos y las preguntas para validar están en la sección 8.
+> - Las secciones 1 a 8 describen el proceso **actual**. La sección 9 es el **modelo futuro**: una propuesta, que aprueban Daniel y Miki y que no se valida hasta que lo esté el modelo actual.
 
 ## 1. Modelo de proceso (nivel analítico)
 
@@ -840,6 +841,10 @@ Catálogo completo, con el detalle de cada pregunta. El orden para enviarlas est
 37. **P-T4-37.** ¿Cómo distingue el asistente un Zelle a una persona de uno a un negocio? (R-113)
 38. **P-T4-38.** ¿Qué hace el asistente si la verificación del archivo falla? (C-09)
 39. **P-T4-39.** En los cargos de Apple, ¿el día de corte se mira en la fecha de la transacción o en la de contabilización? (R-122, H-25)
+40. **P-T4-40.** Si el lote se te presentara antes de escribir y tú lo aprobaras, ¿preferirías que las filas aprobadas llegaran al archivo sin naranja, o seguir quitándolo tú? ¿Usas el naranja para algo más que para saber qué te falta revisar? (modelo futuro: CP-03, R-208, R-209)
+41. **P-T4-41.** ¿Usas la copia del archivo que el asistente entrega en el chat, o trabajas solo con la de Drive? (modelo futuro: paso 26, CP-14)
+42. **P-T4-42.** Si el archivo cambia mientras corre la tarea, ¿prefieres volver a aprobar siempre, o solo cuando cambie el lote que viste? (modelo futuro: C-10, CP-07)
+43. **P-T4-43.** Para revisar antes de escribir, ¿cómo prefieres ver las filas rutinarias: una a una o agrupadas por regla? ¿Cuántos casos con pregunta te parece razonable resolver por lote? (modelo futuro: CP-11)
 
 ## 8. Cuaderno de validación
 
@@ -928,4 +933,620 @@ Ordenadas de mayor a menor impacto. Cada tanda cabe en un mensaje corto.
 - P-T4-09: ¿Rosa o morado para lo que no tiene recibo?
 - P-T4-19: ¿Para qué más usas el saldo de la cuenta corriente?
 
+**Tanda 8 — Modelo futuro.** Se envía después de la primera respuesta sobre el modelo actual (sección 9).
+- P-T4-40: ¿Filas aprobadas sin naranja, o lo sigues quitando tú?
+- P-T4-41: ¿Usas la copia que se entrega en el chat?
+- P-T4-42: ¿Otra aprobación siempre que cambie el archivo, o solo si cambia el lote?
+- P-T4-43: ¿Rutinarias agrupadas o una a una? ¿Cuántas preguntas por lote?
+
 P-T4-12 ya no se pregunta: la guía la resuelve.
+
+## 9. Modelo futuro (propuesta)
+
+**Estado:** borrador, propuesta sin validar · **Fecha:** 2026-12-15 · **Ajustado:** 2026-12-16, con las decisiones de Natalia del 2026-12-15
+
+> **Aviso.**
+> - Esta sección describe cómo **quedaría** el proceso. Nada de lo que dice está aprobado: el modelo futuro lo aprueban Daniel y Miki ([metodología](../../00-metodologia.md), «Fases por tarea»).
+> - Se apoya en el modelo actual de las secciones 1 a 4, que Daniel todavía no ha validado. Si su validación cambia el modelo actual, esta sección se rehace.
+> - No nombra herramientas ni decide cómo se construye: eso corresponde a la fase 3. El 2026-12-15 Natalia unió las rutas A y C de la revisión de viabilidad. La elección formal sigue siendo de Fabián y Miki. Qué aporta cada ruta está en 9.11.
+> - **El destino es la autonomía total, y se llega por escalones** (Natalia, 2026-12-15). Los diagramas y los pasos describen el escalón de aprobación previa, que es el primero con efecto. Cómo se pasa de ahí al destino está en 9.8.
+> - **«Sistema»** es el mecanismo que prepara, escribe y verifica en la ruta que se elija. Hoy ese papel lo cumple el asistente de Daniel.
+> - **«Lote»** es el conjunto de movimientos nuevos de una ejecución: las dos cuentas de una entidad, con el cuadre por cuenta.
+> - **Etiquetas.** Todo lo que describe el futuro es propuesta: lleva **Inferido** cuando se deduce de una fuente y **Por confirmar** cuando depende de una respuesta. **Explícito** se reserva para lo que una fuente dice del proceso actual o para lo que mostró una prueba.
+
+**De dónde sale:**
+
+- **PROP n:** paso n de «Cómo demostrar que el trabajo continúa sin Daniel en T4», en la [propuesta de la investigación](../../../investigacion/arquitectura/propuesta-automatizacion-finanzas.md) (2026-12-14). Cada paso es una hipótesis de diseño.
+- **RV:** [revisión de viabilidad del 2026-12-14](../../04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md), con el nombre de la sección.
+- **MET:** [metodología](../../00-metodologia.md), con el nombre de la sección.
+- **Prueba de pausa:** prueba de pausa y reanudación con datos ficticios, ejecutada el 2026-12-15 (`laboratorio/viabilidad/pausa-y-reanudacion/`).
+- **Fabián, 2026-12-14:** [bitácora](../../00-bitacora.md), «Fabián: qué corre en local y qué irá por el MCP».
+- **AM:** [arquitectura mínima](../../04-propuesta-agentica/arquitectura-minima.md), «Cómo el agente entra a las páginas para traer los extractos». Recoge la decisión de Natalia del 2026-12-11.
+- **VN:** [análisis de posibilidades del navegador](../../04-propuesta-agentica/viabilidad/2026-12-11-navegador-posibilidades.md) (2026-12-11).
+- **MA:** [mapa de flujos y accesos](../../02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md), sección 5: «Orden de preferencia para obtener cada dato» y «Hasta dónde llega el acceso».
+- **Natalia, 2026-12-15:** lo ideal es obtener el extracto del correo o de las páginas con inicio de sesión. Sus decisiones sobre la autonomía y las rutas, del mismo día, están en la [bitácora](../../00-bitacora.md).
+- Los pasos numerados del 1 al 38 son los de la [sección 6 del entendimiento](1-entendimiento.md). Las reglas, los riesgos, las identidades y los caminos son los de este documento.
+
+### 9.1 Resumen del cambio
+
+**Resultado posible: automatizar una parte, con la autonomía total como destino** — Inferido el resultado; Explícito el destino (Natalia, 2026-12-15).
+
+- La parte mecánica de T4 ya está automatizada: son los pasos 6 a 30, salvo las respuestas de Daniel. Lo que sigue a mano al principio es entrar al banco, exportar los dos CSV y guardarlos (pasos 2 a 4).
+- **Objetivo de obtención** — Explícito (Natalia, 2026-12-11 y 2026-12-15): que el extracto se obtenga del correo o de la página del banco con inicio de sesión, sin que Daniel lo exporte. En los primeros escalones, es lo único que le quita pasos a Daniel. Cómo y con qué condiciones está en 9.6 — Inferido.
+- Lo demás que añade la propuesta es control, evidencia y continuidad. En el primer escalón con efecto, eso no le quita pasos a Daniel y puede aumentar su tiempo, porque la revisión pasa a ser previa.
+- **En el destino, Daniel recibe el resultado:** la actualización contable de su Excel, ya hecha — Explícito el pedido (Natalia, 2026-12-15). El ahorro de tiempo está ahí, no en el primer escalón — Inferido. Este modelo no llega solo hasta ese punto. Daniel seguiría con tres cosas: responder los casos reservados, porque uno sin respuesta detiene el lote entero; el préstamo, los PO ADM y los asuntos abiertos, que no se modelan aquí; y la copia al archivo principal (9.8) — Inferido.
+- No hay línea base para medir ese costo ([P-09](../../01-contexto/preguntas-abiertas.md)).
+- «No automatizar más» sigue siendo un resultado válido (ruta D, 9.11).
+
+| Aspecto | Hoy | Propuesto | Fuente |
+|---|---|---|---|
+| Quién inicia | Daniel decide, exporta los CSV y lanza la tarea (pasos 1 a 5) | Al principio, Daniel decide y lanza. En el destino, el lote se inicia solo cuando llega el extracto (CP-19) | Pasos 1 y 5; AM, «Cómo funciona 24/7» |
+| De dónde llegan los movimientos | CSV acumulados que Daniel exporta del banco (2.1) | **Objetivo:** el sistema obtiene el extracto del correo donde llegue o de la página del banco, con el titular iniciando sesión. Mientras esa vía no esté autorizada y probada, Daniel sigue exportando. Cualquier vía debe traer los datos de 9.6 | AM; Natalia, 2026-12-15; VN; RV, «Las cuatro rutas para T4» |
+| Quién selecciona y categoriza | El asistente de Daniel, con el motor y las reglas | El sistema, con las mismas reglas y por código. Un modelo de lenguaje solo explica una duda: no calcula ni autoriza | PROP 2; MET, «Idea central» (punto 3) y «Datos y confidencialidad en el modelado» (seguridad del diseño) |
+| Cuándo revisa Daniel | Después de escribir: revisa las filas naranjas en el archivo de trabajo (paso 31) | Antes de escribir: aprueba, corrige o rechaza el lote propuesto. Qué revisión posterior le queda depende de los colores (9.6). En el destino, solo los casos que el sistema no sabe resolver (9.8) | 4.1; PROP 3 y 5 |
+| Dónde se escribe | En el archivo de trabajo, sin aprobación previa (paso 28) | Depende de la etapa (9.4). En ninguna se toca el libro maestro | 4.1; RV, «La escritura en el Excel» |
+| Qué pasa si Daniel no responde | No está escrito (C-08, P-T4-16) | El lote queda guardado y pendiente; no se escribe nada | PROP 4; prueba de pausa |
+| Dónde vive el estado | Solo en los colores de las celdas (4.5) | En un registro del lote. Los colores se conservan como vista para Daniel | 4.5; PROP 4 |
+| Qué evidencia queda | El resumen del chat y el registro de cambios de la guía, que escribe el asistente (K-15) [LLC L215]. La revisión de Daniel no deja registro (K-14) | Registro de lo propuesto, lo aprobado, lo escrito y lo verificado | 4.3; PROP 4 y 6 |
+| Cómo cambia una regla | En la configuración, con una nota en el registro de cambios de la guía. Quién la cambia y cómo queda registrado está Por confirmar (K-15) | Con aprobación registrada y versión | 4.6; RV, «Las cuatro rutas para T4» |
+| Trabajo manual posterior | Préstamo, PO ADM, proveedor nuevo y asuntos abiertos (pasos 32 a 35) | Igual, salvo el alta del proveedor nuevo, que queda como cambio de regla (CP-09) | 4.2 |
+| Copia al archivo principal | Daniel, a mano (paso 36) | Igual. El modelo termina en el archivo de trabajo verificado y su informe | 4.2; PROP 6. El ejemplo ficticio de la propuesta de la investigación termina en «la copia verificada y el informe local» |
+
+Todo lo de la columna «Propuesto» es Inferido.
+
+**El cambio de fondo es el orden.** Hoy se escribe y después se revisa; la propuesta revisa y después escribe. En la etapa de ejecutar, eso es un escalón menos de autonomía que el actual (4.1): se gana control y se paga con tiempo de Daniel antes de cada escritura — Inferido. Es el punto de partida, no el destino: sirve para juntar la evidencia que permite ir quitando esa aprobación (9.8).
+
+### 9.2 Proceso propuesto: camino normal
+
+Dibuja el objetivo de obtención (9.6). Supone que el extracto se obtiene, que el origen y el destino se reconocen, que los cuadres cierran, que Daniel aprueba el lote sin corregirlo, una vez incorporadas sus respuestas a los casos reservados, y que las dos verificaciones pasan. Lo demás está en los estados del lote (9.3) y en las excepciones (9.10).
+
+```mermaid
+flowchart TB
+    subgraph daniel["Daniel"]
+        inicio(["Inicio"])
+        pedirLote["Decidir ejecutar y señalar el libro"]
+        iniciarSesion["Iniciar sesión si se pide"]
+        resolverReservados["Resolver los casos reservados"]
+        aprobarVersion["Aprobar esta versión del lote"]
+        trabajoManual["Dividir préstamo, ADM y asuntos abiertos"]
+        copiarPrincipal["Copiar al archivo principal (falta P-T4-01)"]
+        fin(["Fin"])
+    end
+    subgraph sistema["Sistema"]
+        traerExtracto["Traer el extracto (falta P-32)"]
+        validarEntrada["Validar entidad, origen y destino"]
+        leerLibro["Leer corte, marcas e historial"]
+        seleccionarFilas["Seleccionar filas con su causa"]
+        categorizarFilas["Categorizar con las reglas vigentes"]
+        comprobarCuadres["Comprobar los cuadres del lote"]
+        prepararPropuesta["Preparar la propuesta con evidencia"]
+        guardarLote["Guardar el lote y esperar"]
+        armarVerificar["Armar y verificar el archivo"]
+        revalidarEscribir["Revalidar, respaldar y escribir"]
+        releerVerificar["Releer el destino y comparar"]
+        registrarInformar["Registrar el efecto e informar"]
+    end
+    subgraph modelo["Modelo de lenguaje"]
+        explicarDudas["Explicar una duda (falta P-03)"]
+    end
+    subgraph datos["Archivos y registros"]
+        fuenteExtracto[("Correo o página del banco")]
+        archivoTrabajo[("Archivo de trabajo")]
+        registroLote[("Registro del lote")]
+        archivoPrincipal[("Archivo principal")]
+    end
+    inicio --> pedirLote --> iniciarSesion --> traerExtracto --> validarEntrada
+    fuenteExtracto -.->|"Extracto de las cuentas"| traerExtracto
+    validarEntrada --> leerLibro --> seleccionarFilas --> categorizarFilas
+    archivoTrabajo -.->|"Versión leída"| leerLibro
+    categorizarFilas --> comprobarCuadres --> prepararPropuesta --> guardarLote
+    prepararPropuesta <-.->|"Consulta opcional"| explicarDudas
+    guardarLote -.->|"Guarda la versión"| registroLote
+    guardarLote --> resolverReservados --> aprobarVersion --> armarVerificar --> revalidarEscribir
+    revalidarEscribir -.->|"Escribe las filas"| archivoTrabajo
+    revalidarEscribir --> releerVerificar --> registrarInformar
+    registrarInformar -.->|"Anota el efecto"| registroLote
+    registrarInformar --> trabajoManual --> copiarPrincipal --> fin
+    copiarPrincipal -.->|"Pega los datos"| archivoPrincipal
+```
+
+**Cómo leerlo:**
+
+- Dibuja el escalón de aprobación previa. Al subir un tipo de caso, sus filas dejan de pasar por «Aprobar esta versión del lote» (9.8).
+- El inicio dibuja el objetivo: el sistema trae el extracto y Daniel solo inicia sesión si el banco lo pide. Supone que Daniel es el titular de la cuenta; si lo es otra persona, inicia sesión ella — Por confirmar (P-32). Mientras esa vía no esté autorizada, Daniel exporta los CSV y los entrega, como hoy; el resto del camino es el mismo. Qué bancos lo permiten y quién lo autoriza está Por confirmar ([P-32](../../01-contexto/preguntas-abiertas.md)).
+- Los nodos resumen los pasos de la tabla 9.5; un nodo puede agrupar varios. La selección remite a la tabla 3.1; la categorización, a las tablas 3.2 a 3.4; los cuadres, a 4.4.
+- El modelo de lenguaje es opcional: el lote debe poder prepararse sin consultarlo (PROP 2). Usar uno externo con datos de la empresa depende de [P-03](../../01-contexto/preguntas-abiertas.md).
+- El archivo de trabajo es el destino solo en la etapa con aprobación previa. En el ensayo y en la validación en paralelo, el sistema escribe en una copia aparte y nunca en el archivo real (9.4).
+- Hay dos verificaciones. La del archivo armado, antes de escribir, ya existe hoy (paso 25). La relectura del destino, después de escribir, es nueva (CP-16).
+- Miki no interviene en un lote. Aprueba los umbrales de autonomía, los cambios de regla que mueven un umbral o un criterio, y nombra a quien aprueba si Daniel no está (9.8).
+- El orden del trabajo manual de Daniel después del informe no está escrito; se dibuja junto por simplicidad — Inferido.
+
+### 9.3 Estados del lote
+
+El diagrama responde por qué estados pasa un lote y cómo se cierra. Hoy el lote no tiene estados: una ejecución termina o queda abierta en el chat (C-08).
+
+```mermaid
+stateDiagram-v2
+    [*] --> Recibido
+    Recibido --> Detenido: Origen o destino no reconocido
+    Recibido --> Preparado: Filas y cuadres listos
+    Preparado --> Pendiente: Se presenta a Daniel
+    Pendiente --> Preparado: Daniel corrige o cambian los datos
+    Pendiente --> Rechazado: Daniel rechaza
+    Pendiente --> Reemplazado: Otro CSV cubre todo el lote
+    Pendiente --> Aprobado: Daniel aprueba esta versión
+    Aprobado --> Preparado: El lote cambió antes de escribir
+    Aprobado --> Detenido: Falla la verificación previa
+    Aprobado --> Rechazado: Daniel retira la aprobación
+    Aprobado --> Escrito: Se escribe lo aprobado
+    Escrito --> Cerrado: La relectura cuadra
+    Escrito --> Aislado: La relectura falla
+    Aislado --> Cerrado: Daniel concilia y acepta
+    Aislado --> Preparado: Se restaura el respaldo
+    Detenido --> [*]
+    Rechazado --> [*]
+    Reemplazado --> [*]
+    Cerrado --> [*]
+```
+
+| Estado | Qué significa | Qué hay escrito en el archivo | Quién lo saca de ahí | Fuente |
+|---|---|---|---|---|
+| Recibido | Llegó el extracto, porque lo trajo el sistema o porque lo entregó Daniel, y se señaló el libro | Nada | Sistema | PROP 1 |
+| Detenido (cierre) | El formato, la entidad o el destino no se reconocen, o hay varios CSV pendientes de una cuenta y Daniel no ha dicho cuál se usa: no se prepara nada. O el archivo armado no pasó la verificación previa: no se escribe. Los CSV quedan sin marcar | Nada | Daniel entrega de nuevo; si falló la verificación, primero se corrige la causa | PROP 1; R-099; H-03; C-09 |
+| Preparado | Hay una versión de la propuesta, con filas, causas y cuadres | Nada | Sistema | PROP 3 |
+| Pendiente | La versión espera a Daniel. Sobrevive a un corte del proceso. No vence. Si un cuadre no cierra, no se puede aprobar | Nada | Daniel | PROP 4; prueba de pausa |
+| Aprobado | Daniel aprobó esa versión exacta. El archivo se arma y se verifica antes de escribir | Nada todavía | Sistema | PROP 5; paso 25 |
+| Escrito | Las filas aprobadas están en el destino, con un respaldo fechado de antes | El lote | Sistema | PROP 5 |
+| Cerrado (cierre) | La relectura del destino coincide con lo aprobado y los cuadres dan cero | El lote, verificado | — | PROP 6 |
+| Rechazado (cierre) | Daniel rechazó, o retiró su aprobación antes de que se escribiera. Los CSV quedan sin marcar | Nada | — | Propuesta de la investigación, tabla de pruebas; prueba de pausa |
+| Reemplazado (cierre) | Otra exportación de la misma cuenta contiene todas las filas del lote pendiente, comprobado fila a fila. Si no las contiene, el lote no se cierra y decide Daniel | Nada | — | [LLC L115]; H-03; H-18 |
+| Aislado | La relectura no coincide. No se repite la escritura a ciegas | Algo que no se pudo demostrar | Daniel decide: conciliar o restaurar el respaldo | PROP 6 |
+
+- Los estados y sus nombres son Inferidos, salvo lo que mostró la prueba de pausa con datos ficticios — Explícito (prueba de pausa): durante la espera no se escribe; un rechazo cierra sin escribir; un corte del proceso no pierde ni duplica el lote; y una aprobación dada a una versión no sirve para otra.
+- «Reemplazado» no está en la propuesta de la investigación: se añade para cuando llega otra exportación con un lote pendiente. Que el CSV sea acumulado no basta para cerrarlo: al cambiar de mes, la exportación nueva puede no traer filas del lote anterior (H-18, K-06). Por eso se comprueba fila a fila (CP-15) — Por confirmar (P-T4-13, P-T4-29).
+- **Retirar una aprobación ya dada** es una salida propuesta, que la prueba de pausa no comprobó. Hace falta porque un lote aprobado puede quedar esperando, por ejemplo si el archivo está abierto (C-11). Después de escribir ya no se retira: se deshace (9.8) — Inferido.
+- Un lote se escribe entero o no se escribe: no hay escritura parcial (PROP 3) — Inferido.
+- Un cuadre que no cierra (MF-07) no cambia el estado: la propuesta lo muestra y el lote no se puede aprobar hasta que Daniel resuelva la causa o lo rechace (9.10) — Inferido.
+
+### 9.4 Qué es «la copia» y cómo llega al archivo vivo
+
+**Hoy intervienen cuatro archivos** — Explícito (2.1; pasos 7, 26, 28 y 36), salvo lo marcado:
+
+1. el **archivo principal**, que solo toca Daniel [LLC L309]. Que sea el libro maestro es Inferido (S-13);
+2. el **archivo de trabajo**, que ya es una copia dedicada del principal [LLC L116]. Ahí escribe el asistente y revisa Daniel, y ahí escriben también la conciliación con el ERP y la comparación con el LLM de TI (2.4, punto 4);
+3. una **copia local de cada ejecución**, que el asistente arma, verifica y sube al archivo de trabajo [LLC L105];
+4. la **copia que el asistente entrega en el chat** (paso 26). Si Daniel la usa está Por confirmar (P-T4-41).
+
+La propuesta de la investigación recomienda que Daniel apruebe «antes de escribir en una copia del Excel» y que conserve el control del libro principal (recomendación para Fabián; PROP 6 habla de «releer la copia»). No dice cuál copia (RV, «La escritura en el Excel»). Se propone que signifique una cosa distinta en cada etapa — Inferido:
+
+| Etapa | Qué es «la copia» | Qué llega al archivo de trabajo | Cómo llega al archivo principal |
+|---|---|---|---|
+| Ensayo con datos ficticios | Una copia de un libro ficticio | Nada: el archivo real no interviene | No llega |
+| Validación en paralelo (modo sombra) | Una copia del archivo de trabajo, tomada antes de la ejecución oficial. Ahí escribe el sistema | Nada del sistema: en el archivo real escribe el proceso actual, que sigue siendo el oficial. La propuesta y la copia se comparan con lo que Daniel dejó revisado | Como hoy (paso 36) |
+| Con aprobación previa | El propio archivo de trabajo. El sistema arma y verifica el archivo en su copia local, como hoy, y toma un respaldo fechado justo antes de escribir | Las filas aprobadas, con la misma inserción de hoy (paso 22) | Como hoy (paso 36) |
+
+- **Se descarta** una copia de larga vida que más tarde sustituya al archivo de trabajo. Entre la lectura y la sustitución pueden haber escrito Daniel u otra tarea, y esos cambios se perderían (K-02, K-09). La copia local de cada ejecución se conserva: dura lo que dura la ejecución y la protege la guardia por fecha (paso 27, K-02) — Inferido.
+- **Los respaldos fechados son copias nuevas del archivo de trabajo.** Aumentan el riesgo de usar un archivo equivocado (K-10) y hoy no tendrían plazo de borrado (RV, «Riesgos que la propuesta no menciona»). Dónde se guardan y cuánto se conservan está Por confirmar ([P-43](../../01-contexto/preguntas-abiertas.md)) — Inferido.
+- **Alternativa sin escritura:** entregar las filas aprobadas listas para pegar (RV, «La escritura en el Excel», salida 2). Evita dañar el libro, pero agrega un paso manual con el mismo riesgo que la copia al principal (K-11). Es el escalón de «sugerencia» del método (9.8) — Inferido.
+- **La compuerta hacia los informes no cambia:** es la copia manual de Daniel al archivo principal (4.1) — Inferido.
+- **Depende de:**
+  - cómo copia Daniel (P-T4-01, [P-38](../../01-contexto/preguntas-abiertas.md));
+  - la prueba de escritura sobre un libro hecho en Excel, que está sin ejecutar (RV, «Prueba mínima»);
+  - [P-03](../../01-contexto/preguntas-abiertas.md), para la validación en paralelo con datos reales.
+
+### 9.5 Pasos futuros y traza
+
+**Pasos del modelo futuro.** Todos son Inferidos, salvo los que se marcan «igual que hoy».
+
+| ID | Quién | Paso | Salida | Fuente |
+|---|---|---|---|---|
+| MF-01 | Daniel | Decide ejecutar y señala el archivo de trabajo y la entidad | Pedido del lote | Pasos 1, 5 y 6; PROP 1 |
+| MF-02 | Sistema; Daniel inicia sesión si el banco lo pide | Obtiene el extracto de las dos cuentas. **Objetivo:** del correo donde llegue o de la página del banco, y lo guarda como insumo del lote (9.6). **Mientras esa vía no esté autorizada:** Daniel exporta los CSV y los entrega, como hoy | Insumos del lote | Pasos 2 a 4; AM; Natalia, 2026-12-15 |
+| MF-03 | Sistema | Valida la entidad, el origen y el formato de los CSV, y que el archivo señalado sea el vigente y el de esa entidad. Si algo no se reconoce, o si hay varios CSV pendientes de una cuenta, detiene el lote antes de preparar nada | Lote recibido o detenido | PROP 1; R-099; pasos 6 y 10; K-10; H-03 |
+| MF-04 | Sistema | Toma la versión del archivo, anota su referencia y lee la estructura, el corte, las marcas y el historial (igual que hoy) | Mapa del libro, corte, marcas e historial | Pasos 7 a 9 y 11; 2.4 |
+| MF-05 | Sistema | Selecciona las filas: cada una queda como importar, omitir, aplazar o preguntar, con su causa. Busca además las aplazadas del lote anterior: la que no entra ni sigue aplazada se muestra | Filas por estado | Paso 12; tabla 3.1; PROP 3; H-18 |
+| MF-06 | Sistema | Asigna titular y tarjeta, categoriza con la cascada y aplica importes, marcas internas, unidad de negocio y auxiliares. Lo que no tiene regla queda SIN CLASIFICAR | Filas categorizadas | Pasos 13 a 19; tablas 3.2 a 3.4; PROP 2 y 3 |
+| MF-07 | Sistema | Comprueba las identidades del lote (I-1 a I-3) y los textos de catálogo. Si un cuadre no cierra, la propuesta lo muestra y el lote no se puede aprobar | Cuadre del lote | 4.4; [entendimiento](1-entendimiento.md), 8.2 |
+| MF-08 | Sistema | Arma la propuesta: cada fila con su regla y su evidencia, las omitidas y las aplazadas con su causa, los casos reservados aparte y el cuadre | Propuesta del lote, con versión | PROP 3 |
+| MF-09 | Sistema | Guarda el lote y espera. La versión la identifican el contenido del lote y la versión de las reglas; se guarda además la referencia del archivo leído | Lote pendiente | PROP 4; prueba de pausa |
+| MF-10 | Daniel | Resuelve los casos reservados. El sistema incorpora las respuestas: esa es la versión que Daniel aprueba | Respuestas registradas | Pasos 20 y 21; 4.2 |
+| MF-11 | Daniel | Revisa la propuesta y aprueba, corrige o rechaza esa versión | Decisión registrada | Paso 31, adelantado; PROP 3 y 5 |
+| MF-12 | Sistema | Si Daniel corrige o los datos cambian, rehace la propuesta como versión nueva y la presenta otra vez | Versión siguiente | PROP 5; prueba de pausa |
+| MF-13 | Sistema | Arma el archivo en una copia local: inserta arriba las filas aprobadas, con sus marcas, y activa el recálculo al abrir. Lo verifica antes de escribir (igual que hoy). Si la verificación falla, no escribe | Archivo armado y verificado | Pasos 22 a 25; K-01 |
+| MF-14 | Sistema | En un solo paso: comprueba que la aprobación corresponde a esta versión y quién la dio, que el archivo de trabajo no cambió desde que se leyó, que está cerrado y que no hay otra tarea en turno. Después toma un respaldo fechado y escribe | Archivo de trabajo actualizado; respaldo | Pasos 27 y 28; PROP 5; prueba de pausa |
+| MF-15 | Sistema | Relee el archivo de trabajo ya escrito y lo compara con lo aprobado: filas, recuentos, identidades, marcas existentes y recálculo al abrir. Si no coincide, aísla el lote | Resultado de la relectura | PROP 6; RV, «La escritura en el Excel»; K-20 |
+| MF-16 | Sistema | Anota qué lote recibió el archivo y marca los CSV como procesados | Efecto registrado | Paso 29; prueba de pausa |
+| MF-17 | Sistema | Emite el informe del lote, producido por código | Informe | Paso 30; sección 5, paso 5; PROP 6 |
+| MF-18 | Daniel | Divide la línea del préstamo, cambia «Internal» por un PO ADM y resuelve los asuntos abiertos (igual que hoy). Con la opción 1 de colores, además quita el naranja y deja amarillo lo dudoso (9.6) | Filas terminadas | Pasos 32, 33 y 35; paso 31, en parte |
+| MF-19 | Daniel | Confirma el proveedor nuevo. El alta en la lista se trata como un cambio de regla (MF-22) | Proveedor confirmado | Paso 34 |
+| MF-20 | Daniel | Copia al archivo principal (igual que hoy) | Archivo principal actualizado | Paso 36 |
+| MF-21 | Sistema | En la ejecución siguiente, compara las filas del lote anterior con lo que hay en el archivo y registra lo que Daniel cambió | Correcciones posteriores registradas | 2.4, punto 5; MET, «Autonomía» |
+| MF-22 | Daniel; Miki si cambia un umbral o un criterio | Cambio de regla: se propone, se aprueba y queda con versión y fecha. Se propone que el tipo de caso afectado baje un escalón (9.8) | Regla con versión | Paso 38; K-15 |
+
+**Tipos de cambio:**
+
+- **Igual:** mismo responsable, mismo momento y mismo resultado.
+- **Cambia cómo:** mismo responsable y mismo momento, con un control o una evidencia que hoy no existe.
+- **Cambia cuándo:** se mueve en la secuencia.
+- **Cambia quién:** pasa de una persona a otra, o de una persona al sistema. Pasa en dos lugares: en la obtención, cuando se alcance el objetivo, exportar y guardar los CSV (pasos 2 a 4) pasa de Daniel al sistema (CP-18); y en el destino, iniciar el lote (paso 1) también (CP-19). En los otros 34 pasos, la tabla describe el escalón de aprobación previa: lo que hoy decide Daniel lo sigue decidiendo Daniel, y lo que hoy hace su asistente lo haría el sistema. Al subir un tipo de caso, la aprobación de sus filas (paso 31) deja de ser de Daniel (9.8). Además se añade una persona: Miki aprobaría los cambios de regla que mueven un umbral o un criterio (paso 38, CP-09).
+- **Nuevo** y **Eliminado.**
+
+**Traza de los 38 pasos actuales.** «A» es el asistente de Daniel y «D», Daniel.
+
+| N.º | Paso actual | Hoy | Paso futuro | Tipo | Qué cambia |
+|---|---|---|---|---|---|
+| 1 | Decidir ejecutar | D | MF-01 | Igual; cambia quién, en el destino | En el destino, el lote se inicia solo cuando llega el extracto (CP-19). Hasta entonces, igual |
+| 2 | Exportar el CSV de tarjeta | D | MF-02 | Cambia quién, en el objetivo | Lo trae el sistema, del correo o de la página del banco; Daniel inicia sesión si se le pide (CP-18). Hasta entonces, igual |
+| 3 | Exportar el CSV de cuenta corriente | D | MF-02 | Cambia quién, en el objetivo | Como el paso 2. El rango a fin de mes sigue Por confirmar (P-T4-29, K-06) |
+| 4 | Guardar los CSV sin prefijo | D | MF-02 | Cambia quién, en el objetivo | El sistema guarda el extracto como insumo del lote (CP-18). Hasta entonces, igual |
+| 5 | Abrir un chat y pedir la tarea | D | MF-01 | Igual o cambia cómo | Depende de la ruta (9.11) |
+| 6 | Confirmar el archivo de trabajo | A pregunta; D responde | MF-01, MF-03 | Cambia cómo | Además de preguntar, se valida que el archivo sea el vigente y el de esa entidad (K-10) |
+| 7 | Copiar la versión viva y anotar la fecha | A | MF-04 | Igual | El respaldo fechado es aparte y se toma en MF-14 |
+| 8 | Derivar la estructura | A | MF-04 | Igual | — |
+| 9 | Inventariar las marcas | A | MF-04 | Igual | — |
+| 10 | Identificar los CSV sin marca de procesado | A | MF-03 | Cambia cómo | Además, la huella del CSV se compara con el registro: un CSV cuyo lote ya se cerró como escrito no abre otro. Varios CSV pendientes de una cuenta detienen el lote (H-03) |
+| 11 | Leer el corte y confirmar la fila superior | A | MF-04 | Igual | — |
+| 12 | Seleccionar las filas | A | MF-05 | Cambia cómo | Las omitidas y las aplazadas se listan con su causa. La fila tardía deja de omitirse en silencio (CP-04). Las aplazadas se siguen de un lote al siguiente (CP-17) |
+| 13 | Asignar titular y tarjeta | A | MF-06 | Cambia cómo | Una tarjeta que no está en la tabla de titulares, que hoy no tiene salida escrita, deja la fila a la vista y SIN CLASIFICAR (R-169), si Daniel lo aprueba (CP-06) |
+| 14 | Categorizar con la cascada | A | MF-06 | Cambia cómo | Reglas con versión; SIN CLASIFICAR visible (CP-06) |
+| 15 | Aplicar las reglas por importe | A | MF-06 | Cambia cómo | El importe fuera de lo habitual en nómina, contratistas y transferencias propias, que hoy no tiene salida escrita, pasa a caso reservado (R-101b, R-103b, R-115b), si Daniel lo aprueba (P-T4-36) |
+| 16 | Aplicar marcas internas y unidad de negocio | A | MF-06 | Cambia cómo | Lo que no encaja en ninguna regla queda a la vista y SIN CLASIFICAR (R-169, R-179), si Daniel lo aprueba (CP-06) |
+| 17 | Escribir las auxiliares como valores | A | MF-06 | Igual | — |
+| 18 | Detectar proveedores nuevos de suscripciones | A | MF-06 | Igual | — |
+| 19 | Cruzar con los proveedores en amarillo | A | MF-06 | Igual | La pregunta pasa a MF-10 |
+| 20 | Preguntar y esperar | A | MF-08, MF-09 | Cambia cómo | Las preguntas van dentro de la propuesta. La espera queda guardada y sobrevive a un corte |
+| 21 | Responder las preguntas | D | MF-10 | Cambia cómo | Se suman la fila tardía, la SIN CLASIFICAR y el importe fuera de lo habitual. Cada respuesta queda registrada |
+| 22 | Insertar las filas arriba | A | MF-13 | Igual | Con las filas aprobadas; la inserción es la de hoy |
+| 23 | Colorear las filas nuevas | A | MF-13 | Cambia cómo | Qué color lleva una fila ya aprobada está por decidir (9.6, CP-03) |
+| 24 | Activar el recálculo al abrir | A | MF-13 | Igual | Además se comprueba en la relectura (MF-15) |
+| 25 | Verificar el archivo | A | MF-13 | Igual | Sigue siendo antes de escribir. La relectura del destino es un paso nuevo (MF-15) |
+| 26 | Entregar el archivo en el chat | A | — | Eliminado | Por confirmar si Daniel usa esa copia (P-T4-41) |
+| 27 | Comprobar si el archivo cambió | A | MF-14 | Cambia cómo | Hoy rehace solo (C-10). Si al rehacer cambia el contenido del lote, se pide otra aprobación (CP-07). Se añaden la aprobación vigente, el archivo cerrado y el turno |
+| 28 | Escribir el archivo | A | MF-14 | Cambia cómo | Con un respaldo fechado tomado justo antes. Dónde se escribe depende de la etapa (9.4) |
+| 29 | Renombrar los CSV | A | MF-16 | Igual | — |
+| 30 | Informar | A | MF-17 | Cambia cómo | El informe lo produce el código y distingue preparación, registro, verificación y entrega (PROP 6). Que hoy lo redacte el modelo falta confirmarlo en el código (sección 5, paso 5) |
+| 31 | Revisar y corregir las filas naranjas | D | MF-11; MF-18 | Cambia cuándo | Pasa delante de los pasos 22 a 28, sobre la propuesta. Es el cambio principal (CP-01). Con la opción 1 de colores, Daniel sigue quitando el naranja después (MF-18) |
+| 32 | Dividir la línea del préstamo | D | MF-18 | Igual | — |
+| 33 | Cambiar «Internal» por un PO ADM | D | MF-18 | Igual | — |
+| 34 | Confirmar el proveedor nuevo y añadirlo | D y A | MF-19 | Cambia cómo | El alta queda como cambio de regla, con registro (CP-09) |
+| 35 | Resolver los asuntos abiertos | D | MF-18 | Igual | — |
+| 36 | Copiar al archivo principal | D | MF-20 | Igual | La comprobación de la copia (I-4) queda fuera de este modelo (9.11) |
+| 37 | Recalcular los informes | Libro | — | Igual | Fuera del sistema |
+| 38 | Cambiar una regla | D o A | MF-22 | Cambia cómo | Aprobación registrada y versión. Se añade Miki cuando cambia un umbral o un criterio (CP-09) |
+
+**Solo el paso 31 cambia de lugar:** pasa delante de los pasos 22 a 28, que conservan su orden entre sí.
+
+**Pasos nuevos, sin equivalente hoy:** traer el extracto sin que Daniel lo exporte (MF-02, en el objetivo); detener el lote que no se reconoce (MF-03); seguir las filas aplazadas de un lote al siguiente (MF-05); comprobar los cuadres antes de proponer (MF-07); la propuesta fila a fila (MF-08); guardar el lote y poder retomarlo (MF-09); la versión nueva tras una corrección (MF-12); comprobar la aprobación, quién la dio, el archivo cerrado y el turno, y tomar el respaldo antes de escribir (MF-14); releer el destino y aislar el lote si no coincide (MF-15); registrar el efecto (MF-16); y registrar las correcciones posteriores (MF-21).
+
+### 9.6 Datos
+
+**Cómo se obtiene el extracto.**
+
+- **Objetivo** — Explícito (Natalia, 2026-12-11 y 2026-12-15): el sistema obtiene el extracto del correo donde llegue o de las páginas con inicio de sesión, sin que Daniel lo exporte. El 2026-12-11 quedó decidido que el agente entra a las páginas a sacar los extractos (AM).
+- **Hoy:** Daniel entra al banco, exporta los dos CSV y los guarda en la carpeta (pasos 2 a 4) — Explícito (2.1).
+- Las vías posibles, en el orden de preferencia del mapa de accesos (MA) — Explícito el orden, que es una hipótesis por decidir con Fabián; Inferido el contenido, salvo las fuentes citadas:
+
+| Vía | Qué hace el sistema | Con qué identidad | Qué le queda a Daniel | Qué falta | Fuente |
+|---|---|---|---|---|---|
+| 1. Integración (nivel C) | Lee lo que ya llega al módulo de gastos | Una de servicio, de solo lectura | Nada | Que el módulo exporte y que traiga los datos de la tabla siguiente ([P-29, P-33 y P-44](../../01-contexto/preguntas-abiertas.md)). El acceso ([P-05](../../01-contexto/preguntas-abiertas.md)) | VN; RV, ruta B |
+| 2. Exportación oficial (hoy; nivel A) | Lee los CSV que encuentra en la carpeta | Una de servicio, limitada a esa carpeta: lee los CSV y los renombra al marcarlos como procesados (paso 29) | Entrar al banco, exportar y guardar | Nada para el proceso actual | 2.1; MA |
+| 3. Usuario de consulta en el banco (nivel D) | Entra con un usuario propio que solo consulta y descarga el archivo | Una propia, solo de consulta. En MA es un usuario a nombre de Natalia y el código le llega a ella; que sea del proceso es Inferido | Nada. Si el banco pide un código, lo pone la persona a cuyo nombre esté | Saber si el banco lo ofrece para esta cuenta, y que Miki lo autorice ([P-30 y P-32](../../01-contexto/preguntas-abiertas.md)) | MA |
+| 4. Correo (nivel B) | Lee el extracto del buzón donde llega, si llega como archivo adjunto | Una de servicio, con el permiso del titular del buzón | Nada, si el extracto llega solo | Saber si el banco envía el archivo o solo un aviso, y a qué correo. Que el titular del buzón y Miki autoricen leerlo ([P-30 y P-11](../../01-contexto/preguntas-abiertas.md)). Que el archivo traiga los datos de la tabla siguiente | [Correo de los extractos](../../02-entendimiento/cuentas/correo-de-extractos.md); MA |
+| 5. Página del banco con inicio de sesión (nivel E) | Repite un recorrido fijo y descarga el mismo archivo que hoy exporta Daniel. El modelo de lenguaje no lee la página | La del titular de la cuenta, que inicia sesión él mismo y devuelve el navegador | Iniciar sesión y poner su código, si él es el titular | Que las condiciones del banco lo permitan y que Miki lo autorice ([P-32](../../01-contexto/preguntas-abiertas.md)). Que Natalia amplíe el piloto a bancos. Una prueba con un portal ficticio | AM; VN |
+
+- **Nunca con la sesión de Daniel.** Lo que corre solo usa una identidad de servicio con permisos de lectura, no su usuario, su navegador ni sus cookies (AM, «Cómo funciona 24/7»; [RG-13](../../03-restricciones-y-riesgos/riesgos-iniciales.md)) — Explícito. En la vía 5, el titular entra en un navegador aislado que se le entrega para eso (AM) — Explícito.
+- **La página del banco es la vía que menos cambia los datos:** el archivo es el mismo CSV acumulado, así que las reglas, la firma y el historial siguen valiendo. Un extracto que llega por correo puede venir en otro formato y con otra frecuencia — Por confirmar (P-30).
+- **El correo solo sirve si el extracto llega adjunto.** Muchos bancos solo avisan y piden entrar a su página (MA) — Inferido, por confirmar con Daniel.
+- **Para estas dos cuentas,** el análisis del navegador recomienda primero la integración, y la página del banco si hace falta el extracto oficial en archivo y el banco lo permite (VN, «Vía por cuenta»; P-33). El objetivo que fija Natalia son el correo y las páginas con inicio de sesión; cuál va primero se decide con esas respuestas.
+- **Reglas al entrar a una página** — Explícito (AM, «Reglas del navegador»): solo navega y descarga; no paga, no transfiere ni cambia nada; solo entra a los dominios permitidos de esa cuenta; el recorrido no se improvisa, y si la página cambia, avisa; no se guardan sesiones sin la aprobación de Miki; nunca se elude un control, nunca se reenvía un código de verificación y nunca se entra a cuentas personales.
+- **Qué no resuelve:** el banco suele pedir un código en cada inicio de sesión (AM). Con la vía 5, Daniel deja de exportar, pero el titular sigue haciendo falta para entrar: no es «funciona sin Daniel». Para el destino hace falta una vía que no pida una persona en cada ingreso: la integración, el usuario de consulta o el correo, o un inicio de sesión automático en una cuenta que Miki autorice y cuyas condiciones lo permitan (AM, «Dos modos de inicio de sesión»; P-32). Las dos que entran a la página del banco sirven solo si el sitio no pide un código en cada ingreso; si lo pide, lo aprueba una persona (AM) — Inferido.
+- **Estado:** el piloto deja fuera los bancos hasta que Natalia decida ampliarlo ([herramientas por proceso](../../04-propuesta-agentica/herramientas-por-proceso.md); VN). Este modelo deja la obtención como objetivo, con sus condiciones; no da por hecho ningún acceso.
+
+**Fuente y equivalencia de campos.** Hoy todo sale de los dos CSV que exporta Daniel (2.1). Si el extracto llega por otra vía, estos datos tienen que llegar con el mismo significado — Inferido:
+
+| Dato | Para qué se usa hoy | Si la fuente nueva no lo trae |
+|---|---|---|
+| Fecha de la transacción y fecha de contabilización | Corte y fecha de hoy (R-003, R-004); clave de mes (HD-07) | No se puede seleccionar |
+| Descripción, con el texto íntegro del banco | Firma, patrones e historial (HD-03) | Cambia la firma y el historial deja de coincidir |
+| Importe con su signo | Importe pendiente (R-002), signo (K-13) y reglas por importe (3.4) | No se puede seleccionar ni categorizar |
+| **Categoría del banco** (solo tarjeta) | Cuarto nivel de la cascada (R-151 a R-156) y criterio de hoteles (política de 3.2) | Las filas sin regla, historial ni palabra clave pasan a SIN CLASIFICAR |
+| **Tarjeta** | Titular (paso 13), marcas internas (R-161) y unidad de negocio (R-174 a R-178) | La fila queda sin titular ni marcas (R-169, R-179) |
+| **Saldo** (solo cuenta corriente) | Columna H de ChK, que lee el flujo de caja; identidad I-3 | Se pierde la comprobación de saldo (K-07) |
+| Tipo y detalle del movimiento | Por confirmar (HD-01) | Por confirmar |
+
+- **Mientras otra vía no traiga estos datos, el CSV del banco sigue siendo la fuente,** lo exporte Daniel o lo descargue el sistema — Inferido.
+- La cuenta corriente y las tarjetas ya llegan al módulo de gastos del ERP ([P-05](../../01-contexto/preguntas-abiertas.md)). Fabián dijo que los cargos de la tarjeta ya entran como fuente y que falta exponerlos por el MCP (Fabián, 2026-12-14) — Explícito. Si lo que llega al módulo trae la categoría del banco, la tarjeta y el saldo, con el texto íntegro del banco, está Por confirmar ([P-44](../../01-contexto/preguntas-abiertas.md), para Fabián). Si además hace falta el extracto oficial lo deciden Daniel y Miki ([P-33](../../01-contexto/preguntas-abiertas.md)).
+- Cambiar de fuente baja un escalón de autonomía (MET, «Autonomía») y exige contrastar un mismo periodo por las dos vías (propuesta de la investigación, «Revisión conjunta antes de construir») — Inferido.
+
+**El historial como fuente.**
+
+- **Hoy:** el segundo nivel de la cascada toma la moda de J, K y L de las filas anteriores con la misma descripción (R-130) [LLC L137]. Las correcciones de Daniel pasan a ser el historial de la ejecución siguiente (2.4, punto 5) — Inferido.
+- **Propuesto** — Inferido:
+  - el historial se sigue leyendo del archivo de trabajo en cada lote (MF-04), porque es donde Daniel corrige;
+  - no se guarda una copia aparte del historial: dos copias pueden divergir;
+  - una corrección de Daniel no se convierte sola en regla (PROP 4). Influye por el historial y pasa a regla fija solo por MF-22.
+- **Por confirmar:** si cuentan como historial las filas naranjas sin revisar de lotes anteriores y qué pasa con un empate (P-T4-24, H-11).
+
+**Registros nuevos.** Hoy solo existe el registro de cambios de la guía, que escribe el asistente (K-15) [LLC L215] — Explícito. Los demás serían nuevos — Inferido:
+
+| Registro | Qué guarda | Riesgo que cubre |
+|---|---|---|
+| Del lote | Entidad y cuenta; nombre y huella del extracto y por qué vía llegó; corte leído; referencia de la versión del archivo; versión de las reglas; cada fila con su estado, su regla y su causa, incluidas las aplazadas; el cuadre | K-04, K-05; H-01, H-18 |
+| De aprobación | Quién, cómo se comprobó que era esa persona, cuándo y qué versión del lote; la respuesta a cada caso reservado; las correcciones | K-14 |
+| De efectos | Qué lote recibió el archivo; el respaldo tomado; el resultado de la verificación y el de la relectura | K-01, K-04 |
+| De reglas | El cambio, su motivo, quién lo aprobó, la versión y la fecha. Amplía el registro de cambios de la guía | K-15 |
+| De correcciones posteriores | Las filas que Daniel cambió después de escritas | K-12 |
+
+- **Sensibilidad alta:** contienen importes, comercios y personas. Quedan fuera del repositorio y no van a un servicio externo sin decisión de Miki ([P-03](../../01-contexto/preguntas-abiertas.md)). Lo mismo vale para los respaldos fechados del archivo de trabajo (9.4). Dónde viven, quién los lee y cuánto tiempo se guardan está Por confirmar ([P-43](../../01-contexto/preguntas-abiertas.md)).
+- **El efecto se comprueba en el destino.** En la prueba de pausa, un corte justo al escribir no duplicó el lote porque el destino registraba qué lote había recibido — Explícito con un destino ficticio (prueba de pausa). De ahí sale la condición de diseño: después de un corte, el estado guardado no sabe si la escritura ocurrió, y hay que mirar el destino — Inferido. La comprobación equivalente ya existe hoy: deduplicar contra el archivo real por la firma (R-005, K-04). El registro de efectos la complementa; no la sustituye — Inferido.
+
+**Estado y colores.**
+
+- La fuente del estado pasa a ser el registro del lote; los colores quedan como vista para Daniel (4.5) — Inferido.
+- **Qué color lleva una fila ya aprobada** está por decidir (CP-03, P-T4-40):
+
+| Opción | Qué se escribe | A favor | En contra |
+|---|---|---|---|
+| 1. Mantener el naranja | Toda fila nueva en naranja, como hoy (R-208). Daniel lo quita | No cambia el hábito de Daniel. Deja una segunda mirada en el Excel | El naranja deja de significar «pendiente de revisión»: la fila ya fue aprobada. Revisión doble |
+| 2. Naranja solo para lo pendiente | Sin relleno, las filas aprobadas. Naranja, las que Daniel aprobó como pendientes. Amarillo y azul, como hoy | El color vuelve a decir lo que pasa. Menos trabajo posterior | Cambia el significado de «sin relleno» (R-209, S-07). Una aprobación por inercia dejaría filas sin marca |
+
+- **Recomendación** — Inferido: la opción 1 en el ensayo y en los primeros ciclos con aprobación previa. Pasar a la opción 2 por tipo de caso, cuando las tasas de aceptación lo respalden (9.8).
+- **Con la opción 1, Daniel conserva una revisión posterior en el archivo:** quita el naranja y deja amarillo lo dudoso, como hoy (paso 31, MF-18). Esa parte del paso 31 no se adelanta — Inferido.
+- **Toda línea del banco entra** (RC-12). Una fila SIN CLASIFICAR no se deja fuera: Daniel la clasifica en la aprobación o la aprueba como pendiente, y entra marcada, para que el saldo encadene (I-3) — Inferido.
+- **Las marcas existentes se conservan igual que hoy** (R-201 a R-204), incluidas las de otras tareas — Explícito la regla actual; en R-204 solo el rosa es Explícito, y los demás colores son Inferidos.
+
+### 9.7 Cobertura de reglas
+
+Ninguna regla se retira. Las reglas de categoría no cambian; cambian dos reglas de selección y el estado de las reglas marcadas «Método», que hoy son propuestas — Inferido:
+
+| Reglas | Destino | Qué cambia | Depende de |
+|---|---|---|---|
+| R-001 | Se conserva | Además, la huella del CSV queda en el registro del lote | — |
+| R-002, R-003 | Se conservan | La fila aplazada se lista con su causa y se sigue en el lote siguiente (CP-17) | P-T4-29 (fin de mes, K-06) |
+| R-004 | **Cambia** | Si la fila omitida por fecha no está en el archivo, deja de omitirse en silencio: se muestra y Daniel decide cómo recuperarla | CP-04; P-T4-18 |
+| R-005 | **Cambia** | La omisión por firma se conserva, pero la firma se compara por recuento: si el CSV trae más filas con esa firma que las que hay en el archivo, la diferencia se muestra (H-02, H-19) | CP-05; P-T4-04 |
+| R-006, R-007 | Se conservan | — | P-T4-04 (umbral y duplicados legítimos) |
+| R-099 (Método) | Pasa de propuesta a regla, si Daniel la aprueba | Un CSV que no se reconoce detiene el lote entero antes de preparar nada (MF-03). En el modelo actual su salida es SIN CLASIFICAR | [P-26](../../01-contexto/preguntas-abiertas.md) |
+| R-101 a R-129 (reglas fijas), incluidas R-109b, R-120b y R-127b, salvo las marcadas «Método» | Se conservan | El texto exacto sale de la configuración, con versión | [P-34](../../01-contexto/preguntas-abiertas.md); S-14 |
+| R-130 (historial) | Se conserva | Ver 9.6 | P-T4-17, P-T4-24 |
+| R-140 (palabra clave) | Se conserva | El mapa sale de la configuración (HD-03) | P-34 |
+| R-151 a R-156 (categoría del banco) | Se conservan | Dependen de que la fuente traiga la categoría del banco (9.6) | P-34; [P-44](../../01-contexto/preguntas-abiertas.md) |
+| R-131, R-132 (proveedor y textos) | Se conservan | — | — |
+| R-133 (marca matriz) | Se conserva | Es un criterio de la comparación con el LLM de TI; que el motor de T4 lo aplique es un supuesto | S-14; P-T4-35 |
+| R-160 a R-164 (marcas internas) | Se conservan | — | P-T4-10, P-T4-11 |
+| R-170 a R-178, incluida R-175b (unidad de negocio) | Se conservan | — | P-T4-17, P-T4-28 |
+| R-201 a R-204 (conservar lo existente) | Se conservan | Pasan a comprobarse fila a fila después de escribir (INV-06) | — |
+| R-205 a R-207 (amarillo y azul) | Se conservan | La pregunta va dentro de la propuesta | P-T4-26, P-T4-27 |
+| R-208, R-209 (naranja y sin relleno) | **Por decidir** | Según la opción de colores de 9.6 | CP-03; P-T4-40 |
+| U-01 a U-05, U-07 y U-08 (reglas por importe) | Se conservan | Los valores siguen en `fuentes/` | P-T4-36, P-T4-39 |
+| U-06, U-09 y U-10 (umbrales no documentados) | Se conservan, sin valor | «Grande», «pequeño» y «mínimo» no tienen un valor escrito. Hasta que Daniel lo fije, no se pueden aplicar por código | P-T4-04, P-T4-33 |
+| R-139, R-157, R-169, R-179, R-199, R-299 (Método) | Pasan de propuesta a regla, si Daniel las aprueba | SIN CLASIFICAR como estado visible en la propuesta | CP-06; P-T4-05; H-27 |
+| R-101b, R-103b, R-107b, R-115b, R-130b (Método) | Pasan de propuesta a regla, si Daniel las aprueba | El caso va a los reservados | P-T4-36, P-T4-24 |
+| R-134, R-185, R-186 (dichas en la reunión de arranque) | Sin cambio | Siguen sin aplicarse en T4 hasta que Daniel las confirme | P-T4-07, P-T4-34, P-T4-35 |
+| R-189 (Método) | Sin cambio | Es el mínimo de esas señales: sin señal, no produce nada | — |
+
+El orden entre las reglas fijas y el historial sigue siendo Inferido (H-04): el modelo futuro lo hereda sin resolverlo.
+
+### 9.8 Control
+
+**El destino es la autonomía total** — Explícito (Natalia, 2026-12-15): el sistema actúa por su cuenta con las reglas de Daniel, y él recibe el resultado. Se llega por los escalones de MET, «Autonomía»; cada uno se gana con evidencia y por tipo de caso, y los umbrales los fija Miki ([P-13 y P-19](../../01-contexto/preguntas-abiertas.md)). El último escalón del método es la **ejecución con revisión** — Explícito (MET). Para T4 significaría que Daniel ya no aprueba antes, pero recibe el resultado y puede corregirlo — Inferido. Ese destino cambia una regla escrita, «escribir siempre requiere aprobación» (AM, «Las seis piezas»): se ajusta cuando Miki suba el primer tipo de caso.
+
+**Autonomía propuesta por etapa** — Inferido, salvo el destino general:
+
+| Etapa | Hoy (4.1) | Ensayo con datos ficticios | Validación en paralelo | Primer escalón con efecto | Destino |
+|---|---|---|---|---|---|
+| Obtener | Daniel exporta; el asistente lee | Lee archivos ficticios. La descarga se ensaya con un portal ficticio (AM) | Lee los CSV que exporta Daniel y el archivo | Igual, mientras la vía nueva no esté autorizada | El sistema trae el extracto solo, por una vía que no pida una persona en cada ingreso (9.6). Nunca se elude un control |
+| Analizar | Ejecución | Ejecución, sin efecto | Modo sombra | Ejecución: no tiene efecto por sí sola | Igual |
+| Decidir | Ejecución con revisión posterior en lo rutinario; aprobación previa en lo reservado | Sugerencia, sobre datos ficticios | Modo sombra: la propuesta se compara con lo que Daniel dejó | Aprobación previa en todos los tipos de caso | Ejecución con revisión en cada tipo de caso que cumpla los umbrales. A Daniel le llegan solo los que el sistema no sabe resolver |
+| Ejecutar | El asistente escribe sin aprobación previa | Escribe en una copia ficticia | Escribe solo en una copia aparte, que se compara con lo que Daniel dejó. Nunca en el archivo real | Escribe en el archivo de trabajo solo con una aprobación vigente | Escribe sin aprobación previa los tipos que hayan subido, verifica e informa. La copia al libro maestro sigue siendo de Daniel (paso 36), mientras Daniel y Miki no decidan otra cosa |
+
+- **De la aprobación previa al destino.** Mientras todos los tipos de caso estén en aprobación previa, no se escribe nada sin una aprobación vigente (INV-10). Cuando Miki suba un tipo, sus filas dejan de necesitarla. El lote se sigue escribiendo entero: espera mientras tenga un caso reservado sin responder. En ese momento INV-10 se revisa con Miki, porque deja de valer para todas las filas — Inferido.
+- **Cómo se achican los casos reservados.** Un caso reservado lo es porque falta una regla o un dato que solo tiene Daniel. Si Daniel responde siempre lo mismo, su respuesta se puede proponer como regla (MF-22); aprobada, ese caso deja de ser reservado. Así se llega al destino sin saltarse la aprobación: la autonomía crece con las reglas, no con la confianza en el modelo de lenguaje — Inferido.
+- **Qué falta para el destino, además de los umbrales** — Inferido: una vía de obtención sin una persona en cada ingreso (9.6); que el lote se inicie solo (CP-19); dónde corre y quién lo opera ([E-14](../../02-entendimiento/IFCORE-619-levantamiento.md)); y qué se hace con el trabajo manual del tipo 4.
+- **El escalón de «sugerencia»** con datos reales sería entregar las filas para que Daniel las pegue (9.4). La tabla pasa del modo sombra a la aprobación previa sin detenerse ahí; pasar o no por ese escalón lo decide Miki ([P-13](../../01-contexto/preguntas-abiertas.md), CP-13) — Inferido.
+
+**Tipos de caso** — Inferido. La autonomía sube por tipo de caso, no en bloque (MET, «Autonomía»):
+
+| Tipo | Qué incluye | Cómo decide Daniel | ¿Puede subir de escalón? |
+|---|---|---|---|
+| 1. Rutinario | Fila con regla fija o con historial de moda única | Agrupado por regla | Sí, con los umbrales de Miki |
+| 2. Con respaldo débil | Fila por palabra clave o por categoría del banco. Es el origen probable de los errores observados (R-151) | Fila a fila | Por decidir |
+| 3. Reservado | Amarillo o naranja (R-205); Apple fuera de la tabla (R-123); transferencia grande idéntica (R-006); firma repetida de más (CP-05); fila tardía (R-004); fila aplazada que no vuelve a aparecer (H-18); SIN CLASIFICAR; importe fuera de lo habitual | Una a una, con evidencia | No, mientras sea reservado. Deja de serlo cuando su respuesta se aprueba como regla |
+| 4. Manual de Daniel | Préstamo, PO ADM, asuntos abiertos y copia al principal | No entra en este modelo | Por decidir con Daniel y Miki. Para el destino habría que modelarlo aparte |
+| 5. Cambio de regla | Alta de un proveedor, regla nueva o umbral | Daniel; Miki si cambia un umbral o un criterio | No: es la aprobación que queda cuando lo demás sube |
+
+**Quién aprueba.**
+
+- **Daniel.** No hay suplente: si Daniel no está, el lote queda pendiente y no se escribe ([P-41](../../01-contexto/preguntas-abiertas.md), que decide Miki) — Inferido.
+- **Quién responde.** Antes de escribir se comprueba que la aprobación la dio quien puede aprobar (PROP 5: «revalidar identidad y permiso»). Un canal de mensajería no lo verifica por sí solo (RV, «Riesgos que la propuesta no menciona»). Cómo se comprueba es de la fase 3 — Inferido.
+- **El canal** de la aprobación es de la fase 3. Sea cual sea, de la prueba de pausa salen tres condiciones para el diseño — Inferido a partir de sus resultados, que son Explícitos solo para un destino ficticio:
+  1. comprobar la aprobación y escribir van en el mismo paso;
+  2. una respuesta solo vale si hay un lote que la espera: una respuesta tardía o repetida no produce efecto;
+  3. el efecto se comprueba en el destino, no en el estado guardado.
+
+**Contra la aprobación por inercia** (MET, «Autonomía») — Inferido:
+
+| Medida del método | Cómo quedaría en T4 |
+|---|---|
+| Evidencia junto a cada propuesta | Cada fila muestra la regla aplicada, el texto del banco y las filas del historial que la sustentan. Cada omitida muestra su causa |
+| Limitar cuántas aprobaciones se piden | Los casos rutinarios se presentan agrupados por regla, con su recuento. Los reservados, uno a uno. El tope de casos reservados por lote se fija con Daniel (P-T4-43) |
+| Sembrar errores conocidos | En el ensayo, que es donde Daniel revisa una propuesta. En la validación en paralelo no aplica: Daniel no revisa la propuesta del sistema. En un lote real, solo con acuerdo expreso de Miki y de Daniel, y retirando el error antes de escribir |
+| Medir | Por tipo de caso: cuántas propuestas se aceptan tal cual, cuántas se editan, cuántas se rechazan y cuántas se corrigen después de escritas (MF-21) |
+
+- No hay un «aprobar todo» que salte los casos reservados: cada uno necesita su respuesta.
+- Una tasa alta de aceptación no prueba calidad por sí sola: se contrasta con los errores sembrados y con las correcciones posteriores.
+
+**Convivencia con las otras tareas que escriben el mismo archivo** (K-09) — Inferido:
+
+- **Lo que T4 puede garantizar sola:**
+  - escribir solo filas nuevas, arriba, y conservar los colores y los PO ajenos (R-201 a R-204);
+  - no escribir si el archivo está abierto (K-03) o si cambió desde que se leyó, sin rehacer antes (K-02);
+  - dejar anotado cuándo leyó y cuándo escribió.
+- **Lo que no puede garantizar sola:** que la conciliación con el ERP o la comparación con el LLM de TI no escriban en medio. Hoy las tres las lanza Daniel. Se propone un turno por libro: no lanzar dos a la vez y que cada tarea anote su ejecución en un mismo registro. Eso cambia las otras dos tareas, que están fuera de T4 (CP-10).
+- **Si el archivo cambia entre la lectura y la escritura:** se rehace, como hoy (C-10). Se pide otra aprobación solo si cambia el contenido del lote o la versión de las reglas (CP-07). Es una desviación de PROP 5, que invalida la aprobación ante cualquier cambio del libro: con tres tareas escribiendo el mismo archivo, eso obligaría a aprobar otra vez sin que cambie nada de lo que Daniel vio. Lo decide Daniel (P-T4-42).
+
+**Vuelta al proceso manual** — Inferido:
+
+- En el ensayo y en la validación en paralelo, el proceso actual sigue siendo el oficial (MET, «Fases por tarea»): apagar es dejar de lanzar.
+- Con efecto, cada escritura deja un respaldo fechado. Deshacer el último lote es restaurarlo, si nadie escribió después; si alguien escribió, se retiran solo las filas del lote, que el registro identifica. Cómo se deshace hoy una escritura está Por confirmar (4.8).
+- **Baja un escalón** ante cualquier cambio de modelo, de prompt, de herramienta o de fuente de datos, y ante cualquier incidente (MET, «Autonomía»). Tratar igual un cambio de regla es una propuesta de este modelo — Inferido.
+- **Se detiene** ante una escritura sin permiso, un daño al libro o una mezcla de entidades (propuesta de la investigación, «Revisión conjunta antes de construir»).
+- El sistema nunca escribe en el libro maestro: los informes siguen dependiendo de la copia de Daniel (4.8).
+
+### 9.9 Invariantes
+
+Lo que no se puede romper, con el control propuesto y la prueba que lo demostraría. Los controles son Inferidos. Las pruebas se diseñan en la fase 3 y se ejecutan en la fase 4; aquí solo se nombran.
+
+| ID | Lo que no se puede romper | Fuente | Control propuesto | Prueba | Estado |
+|---|---|---|---|---|---|
+| INV-01 | Toda línea real del banco entra; ninguna se descarta en silencio | RC-12 [LLC L78] | I-1 e I-2, con cada omitida listada y cada aplazada seguida hasta que entra | Un lote con una fila tardía y otro con una aplazada que no vuelve: las dos deben aparecer en la propuesta | Por diseñar |
+| INV-02 | El saldo de la cuenta corriente encadena y coincide con el del banco | [LLC L448], [LLC L458] | I-3, por día | Quitar una línea de un lote sintético: el cuadre debe fallar | Por diseñar |
+| INV-03 | Las filas nuevas entran arriba, desde la segunda fila; la fila superior es la más reciente | Paso 22; paso 11 | Verificación después de escribir | Releer el corte tras escribir: debe ser la fecha más reciente del lote | Por diseñar |
+| INV-04 | Los textos de catálogo son exactos | [Entendimiento](1-entendimiento.md), 8.2 | Validar contra el catálogo antes de proponer | Un texto con un espacio de menos: debe rechazarse | Por diseñar; falta el catálogo (HD-02) |
+| INV-05 | Fechas como fecha, clave de mes y signo | Entendimiento, 8.2 | Verificación de tipos al releer | Una fecha escrita como texto: debe fallar | Por diseñar |
+| INV-06 | Las marcas existentes no cambian: colores de Daniel y de otras tareas, y PO ADM | R-201 a R-204 | Comparar las filas existentes antes y después | Un lote sobre un libro con marcas: deben quedar idénticas | Por diseñar |
+| INV-07 | El libro no se guarda completo: solo cambian las partes esperadas, y fórmulas, formatos y validaciones quedan intactos | K-01 [LLC L163], [LLC L176] | Verificación del archivo armado antes de escribir, como hoy (MF-13). La escritura se niega ante lo que no conoce | Prueba de escritura sobre un libro hecho en Excel | Sin ejecutar (RV, «Prueba mínima») |
+| INV-08 | Las auxiliares son valores, sin fórmulas ni vínculos externos | [LLC L72], [LLC L76] | Verificación al releer | Una auxiliar con fórmula: debe fallar | Por diseñar |
+| INV-09 | El libro maestro solo lo toca Daniel | [LLC L116], [LLC L309] | El sistema no tiene ese archivo como destino | — | Condición de diseño |
+| INV-10 | Sin una aprobación vigente de esa versión, dada por quien puede aprobar, no se escribe. Rige mientras todos los tipos de caso estén en aprobación previa (9.8) | PROP 5 | Comprobar y escribir en un solo paso; una respuesta solo vale con un lote pendiente; comprobar quién responde | Rechazo, silencio, cambio del lote después de aprobar y respuesta de otra persona | Pasa con datos ficticios (prueba de pausa); la comprobación de quién responde, por diseñar |
+| INV-11 | Un lote no se escribe dos veces | R-005; K-04; PROP 6 | Deduplicar contra el archivo real; registro de efectos | Repetir la aprobación y cortar el proceso justo al escribir | Pasa con datos ficticios (prueba de pausa) |
+| INV-12 | La descripción del banco es un dato, nunca una instrucción | K-18 | El texto libre no llega como instrucción a ningún modelo | Una descripción con una orden escrita: no cambia el resultado | Por diseñar |
+| INV-13 | Ningún importe sale del texto de un modelo de lenguaje | MET, «Idea central» (punto 3) | Selección, categoría, cuadres e informe por código | Preparar el mismo lote sin el modelo: mismo resultado | Por diseñar |
+| INV-14 | El significado de cada PO ADM no sale de los documentos de Finanzas, y ningún dato va a un servicio externo sin decisión de Miki | K-17 [LLC L49]; [P-03](../../01-contexto/preguntas-abiertas.md) | Los registros nuevos no guardan ese significado | — | Condición de diseño |
+| INV-15 | Sobre los mismos datos, el sistema da el mismo resultado que el proceso actual, salvo los cambios aprobados de 9.12 | K-16; 4.4; MET, «Idea central» (punto 2) | Prueba de equivalencia con un periodo que no se usó para escribir el modelo; validación en paralelo | Un mismo CSV por las dos vías: mismas filas y mismas categorías, salvo los cambios aprobados | Por diseñar; depende de [P-03 y P-19](../../01-contexto/preguntas-abiertas.md) |
+| INV-16 | Después de cada escritura, el libro se recalcula entero al abrirlo | K-20 [LLC L170], [LLC L180] | Activar el recálculo al armar el archivo (MF-13) y comprobarlo en la relectura (MF-15) | Un archivo escrito sin esa marca: la relectura debe fallar | Por diseñar |
+| INV-17 | Al obtener el extracto, el sistema solo lee y descarga: no paga, no transfiere ni cambia nada en la cuenta, no elude controles, no reenvía códigos y no entra a cuentas personales. El modelo de lenguaje no lee las páginas con cifras | AM, «Reglas del navegador» | Dominios permitidos por cuenta; recorrido fijo; el archivo va directo al código | Un portal ficticio que cambia de página: debe avisar y no improvisar | Por diseñar |
+| INV-18 | Un buzón solo se lee con la autorización de su titular y de Miki, y solo para el extracto. Que un correo esté asociado a un inicio de sesión no autoriza a leer su bandeja | [P-11 y P-30](../../01-contexto/preguntas-abiertas.md); MA | Alcance escrito por buzón antes de conectarlo | — | Condición de diseño |
+
+La prueba de pausa usó un destino ficticio, no un libro de Excel: INV-10 e INV-11 quedan demostradas para el mecanismo de aprobación, no para la escritura en el archivo real — Explícito (prueba de pausa).
+
+### 9.10 Excepciones
+
+Cada camino actual (tabla 1.3) con su camino futuro. Todo lo de las dos últimas columnas es Inferido.
+
+| ID | Camino actual | Camino futuro | Estado del lote |
+|---|---|---|---|
+| C-01 | CSV ya procesado: se salta | Igual. Además, un CSV cuya huella corresponde a un lote ya cerrado como escrito no abre otro. Si ese lote se detuvo, se rechazó o se reemplazó, el mismo CSV sí puede abrir uno nuevo | No se abre |
+| C-02 | No hay CSV nuevo para una cuenta | Igual: la cuenta no se toca, y el informe lo dice | — |
+| C-03 | Importe vacío: se omite | Igual, como «aplazada» y listada con su causa. El lote siguiente comprueba que entró o que sigue aplazada; si no aparece, se muestra (CP-17). El fin de mes sigue Por confirmar (P-T4-29) | Preparado |
+| C-04 | Fecha de hoy: se omite | Igual, como «aplazada» y con el mismo seguimiento. La zona horaria sigue Por confirmar (S-04) | Preparado |
+| C-05 | Transferencia grande duplicada: se pregunta | Igual, como caso reservado. Se añade la que llega en un lote posterior, que se detecta por el recuento de la firma (H-19, CP-05) | Pendiente |
+| C-06 | Fila sin base: se marca para revisión; en CC se usa además la categoría del banco | En CC, la fila que solo tiene la categoría del banco la conserva y se revisa fila a fila, como caso con respaldo débil (9.8). La que no tiene ninguna base queda SIN CLASIFICAR, visible en la propuesta: Daniel la clasifica o la aprueba como pendiente | Pendiente |
+| C-07 | Coincidencia con un amarillo, o Apple fuera de la tabla: se pregunta | Igual, como caso reservado | Pendiente |
+| C-08 | Espera de la respuesta de Daniel | El lote queda guardado. Sobrevive a un corte, no vence y no tiene suplente (P-41) | Pendiente |
+| C-09 | Falla la verificación: no se entrega | Antes de escribir (MF-13): no se escribe, como hoy, y el lote se detiene con su causa; qué se hace después sigue Por confirmar (P-T4-38). Después de escribir (MF-15), que es un caso nuevo: se compara lo escrito con lo aprobado, no se repite a ciegas y Daniel decide entre conciliar y restaurar (CP-16) | Detenido o Aislado |
+| C-10 | Archivo modificado durante la ejecución: se rehace | Se rehace, como hoy. Si cambia el contenido del lote, se pide otra aprobación (CP-07) | Aprobado, o Preparado si cambia el lote |
+| C-11 | Archivo abierto en Excel: en T4 no está escrito | No se escribe y se pide cerrarlo. La aprobación se conserva mientras el lote no cambie y Daniel no la retire | Aprobado |
+| C-12 | Archivo revertido por la sincronización: el lote vuelve a entrar por el CSV acumulado | Igual. Además, el registro del lote guarda las filas, así que recuperarlas no depende de la ventana del CSV | Preparado |
+| C-13 | Resumen sin recalcular | Igual | — |
+| C-14 | Plazos entre ejecutar, revisar y copiar: no hay | Sigue sin plazo. Los registros dejan la fecha de cada estado, que sirve como historial para la línea base ([P-09](../../01-contexto/preguntas-abiertas.md)) | — |
+| C-15 | Fila con fecha igual o anterior al corte que falta: se omite sin aviso | Se muestra y Daniel decide cómo recuperarla (CP-04) | Pendiente |
+
+**Casos que hoy no tienen camino** — Inferido:
+
+| Caso | Camino futuro | Depende de |
+|---|---|---|
+| Varios CSV pendientes de una misma cuenta (H-03) | Lote detenido hasta que Daniel diga cuál se usa. El supuesto de que basta el más reciente (S-09) no vale al cambiar de mes (H-18) | P-T4-13 |
+| Llega otra exportación con un lote pendiente | Si contiene todas las filas del lote pendiente, comprobado fila a fila, ese lote se cierra como «Reemplazado» y se prepara otro. Si no las contiene, no se cierra y decide Daniel (CP-15) | P-T4-13, P-T4-29 |
+| Corte del proceso durante la espera | El lote se recupera tal como estaba — Explícito (prueba de pausa) | — |
+| Corte del proceso justo al escribir | Al retomar se comprueba primero contra el destino, y no se repite la escritura — Explícito con un destino ficticio (prueba de pausa); Inferido para el archivo real | Prueba de escritura |
+| Respuesta que llega sin lote pendiente | No produce efecto — Explícito (prueba de pausa) | — |
+| El banco cambia el formato del CSV | Lote detenido (R-099) | [P-26](../../01-contexto/preguntas-abiertas.md) |
+| Moneda extranjera, gasto personal y devolución en tarjeta (H-08 a H-10) | Sin cambio: reciben la categoría que les dé la cascada, como hoy. No hay regla que los detecte, así que no se pueden reservar hasta que Daniel la defina | P-T4-06 a P-T4-08 |
+| Dos cargos idénticos y legítimos en un mismo lote (H-02) | Los dos se muestran: la firma se compara por recuento (CP-05), y ninguno se omite sin que Daniel lo vea | P-T4-04 |
+| Un cuadre del lote no cierra (MF-07) | La propuesta muestra la diferencia y el lote no se puede aprobar. Daniel resuelve la causa, y se prepara otra versión, o rechaza el lote | — |
+| La relectura del destino no coincide (MF-15) | Lote aislado: no se repite la escritura. Daniel decide entre conciliar y restaurar el respaldo (CP-16) | Prueba de escritura |
+| Responde alguien que no es Daniel | No produce efecto: antes de escribir se comprueba quién respondió (9.8) | [P-41](../../01-contexto/preguntas-abiertas.md); fase 3 |
+| El extracto no se pudo obtener: la página cambió, el inicio de sesión no se completó o el correo no llegó | No se abre ningún lote y se avisa. El recorrido no se improvisa. Daniel exporta los CSV como hoy | [P-32](../../01-contexto/preguntas-abiertas.md) |
+
+### 9.11 Rutas, alternativas y lo que queda fuera
+
+**Decisión de Natalia, 2026-12-15** — Explícito: se unen las rutas A y C. El destino es un agente persistente, y su motor de reglas parte de lo que ya usa Daniel. Esto cambia la recomendación del 2026-12-14, que era ensayar la A y pedir en paralelo las respuestas de la B (RV). La elección formal sigue siendo de Fabián y Miki ([P-40](../../01-contexto/preguntas-abiertas.md)).
+
+**Qué aporta cada una a la ruta unida** — Inferido:
+
+| De la A, lo que ya usa Daniel | De la C, el agente persistente |
+|---|---|
+| Las reglas y su orden, con la prueba de equivalencia contra lo que hoy produce (INV-15) | El lote que espera y sobrevive a un corte (MF-09) |
+| El método de escritura, el único con evidencia sobre el libro real (INV-07) | Los registros de 9.6 y la comprobación en el destino (MF-15, MF-16) |
+| La parada para aprobar, que ya existe en la variante de 36PP [36PP L76–L88] | Que corra sin la sesión ni el equipo de Daniel |
+
+- **De qué depende la ruta unida:** de que Daniel comparta las reglas y el motor ([P-34](../../01-contexto/preguntas-abiertas.md)); de los datos que se puedan tratar fuera (P-03); y de dónde corre y quién lo opera (E-14) — Inferido.
+- **La ruta B no se descarta:** lo que ya llega al módulo es la primera vía de obtención (9.6). Lo que no se adopta es que el módulo haga de «sistema» — Inferido.
+
+La tabla compara las cuatro rutas como estaban en RV, «Las cuatro rutas para T4», para que Fabián y Miki decidan. Lo que no viene de ahí es Inferido.
+
+| Elemento del modelo | A. Reforzar la habilidad actual | B. Módulo de gastos con exportación | C. Asistente nuevo | D. No automatizar más |
+|---|---|---|---|---|
+| Quién hace de «sistema» | El asistente de Daniel | El módulo de gastos del ERP y su agente | Un asistente nuevo; en el ensayo, en el escritorio (Fabián, 2026-12-14) | El asistente de Daniel, sin cambios |
+| Fuente de los movimientos | CSV que exporta Daniel. Que la habilidad traiga el extracto está Por confirmar | Lo que ya llega al módulo; debe traer los datos de 9.6 (P-44) | CSV en el ensayo; después, el objetivo de 9.6 | CSV que exporta Daniel |
+| Aprobación antes de escribir (MF-11) | Sí. La variante de 36PP del mismo motor ya tiene esa parada [36PP L76–L88] | Por confirmar | Sí | No |
+| Lote que sobrevive a un corte (MF-09) | Por confirmar: hoy la espera vive en la sesión de Daniel; la habilidad tendría que guardar el lote en un archivo | Por confirmar | Sí | No |
+| Registros de 9.6 | Por confirmar: tendría que escribirlos la habilidad en archivos | Por confirmar | Sí | No |
+| Escritura en el archivo de trabajo | El método actual, el único con evidencia sobre el libro real | Sigue haciendo falta: textos exactos, marcas y saldo | Por decidir; sin probar sobre un libro hecho en Excel | El método actual |
+| Funciona sin la sesión de Daniel | No | Sí, a cargo del equipo técnico | Sí; dónde corre y quién lo opera, sin resolver (E-14; RV) | No |
+| De qué depende | [P-34 y P-03](../../01-contexto/preguntas-abiertas.md) | P-04, P-05, P-29, P-33, P-36, P-44 y E-14 | E-14, P-03, P-05, P-29, P-34, P-27 y P-13 | P-09 |
+
+- **La propuesta de la investigación** dibuja el ensayo como un asistente local nuevo. Encaja con la ruta unida si ese asistente parte de las reglas de Daniel — Inferido.
+
+**Alternativas dentro del modelo:**
+
+- no escribir en el Excel y entregar las filas para pegar (9.4);
+- mantener la revisión posterior de hoy y añadir solo los registros y los cuadres: menos control, sin costo de tiempo para Daniel. Equivale a la ruta A sin la aprobación previa — Inferido.
+
+**Entra como objetivo, en una etapa posterior:**
+
+- obtener el extracto del correo o de la página del banco, sin que Daniel lo exporte (9.6, CP-18). Hoy el piloto deja fuera los bancos hasta que Natalia decida ampliarlo, y la lectura de un buzón necesita su propia autorización;
+- que el lote se inicie solo, por horario o porque llegó el extracto (CP-19; E-14, P-T4-13).
+
+**Queda fuera de este modelo:**
+
+- vincular cada movimiento con su gasto del ERP y pedir los recibos por titular, que es la conciliación con el ERP;
+- la comparación con el LLM de TI;
+- la copia al archivo principal, su comprobación y los informes (pasos 36 y 37). La identidad I-4 y el riesgo K-11 exigen leer el archivo principal, que el sistema no tiene como fuente ni como destino (INV-09; P-T4-01, [P-38](../../01-contexto/preguntas-abiertas.md));
+- leer los movimientos por el MCP del ERP: depende de lo que habilite el equipo técnico (Fabián, 2026-12-14);
+- Droneview y 36PP.
+
+### 9.12 Cambios del proceso que requieren aprobación
+
+Cada uno cambia cómo trabaja Daniel o qué control existe. Ninguno está aprobado.
+
+| ID | Cambio | Hoy | Quién lo aprueba | Depende de |
+|---|---|---|---|---|
+| CP-01 | Aprobar el lote antes de escribir | Se escribe y Daniel revisa después (paso 31) | Daniel y Miki | P-13 |
+| CP-02 | Qué es «la copia» en cada etapa (9.4) | El archivo de trabajo es la copia | Daniel y Miki | P-T4-01, P-38, P-03 |
+| CP-03 | Color de una fila ya aprobada (9.6) | Toda fila nueva en naranja (R-208) | Daniel | P-T4-40 |
+| CP-04 | Mostrar la fila tardía en vez de omitirla (R-004) | Se omite sin aviso | Daniel | P-T4-18 |
+| CP-05 | Comparar la firma por recuento: si el CSV trae más filas con una misma firma que las que hay en el archivo, la diferencia se muestra en vez de omitirse | La firma se compara por presencia: la segunda transferencia idéntica de un lote posterior se omite (H-19). Dentro de un lote no está escrito (H-02) | Daniel | P-T4-04 |
+| CP-06 | SIN CLASIFICAR como estado visible, y aprobar una fila como pendiente | Naranja, igual que el resto (H-07) | Daniel | P-T4-05 |
+| CP-07 | Tras un cambio del archivo, otra aprobación solo si cambia el contenido del lote o la versión de las reglas. Se aparta de PROP 5, que invalida la aprobación ante cualquier cambio del libro | Rehace solo (C-10) | Daniel | P-T4-42 |
+| CP-08 | Registros de lote, aprobación, efectos, reglas y correcciones, y un respaldo fechado antes de cada escritura | Solo existe el registro de cambios de la guía (K-15) | Miki; Daniel | P-43, P-03 |
+| CP-09 | Cambio de regla con aprobación y versión; el alta de un proveedor cuenta como cambio de regla | En la configuración, con una nota en el registro de cambios de la guía; sin aprobación registrada (K-15) | Daniel; Miki para umbrales y criterios | P-T4-03, P-34 |
+| CP-10 | Archivo cerrado y un turno por libro antes de escribir | En T4 no está escrito (K-03, K-09) | Daniel | P-T4-14 |
+| CP-11 | Medidas contra la aprobación por inercia (9.8) | No existen | Miki y Daniel | P-T4-43, P-19 |
+| CP-12 | Quién aprueba si Daniel no está, y cómo se comprueba quién respondió | Nadie; no se comprueba | Miki | P-41 |
+| CP-13 | Umbrales y tipos de caso para subir o bajar de escalón hasta la autonomía total, incluido si se pasa por el escalón de sugerencia | No existen | Miki | P-13, P-19 |
+| CP-14 | Informe producido por código; deja de entregarse el archivo en el chat | Resumen del asistente; copia en el chat (paso 26) | Daniel | P-T4-41 |
+| CP-15 | Cerrar un lote pendiente como «Reemplazado» solo si la exportación nueva contiene todas sus filas; si no, decide Daniel. Varios CSV pendientes de una cuenta detienen el lote | No hay lote pendiente; con varios CSV no está definido cuál se usa (H-03) | Daniel | P-T4-13, P-T4-29 |
+| CP-16 | Releer el archivo de trabajo después de escribir y aislar el lote si no coincide con lo aprobado | La verificación es anterior a la escritura (paso 25); después no hay una comprobación escrita | Daniel | P-T4-38 |
+| CP-17 | Seguir las filas aplazadas de un lote al siguiente y mostrar la que no vuelve a aparecer | No se siguen (H-18) | Daniel | P-T4-29 |
+| CP-18 | Obtener el extracto sin que Daniel lo exporte: del correo donde llegue o de la página del banco, con el titular iniciando sesión | Daniel entra al banco, exporta y guarda los CSV (pasos 2 a 4) | Miki, que autoriza las cuentas y el buzón; el titular de la cuenta, que puede ser Daniel (Por confirmar); Natalia, que amplía el piloto a bancos | P-30, P-32, P-33, P-11, P-03 |
+| CP-19 | Que el lote se inicie solo, por horario o porque llegó el extracto. Es parte del destino, no del primer escalón | Daniel decide cuándo ejecutar (paso 1) | Miki y Daniel | E-14, P-T4-13, P-13 |
+
+### 9.13 Preguntas que abre
+
+- **Para Daniel:** P-T4-40 a P-T4-43 (sección 7; tanda 8 de 8.2). Se envían después de su primera respuesta sobre el modelo actual.
+- **Para Miki:** [P-03, P-13, P-19, P-41 y P-43](../../01-contexto/preguntas-abiertas.md). Con Daniel, además, P-30 y P-32, por la obtención del extracto; con cada titular, P-11.
+- **Para Fabián y Miki:** [P-40](../../01-contexto/preguntas-abiertas.md). Para Fabián, además, P-29 y P-44, por los datos de 9.6. Para Daniel y Miki, P-33.
+- **Siguen condicionando este modelo:** P-T4-01, P-T4-04 a P-T4-08, P-T4-13, P-T4-14, P-T4-16, P-T4-18, P-T4-24, P-T4-29 y P-T4-38.
+
+### 9.14 Registro de aprobación
+
+| Qué se aprueba | Quién | Fecha | Resultado | Observaciones |
+|---|---|---|---|---|
+| Modelo actual (secciones 1 a 4). Es la condición previa | Daniel | — | Pendiente | — |
+| Modelo futuro (sección 9) | Daniel | — | Pendiente | Incluye los cambios de 9.12 que le tocan |
+| Modelo futuro (sección 9) | Miki | — | Pendiente | Incluye los cambios de 9.12 que le tocan: control, autonomía, registros y suplencia |
+| Ruta (9.11) | Fabián y Miki | — | Pendiente | Natalia unió la A y la C el 2026-12-15 |
+
+El modelo futuro lo aprueban los dos: Daniel y Miki (MET, «Fases por tarea»). La ruta es una decisión aparte.
