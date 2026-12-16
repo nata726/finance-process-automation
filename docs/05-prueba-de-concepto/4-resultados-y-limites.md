@@ -18,9 +18,20 @@ Se encendió el agente y se dejó trabajar. Nadie inició los ciclos: solo se si
 - El registro quedó íntegro, con cinco ciclos encadenados. Al detenerlo no quedó ningún proceso encendido.
 - Para ensayar corrió una vez por minuto. El horario diario de las 7:00 no se ha esperado.
 - Se repite con `./agente.sh ensayar`, desde el [laboratorio](../../laboratorio/finanzas/README.md).
-- 160 pruebas automáticas pasan. Nueve cubren el servidor de consulta y el orden de los pendientes.
+- 285 pruebas automáticas pasan. Cubren las reglas de categorización, el correo, la bandeja, el servidor de consulta y la instalación.
 
 **Un error que encontró el ensayo.** En la primera corrida, el corte llegó justo después de escribir la copia. Nada se duplicó, pero el registro no contaba lo que escribió el ciclo cortado. Se corrigió, se agregó una prueba y el ensayo se repitió.
+
+## Qué modelo leería una página
+
+El ciclo no usa un modelo. Para leer texto sin formato fijo se probaron dos, con cinco páginas inventadas y 110 movimientos. Se midió si la fecha, la ruta y las millas eran correctas. — Explícito (ensayo del 2026-12-16)
+
+| Opción | Datos correctos | Observación |
+|---|---|---|
+| Modelo local de 9 mil millones de parámetros | 52 de 110 | Obedeció una orden escondida en dos páginas |
+| Modelo económico en la nube | 110 de 110 | No inventó filas. Usarlo con datos reales depende de P-03 |
+
+Es una sola prueba, con un solo texto de petición. Falta repetirla con páginas reales.
 
 ## Costo
 
