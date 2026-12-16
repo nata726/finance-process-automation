@@ -1,0 +1,21 @@
+{
+  "t4": {
+    "M-001": "repetido", "M-002": "nuevo", "M-007": "pendiente",
+    "V-01": "nuevo", "V-02": "nuevo", "V-03": "nuevo", "V-04": "nuevo", "V-05": "nuevo", "V-06": "nuevo", "V-07": "nuevo",
+    "A-01": "nuevo", "A-02": "nuevo"
+  },
+  "t9": {
+    "V-02": ["propuesto", "R-T9-104", "A-01"],
+    "V-03": ["pendiente", "R-T9-105", ""],
+    "V-06": ["en_revision", "R-T9-103", "A-02"]
+  },
+  "t6": {
+    "V-01": ["propuesto", "R-T6-21"],
+    "V-02": ["fuera", "R-T6-01"],
+    "V-03": ["fuera", "R-T6-01"],
+    "V-04": ["en_revision", "R-T6-12"],
+    "V-05": ["por_volar", "R-T6-04"],
+    "V-06": ["fuera", "R-T6-01"],
+    "V-07": ["pendiente_de_acreditacion", "R-T6-22"]
+  }
+}

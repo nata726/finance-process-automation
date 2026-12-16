@@ -1,0 +1,3 @@
+cargo_id,cuenta,fecha_consulta,acceso,aparece,puntos
+V-01,empresa,2026-12-14,si,si,si
+V-07,empresa,2026-12-14,si,no,no_se_ve

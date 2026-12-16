@@ -1,0 +1,9 @@
+{
+  "version": "ficticia-1",
+  "reglas": [
+    {"id": "F-01", "descripcion": "PAPEL LUNA FICTICIO", "categoria": "Papelería"},
+    {"id": "F-02", "descripcion": "CAFE FARO FICTICIO", "categoria": "Comidas"},
+    {"id": "F-03", "descripcion": "TAXI NUBE FICTICIO", "categoria": "Transporte"},
+    {"id": "F-04", "descripcion": "ABONO CLIENTE FICTICIO", "categoria": "Ventas"}
+  ]
+}

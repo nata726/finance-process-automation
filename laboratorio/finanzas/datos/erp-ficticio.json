@@ -1,0 +1,10 @@
+{
+  "gastos": [
+    {"referencia": "V-01", "importe": "-200.00"}, {"referencia": "V-02", "importe": "-150.00"},
+    {"referencia": "V-03", "importe": "-180.00"}, {"referencia": "V-04", "importe": "-90.00"},
+    {"referencia": "V-05", "importe": "-125.00"}, {"referencia": "V-06", "importe": "-300.00"},
+    {"referencia": "V-07", "importe": "-75.00"}
+  ],
+  "ingresos": [{"referencia": "C-003", "importe": "10.00"}],
+  "inventario": [{"referencia": "EQUIPO-1", "cantidad": "2"}]
+}

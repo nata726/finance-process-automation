@@ -1,0 +1,9 @@
+{
+  "version": "ficticia-2",
+  "reglas": [
+    {"id": "F-01", "descripcion": "PAPEL LUNA FICTICIO", "categoria": "Papelería"},
+    {"id": "F-02", "descripcion": "CAFE FARO FICTICIO", "categoria": "Comidas"},
+    {"id": "F-05", "descripcion": "AEROLINEA FARO FICTICIA", "categoria": "Pasajes aéreos"},
+    {"id": "F-06", "descripcion": "AEROLINEA BRISA FICTICIA", "categoria": "Pasajes aéreos"}
+  ]
+}
