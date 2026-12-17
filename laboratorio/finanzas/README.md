@@ -13,6 +13,10 @@ Un solo paquete para los procesos de Finanzas que ya tienen modelo: categorizaci
 ./finanzas.sh login           # iniciar sesión en un sitio inventado
 ```
 
+## Comprobar los puntos de los vuelos
+
+Una página que se abre sin instalar nada y compara los vuelos con la actividad de LifeMiles y AAdvantage. [Cómo se usa y qué límites tiene](puntos/README.md).
+
 ## El agente persistente
 
 Queda encendido y corre solo en el horario de su política. [Qué hace, cómo se conecta y qué demostró](../../docs/05-prueba-de-concepto/README.md).
