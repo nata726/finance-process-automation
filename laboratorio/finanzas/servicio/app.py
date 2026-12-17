@@ -5,12 +5,15 @@
     GET  /rutas                       qué hace hoy cada ruta y qué le falta
     GET  /trabajos/{id}               cómo va
     POST /trabajos/{id}/decision      {"accion": "aprobar" | "rechazar", "huella": "..."}
+    POST /trabajos/{id}/sesion-lista  la persona ya inició sesión en la ventana (millas)
     GET  /trabajos/{id}/copia         el Excel de esa versión
     GET  /estado                      si la copia cuadra con lo registrado
 """
 
 import hmac
+import os
 from datetime import date
+from pathlib import Path
 
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
@@ -19,6 +22,7 @@ from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 
 from .agente import MENSAJES, Agente
+from .millas import FALTA_AADVANTAGE, LectorPuntos, Millas, aviso_permitido, avisar_por_http
 from .rutas import CAMPOS_AVISO, CUENTAS, POR_HABILITAR, cuenta_por_nombre
 
 LIMITE = 5 * 1024 * 1024
@@ -26,10 +30,15 @@ EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 ESTADOS = set(MENSAJES)
 
 
-def crear_app(base, clave, hoy=date.today):
+def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avisos_permitidos=None):
+    """`avisos_permitidos`: sitios a los que el agente puede avisar, como la instancia de n8n (AGENTE_AVISOS)."""
     if not clave or len(clave) < 16:
         raise ValueError("Falta la clave del agente, o tiene menos de 16 caracteres.")
     agente = Agente(base, hoy)
+    millas = Millas(Path(base) / "millas", lector_millas or LectorPuntos(os.environ.get("AGENTE_MILLAS_MODO") or None),
+                    avisar or avisar_por_http)
+    if avisos_permitidos is None:
+        avisos_permitidos = tuple(s.strip() for s in os.environ.get("AGENTE_AVISOS", "").split(",") if s.strip())
     esperada = f"Bearer {clave}".encode()
 
     def con_clave(manejar):
@@ -47,6 +56,18 @@ def crear_app(base, clave, hoy=date.today):
         ruta = str(formulario.get("ruta") or "movimientos")
         if ruta in POR_HABILITAR:
             return JSONResponse({"estado": "por_habilitar", "ruta": ruta, **POR_HABILITAR[ruta]})
+        if ruta == "millas":
+            programa = str(formulario.get("programa") or "lifemiles")
+            if programa == "aadvantage":
+                return JSONResponse({"ruta": "millas", "programa": programa, "estado": "por_habilitar",
+                                     "mensaje": "AAdvantage no se lee con programas.", "falta": FALTA_AADVANTAGE})
+            if programa != "lifemiles":
+                return JSONResponse({"error": "programa desconocido: lifemiles o aadvantage"}, status_code=422)
+            aviso = str(formulario.get("aviso_url") or "") or None
+            if aviso and not aviso_permitido(aviso, avisos_permitidos):
+                return JSONResponse({"error": "el aviso solo puede ir a un sitio permitido (AGENTE_AVISOS)"}, status_code=422)
+            respuesta = await run_in_threadpool(millas.iniciar, programa, aviso)
+            return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
         if ruta == "cancelaciones":
             aviso = {campo: str(formulario.get(campo) or "").strip() for campo in CAMPOS_AVISO}
             if not aviso["mensaje_id"] or any(len(v) > CAMPOS_AVISO[k] for k, v in aviso.items()):
@@ -83,7 +104,8 @@ def crear_app(base, clave, hoy=date.today):
         return JSONResponse(await run_in_threadpool(agente.rutas))
 
     async def ver(request):
-        respuesta = await run_in_threadpool(agente.ver, request.path_params["trabajo"])
+        trabajo = request.path_params["trabajo"]
+        respuesta = await run_in_threadpool(millas.ver if trabajo.startswith("m-") else agente.ver, trabajo)
         return JSONResponse(respuesta or {"error": "no existe ese trabajo"}, status_code=200 if respuesta else 404)
 
     async def decision(request):
@@ -95,6 +117,17 @@ def crear_app(base, clave, hoy=date.today):
             return JSONResponse({"error": "se espera un JSON con accion y huella"}, status_code=422)
         codigo, respuesta = await run_in_threadpool(agente.decidir, request.path_params["trabajo"],
                                                     cuerpo.get("accion"), cuerpo.get("huella"))
+        return JSONResponse(respuesta, status_code=codigo)
+
+    async def sesion_lista(request):
+        try:
+            cuerpo = await request.json()
+        except ValueError:
+            cuerpo = {}
+        aviso = (cuerpo or {}).get("aviso_url") if isinstance(cuerpo, dict) else None
+        if aviso and not aviso_permitido(aviso, avisos_permitidos):
+            return JSONResponse({"error": "el aviso solo puede ir a un sitio permitido (AGENTE_AVISOS)"}, status_code=422)
+        codigo, respuesta = await run_in_threadpool(millas.sesion_lista, request.path_params["trabajo"], aviso)
         return JSONResponse(respuesta, status_code=codigo)
 
     async def copia(request):
@@ -114,6 +147,7 @@ def crear_app(base, clave, hoy=date.today):
         Route("/rutas", con_clave(rutas)),
         Route("/trabajos/{trabajo}", con_clave(ver)),
         Route("/trabajos/{trabajo}/decision", con_clave(decision), methods=["POST"]),
+        Route("/trabajos/{trabajo}/sesion-lista", con_clave(sesion_lista), methods=["POST"]),
         Route("/trabajos/{trabajo}/copia", con_clave(copia)),
         Route("/estado", con_clave(estado)),
     ])

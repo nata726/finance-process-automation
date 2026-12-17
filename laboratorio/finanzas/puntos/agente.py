@@ -36,6 +36,14 @@ class Alto(Exception):
     """Algo no está como debe. El texto dice qué pasó y qué hacer; no se supone nada."""
 
 
+class FaltaSesion(Alto):
+    """La ventana está en la entrada: la persona tiene que iniciar sesión."""
+
+
+class Bloqueo(Alto):
+    """El sitio bloqueó la ventana. No se insiste."""
+
+
 def ajustes():
     """`datos/ajustes.json` lo escribe el instalador. El modo lo cambia el comando `puntos`."""
     propios = json.loads((BASE / "datos/ajustes.json").read_text(encoding="utf-8"))
@@ -118,9 +126,9 @@ def _pagina(navegador, a):
               entrada: [...document.querySelectorAll('input[type=password], input[name=codigo], input[autocomplete=one-time-code]')].some(visible),
               vacia: !texto.trim()}}""")
     if estado["bloqueo"]:
-        raise Alto("El sitio bloqueó esta ventana. No se insiste: es un límite que hay que anotar.")
+        raise Bloqueo("El sitio bloqueó esta ventana. No se insiste: es un límite que hay que anotar.")
     if estado["entrada"] or (urlsplit(pagina.url).hostname or "").startswith("sso."):
-        raise Alto("Falta iniciar sesión. Entra tú en la ventana, abre tu actividad y vuelve a pedirlo.")
+        raise FaltaSesion("Falta iniciar sesión. Entra tú en la ventana, abre tu actividad y vuelve a pedirlo.")
     if estado["vacia"]:
         raise Alto("La página está vacía o no terminó de cargar. Espera y vuelve a pedirlo.")
     return pagina
@@ -152,7 +160,7 @@ def abrir(a):
             pagina = next((p for p in _pestanas(navegador) if p.url == "about:blank"), None) or navegador.contexts[0].new_page()
             respuesta = pagina.goto(_inicio(a), wait_until="domcontentloaded", timeout=20000)
             if respuesta and respuesta.status in (401, 403, 429):
-                raise Alto("El sitio bloqueó esta ventana. No se insiste: es un límite que hay que anotar.")
+                raise Bloqueo("El sitio bloqueó esta ventana. No se insiste: es un límite que hay que anotar.")
         pagina.bring_to_front()
     if a["modo"] == "practica":
         from portal_millas import CLAVE, CODIGO, USUARIO
@@ -260,8 +268,15 @@ def _vuelos(a):
     return "\n".join([f"programa;viajero;{titulos}", *(f"LifeMiles;{DUENO};{f}" for f in filas)])
 
 
-def puntos(a):
-    """Lee la cuenta, la compara con los vuelos y dice cuáles faltan."""
+def sesion(a):
+    """Dice si la cuenta está abierta y lista para leer. Si no, el Alto dice por qué."""
+    with sync_playwright() as pw:
+        _pagina(_conectar(pw, a), a)
+    return "lista"
+
+
+def comparar(a):
+    """Lee la cuenta y la compara con los vuelos. Devuelve datos, no texto: una fila por vuelo."""
     texto = _vuelos(a)
     with sync_playwright() as pw:
         cuenta, hoja = _leer(pw, a)
@@ -275,11 +290,19 @@ def puntos(a):
     if salida["problema"]:
         raise Alto(f"No entendí la lista de vuelos. {salida['problema']}")
     vuelos = sorted(salida["vuelos"], key=lambda v: salida["orden"].index(v["resultado"]))
+    for v in vuelos:
+        v["motivo"] = v["motivo"].replace(f"la cuenta de {DUENO}", "la cuenta")
+    return {"vuelos": vuelos, "cuenta": cuenta}
+
+
+def puntos(a):
+    """Lee la cuenta, la compara con los vuelos y dice cuáles faltan."""
+    datos = comparar(a)
+    vuelos, cuenta = datos["vuelos"], datos["cuenta"]
     bien = sum(v["resultado"] == "Registrado" for v in vuelos)
     lineas = [f"{bien} de {len(vuelos)} vuelos tienen sus puntos registrados.", ""]
     for v in vuelos:
-        motivo = v["motivo"].replace(f"la cuenta de {DUENO}", "la cuenta")
-        lineas += [f"{v['resultado'].upper()}  {v['vuelo']}", f"   {motivo}"]
+        lineas += [f"{v['resultado'].upper()}  {v['vuelo']}", f"   {v['motivo']}"]
     return "\n".join([*lineas, "", _resumen(cuenta)])
 
 

@@ -273,6 +273,10 @@ class Agente:
             "cancelaciones": {"estado": "registra_avisos", "avisos_registrados": total,
                               "mensaje": "Registra cada aviso de cancelación una sola vez, sin el cuerpo del correo.",
                               "falta": FALTA_CANCELACIONES},
+            "millas": {"estado": "en_prueba",
+                       "mensaje": "LifeMiles: el agente abre la cuenta en el equipo, la persona inicia sesión y él compara "
+                                  "vuelo por vuelo. AAdvantage la mira una persona.",
+                       "falta": "Probarlo con una cuenta real y conectar en n8n la espera de la sesión."},
             **{ruta: {"estado": "por_habilitar", **datos} for ruta, datos in POR_HABILITAR.items()},
         }
 

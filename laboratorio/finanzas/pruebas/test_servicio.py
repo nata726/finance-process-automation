@@ -135,7 +135,7 @@ def test_otro_archivo_espera_su_turno(base):
 
 def test_las_rutas_sin_conexion_responden_por_habilitar(base):
     cliente = abrir(base)
-    for ruta in ("erp", "millas", "archivos"):
+    for ruta in ("erp", "archivos"):
         respuesta = cliente.post("/trabajos", headers=CON_CLAVE, data={"ruta": ruta})
         assert respuesta.status_code == 200 and respuesta.json()["estado"] == "por_habilitar"
         assert respuesta.json()["falta"]
@@ -227,7 +227,8 @@ def test_las_rutas_dicen_que_falta(base):
     cuerpo = rutas.json()
     assert cuerpo["movimientos"]["estado"] == "funciona"
     assert cuerpo["cancelaciones"]["avisos_registrados"] == 1 and cuerpo["cancelaciones"]["falta"]
-    for ruta in ("erp", "millas", "archivos"):
+    for ruta in ("erp", "archivos"):
         assert cuerpo[ruta]["estado"] == "por_habilitar" and cuerpo[ruta]["falta"]
+    assert cuerpo["millas"]["estado"] == "en_prueba" and cuerpo["millas"]["falta"]
     assert "TEXTO COMPLETO" not in rutas.text
     assert cliente.get("/rutas").status_code == 401

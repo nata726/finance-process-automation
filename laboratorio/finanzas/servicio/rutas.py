@@ -6,11 +6,6 @@ POR_HABILITAR = {
         "falta": "Acceso de solo lectura por MCP o API, que habilita Tecnología. "
                  "El lector ya existe y se probó con un ERP de prueba.",
     },
-    "millas": {
-        "mensaje": "Las millas y puntos todavía no se consultan desde el servidor.",
-        "falta": "Probar LifeMiles con el navegador dentro del servidor. "
-                 "AAdvantage y Expedia las mira una persona hasta tener permiso.",
-    },
     "archivos": {
         "mensaje": "Los archivos de 36PP, Droneview y seguros todavía no entran al agente.",
         "falta": "Que el Project Manager confirme cómo llegan y validar las reglas de cada empresa.",

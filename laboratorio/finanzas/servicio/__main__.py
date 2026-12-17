@@ -4,6 +4,8 @@
     AGENTE_DATOS   carpeta del caso, la base y las versiones (por omisión, salidas/agente)
     AGENTE_HOST    127.0.0.1 en el equipo; 0.0.0.0 dentro de Docker
     AGENTE_PUERTO  8780
+    AGENTE_AVISOS  sitios a los que puede avisar, separados por comas (la instancia de n8n)
+    AGENTE_MILLAS_MODO  practica o lifemiles; si falta, el de los ajustes del lector de puntos
 """
 
 import os

@@ -99,7 +99,7 @@ Una vuelta sin nada nuevo no manda correos.
 | Extractos | CSV adjunto o CSV de la carpeta Entrada. El agente escribe la copia y se pide la aprobación |
 | Cancelaciones | Asunto de cancelación de un remitente permitido. Se registra el aviso y se avisa |
 | ERP | Una vez al día. Pasa por el nodo MCP Client, apagado, y el agente responde «por habilitar» |
-| Millas y archivos | Una vez al día. El agente responde «por habilitar» y dice qué falta. Millas será la entrada del agente que hace el login |
+| Millas y archivos | Una vez al día. Millas arranca el agente que hace el login; falta conectar su espera en n8n. Archivos responde «por habilitar» |
 | Revisar | Remitente no permitido, más de un CSV, un archivo que no es CSV o un correo que no se reconoce. Se avisa sin procesar |
 
 **Cómo se comporta el workflow:**
@@ -130,15 +130,35 @@ El «Financial agent» de n8n responde en Slack cómo va la automatización. Usa
 | `trabajo` | Uno, por su id |
 | `rutas` | Qué hace hoy cada ruta y qué le falta |
 
+## El agente que hace el login de millas
+
+Es la ruta de millas. **Corre en el equipo, no en Docker,** porque necesita una ventana de Chrome donde la persona inicie sesión. Fabián dijo que LifeMiles no se puede poner en un servidor.
+
+1. **Pedido:** n8n pide `POST /trabajos` con `ruta=millas`, `programa=lifemiles` y su dirección de retorno en `aviso_url`. El servicio responde «en_proceso» enseguida.
+2. **Abre la cuenta:** el agente abre Chrome en LifeMiles con `puntos/agente.py` y Playwright.
+3. **Espera la sesión:** si falta iniciarla, queda en «esperando_inicio_sesion» y avisa a n8n.
+   - La persona entra en la ventana con su clave y su código. El programa no los ve ni los guarda.
+   - Después se responde con `POST /trabajos/{id}/sesion-lista`.
+   - Lo intenta hasta 3 veces.
+4. **Lee y compara:** lee la actividad y la compara vuelo por vuelo, con las reglas del comprobador. Avisa a n8n con un resumen y una fila por vuelo.
+5. **Si el sitio bloquea,** queda «bloqueado» y no insiste.
+
+**Otros datos:**
+- **AAdvantage** responde «por habilitar»: American exige un permiso escrito para leer su sitio con programas. Una persona pega la actividad.
+- **Avisos:** solo van a los sitios de `AGENTE_AVISOS`, por ejemplo la instancia de n8n. Cualquier otra dirección se rechaza.
+- **Modo:** `AGENTE_MILLAS_MODO=practica` usa la cuenta de práctica; `lifemiles`, la real.
+- **Lo que falta en n8n:** la espera de la sesión y del resultado, con un nodo Wait «On Webhook Call».
+
 ## Lo que responde el agente
 
 | Ruta | Para qué |
 |---|---|
-| `POST /trabajos` | Formulario con `ruta` y `archivo`. `cuenta` (tarjeta o corriente) es opcional si el nombre del archivo la dice. Con `ruta=cancelaciones` se mandan `mensaje_id`, `aerolinea`, `fecha` y `asunto`, nunca el cuerpo. Las rutas `erp`, `millas` y `archivos` responden «por habilitar» y qué falta |
+| `POST /trabajos` | Formulario con `ruta` y `archivo`. `cuenta` (tarjeta o corriente) es opcional si el nombre del archivo la dice. Con `ruta=cancelaciones` se mandan `mensaje_id`, `aerolinea`, `fecha` y `asunto`, nunca el cuerpo. Con `ruta=millas`, `programa` y `aviso_url`. Las rutas `erp` y `archivos` responden «por habilitar» y qué falta |
 | `GET /trabajos?estado=…` | Los últimos 20 trabajos, o solo los de un estado. Sin importes |
 | `GET /rutas` | Qué hace hoy cada ruta y qué le falta |
 | `GET /trabajos/{id}` | Cómo va un trabajo |
 | `POST /trabajos/{id}/decision` | `{"accion": "aprobar" o "rechazar", "huella": "..."}`. Solo vale con la huella de la versión que se mostró |
+| `POST /trabajos/{id}/sesion-lista` | Millas: la persona ya inició sesión. Opcional `{"aviso_url": "…"}` |
 | `GET /trabajos/{id}/copia` | El Excel de esa versión, mientras siga siendo la vigente |
 | `GET /estado` | Si la copia cuadra con lo registrado |
 | `GET /salud` | Si está encendido; no pide clave |

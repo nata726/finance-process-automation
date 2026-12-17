@@ -4,6 +4,6 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-for _carpeta in ("comun", "procesos"):
+for _carpeta in ("comun", "procesos", "puntos", "portales"):
     if str(RAIZ / _carpeta) not in sys.path:
         sys.path.insert(0, str(RAIZ / _carpeta))

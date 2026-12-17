@@ -1014,4 +1014,10 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 **Decisión pendiente:** el túnel expone el agente a internet mientras está abierto. Se usa solo con datos de prueba y con su clave, y Natalia lo autoriza cada vez. Los datos reales necesitan la autorización de Miki (P-03).
 
+**Agente que hace el login de millas (2026-12-17, noche):**
+- Se unió la rama del comprobador de puntos y se agregó al servicio la ruta de millas. Es un grafo de LangGraph: abre la cuenta con Playwright, espera a que la persona inicie sesión (hasta 3 veces), lee y compara vuelo por vuelo, y avisa a n8n cuando hace falta la persona y cuando termina. Si el sitio bloquea, no insiste. — Explícito (código y pruebas)
+- AAdvantage no se lee con programas: responde «por habilitar». — Explícito
+- 10 pruebas nuevas. Una recorre la cuenta de práctica con Chrome: «2 de 6 vuelos tienen sus puntos registrados», sin que aparezcan el usuario, la clave ni el código. — Explícito
+- Sin probar: LifeMiles real, la espera en n8n y el túnel. — Por confirmar
+
 **Validación:** pendiente. Daniel no ha visto el flujo.
