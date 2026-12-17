@@ -17,6 +17,10 @@ Un solo paquete para los procesos de Finanzas que ya tienen modelo: categorizaci
 
 Un servicio que llama n8n: recibe el archivo de movimientos, escribe en una copia de Excel y espera la aprobación por correo. [Cómo se enciende y se conecta](servicio/README.md).
 
+## Comprobar los puntos de los vuelos
+
+Una página que se abre sin instalar nada y compara los vuelos con la actividad de LifeMiles y AAdvantage. [Cómo se usa y qué límites tiene](puntos/README.md).
+
 ## El agente persistente
 
 Queda encendido y corre solo en el horario de su política. [Qué hace, cómo se conecta y qué demostró](../../docs/05-prueba-de-concepto/README.md).

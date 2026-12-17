@@ -924,6 +924,66 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 ---
 
+## 2026-12-16 — Revisión de la propuesta: la prioridad son los puntos
+
+**Participantes:** Daniel, Fabián, Natalia
+
+**Fuente:** transcripción automática de la reunión del 2026-12-16 (Notta), recibida el 2026-12-17 y leída completa. No se versiona. Las marcas `[V mm:ss]` remiten a ella. Reemplaza la primera versión de esta entrada, que salía de un resumen automático.
+
+**Qué dijo Daniel:**
+
+- Lo que más necesita ahora es comprobar si cada vuelo registró sus puntos [V 14:49], [V 26:34]. — Explícito
+- Si corre en su equipo y está apagado, no corre. Sus automatizaciones están en su cuenta, y Miki no puede usarlas cuando él no está. Deben servir a todo el equipo de Finanzas [V 23:57]. — Explícito
+- El módulo del ERP debe reemplazar las hojas de cálculo. Un agente hecho solo para las hojas se perdería ese día [V 23:57]. — Explícito
+- Nombró American Airlines, Iberia y British Airways entre los programas de la empresa. LifeMiles no aparece en esa lista [V 23:57]. — Explícito. Que LifeMiles sea personal es Inferido ([P-45](01-contexto/preguntas-abiertas.md))
+- No entrega credenciales a su asistente: trabaja con el navegador ya abierto [V 37:44]. — Explícito
+- Le preocupa que las herramientas pasen a tener costo [V 48:06]. — Explícito
+
+**Qué dijo Fabián:**
+
+- Lo que usa hojas, sin usuario ni contraseña, se puede desplegar, y su equipo lo hará en la nube [V 27:15]. — Explícito
+- LifeMiles y Expedia no se pueden desplegar: no hay API y pueden bloquear la dirección del servidor. Eso va en local [V 27:15]. — Explícito
+- Las contraseñas y la conexión con Gmail también van en local [V 27:15]. Después planteó leer el correo con una tarea programada y el MCP [V 47:50]. — Explícito; cuál de las dos vías, Por confirmar
+- La lectura no debe depender de una fuente: cambiar de Sheets al ERP no debe cambiar el agente [V 27:15]. — Explícito
+- Procesos pequeños, no un solo agente que haga todo [V 27:15]. — Explícito
+- Pidió ordenar la lista enviada el 2026-12-14 según dependa o no del área de tecnología. Considera que muchas tareas sí dependen [V 37:58], [V 39:35]. — Explícito
+- Los documentos confidenciales deben estar en una cuenta con correo de Inflight [V 46:35]. — Explícito
+
+**Qué quedó sin resolver:**
+
+- Los puntos van en local, pero no deben depender del equipo de Daniel. Nadie propuso dónde.
+- Cómo se guardan las credenciales: se mencionaron el llavero del equipo, una bóveda y las llaves de acceso [V 36:07–37:58].
+- Qué herramienta se usa. No se aprobó ninguna.
+
+**Acuerdo:** reunión el lunes a las 9:30 [V 52:13]; por calendario, el 2026-12-21. — Explícito
+
+**Pedido de Daniel para esa reunión:** un planteamiento más aterrizado para LifeMiles y AAdvantage, con cualquier credencial, que muestre si logra capturar la información, cómo, qué captura y qué límites tiene [V 51:01]. — Explícito
+
+**Pedidos a Natalia:** enviar el enlace de la reunión [V 52:13] y la lista por dependencia [V 37:58].
+
+**Decisión de Natalia (2026-12-16):** construir un [comprobador de puntos](../laboratorio/finanzas/puntos/README.md) como demostración con datos ficticios. La persona entra a la cuenta y copia su actividad; la página compara. — Explícito (Natalia, aprobación del plan)
+
+**Desviación del método, registrada:** T6 sigue en la fase 1 y su modelo no está validado. La demostración sirve para validarlo con Daniel; no es el producto.
+
+**Hallazgos:** — Explícito (páginas públicas, 2026-12-16)
+
+- American Airlines prohíbe usar herramientas de IA sin autorización escrita para administrar una cuenta AAdvantage, y extraer contenido sin acuerdo ([enlaces y condiciones](../laboratorio/finanzas/portales/ENLACES.md)).
+- Los plazos para reclamar puntos son públicos. Dan un valor de partida al margen de espera de T6, que sigue por decidir (P-T6-M03).
+
+**Comprobaciones:** 341 pruebas pasan en el laboratorio, 56 de ellas nuevas. No se usó ninguna cuenta real.
+
+**Pendientes:**
+
+- [x] Conseguir la transcripción completa y corregir esta entrada. Hecho el 2026-12-17.
+- [ ] Enviar a Fabián la lista de los once procesos por dependencia (Natalia).
+- [ ] Definir en qué equipo corre la lectura de los puntos (Fabián, Miki y Daniel).
+- [ ] Pasar los documentos a una cuenta de Inflight (Natalia y Fabián).
+- [ ] Probar la lectura con una actividad real de LifeMiles, fuera del repositorio (Natalia).
+- [ ] Preguntar de quién es la cuenta de LifeMiles y ver el formato de AAdvantage, sin datos (Daniel; [P-45 y P-46](01-contexto/preguntas-abiertas.md)).
+- [ ] Definir qué pasa con el ticket, que vence el 2026-12-18, antes de la revisión (Fabián).
+
+---
+
 ## 2026-12-17 — Agente de movimientos para n8n
 
 **Participantes:** Natalia

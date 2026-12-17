@@ -24,4 +24,4 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["pruebas"]
-pythonpath = ["comun", "procesos", "conductores", "portales", "registro", "conectores", "."]
+pythonpath = ["comun", "procesos", "conductores", "portales", "registro", "conectores", "puntos", "."]
