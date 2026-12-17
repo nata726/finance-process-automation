@@ -921,3 +921,37 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Crear el libro ficticio en Excel, con las instrucciones de la [nota de la prueba](../laboratorio/viabilidad/escritura-excel/README.md) (Natalia).
 - [ ] Ejecutar la prueba de escritura sobre ese libro y abrir el resultado en Excel.
 - [ ] Anotar ese resultado en la revisión de viabilidad.
+
+---
+
+## 2026-12-17 — Agente de movimientos para n8n
+
+**Participantes:** Natalia
+
+**Contexto:** el diagrama vigente, «De la extracción al registro en Excel», pone n8n como disparador y un agente en un servidor que hace el procesamiento y el registro. Natalia decidió avanzar con lo que ya existe: n8n en su instancia en la nube, Gmail configurado por ella en n8n, el MCP del ERP pendiente, y el archivo procesado solo, sin subirlo a mano. — Explícito (Natalia, 2026-12-17)
+
+**Hecho:**
+
+- Servicio web del agente en `laboratorio/finanzas/servicio/`. Recibe el archivo de movimientos, aplica las reglas de `procesos/t4.py`, escribe y comprueba la copia, y espera la aprobación con una pausa de LangGraph guardada en SQLite. Al rechazar, la copia vuelve a como estaba. — Explícito (código y pruebas)
+- Las rutas del ERP, las millas y las cancelaciones responden «por habilitar» y dicen qué falta. — Explícito
+- Workflow de n8n para importar, sin credenciales: Drive detecta el archivo, el agente lo procesa, la copia se sube a Resultados y la aprobación llega por correo. — Explícito
+- Contenedor de Docker, con un túnel temporal opcional para que n8n en la nube llegue al agente. — Explícito
+- Correo en el workflow principal, tras el análisis del código de n8n. Natalia pidió que fuera coherente con su diagrama: **un solo disparador cada 15 minutos**, que lee el correo y la carpeta Entrada. Millas, ERP y archivos corren una vez al día, y el login para el registro de puntos será diario (Natalia, 2026-12-17). Incluye una Data Table para no repetir lo ya leído, un nodo de código que separa extractos, avisos de cancelación y lo que hay que revisar, y un Switch con las cinco rutas del diagrama. El nodo MCP Client del ERP queda apagado. — Explícito
+- Los avisos de cancelación se registran una sola vez y sin el cuerpo del correo. La búsqueda del abono queda pendiente. — Explícito
+- Asistente de consulta en Slack: el «Financial agent» de n8n consulta al servicio con un workflow de solo lectura. No lanza el flujo: Natalia decidió dejar fuera esa entrada. Nunca aprueba, escribe ni da importes, porque usa un modelo de IA (Natalia, 2026-12-17). — Explícito
+
+**Comprobaciones:**
+
+- 16 pruebas nuevas del servicio. Una de ellas encontró un fallo, que se corrigió: después de un corte justo al escribir, el trabajo quedaba como «sin cambios».
+- La suite completa del laboratorio pasa.
+- Prueba de humo en el equipo, con datos de prueba: recibe, escribe, entrega la copia, aprueba y la verificación cuadra.
+
+**Sin comprobar:**
+
+- La imagen de Docker y el túnel: Docker Desktop estaba apagado.
+- El workflow importado en n8n.
+- El correo de aprobación de punta a punta.
+
+**Decisión pendiente:** el túnel expone el agente a internet mientras está abierto. Se usa solo con datos de prueba y con su clave, y Natalia lo autoriza cada vez. Los datos reales necesitan la autorización de Miki (P-03).
+
+**Validación:** pendiente. Daniel no ha visto el flujo.

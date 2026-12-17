@@ -1,0 +1,121 @@
+"""El servicio web que llama n8n. Todo pide la clave, salvo `/salud`.
+
+    POST /trabajos                    ruta, cuenta y el archivo (formulario)
+    GET  /trabajos?estado=…           los últimos 20, o los de un estado
+    GET  /rutas                       qué hace hoy cada ruta y qué le falta
+    GET  /trabajos/{id}               cómo va
+    POST /trabajos/{id}/decision      {"accion": "aprobar" | "rechazar", "huella": "..."}
+    GET  /trabajos/{id}/copia         el Excel de esa versión
+    GET  /estado                      si la copia cuadra con lo registrado
+"""
+
+import hmac
+from datetime import date
+
+from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile
+from starlette.responses import FileResponse, JSONResponse
+from starlette.routing import Route
+
+from .agente import MENSAJES, Agente
+from .rutas import CAMPOS_AVISO, CUENTAS, POR_HABILITAR, cuenta_por_nombre
+
+LIMITE = 5 * 1024 * 1024
+EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+ESTADOS = set(MENSAJES)
+
+
+def crear_app(base, clave, hoy=date.today):
+    if not clave or len(clave) < 16:
+        raise ValueError("Falta la clave del agente, o tiene menos de 16 caracteres.")
+    agente = Agente(base, hoy)
+    esperada = f"Bearer {clave}".encode()
+
+    def con_clave(manejar):
+        async def envuelto(request):
+            if not hmac.compare_digest(request.headers.get("authorization", "").encode(), esperada):
+                return JSONResponse({"error": "falta la clave del agente"}, status_code=401)
+            return await manejar(request)
+        return envuelto
+
+    async def salud(request):
+        return JSONResponse({"ok": True})
+
+    async def nuevo(request):
+        formulario = await request.form(max_files=1, max_fields=10)
+        ruta = str(formulario.get("ruta") or "movimientos")
+        if ruta in POR_HABILITAR:
+            return JSONResponse({"estado": "por_habilitar", "ruta": ruta, **POR_HABILITAR[ruta]})
+        if ruta == "cancelaciones":
+            aviso = {campo: str(formulario.get(campo) or "").strip() for campo in CAMPOS_AVISO}
+            if not aviso["mensaje_id"] or any(len(v) > CAMPOS_AVISO[k] for k, v in aviso.items()):
+                return JSONResponse({"error": "el aviso necesita mensaje_id, y cada campo tiene un largo máximo"},
+                                    status_code=422)
+            if aviso["fecha"]:
+                try:
+                    date.fromisoformat(aviso["fecha"])
+                except ValueError:
+                    return JSONResponse({"error": "la fecha va como AAAA-MM-DD"}, status_code=422)
+            return JSONResponse(await run_in_threadpool(agente.registrar_aviso, aviso))
+        if ruta != "movimientos":
+            return JSONResponse({"error": f"ruta desconocida: {ruta}"}, status_code=422)
+        archivo = formulario.get("archivo")
+        if not isinstance(archivo, UploadFile):
+            return JSONResponse({"error": "falta el archivo"}, status_code=422)
+        contenido = await archivo.read(LIMITE + 1)
+        if len(contenido) > LIMITE:
+            return JSONResponse({"error": "el archivo pasa de 5 MB"}, status_code=413)
+        cuenta = str(formulario.get("cuenta") or "") or cuenta_por_nombre(archivo.filename)
+        if cuenta not in CUENTAS:
+            return JSONResponse({"error": "no se sabe de qué cuenta es: manda el campo cuenta, "
+                                          "tarjeta o corriente"}, status_code=422)
+        respuesta = await run_in_threadpool(agente.recibir, contenido, archivo.filename, cuenta)
+        return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
+
+    async def lista(request):
+        estado = request.query_params.get("estado") or None
+        if estado and estado not in ESTADOS:
+            return JSONResponse({"error": "estado desconocido", "estados": sorted(ESTADOS)}, status_code=422)
+        return JSONResponse(await run_in_threadpool(agente.listar, estado))
+
+    async def rutas(request):
+        return JSONResponse(await run_in_threadpool(agente.rutas))
+
+    async def ver(request):
+        respuesta = await run_in_threadpool(agente.ver, request.path_params["trabajo"])
+        return JSONResponse(respuesta or {"error": "no existe ese trabajo"}, status_code=200 if respuesta else 404)
+
+    async def decision(request):
+        try:
+            cuerpo = await request.json()
+        except ValueError:
+            cuerpo = None
+        if not isinstance(cuerpo, dict):
+            return JSONResponse({"error": "se espera un JSON con accion y huella"}, status_code=422)
+        codigo, respuesta = await run_in_threadpool(agente.decidir, request.path_params["trabajo"],
+                                                    cuerpo.get("accion"), cuerpo.get("huella"))
+        return JSONResponse(respuesta, status_code=codigo)
+
+    async def copia(request):
+        trabajo = request.path_params["trabajo"]
+        ruta = await run_in_threadpool(agente.copia_de, trabajo)
+        if ruta is None:
+            return JSONResponse({"error": "la copia ya no es la de este trabajo"}, status_code=409)
+        return FileResponse(ruta, media_type=EXCEL, filename=f"copia-{trabajo}.xlsx")
+
+    async def estado(request):
+        return JSONResponse(await run_in_threadpool(agente.estado))
+
+    app = Starlette(routes=[
+        Route("/salud", salud),
+        Route("/trabajos", con_clave(nuevo), methods=["POST"]),
+        Route("/trabajos", con_clave(lista), methods=["GET"]),
+        Route("/rutas", con_clave(rutas)),
+        Route("/trabajos/{trabajo}", con_clave(ver)),
+        Route("/trabajos/{trabajo}/decision", con_clave(decision), methods=["POST"]),
+        Route("/trabajos/{trabajo}/copia", con_clave(copia)),
+        Route("/estado", con_clave(estado)),
+    ])
+    app.state.agente = agente
+    return app

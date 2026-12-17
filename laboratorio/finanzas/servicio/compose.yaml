@@ -1,0 +1,30 @@
+# El agente, y el túnel solo cuando se pide (perfil «tunel»).
+#   docker compose up -d --build            enciende el agente, solo en este equipo
+#   docker compose --profile tunel up -d    abre además el túnel temporal hacia internet
+#   docker compose --profile tunel down     apaga los dos
+# La clave está en servicio/.env, que no se sube a git: ver README.
+name: agente-finanzas
+
+services:
+  agente:
+    build:
+      context: ..
+      dockerfile: servicio/Dockerfile
+    environment:
+      AGENTE_CLAVE: ${AGENTE_CLAVE:?Falta AGENTE_CLAVE en servicio/.env}
+      TZ: America/Bogota
+    ports:
+      - "127.0.0.1:8780:8780"
+    volumes:
+      - agente-datos:/datos
+    restart: unless-stopped
+
+  tunel:
+    profiles: ["tunel"]
+    image: cloudflare/cloudflared:2026.12.2
+    command: ["tunnel", "--no-autoupdate", "--url", "http://agente:8780"]
+    depends_on:
+      - agente
+
+volumes:
+  agente-datos:

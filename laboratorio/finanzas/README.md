@@ -13,6 +13,10 @@ Un solo paquete para los procesos de Finanzas que ya tienen modelo: categorizaci
 ./finanzas.sh login           # iniciar sesión en un sitio inventado
 ```
 
+## El agente para n8n
+
+Un servicio que llama n8n: recibe el archivo de movimientos, escribe en una copia de Excel y espera la aprobación por correo. [Cómo se enciende y se conecta](servicio/README.md).
+
 ## El agente persistente
 
 Queda encendido y corre solo en el horario de su política. [Qué hace, cómo se conecta y qué demostró](../../docs/05-prueba-de-concepto/README.md).
