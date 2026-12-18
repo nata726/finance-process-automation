@@ -35,6 +35,62 @@
           "appendAttribution": false
         }
       }
+    },
+    {
+      "id": "e3",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "agente_url",
+              "value": "https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "La misma dirección del agente que en el flujo principal.",
+      "notesInFlow": true
+    },
+    {
+      "id": "e4",
+      "name": "Contar al agente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow: $('Falló un workflow').first().json.workflow?.name, ejecucion: String($('Falló un workflow').first().json.execution?.id ?? ''), nodo: $('Falló un workflow').first().json.execution?.lastNodeExecuted, mensaje: $('Falló un workflow').first().json.execution?.error?.message, hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "El agente persistente guarda el error para explicarlo y vigilar.",
+      "notesInFlow": true
     }
   ],
   "connections": {
@@ -43,6 +99,22 @@
         [
           {
             "node": "Avisar del error",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Contar al agente",
             "type": "main",
             "index": 0
           }

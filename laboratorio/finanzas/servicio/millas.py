@@ -248,6 +248,14 @@ class Millas:
                 "mensaje": mensaje or MENSAJES.get(estado, estado), "resumen": json.loads(resumen or "{}"),
                 "resultados": json.loads(resultados or "[]"), "creado": creado}
 
+    def listar(self, estado=None, limite=20):
+        """Los últimos trabajos de millas, sin la lista de vuelos (para eso, `ver`)."""
+        if estado:
+            filas = self._sql("SELECT trabajo FROM trabajos WHERE estado = ? ORDER BY creado DESC LIMIT ?", estado, limite)
+        else:
+            filas = self._sql("SELECT trabajo FROM trabajos ORDER BY creado DESC LIMIT ?", limite)
+        return [{k: v for k, v in self.ver(t).items() if k != "resultados"} for (t,) in filas]
+
     def _anotar(self, trabajo):
         estado = self.grafo.get_state(self._hilo(trabajo))
         valores = estado.values

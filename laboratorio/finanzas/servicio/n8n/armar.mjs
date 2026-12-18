@@ -258,10 +258,18 @@ const nodes = [
     resume: 'webhook', httpMethod: 'POST', limitWaitTime: true, limitType: 'afterTimeInterval',
     resumeAmount: 2, resumeUnit: 'hours', options: {},
   }),
+  nodo('l9', 'Pedir explicación al agente', 'n8n-nodes-base.httpRequest', 4.2, 0, 0, {
+    method: 'POST', url: `={{ ${AGENTE} }}/agente/explicar`, ...clave, sendBody: true, specifyBody: 'json',
+    jsonBody: "={{ JSON.stringify({ trabajo: $json.body?.trabajo ?? $('Pedir revisión de millas').first().json.trabajo, ruta: 'millas' }) }}",
+    options: { timeout: 180000, response: { response: { neverError: true } } },
+  }, { onError: 'continueRegularOutput', notes: 'El agente persistente explica el resultado y lo recuerda. Si no responde, el correo sale igual.', notesInFlow: true }),
   nodo('l8', 'Avisar el resultado de millas', 'n8n-nodes-base.gmail', 2.1, 0, 0, {
-    sendTo: APRUEBA, subject: '=Millas: {{ $json.body?.estado || $json.estado || "sin respuesta" }}', emailType: 'text',
-    message: '={{ $json.body?.mensaje || $json.mensaje || "El agente no avisó en el plazo." }}' +
-      '{{ ($json.body?.resultados || []).length ? "\\n\\n" + $json.body.resultados.map(r => r.resultado + " · " + r.vuelo + " · " + r.motivo).join("\\n") : "" }}',
+    sendTo: APRUEBA,
+    subject: "=Millas: {{ ($('Pedir explicación al agente').isExecuted ? $('¿Qué pidió el agente?').item.json.body?.estado : ($json.body?.estado || $json.estado)) || 'sin respuesta' }}",
+    emailType: 'text',
+    message: "={{ $('Pedir explicación al agente').isExecuted && $json.explicacion ? 'Lo que explica el agente:\\n' + $json.explicacion + '\\n\\n' : '' }}" +
+      "{{ (r => (r.mensaje || 'El agente no avisó en el plazo.') + ((r.resultados || []).length ? '\\n\\n' + r.resultados.map(x => x.resultado + ' · ' + x.vuelo + ' · ' + x.motivo).join('\\n') : ''))" +
+      "($('Pedir explicación al agente').isExecuted ? ($('¿Qué pidió el agente?').item.json.body || {}) : ($json.body || $json)) }}",
     options: { appendAttribution: false },
   }, { onError: 'continueRegularOutput' }),
 
@@ -322,7 +330,7 @@ const POS = {
   'Datos para millas': [2160, 1400], 'Lanzar millas': [2400, 1400],
   'Pedir revisión de millas': [2160, 1400], '¿Empezó?': [2400, 1400], 'Esperar al agente': [2640, 1400],
   '¿Qué pidió el agente?': [2880, 1400], 'Pedir iniciar sesión': [3120, 1340], 'Avisar sesión lista': [3360, 1340],
-  'Esperar al agente otra vez': [3600, 1340], 'Avisar el resultado de millas': [3120, 1520],
+  'Esperar al agente otra vez': [3600, 1340], 'Pedir explicación al agente': [3120, 1520], 'Avisar el resultado de millas': [3360, 1520],
   '¿Respondió el agente?': [3120, 1100], 'Anotar como visto': [3360, 1100],
   'Nota': [-80, 160],
 };
@@ -413,14 +421,15 @@ const aprobar = separar('Finanzas · Aprobar copia',
   'Sube la copia a Resultados, pide la aprobación por correo (48 horas) y le manda la decisión al agente. Corre aparte para no frenar el flujo principal.');
 const millas = separar('Finanzas · Millas',
   ['Pedir revisión de millas', '¿Empezó?', 'Esperar al agente', '¿Qué pidió el agente?', 'Pedir iniciar sesión',
-   'Avisar sesión lista', 'Esperar al agente otra vez', 'Avisar el resultado de millas'],
+   'Avisar sesión lista', 'Esperar al agente otra vez', 'Pedir explicación al agente', 'Avisar el resultado de millas'],
   { 'Pedir revisión de millas': [240, 200], '¿Empezó?': [480, 200], 'Esperar al agente': [720, 200],
     '¿Qué pidió el agente?': [960, 200], 'Pedir iniciar sesión': [1200, 80], 'Avisar sesión lista': [1440, 80],
-    'Esperar al agente otra vez': [1680, 80], 'Avisar el resultado de millas': [1200, 340] },
+    'Esperar al agente otra vez': [1680, 80], 'Pedir explicación al agente': [1200, 340], 'Avisar el resultado de millas': [1440, 340] },
   { 'Pedir revisión de millas': { main: [[a('¿Empezó?')]] },
     '¿Empezó?': { main: [[a('Esperar al agente')], [a('Avisar el resultado de millas')]] },
     'Esperar al agente': { main: [[a('¿Qué pidió el agente?')]] },
-    '¿Qué pidió el agente?': { main: [[a('Pedir iniciar sesión')], [a('Avisar el resultado de millas')]] },
+    '¿Qué pidió el agente?': { main: [[a('Pedir iniciar sesión')], [a('Pedir explicación al agente')]] },
+    'Pedir explicación al agente': { main: [[a('Avisar el resultado de millas')]] },
     'Pedir iniciar sesión': { main: [[a('Avisar sesión lista')]] },
     'Avisar sesión lista': { main: [[a('Esperar al agente otra vez')]] },
     'Esperar al agente otra vez': { main: [[a('¿Qué pidió el agente?')]] } },
@@ -443,8 +452,26 @@ const errores = {
         'Ejecución: {{ $json.execution.url }}',
       options: { appendAttribution: false },
     }),
+    nodo('e3', 'Configuración', 'n8n-nodes-base.set', 3.4, 240, 200, {
+      includeOtherFields: true,
+      assignments: { assignments: [
+        { id: 'u', name: 'agente_url', value: 'https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE', type: 'string' },
+      ] }, options: {},
+    }, { notes: 'La misma dirección del agente que en el flujo principal.', notesInFlow: true }),
+    nodo('e4', 'Contar al agente', 'n8n-nodes-base.httpRequest', 4.2, 480, 200, {
+      method: 'POST', url: `={{ $('Configuración').first().json.agente_url }}/eventos`, ...clave,
+      sendBody: true, specifyBody: 'json',
+      jsonBody: '={{ JSON.stringify({ workflow: $(\'Falló un workflow\').first().json.workflow?.name, ' +
+        'ejecucion: String($(\'Falló un workflow\').first().json.execution?.id ?? \'\'), ' +
+        'nodo: $(\'Falló un workflow\').first().json.execution?.lastNodeExecuted, ' +
+        'mensaje: $(\'Falló un workflow\').first().json.execution?.error?.message, hora: $now.toISO() }) }}',
+      options: { timeout: 30000, response: { response: { neverError: true } } },
+    }, { onError: 'continueRegularOutput', notes: 'El agente persistente guarda el error para explicarlo y vigilar.', notesInFlow: true }),
   ],
-  connections: { 'Falló un workflow': { main: [[a('Avisar del error')]] } },
+  connections: {
+    'Falló un workflow': { main: [[a('Avisar del error'), a('Configuración')]] },
+    'Configuración': { main: [[a('Contar al agente')]] },
+  },
 };
 
 // La herramienta del asistente «Financial agent»: solo consultas de lectura al servicio. No aprueba ni escribe.
@@ -550,7 +577,7 @@ const disparadores = nodes.filter((n) => /trigger/i.test(n.type) && !aPedido.inc
 if (disparadores.length !== 1 || disparadores[0].type !== 'n8n-nodes-base.scheduleTrigger')
   throw new Error('debe haber un solo disparador programado: ' + disparadores.map((n) => n.name).join(', '));
 writeFileSync(new URL('./agente-finanzas.json', import.meta.url), comprobar(principal, FINALES) + '\n');
-writeFileSync(new URL('./agente-finanzas-errores.json', import.meta.url), comprobar(errores) + '\n');
+writeFileSync(new URL('./agente-finanzas-errores.json', import.meta.url), comprobar(errores, new Set(['Contar al agente'])) + '\n');
 writeFileSync(new URL('./agente-finanzas-aprobar.json', import.meta.url), comprobar(aprobar.wf, aprobar.finales) + '\n');
 writeFileSync(new URL('./agente-finanzas-millas.json', import.meta.url), comprobar(millas.wf, millas.finales) + '\n');
 writeFileSync(new URL('./agente-finanzas-subir.json', import.meta.url), comprobar(subir, new Set(['Responder con el enlace'])) + '\n');

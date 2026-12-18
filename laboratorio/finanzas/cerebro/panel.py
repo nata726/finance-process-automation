@@ -9,6 +9,7 @@ import os
 from datetime import date
 from pathlib import Path
 
+import httpx
 import uvicorn
 from langgraph_sdk import get_client
 from starlette.applications import Starlette
@@ -104,12 +105,22 @@ async def leccion(pedido):
     return JSONResponse({"ok": True})
 
 
+async def salud(_pedido):
+    """El panel responde; dice además si el servidor del agente contesta."""
+    try:
+        async with httpx.AsyncClient(timeout=2) as http:
+            agente = (await http.get(f"{SERVIDOR}/ok")).status_code == 200
+    except httpx.HTTPError:
+        agente = False
+    return JSONResponse({"ok": True, "agente": agente, "servidor": SERVIDOR})
+
+
 async def pagina(_pedido):
     return HTMLResponse((AQUI / "panel.html").read_text(encoding="utf-8"))
 
 
 app = Starlette(routes=[
-    Route("/", pagina), Route("/api/hilos", hilos), Route("/api/hilos/{id}", hilo),
+    Route("/", pagina), Route("/salud", salud), Route("/api/hilos", hilos), Route("/api/hilos/{id}", hilo),
     Route("/api/enviar", enviar, methods=["POST"]), Route("/api/decidir", decidir, methods=["POST"]),
     Route("/api/memoria", memoria), Route("/api/leccion", leccion, methods=["POST"]),
 ])

@@ -8,6 +8,8 @@
     POST /trabajos/{id}/sesion-lista  la persona ya inició sesión en la ventana (millas)
     GET  /trabajos/{id}/copia         el Excel de esa versión
     GET  /estado                      si la copia cuadra con lo registrado
+    POST /eventos                     n8n cuenta un error de una ejecución (workflow Errores)
+    GET  /eventos?desde=…             los últimos eventos, para el agente persistente
 """
 
 import hmac
@@ -22,12 +24,15 @@ from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 
 from .agente import MENSAJES, Agente
+from .eventos import Eventos
+from .explicar import explicar, valido
+from .millas import MENSAJES as MENSAJES_MILLAS
 from .millas import COPIAR_AADVANTAGE, FALTA_AADVANTAGE, LectorPuntos, Millas, aviso_permitido, avisar_por_http
 from .rutas import CAMPOS_AVISO, CUENTAS, POR_HABILITAR, cuenta_por_nombre
 
 LIMITE = 5 * 1024 * 1024
 EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-ESTADOS = set(MENSAJES)
+ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | {"completado", "detenido", "bloqueado"}
 
 
 def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avisos_permitidos=None):
@@ -39,6 +44,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
                     avisar or avisar_por_http)
     if avisos_permitidos is None:
         avisos_permitidos = tuple(s.strip() for s in os.environ.get("AGENTE_AVISOS", "").split(",") if s.strip())
+    eventos = Eventos(base)
     esperada = f"Bearer {clave}".encode()
 
     def con_clave(manejar):
@@ -102,7 +108,9 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         estado = request.query_params.get("estado") or None
         if estado and estado not in ESTADOS:
             return JSONResponse({"error": "estado desconocido", "estados": sorted(ESTADOS)}, status_code=422)
-        return JSONResponse(await run_in_threadpool(agente.listar, estado))
+        respuesta = await run_in_threadpool(agente.listar, estado)
+        respuesta["millas"] = await run_in_threadpool(millas.listar, estado)
+        return JSONResponse(respuesta)
 
     async def rutas(request):
         return JSONResponse(await run_in_threadpool(agente.rutas))
@@ -141,6 +149,29 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             return JSONResponse({"error": "la copia ya no es la de este trabajo"}, status_code=409)
         return FileResponse(ruta, media_type=EXCEL, filename=f"copia-{trabajo}.xlsx")
 
+    async def explicar_trabajo(request):
+        """n8n pide al agente persistente que explique un trabajo terminado. No lanza trabajo nuevo."""
+        try:
+            datos = await request.json()
+        except ValueError:
+            datos = {}
+        trabajo, ruta = str(datos.get("trabajo") or ""), str(datos.get("ruta") or "millas")
+        if not valido(trabajo, ruta):
+            return JSONResponse({"error": "trabajo o ruta no válidos"}, status_code=422)
+        return JSONResponse(await run_in_threadpool(explicar, trabajo, ruta, hoy().isoformat()))
+
+    async def nuevo_evento(request):
+        try:
+            datos = await request.json()
+        except ValueError:
+            datos = None
+        if not isinstance(datos, dict):
+            return JSONResponse({"error": "se espera un JSON con el error de la ejecución"}, status_code=422)
+        return JSONResponse(await run_in_threadpool(eventos.registrar, datos))
+
+    async def ver_eventos(request):
+        return JSONResponse(await run_in_threadpool(eventos.listar, request.query_params.get("desde") or None))
+
     async def estado(request):
         return JSONResponse(await run_in_threadpool(agente.estado))
 
@@ -154,6 +185,9 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         Route("/trabajos/{trabajo}/sesion-lista", con_clave(sesion_lista), methods=["POST"]),
         Route("/trabajos/{trabajo}/copia", con_clave(copia)),
         Route("/estado", con_clave(estado)),
+        Route("/eventos", con_clave(nuevo_evento), methods=["POST"]),
+        Route("/eventos", con_clave(ver_eventos), methods=["GET"]),
+        Route("/agente/explicar", con_clave(explicar_trabajo), methods=["POST"]),
     ])
     app.state.agente = agente
     return app

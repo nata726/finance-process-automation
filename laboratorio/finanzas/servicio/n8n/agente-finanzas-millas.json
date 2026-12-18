@@ -251,19 +251,49 @@
       }
     },
     {
-      "id": "l8",
-      "name": "Avisar el resultado de millas",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
+      "id": "l9",
+      "name": "Pedir explicación al agente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         1200,
         340
       ],
       "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cuando lo pide el flujo').first().json.agente_url }}/agente/explicar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ trabajo: $json.body?.trabajo ?? $('Pedir revisión de millas').first().json.trabajo, ruta: 'millas' }) }}",
+        "options": {
+          "timeout": 180000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "El agente persistente explica el resultado y lo recuerda. Si no responde, el correo sale igual.",
+      "notesInFlow": true
+    },
+    {
+      "id": "l8",
+      "name": "Avisar el resultado de millas",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        340
+      ],
+      "parameters": {
         "sendTo": "={{ $('Cuando lo pide el flujo').first().json.aprueba }}",
-        "subject": "=Millas: {{ $json.body?.estado || $json.estado || \"sin respuesta\" }}",
+        "subject": "=Millas: {{ ($('Pedir explicación al agente').isExecuted ? $('¿Qué pidió el agente?').item.json.body?.estado : ($json.body?.estado || $json.estado)) || 'sin respuesta' }}",
         "emailType": "text",
-        "message": "={{ $json.body?.mensaje || $json.mensaje || \"El agente no avisó en el plazo.\" }}{{ ($json.body?.resultados || []).length ? \"\\n\\n\" + $json.body.resultados.map(r => r.resultado + \" · \" + r.vuelo + \" · \" + r.motivo).join(\"\\n\") : \"\" }}",
+        "message": "={{ $('Pedir explicación al agente').isExecuted && $json.explicacion ? 'Lo que explica el agente:\\n' + $json.explicacion + '\\n\\n' : '' }}{{ (r => (r.mensaje || 'El agente no avisó en el plazo.') + ((r.resultados || []).length ? '\\n\\n' + r.resultados.map(x => x.resultado + ' · ' + x.vuelo + ' · ' + x.motivo).join('\\n') : ''))($('Pedir explicación al agente').isExecuted ? ($('¿Qué pidió el agente?').item.json.body || {}) : ($json.body || $json)) }}",
         "options": {
           "appendAttribution": false
         }
@@ -348,6 +378,17 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "Pedir explicación al agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir explicación al agente": {
+      "main": [
         [
           {
             "node": "Avisar el resultado de millas",

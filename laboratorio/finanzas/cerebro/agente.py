@@ -19,7 +19,9 @@ from langchain.agents.middleware import TodoListMiddleware
 from herramientas import DE_MILLAS, GENERALES
 
 AQUI = Path(__file__).resolve().parent
-INSTRUCCIONES = (AQUI / "instrucciones.md").read_text(encoding="utf-8")
+# Las instrucciones y el mapa del proceso (n8n, rutas, estados, qué hacer ante cada error): el agente los lee siempre.
+INSTRUCCIONES = "\n\n".join((AQUI / nombre).read_text(encoding="utf-8")
+                              for nombre in ("instrucciones.md", "conocimiento/proceso.md"))
 NAMESPACE = ("finanzas",)
 LECCIONES = "/memories/aprobadas/lecciones.md"
 
@@ -31,7 +33,8 @@ MILLAS = {
         "Eres el subagente de millas. Lanza la revisión con `revisar_millas` (pide aprobación), espera su resultado "
         "y devuélvelo completo: estado, mensaje, resumen y cada vuelo con su resultado y motivo. Si el resultado pide "
         "un código, dilo tal cual y no sigas. Si te piden contexto, usa `movimientos_millas`. Si piden los datos o un CSV, "
-        "usa `exportar_millas` y devuelve la ruta y el enlace. No inventes ni copies cifras."),
+        "usa `exportar_millas` y devuelve la ruta y el enlace. No inventes ni copies cifras: nunca pegues tablas de "
+        "movimientos; para el detalle, `exportar_millas`."),
     "tools": DE_MILLAS,
     "interrupt_on": {"revisar_millas": True},
 }
