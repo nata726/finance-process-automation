@@ -267,8 +267,10 @@ class Agente:
         total, = self._sql("SELECT COUNT(*) FROM avisos")[0]
         return {
             "movimientos": {"estado": "funciona",
-                            "mensaje": "Escribe los movimientos en la copia de Excel y espera la aprobación por correo.",
-                            "falta": "Validar las reglas reales con el Project Manager."},
+                            "mensaje": "Escribe los movimientos en la copia de Excel y espera la aprobación por correo. "
+                                       "Acepta CSV y PDF; un PDF pasa antes por el control de saldos.",
+                            "falta": "Validar las reglas reales con el Project Manager y agregar las reglas de cada "
+                                     "banco con un PDF real (P-33)."},
             "cancelaciones": {"estado": "registra_avisos", "avisos_registrados": total,
                               "mensaje": "Registra cada aviso de cancelación una sola vez, sin el cuerpo del correo.",
                               "falta": FALTA_CANCELACIONES},

@@ -106,7 +106,8 @@
             }
           }
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "id": "a3",
@@ -156,7 +157,7 @@
           "appendAttribution": false
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueErrorOutput"
     },
     {
       "id": "s9",
@@ -173,6 +174,62 @@
         "color": 5,
         "content": "## Finanzas · Aprobar copia\nSube la copia a Resultados, pide la aprobación por correo (48 horas) y le manda la decisión al agente. Corre aparte para no frenar el flujo principal."
       }
+    },
+    {
+      "id": "v1",
+      "name": "Contar aviso enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cuando lo pide el flujo').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'enviada', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Cuando lo pide el flujo').first().json.trabajo || ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "v2",
+      "name": "Contar aviso fallido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        520
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cuando lo pide el flujo').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'fallida', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Cuando lo pide el flujo').first().json.trabajo || ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -217,6 +274,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -225,6 +289,24 @@
         [
           {
             "node": "Avisar el resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar el resultado": {
+      "main": [
+        [
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
             "type": "main",
             "index": 0
           }

@@ -95,6 +95,12 @@
               "type": "string"
             },
             {
+              "id": "p",
+              "name": "remitentes_comprobantes",
+              "value": "uber.com,lyftmail.com,lyft.com",
+              "type": "string"
+            },
+            {
               "id": "l",
               "name": "etiqueta",
               "value": "Finanzas-Prueba",
@@ -235,7 +241,7 @@
         "simple": false,
         "filters": {
           "labelIds": [],
-          "q": "={{ 'label:' + $('Configuración').first().json.etiqueta + ' newer_than:2d from:(' + $('Configuración').first().json.remitentes.split(',').map((r) => r.trim()).join(' OR ') + ')' }}"
+          "q": "={{ 'label:' + $('Configuración').first().json.etiqueta + ' newer_than:2d from:(' + ($('Configuración').first().json.remitentes + ',' + ($('Configuración').first().json.remitentes_comprobantes || '')).split(',').map((r) => r.trim()).filter(Boolean).join(' OR ') + ')' }}"
         },
         "options": {
           "downloadAttachments": true,
@@ -319,7 +325,7 @@
         720
       ],
       "parameters": {
-        "jsCode": "const c = $('Configuración').first().json;\nconst permitidos = String(c.remitentes).split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);\nconst salida = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  if (j.tarea === 'diaria') {\n    for (const ruta of ['millas', 'erp', 'archivos']) salida.push({ json: { ruta, origen: 'horario', clave: j.clave } });\n    continue;\n  }\n  if (!j.messageId && j.mimeType !== undefined) {\n    const nombre = String(j.name || '');\n    const csv = nombre.toLowerCase().endsWith('.csv');\n    salida.push({ json: { ruta: csv ? 'extractos' : 'revisar', motivo: csv ? '' : 'El archivo de Entrada no es un CSV.',\n      origen: 'carpeta', clave: 'archivo:' + j.id, id: j.id, asunto: nombre.slice(0, 200) } });\n    continue;\n  }\n  const remitente = j.from?.value?.[0] ?? {};\n  const de = (remitente.address || '').toLowerCase();\n  const asunto = String(j.subject || '');\n  const adjuntos = Object.values(item.binary || {}).filter((b) => (b.fileName || '').toLowerCase().endsWith('.csv'));\n  let ruta = 'revisar';\n  let motivo = '';\n  if (!permitidos.includes(de)) motivo = 'El remitente no está en la lista de permitidos.';\n  else if (adjuntos.length > 1) motivo = 'El correo trae más de un CSV.';\n  else if (adjuntos.length === 1) ruta = 'extractos';\n  else if (/cancel/i.test(asunto)) ruta = 'cancelaciones';\n  else motivo = 'No es un extracto ni un aviso de cancelación.';\n  const uno = { json: { ruta, motivo, origen: 'correo', clave: 'correo:' + j.id, mensaje_id: String(j.messageId || j.id || ''),\n    aerolinea: String(remitente.name || de).slice(0, 80), fecha: String(j.date || '').slice(0, 10), asunto: asunto.slice(0, 200) } };\n  if (ruta === 'extractos') uno.binary = { data: adjuntos[0] };\n  salida.push(uno);\n}\nreturn salida;"
+        "jsCode": "const c = $('Configuración').first().json;\nconst permitidos = String(c.remitentes).split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);\nconst deComprobantes = String(c.remitentes_comprobantes || '').split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);\nconst salida = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  if (j.tarea === 'diaria') {\n    for (const ruta of ['millas', 'erp', 'archivos']) salida.push({ json: { ruta, origen: 'horario', clave: j.clave } });\n    continue;\n  }\n  if (!j.messageId && j.mimeType !== undefined) {\n    const nombre = String(j.name || '');\n    const extracto = /\\.(csv|pdf)$/i.test(nombre);\n    salida.push({ json: { ruta: extracto ? 'extractos' : 'revisar', motivo: extracto ? '' : 'El archivo de Entrada no es un CSV ni un PDF.',\n      origen: 'carpeta', clave: 'archivo:' + j.id, id: j.id, asunto: nombre.slice(0, 200) } });\n    continue;\n  }\n  const remitente = j.from?.value?.[0] ?? {};\n  const de = (remitente.address || '').toLowerCase();\n  const asunto = String(j.subject || '');\n  const adjuntos = Object.values(item.binary || {}).filter((b) => /\\.(csv|pdf)$/i.test(b.fileName || ''));\n  let ruta = 'revisar';\n  let motivo = '';\n  if (deComprobantes.some((r) => de === r || de.endsWith('@' + r) || de.endsWith('.' + r))) ruta = 'comprobantes';\n  else if (!permitidos.includes(de)) motivo = 'El remitente no está en la lista de permitidos.';\n  else if (adjuntos.length > 1) motivo = 'El correo trae más de un extracto (CSV o PDF).';\n  else if (adjuntos.length === 1) ruta = 'extractos';\n  else if (/cancel/i.test(asunto)) ruta = 'cancelaciones';\n  else motivo = 'No es un extracto ni un aviso de cancelación.';\n  const uno = { json: { ruta, motivo, origen: 'correo', clave: 'correo:' + j.id, gmail_id: String(j.id || ''), remitente: de,\n    mensaje_id: String(j.messageId || j.id || ''),\n    aerolinea: String(remitente.name || de).slice(0, 80), fecha: String(j.date || '').slice(0, 10), asunto: asunto.slice(0, 200) } };\n  if (ruta === 'extractos') uno.binary = { data: adjuntos[0] };\n  if (ruta === 'comprobantes') uno.json.texto = String(j.text || '').slice(0, 20000);\n  salida.push(uno);\n}\nreturn salida;"
       }
     },
     {
@@ -533,6 +539,31 @@
               },
               "renameOutput": true,
               "outputKey": "Millas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "comprobantes",
+                    "leftValue": "={{ $json.ruta === \"comprobantes\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Comprobantes"
             }
           ]
         },
@@ -755,6 +786,92 @@
           "appendAttribution": false
         }
       },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "p1",
+      "name": "Enviar comprobante",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2780,
+        580
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/comprobantes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mensaje_id: $json.gmail_id, remitente: $json.remitente, fecha: $json.fecha, texto: $json.texto }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "x1",
+      "name": "Contar entrada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3760,
+        1100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'entrada', ruta: $('Identificar').item.json.ruta, remitente: $('Identificar').item.json.remitente || '', mensaje_id: $('Identificar').item.json.gmail_id || $('Identificar').item.json.clave, trabajo: $json.trabajo || '', estado: $json.estado || '', ejecucion: $execution.id, hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "x2",
+      "name": "Contar ejecución",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3760,
+        1260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'ejecucion', estado: 'inicio', workflow: $workflow.name, ejecucion: $execution.id, hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
       "onError": "continueRegularOutput"
     },
     {
@@ -833,7 +950,7 @@
           "appendAttribution": false
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueErrorOutput"
     },
     {
       "id": "e1",
@@ -913,7 +1030,7 @@
           "appendAttribution": false
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueErrorOutput"
     },
     {
       "id": "p1",
@@ -1043,7 +1160,7 @@
           "appendAttribution": false
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueErrorOutput"
     },
     {
       "id": "nota",
@@ -1187,6 +1304,94 @@
         "color": 1,
         "content": "## 8. Millas · agente de login\nUna vez al día. Sigue aparte, en «Finanzas · Millas»."
       }
+    },
+    {
+      "id": "f9",
+      "name": "Franja 9. Comprobantes de pago",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2700,
+        500
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 240,
+        "color": 4,
+        "content": "## 9. Comprobantes de pago\nUber, Lyft, pagos y cobros: el servicio los compara con el ERP."
+      }
+    },
+    {
+      "id": "f10",
+      "name": "Franja 10. Cuenta al agente",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3680,
+        1020
+      ],
+      "parameters": {
+        "width": 800,
+        "height": 400,
+        "color": 2,
+        "content": "## 10. Cuenta al agente\nCada entrada, ejecución y aviso queda en el servicio: el agente lo supervisa."
+      }
+    },
+    {
+      "id": "v1",
+      "name": "Contar aviso enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4040,
+        1100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'enviada', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Enviar al agente').isExecuted ? $('Enviar al agente').first().json.trabajo || '' : ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "v2",
+      "name": "Contar aviso fallido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4040,
+        1260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'fallida', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Enviar al agente').isExecuted ? $('Enviar al agente').first().json.trabajo || '' : ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -1228,6 +1433,11 @@
         [
           {
             "node": "¿Qué toca ahora?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar ejecución",
             "type": "main",
             "index": 0
           }
@@ -1353,7 +1563,25 @@
         ],
         [
           {
+            "node": "Enviar comprobante",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Avisar: revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar comprobante": {
+      "main": [
+        [
+          {
+            "node": "¿Respondió el agente?",
             "type": "main",
             "index": 0
           }
@@ -1493,6 +1721,23 @@
             "node": "Uno por uno",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1547,6 +1792,23 @@
             "node": "Anotar como visto",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Contar entrada",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1558,9 +1820,50 @@
             "node": "Anotar como visto",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Contar entrada",
+            "type": "main",
+            "index": 0
           }
         ],
         []
+      ]
+    },
+    "Avisar el aviso": {
+      "main": [
+        [
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar la ruta": {
+      "main": [
+        [
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

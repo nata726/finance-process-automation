@@ -26,6 +26,31 @@ const avisar = (id, name, x, y, asunto) => nodo(id, name, 'n8n-nodes-base.gmail'
   options: { appendAttribution: false },
 }, { onError: 'continueRegularOutput' });
 
+// Le cuenta al servicio lo que pasó (POST /eventos). Si falla, el flujo sigue: el supervisor lo nota igual.
+const contar = (id, name, agente, cuerpo, x = 0, y = 0) => nodo(id, name, 'n8n-nodes-base.httpRequest', 4.2, x, y, {
+  method: 'POST', url: `={{ ${agente} }}/eventos`, ...clave, sendBody: true, specifyBody: 'json',
+  jsonBody: `={{ JSON.stringify(${cuerpo}) }}`, options: { timeout: 30000, response: { response: { neverError: true } } },
+}, { onError: 'continueRegularOutput' });
+const aviso = (estado, trabajo) => `{ tipo: 'notificacion', estado: '${estado}', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ${trabajo}, hora: $now.toISO() }`;
+// Cada correo que sale se cuenta: enviado (salida normal) o fallido (salida de error). Los que esperan una
+// respuesta (sendAndWait) solo cuentan si fallan, porque su salida normal llega cuando la persona responde.
+function contarAvisos(wf, agente, trabajo, [x, y], finales) {
+  const envia = wf.nodes.filter((n) => n.type === 'n8n-nodes-base.gmail' && n.parameters.operation !== 'getAll');
+  if (!envia.length) return;
+  wf.nodes.push(contar('v1', 'Contar aviso enviado', agente, aviso('enviada', trabajo), x, y),
+    contar('v2', 'Contar aviso fallido', agente, aviso('fallida', trabajo), x, y + 160));
+  for (const n of envia) {
+    n.onError = 'continueErrorOutput';
+    const normal = wf.connections[n.name]?.main?.[0] ?? [];
+    const exito = n.parameters.operation === 'sendAndWait' ? normal : [...normal, a('Contar aviso enviado')];
+    // Si el aviso falla, un bucle (splitInBatches) sigue con el siguiente; nada se marca como visto.
+    const bucle = normal.filter((s) => wf.nodes.find((m) => m.name === s.node)?.type === 'n8n-nodes-base.splitInBatches');
+    wf.connections[n.name] = { main: [exito, [...bucle, a('Contar aviso fallido')]] };
+  }
+  finales.add('Contar aviso enviado');
+  finales.add('Contar aviso fallido');
+}
+
 // Qué toca en esta vuelta. Siempre se lee el correo y la carpeta; las rutas diarias (millas, ERP y archivos)
 // se agregan desde la hora diaria. La tabla entradas-vistas deja pasar la diaria una sola vez por día.
 const queToca = `const c = $('Configuración').first().json;
@@ -34,11 +59,12 @@ const tareas = [{ json: { tarea: 'correo' } }, { json: { tarea: 'carpeta' } }];
 if (ahora.hour >= Number(c.hora_diaria)) tareas.push({ json: { tarea: 'diaria', clave: 'diaria:' + ahora.toISODate() } });
 return tareas;`;
 
-// Separa lo que entró, sin IA. Un CSV de un remitente permitido o un CSV de la carpeta es un extracto; un asunto
+// Separa lo que entró, sin IA. Un CSV o un PDF de un remitente permitido, o de la carpeta, es un extracto; un asunto
 // de cancelación es un aviso; la vuelta diaria abre las tres rutas diarias; todo lo demás se aparta.
 // Del aviso solo pasan cuatro campos, nunca el cuerpo.
 const identificar = `const c = $('Configuración').first().json;
 const permitidos = String(c.remitentes).split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);
+const deComprobantes = String(c.remitentes_comprobantes || '').split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);
 const salida = [];
 for (const item of $input.all()) {
   const j = item.json;
@@ -48,25 +74,28 @@ for (const item of $input.all()) {
   }
   if (!j.messageId && j.mimeType !== undefined) {
     const nombre = String(j.name || '');
-    const csv = nombre.toLowerCase().endsWith('.csv');
-    salida.push({ json: { ruta: csv ? 'extractos' : 'revisar', motivo: csv ? '' : 'El archivo de Entrada no es un CSV.',
+    const extracto = /\\.(csv|pdf)$/i.test(nombre);
+    salida.push({ json: { ruta: extracto ? 'extractos' : 'revisar', motivo: extracto ? '' : 'El archivo de Entrada no es un CSV ni un PDF.',
       origen: 'carpeta', clave: 'archivo:' + j.id, id: j.id, asunto: nombre.slice(0, 200) } });
     continue;
   }
   const remitente = j.from?.value?.[0] ?? {};
   const de = (remitente.address || '').toLowerCase();
   const asunto = String(j.subject || '');
-  const adjuntos = Object.values(item.binary || {}).filter((b) => (b.fileName || '').toLowerCase().endsWith('.csv'));
+  const adjuntos = Object.values(item.binary || {}).filter((b) => /\\.(csv|pdf)$/i.test(b.fileName || ''));
   let ruta = 'revisar';
   let motivo = '';
-  if (!permitidos.includes(de)) motivo = 'El remitente no está en la lista de permitidos.';
-  else if (adjuntos.length > 1) motivo = 'El correo trae más de un CSV.';
+  if (deComprobantes.some((r) => de === r || de.endsWith('@' + r) || de.endsWith('.' + r))) ruta = 'comprobantes';
+  else if (!permitidos.includes(de)) motivo = 'El remitente no está en la lista de permitidos.';
+  else if (adjuntos.length > 1) motivo = 'El correo trae más de un extracto (CSV o PDF).';
   else if (adjuntos.length === 1) ruta = 'extractos';
   else if (/cancel/i.test(asunto)) ruta = 'cancelaciones';
   else motivo = 'No es un extracto ni un aviso de cancelación.';
-  const uno = { json: { ruta, motivo, origen: 'correo', clave: 'correo:' + j.id, mensaje_id: String(j.messageId || j.id || ''),
+  const uno = { json: { ruta, motivo, origen: 'correo', clave: 'correo:' + j.id, gmail_id: String(j.id || ''), remitente: de,
+    mensaje_id: String(j.messageId || j.id || ''),
     aerolinea: String(remitente.name || de).slice(0, 80), fecha: String(j.date || '').slice(0, 10), asunto: asunto.slice(0, 200) } };
   if (ruta === 'extractos') uno.binary = { data: adjuntos[0] };
+  if (ruta === 'comprobantes') uno.json.texto = String(j.text || '').slice(0, 20000);
   salida.push(uno);
 }
 return salida;`;
@@ -90,6 +119,7 @@ const nodes = [
       { id: 'u', name: 'agente_url', value: 'https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE', type: 'string' },
       { id: 'c', name: 'aprueba', value: 'CAMBIAR@correo-de-prueba', type: 'string' },
       { id: 'r', name: 'remitentes', value: 'CAMBIAR@correo-de-prueba', type: 'string' },
+      { id: 'p', name: 'remitentes_comprobantes', value: 'uber.com,lyftmail.com,lyft.com', type: 'string' },
       { id: 'l', name: 'etiqueta', value: 'Finanzas-Prueba', type: 'string' },
       { id: 'd', name: 'hora_diaria', value: 7, type: 'number' },
     ] }, options: {},
@@ -104,7 +134,7 @@ const nodes = [
   }),
   nodo('m1', 'Leer el correo', 'n8n-nodes-base.gmail', 2.1, 1100, -60, {
     resource: 'message', operation: 'getAll', returnAll: false, limit: 50, simple: false,
-    filters: { labelIds: [], q: `={{ 'label:' + ${CONF}.etiqueta + ' newer_than:2d from:(' + ${CONF}.remitentes.split(',').map((r) => r.trim()).join(' OR ') + ')' }}` },
+    filters: { labelIds: [], q: `={{ 'label:' + ${CONF}.etiqueta + ' newer_than:2d from:(' + (${CONF}.remitentes + ',' + (${CONF}.remitentes_comprobantes || '')).split(',').map((r) => r.trim()).filter(Boolean).join(' OR ') + ')' }}` },
     options: { downloadAttachments: true, dataPropertyAttachmentsPrefixName: 'adjunto_' },
   }, { notes: 'Busca solo la etiqueta y los remitentes de la Configuración, de los últimos dos días. Simplify apagado.', notesInFlow: true }),
   nodo('m2', 'Leer la carpeta', 'n8n-nodes-base.googleDrive', 3, 1100, 100, {
@@ -139,6 +169,7 @@ const nodes = [
       regla('={{ $json.ruta === "erp" }}', 'erp', 'ERP'),
       regla('={{ $json.ruta === "archivos" }}', 'archivos', 'Archivos'),
       regla('={{ $json.ruta === "millas" }}', 'millas', 'Millas'),
+      regla('={{ $json.ruta === "comprobantes" }}', 'comprobantes', 'Comprobantes'),
     ] }, options: { fallbackOutput: 'extra', renameFallbackOutput: 'Revisar' },
   }),
 
@@ -198,6 +229,17 @@ const nodes = [
   nodo('n1', 'Sin acción', 'n8n-nodes-base.noOp', 1, 3300, 140, {}),
   avisar('g3', 'Avisar', 3300, 300, '=Agente de Finanzas: {{ $json.estado || "error" }}'),
 
+  // --- Comprobantes de pago y cobro: el servicio extrae y compara con el ERP; el importe no sale de ahí --
+  nodo('p1', 'Enviar comprobante', 'n8n-nodes-base.httpRequest', 4.2, 0, 0, {
+    method: 'POST', url: `={{ ${AGENTE} }}/comprobantes`, ...clave, sendBody: true, specifyBody: 'json',
+    jsonBody: '={{ JSON.stringify({ mensaje_id: $json.gmail_id, remitente: $json.remitente, fecha: $json.fecha, texto: $json.texto }) }}',
+    options: { timeout: tiempo, response: { response: { neverError: true } } },
+  }, reintentos),
+
+  // --- Lo que n8n le cuenta al servicio para que el agente supervise -------------------------------
+  contar('x1', 'Contar entrada', AGENTE, "{ tipo: 'entrada', ruta: $('Identificar').item.json.ruta, remitente: $('Identificar').item.json.remitente || '', mensaje_id: $('Identificar').item.json.gmail_id || $('Identificar').item.json.clave, trabajo: $json.trabajo || '', estado: $json.estado || '', ejecucion: $execution.id, hora: $now.toISO() }"),
+  contar('x2', 'Contar ejecución', AGENTE, "{ tipo: 'ejecucion', estado: 'inicio', workflow: $workflow.name, ejecucion: $execution.id, hora: $now.toISO() }"),
+
   // --- Cancelaciones, ERP, millas, archivos y lo que no se reconoce ------------------------------
   nodo('k1', 'Registrar el aviso', 'n8n-nodes-base.httpRequest', 4.2, 2200, -240, {
     method: 'POST', url: `={{ ${AGENTE} }}/trabajos`, ...clave, sendBody: true, contentType: 'multipart-form-data',
@@ -243,8 +285,9 @@ const nodes = [
   }),
   nodo('l5', 'Pedir iniciar sesión', 'n8n-nodes-base.gmail', 2.1, 0, 0, {
     operation: 'sendAndWait', sendTo: APRUEBA, subject: '=Millas: inicia sesión en LifeMiles',
-    message: '={{ $json.body.mensaje }}\n\nLa ventana de Chrome está abierta en el equipo donde corre el agente. ' +
-      'Entra con tu clave y tu código, abre tu actividad y pulsa Listo. Si no lo haces en una hora, se intenta de nuevo.',
+    message: '={{ $json.body.mensaje }}\n\nEl agente ya entró con el acceso guardado y abre la actividad solo. ' +
+      'Si LifeMiles pide un código de verificación, escríbelo en la ventana de Chrome del equipo donde corre el agente ' +
+      'y pulsa Listo. Si no te pide nada, pulsa Listo. Si no respondes en una hora, el agente vuelve a mirar (hasta 3 veces).',
     approvalOptions: { values: { approvalType: 'single', approveLabel: 'Listo' } },
     options: { appendAttribution: false,
       limitWaitTime: { values: { limitType: 'afterTimeInterval', resumeAmount: 1, resumeUnit: 'hours' } } },
@@ -333,6 +376,9 @@ const POS = {
   'Esperar al agente otra vez': [3600, 1340], 'Pedir explicación al agente': [3120, 1520], 'Avisar el resultado de millas': [3360, 1520],
   '¿Respondió el agente?': [3120, 1100], 'Anotar como visto': [3360, 1100],
   'Nota': [-80, 160],
+  'Enviar comprobante': [2780, 580],
+  'Contar entrada': [3760, 1100], 'Contar ejecución': [3760, 1260],
+  'Contar aviso enviado': [4040, 1100], 'Contar aviso fallido': [4040, 1260],
 };
 // [nombre, x, y, ancho, alto, color, texto]
 const FRANJAS = [
@@ -344,6 +390,8 @@ const FRANJAS = [
   ['6. Revisar', 2100, 1020, 560, 240, 3, 'Lo que no se reconoce va a una persona.'],
   ['7. Marcar como visto', 3040, 1020, 560, 240, 2, 'Solo cuando el agente respondió; si no, se reintenta.'],
   ['8. Millas · agente de login', 2100, 1280, 600, 260, 1, 'Una vez al día. Sigue aparte, en «Finanzas · Millas».'],
+  ['9. Comprobantes de pago', 2700, 500, 560, 240, 4, 'Uber, Lyft, pagos y cobros: el servicio los compara con el ERP.'],
+  ['10. Cuenta al agente', 3680, 1020, 800, 400, 2, 'Cada entrada, ejecución y aviso queda en el servicio: el agente lo supervisa.'],
 ];
 for (const n of nodes) {
   if (!POS[n.name]) throw new Error(`falta la posición de ${n.name}`);
@@ -357,7 +405,7 @@ const connections = {
   'Cada 15 minutos': { main: [[a('Registrar ejecución')]] },
   'Probar a mano': { main: [[a('Registrar ejecución')]] },
   'Registrar ejecución': { main: [[a('Configuración')]] },
-  'Configuración': { main: [[a('¿Qué toca ahora?')]] },
+  'Configuración': { main: [[a('¿Qué toca ahora?'), a('Contar ejecución')]] },
   '¿Qué toca ahora?': { main: [[a('Qué leer')]] },
   'Qué leer': { main: [[a('Leer el correo')], [a('Leer la carpeta')], [a('¿Ya lo vimos?')]] },
   'Leer el correo': { main: [[a('¿Ya lo vimos?')]] },
@@ -365,7 +413,8 @@ const connections = {
   '¿Ya lo vimos?': { main: [[a('Identificar')]] },
   'Identificar': { main: [[a('Switch por ruta')]] },
   'Switch por ruta': { main: [[a('Uno por uno')], [a('Registrar el aviso')], [a('ERP · MCP (apagado)')],
-    [a('Consultar la ruta')], [a('Datos para millas')], [a('Avisar: revisar')]] },
+    [a('Consultar la ruta')], [a('Datos para millas')], [a('Enviar comprobante')], [a('Avisar: revisar')]] },
+  'Enviar comprobante': { main: [[a('¿Respondió el agente?')]] },
   'Datos para millas': { main: [[a('Lanzar millas')]] },
   'Uno por uno': { main: [[], [a('¿Ya trae el archivo?')]] },
   '¿Ya trae el archivo?': { main: [[a('Enviar al agente')], [a('Descargar archivo')]] },
@@ -379,11 +428,12 @@ const connections = {
   'Registrar el aviso': { main: [[a('Avisar el aviso'), a('¿Respondió el agente?')]] },
   'ERP · MCP (apagado)': { main: [[a('Consultar la ruta')]] },
   'Consultar la ruta': { main: [[a('Avisar la ruta'), a('¿Respondió el agente?')]] },
-  'Avisar: revisar': { main: [[a('Anotar como visto')]] },
-  '¿Respondió el agente?': { main: [[a('Anotar como visto')], []] },
+  'Avisar: revisar': { main: [[a('Anotar como visto'), a('Contar entrada')]] },
+  '¿Respondió el agente?': { main: [[a('Anotar como visto'), a('Contar entrada')], []] },
 };
 // Los nodos donde termina un camino a propósito: un aviso final o el registro de lo visto.
-const FINALES = new Set(['Anotar como visto', 'Avisar el aviso', 'Avisar la ruta', 'Lanzar millas', 'Nota']);
+const FINALES = new Set(['Anotar como visto', 'Avisar el aviso', 'Avisar la ruta', 'Lanzar millas', 'Nota',
+  'Contar entrada', 'Contar ejecución']);
 
 // --- Los dos workflows que esperan a una persona --------------------------------------------------
 // Toman los mismos nodos de arriba. Lo que antes leían de «Configuración» o de «Enviar al agente» lo reciben
@@ -440,6 +490,12 @@ const principal = {
   name: 'Finanzas · Flujo principal', nodes, connections, active: false,
   settings: { executionOrder: 'v1', timezone: 'America/Bogota' },
 };
+
+contarAvisos(principal, AGENTE, "($('Enviar al agente').isExecuted ? $('Enviar al agente').first().json.trabajo || '' : '')",
+  [4040, 1100], FINALES);
+contarAvisos(aprobar.wf, `${ENTRADA}.agente_url`, `(${ENTRADA}.trabajo || '')`, [1440, 360], aprobar.finales);
+contarAvisos(millas.wf, `${ENTRADA}.agente_url`, "($('Pedir revisión de millas').first().json.trabajo || '')",
+  [1680, 340], millas.finales);
 
 const errores = {
   name: 'Finanzas · Errores del agente', active: false,
@@ -545,6 +601,64 @@ const subir = {
   },
 };
 
+// Las órdenes del agente persistente: él decide y n8n ejecuta. Es el único workflow que se publica (webhook).
+// leer_correo corre el flujo principal ya (no duplica: entradas-vistas y la huella); notificar y reenviar mandan
+// por correo el resultado de un trabajo o el mensaje del supervisor.
+const ORDEN = "$('Llega una orden').first().json.body";
+const AGENTE_ORDENES = "$('Configuración').first().json.agente_url";
+const ordenes = {
+  name: 'Finanzas · Órdenes del agente', active: false,
+  settings: { executionOrder: 'v1', timezone: 'America/Bogota' },
+  nodes: [
+    nodo('o1', 'Llega una orden', 'n8n-nodes-base.webhook', 2, 0, 200, {
+      httpMethod: 'POST', path: 'finanzas-ordenes', authentication: 'headerAuth', responseMode: 'onReceived', options: {},
+    }, { notes: 'Obligatorio: la credencial Header Auth de la clave del agente. Publicar para la dirección de producción.', notesInFlow: true }),
+    nodo('o2', 'Configuración', 'n8n-nodes-base.set', 3.4, 240, 200, {
+      includeOtherFields: true,
+      assignments: { assignments: [
+        { id: 'u', name: 'agente_url', value: 'https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE', type: 'string' },
+        { id: 'c', name: 'aprueba', value: 'CAMBIAR@correo-de-prueba', type: 'string' },
+      ] }, options: {},
+    }, { notes: 'La misma dirección del agente y el mismo correo que en el flujo principal.', notesInFlow: true }),
+    nodo('o3', '¿Qué orden?', 'n8n-nodes-base.switch', 3.2, 480, 200, {
+      rules: { values: [
+        regla(`={{ ${ORDEN}.accion === "leer_correo" }}`, 'leer', 'Leer el correo'),
+        regla(`={{ ["notificar", "reenviar"].includes(${ORDEN}.accion) }}`, 'avisar', 'Avisar'),
+      ] }, options: { fallbackOutput: 'extra', renameFallbackOutput: 'No permitida' },
+    }),
+    nodo('o4', 'Leer el correo ahora', 'n8n-nodes-base.executeWorkflow', 1.2, 720, 60, {
+      source: 'database', workflowId: { __rl: true, value: '', mode: 'list', cachedResultName: 'Elegir «Finanzas · Flujo principal»' },
+      mode: 'once', options: { waitForSubWorkflow: false },
+    }, { notes: 'Entra por «Cuando lo pide el asistente» del principal.', notesInFlow: true }),
+    nodo('o5', '¿Hay trabajo?', 'n8n-nodes-base.if', 2.2, 720, 220, {
+      conditions: siVerdadero(`={{ !!${ORDEN}.trabajo }}`, 'trabajo'), options: {},
+    }),
+    nodo('o6', 'Traer el trabajo', 'n8n-nodes-base.httpRequest', 4.2, 960, 160, {
+      url: `={{ ${AGENTE_ORDENES} }}/trabajos/{{ ${ORDEN}.trabajo }}`, ...clave,
+      options: { timeout: 30000, response: { response: { neverError: true } } },
+    }, reintentos),
+    nodo('o7', 'Enviar aviso', 'n8n-nodes-base.gmail', 2.1, 1200, 220, {
+      sendTo: "={{ $('Configuración').first().json.aprueba }}",
+      subject: `={{ ${ORDEN}.trabajo ? 'Finanzas: ' + ${ORDEN}.trabajo + ' · ' + ($json.estado || 'sin estado') : 'Finanzas: aviso del supervisor' }}`,
+      emailType: 'text',
+      message: `={{ ${ORDEN}.mensaje || (($json.mensaje || 'Sin mensaje.') + (($json.resultados || []).length ? '\n\n' + $json.resultados.map(x => x.resultado + ' · ' + x.vuelo + ' · ' + x.motivo).join('\n') : '')) }}`,
+      options: { appendAttribution: false },
+    }),
+    nodo('o8', 'No permitida', 'n8n-nodes-base.noOp', 1, 720, 380, {}),
+    nodo('o9', 'Nota', 'n8n-nodes-base.stickyNote', 1, -60, -40, { width: 1500, height: 180, color: 5,
+      content: '## Finanzas · Órdenes del agente\nEl agente persistente orquesta: pide leer el correo ahora, avisar el resultado de un trabajo o reenviar un aviso que falló. Cada aviso se cuenta al servicio, enviado o fallido.' }),
+  ],
+  connections: {
+    'Llega una orden': { main: [[a('Configuración')]] },
+    'Configuración': { main: [[a('¿Qué orden?')]] },
+    '¿Qué orden?': { main: [[a('Leer el correo ahora')], [a('¿Hay trabajo?')], [a('No permitida')]] },
+    '¿Hay trabajo?': { main: [[a('Traer el trabajo')], [a('Enviar aviso')]] },
+    'Traer el trabajo': { main: [[a('Enviar aviso')]] },
+  },
+};
+const finalesOrdenes = new Set(['Leer el correo ahora', 'No permitida', 'Nota']);
+contarAvisos(ordenes, AGENTE_ORDENES, `(${ORDEN}.trabajo || '')`, [1440, 220], finalesOrdenes);
+
 // Comprobaciones: nombres únicos, conexiones a nodos que existen, nada sin salida, todo alcanzable y sin credenciales.
 function comprobar(wf, finales = new Set()) {
   const nombres = new Set(wf.nodes.map((n) => n.name));
@@ -581,8 +695,9 @@ writeFileSync(new URL('./agente-finanzas-errores.json', import.meta.url), compro
 writeFileSync(new URL('./agente-finanzas-aprobar.json', import.meta.url), comprobar(aprobar.wf, aprobar.finales) + '\n');
 writeFileSync(new URL('./agente-finanzas-millas.json', import.meta.url), comprobar(millas.wf, millas.finales) + '\n');
 writeFileSync(new URL('./agente-finanzas-subir.json', import.meta.url), comprobar(subir, new Set(['Responder con el enlace'])) + '\n');
+writeFileSync(new URL('./agente-finanzas-ordenes.json', import.meta.url), comprobar(ordenes, finalesOrdenes) + '\n');
 const finalesConsulta = new Set(['Estado general', 'Lista de trabajos', 'Un trabajo', 'Rutas y lo que falta', 'No entendí']);
 const textoConsulta = comprobar(consultar, finalesConsulta);
 if (/method['"]?\s*:\s*['"](POST|PUT|PATCH|DELETE)/.test(JSON.stringify(consultar.nodes))) throw new Error('la consulta solo puede leer');
 writeFileSync(new URL('./agente-finanzas-consultar.json', import.meta.url), textoConsulta + '\n');
-console.log(`principal: ${nodes.length}; errores: ${errores.nodes.length}; consultar: ${consultar.nodes.length}; aprobar: ${aprobar.wf.nodes.length}; millas: ${millas.wf.nodes.length}; subir: ${subir.nodes.length}; sin credenciales`);
+console.log(`órdenes: ${ordenes.nodes.length}; principal: ${nodes.length}; errores: ${errores.nodes.length}; consultar: ${consultar.nodes.length}; aprobar: ${aprobar.wf.nodes.length}; millas: ${millas.wf.nodes.length}; subir: ${subir.nodes.length}; sin credenciales`);

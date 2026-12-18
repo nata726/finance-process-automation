@@ -3,7 +3,7 @@
 **Estado:** borrador · **Fecha:** 2026-12-18 · **Ticket:** IFCORE-619
 
 Esta carpeta es **el núcleo de la automatización de Finanzas**. El agente persistente:
-- orquesta el trabajo;
+- **orquesta** el trabajo, con n8n como herramienta: le ordena leer el correo o avisar, y verifica que lo haya hecho;
 - vigila que las ejecuciones salgan bien;
 - explica los resultados;
 - responde al Project Manager;
@@ -50,14 +50,16 @@ flowchart LR
     nucleo -.->|"Piensa sin calcular cifras"| modeloLenguaje
 ```
 
-El circuito completo con n8n está en [Cómo se sostiene la lógica](../../../docs/06-propuesta-final.md#cómo-se-sostiene-la-lógica). Cuando un trabajo de millas termina, el servicio le pide al núcleo que lo explique (`POST /agente/explicar`), y n8n manda esa explicación en el correo.
+El circuito completo con n8n está en [Cómo se sostiene la lógica](../../../docs/06-propuesta-final/README.md#cómo-se-sostiene-la-lógica). Cuando un trabajo de millas termina, el servicio le pide al núcleo que lo explique (`POST /agente/explicar`), y n8n manda esa explicación en el correo.
 
 ## Módulos
 
 | Archivo | Responsabilidad |
 |---|---|
 | `agente.py` | Arma el agente con el harness de agente profundo (deepagents sobre LangGraph): instrucciones, herramientas, subagente `millas`, plan (`write_todos`), memoria `/memories/`, permisos y pausa antes de `revisar_millas`. Exporta `graph` para el servidor |
-| `herramientas.py` | Las herramientas: llamadas HTTP al servicio y lecturas de la memoria de millas. Sin lógica de negocio |
+| `herramientas.py` | Las herramientas: llamadas HTTP al servicio, órdenes a n8n (`_ordenar`) y lecturas de la memoria de millas. Sin lógica de negocio |
+| `supervisor.py` | El supervisor: cada 15 minutos, sin n8n y sin modelo, revisa servicio, túnel, correos de la etiqueta frente a los procesados, avisos, errores y trabajos colgados. Recupera solo lo seguro, con límites, y avisa una vez por problema. Guarda cada ciclo (memoria operativa). `vigilar` lo repite |
+| `supervisar.sh` e `instalar-supervisor.sh` | Un ciclo y su instalación como tarea del Mac (launchd). Ver la nota sobre la carpeta Documentos |
 | `exportar.py` | CSV y Excel normalizados desde la memoria de millas, de forma determinista, sin pasar por el modelo. Abre Finder y sube a Drive por n8n |
 | `instrucciones.md` | Cómo trabaja el agente y lo que nunca hace |
 | `conocimiento/proceso.md` | El mapa del proceso: workflows de n8n, franjas, estados de cada trabajo, problemas frecuentes y cómo responder. Se carga siempre junto a las instrucciones |
@@ -72,11 +74,17 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 
 | Herramienta | Llama a | Devuelve | Permiso |
 |---|---|---|---|
-| `revisar_salud` | `GET /salud`, `GET /trabajos`, `GET /eventos`, Chrome 9222 | `servicio`, `chrome`, `alertas[]`: trabajos colgados según `PLAZOS` y errores de n8n de hoy | No |
-| `ver_eventos` | `GET /eventos?desde=` | Errores que contó n8n: workflow, ejecución, nodo, mensaje y hora | No |
+| `informe_operativo` | Memoria del supervisor y `GET /eventos` | «¿Cómo va todo hoy?»: último ciclo, correos, entradas, avisos enviados o fallidos, ejecuciones, errores y lo que se recuperó | No |
+| `revisar_salud` | Un ciclo del supervisor, solo mirando | `estado`, `hallazgos[]`, `correos`, `chrome` | No |
+| `verificar_correos` | Gmail (ids de la etiqueta, solo lectura) y `GET /eventos?tipo=entrada` | En la etiqueta, procesados y pendientes; o «sin_conectar» | No |
+| `ver_actividad_n8n` | `GET /eventos?tipo=&desde=` | Entradas, avisos, ejecuciones y errores que contó n8n | No |
+| `ordenar_a_n8n` | Webhook `N8N_ORDENES_URL` | `leer_correo`, `notificar` o `reenviar` | **Sí**, pausa |
+| `ver_comprobantes` | `GET /comprobantes?estado=` | Comprobantes de pago o cobro y si están en el ERP, **sin importes** | No |
+| `ver_eventos` | `GET /eventos?desde=` | Igual que `ver_actividad_n8n`; se mantiene por compatibilidad | No |
 | `estado_finanzas` | `GET /estado` | Comprobaciones de la copia y trabajos | No |
-| `listar_trabajos` | `GET /trabajos?estado=` | `trabajos[]` (movimientos) y `millas[]` | No |
-| `ver_trabajo` | `GET /trabajos/{id}` | Un trabajo; los de millas empiezan con `m-` | No |
+| `listar_trabajos` | `GET /trabajos?estado=` | `trabajos[]` (movimientos), `millas[]` y `extractos_pdf[]` | No |
+| `ver_trabajo` | `GET /trabajos/{id}` | Un trabajo; los de millas empiezan con `m-` y los extractos en PDF, con `p-` | No |
+| `leer_extracto_con_modelo` | `GET /trabajos/{p-id}/texto`, el modelo y `POST /trabajos/{p-id}/movimientos` | Un PDF de un banco sin reglas fijas: el modelo transcribe trozo por trozo, con salida estructurada, y el servicio aplica el control de saldos. Devuelve el estado del control y su motivo, **sin importes**. Apagada salvo `MODELO_LEE_EXTRACTOS=1` (P-03) | **Sí**, pausa |
 | `revisar_millas` | `POST /trabajos` (`ruta=millas`) y espera | Resultado vuelo por vuelo, o qué falta: por ejemplo, el código | **Sí**, pausa |
 | `avisar_sesion_lista` | `POST /trabajos/{id}/sesion-lista` | Lo mismo, después del código | Lo da la persona |
 | `movimientos_millas` | Memoria de millas (SQLite, solo lectura) | Movimientos para dar contexto | No |
@@ -91,6 +99,7 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 | Lecciones | `/memories/propuestas/` (propone el agente) y `/memories/aprobadas/lecciones.md` (lo que se usa) | Store del servidor de LangGraph | Propone el agente, aprueba una persona. El agente no puede escribir en `aprobadas/` |
 | Mapa del proceso | `conocimiento/proceso.md` | El repositorio | Una persona, con revisión |
 | Millas | Movimientos sin duplicados | SQLite del equipo, `MEMORIA_MILLAS` | El agente de login |
+| Memoria operativa | Cada ciclo del supervisor: hallazgos, recuperaciones, avisos y correos | `SUPERVISION_DB` (SQLite, no se versiona) | El supervisor |
 
 ## Controles
 
@@ -127,6 +136,17 @@ Las pruebas comprueban que:
 - el texto copiado de AAdvantage no vuelve al modelo;
 - el panel responde a `/salud`.
 
+## Supervisión
+
+```bash
+uv run python supervisor.py ciclo --env prueba/.env.prueba     # un ciclo ahora
+uv run python supervisor.py vigilar --env prueba/.env.prueba   # cada 15 minutos
+uv run python supervisor.py informe --env prueba/.env.prueba   # lo del día
+uv run python supervisor.py autorizar-gmail CREDENCIAL.json    # permiso de solo lectura de Gmail, al Llavero
+```
+
+La política de recuperación y el ciclo están en la [orquestación](../../../docs/06-propuesta-final/orquestacion.md#10-el-núcleo-como-orquestador-con-un-supervisor-que-no-depende-de-n8n).
+
 ## Decisiones de diseño
 
 | Decisión | Por qué |
@@ -135,6 +155,8 @@ Las pruebas comprueban que:
 | Harness de agente profundo y no un bucle propio | Plan, subagentes, archivos, permisos y resumen de contexto ya vienen resueltos y probados |
 | n8n le cuenta los errores al servicio, no al agente | El servidor del agente no se expone a internet. El servicio ya tiene clave y túnel |
 | Las lecciones pasan por aprobación | Lo que aprende el agente no cambia su comportamiento sin que una persona lo vea |
+| El supervisor no usa el modelo ni depende de n8n | Detecta aunque n8n se caiga, cuesta casi nada por ciclo y es predecible. El modelo solo entra para analizar lo que no se resolvió |
+| n8n es una herramienta del núcleo, no otro agente | Una sola inteligencia que decide; n8n ejecuta integraciones (correo, Drive) y cuenta cada paso |
 | El mapa del proceso está en el repositorio | Es conocimiento revisable y versionado, no memoria que el agente pueda cambiar solo |
 | `uv.lock` no se versiona en esta carpeta | Nombra al proveedor del modelo. Las versiones clave están fijadas en `pyproject.toml` |
 
@@ -146,4 +168,4 @@ En el servidor de Tecnología:
 - n8n pide un latido cada 15 minutos (`revisar_salud`);
 - el Project Manager conversa por el chat con registro y recibe avisos en Slack.
 
-LifeMiles sigue en un equipo de Finanzas con navegador. Ver la [propuesta](../../../docs/06-propuesta-final.md#en-el-servidor-propuesta).
+LifeMiles sigue en un equipo de Finanzas con navegador. Ver la [propuesta](../../../docs/06-propuesta-final/README.md#en-el-servidor-propuesta).

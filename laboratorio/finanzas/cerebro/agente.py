@@ -25,6 +25,9 @@ INSTRUCCIONES = "\n\n".join((AQUI / nombre).read_text(encoding="utf-8")
 NAMESPACE = ("finanzas",)
 LECCIONES = "/memories/aprobadas/lecciones.md"
 
+# Herramientas que piden permiso a la persona antes de ejecutarse.
+PERMISOS = {"revisar_millas": True, "ordenar_a_n8n": True, "leer_extracto_con_modelo": True}
+
 MILLAS = {
     "name": "millas",
     "description": "Revisa las millas de LifeMiles: lanza la revisión real, espera, y trae el resultado vuelo por vuelo "
@@ -61,7 +64,7 @@ def construir(model=None, checkpointer=None, store=None):
         backend=CompositeBackend(default=StateBackend(),
                                  routes={"/memories/": StoreBackend(namespace=lambda _rt: NAMESPACE)}),
         permissions=[FilesystemPermission(operations=["write"], paths=["/memories/aprobadas/**"], mode="deny")],
-        interrupt_on={"revisar_millas": True},
+        interrupt_on=PERMISOS,
         checkpointer=checkpointer,
         store=store,
         name="finanzas",

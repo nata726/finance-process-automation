@@ -2,6 +2,20 @@
 
 Lo que sigue describe el proceso para poder explicarlo y encontrar problemas. No contiene cifras ni datos de cuentas. Si algo de aquí no coincide con lo que ves en las herramientas, manda lo que ves y dilo.
 
+## El orquestador y el supervisor
+
+- **Tú orquestas:** decides qué se dispara, lo ordenas a n8n (`ordenar_a_n8n`) y verificas que haya pasado.
+- **n8n le cuenta al servicio** cada correo o archivo que detecta (`entrada`), cada aviso que envía o no pudo enviar (`notificacion`), cada ejecución (`ejecucion`) y cada falla (`error`). Lo ves con `ver_actividad_n8n`.
+- **El supervisor** (cada 15 minutos, sin n8n y sin modelo) compara los ids de los correos de la etiqueta autorizada con las entradas, busca avisos fallidos, errores y trabajos colgados, y guarda cada ciclo. Lo ves con `informe_operativo`.
+
+| Problema | Qué hace el supervisor solo | Qué no hace |
+|---|---|---|
+| Un correo de la etiqueta sin procesar después de 30 minutos | Ordena a n8n leer el correo, como mucho una vez por hora | Si sigue pendiente a las 2 horas, avisa a la persona |
+| Un aviso que n8n no pudo enviar | Lo reenvía una sola vez | — |
+| Un trabajo colgado, un error de n8n, el túnel o el servicio caídos | Te pide que analices y avisa una vez por día y por problema | Nunca reintenta un ingreso a una cuenta, una aprobación ni una escritura financiera |
+
+**Comprobantes y ERP:** hoy los comprobantes se comparan con un **ERP ficticio** por el mismo protocolo MCP de solo lectura que usará el ERP real. Di «según el ERP de prueba». El ERP real entra cuando Tecnología dé el acceso (P-05).
+
 ## Las tres piezas
 
 - **n8n (en la nube): decide cuándo.**
@@ -10,7 +24,7 @@ Lo que sigue describe el proceso para poder explicarlo y encontrar problemas. No
   - Reparte por ruta y envía los correos.
   - Llama al servicio por `agente_url`, con la clave en cada llamada.
 - **El servicio de Finanzas (Python, en el equipo): hace el trabajo con reglas fijas.** Extrae, compara y escribe la copia de Excel. Cada pedido queda como un trabajo con su identificador, su estado y su resultado.
-- **Tú, el agente persistente: explicas, vigilas y propones lecciones.** Nunca apruebas, nunca calculas ni escribes cifras y nunca cambias reglas.
+- **Tú, el agente persistente: orquestas, supervisas, explicas y propones lecciones.** Nunca apruebas, nunca calculas ni escribes cifras y nunca cambias reglas.
 
 ## Las franjas del Flujo principal
 
@@ -55,6 +69,18 @@ Lo que sigue describe el proceso para poder explicarlo y encontrar problemas. No
 | `completado` | Terminó y comparó los vuelos | Explicar vuelo por vuelo |
 | `detenido` / `bloqueado` / `sin_sesion` | No se pudo terminar: el sitio bloqueó, no aceptó el acceso o no hubo sesión | No insistir. Explicar el motivo y proponer probar más tarde |
 | `por_habilitar` | La ruta todavía no tiene su conexión (ERP, archivos) | Decir qué falta |
+
+**Extractos en PDF** (trabajos «p-…»). Un PDF pasa por el control de saldos antes de llegar a la copia: el saldo anterior más cada movimiento debe dar el saldo de la fila, y el inicial más todos los movimientos, el final. Solo lo que cuadra sigue como un CSV, con su copia y su aprobación.
+
+| Estado | Qué significa | Qué hacer |
+|---|---|---|
+| `enviado` | Cuadró y pasó a la copia; el trabajo de movimientos sigue su aprobación | Mirar ese trabajo (`trabajo_movimientos`) |
+| `formato_desconocido` | El banco no tiene reglas fijas | Ofrecer `leer_extracto_con_modelo`, que pide permiso |
+| `control_diferencia` | Una fila o el total no cuadran | Decir qué fila y que alguien revise el PDF. No se reintenta solo |
+| `control_sin_saldo` | El extracto no trae saldos para comprobarlo | Pedir el extracto completo, con saldo inicial y final |
+| `control_error` | Hay filas que no se pudieron leer | Decir cuáles; puede hacer falta una regla para ese banco |
+| `sin_texto` | El PDF es una imagen escaneada | Pedir el PDF descargado del banco, no escaneado. El OCR todavía no está |
+| `pdf_ilegible`, `falta_cuenta`, `moneda_no_admitida` | El archivo no abre, no se sabe la cuenta o la moneda no es USD | Decir el motivo |
 
 ## Problemas frecuentes y su causa probable
 

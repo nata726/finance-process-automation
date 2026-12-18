@@ -1,0 +1,10 @@
+{
+  "gastos": [
+    {"referencia": "UB-7731", "importe": "-23.40"},
+    {"referencia": "PG-0099", "importe": "-500000"}
+  ],
+  "ingresos": [
+    {"referencia": "CB-2001", "importe": "1200.00"}
+  ],
+  "inventario": []
+}

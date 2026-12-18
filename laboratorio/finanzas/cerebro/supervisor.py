@@ -1,0 +1,344 @@
+"""El supervisor del núcleo: revisa que el proceso funcione, sin depender de n8n y sin usar el modelo.
+
+Cada ciclo (lo lanza el programador del Mac cada 15 minutos, o el agente cuando le preguntan):
+1. ¿Responden el servicio de Finanzas y el túnel por el que entra n8n?
+2. ¿Los correos de la etiqueta autorizada llegaron al servicio? Compara los ids de Gmail (solo lectura, sin abrir
+   el cuerpo) con las entradas que n8n contó.
+3. ¿Hay avisos que n8n no pudo enviar, errores de n8n hoy o trabajos colgados?
+4. Recupera solo lo seguro, con límites: pedir a n8n que lea el correo (una vez por hora) y reenviar un aviso
+   fallido (una vez). Nunca entra a una cuenta, nunca aprueba ni registra nada financiero.
+5. Lo que no puede resolver se lo pasa al núcleo para que lo analice y avisa a la persona una sola vez por día y
+   por problema: por correo con n8n o, si n8n no responde, con una notificación del Mac.
+
+Guarda cada ciclo en `supervision.sqlite`: es la memoria operativa con la que el agente responde
+«¿cómo va todo hoy?».
+
+    uv run python supervisor.py ciclo [--env prueba/.env.prueba]
+    uv run python supervisor.py vigilar [--env …]     un ciclo cada 15 minutos (SUPERVISOR_CADA, en segundos)
+    uv run python supervisor.py informe [--env …]
+    uv run python supervisor.py autorizar-gmail RUTA_DE_LA_CREDENCIAL.json
+"""
+
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+from contextlib import closing
+from datetime import datetime, timedelta
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+MINUTOS_PARA_PENDIENTE = 30     # un correo de la etiqueta que n8n no contó en este tiempo es un pendiente
+MINUTOS_ENTRE_LECTURAS = 60     # como mucho una orden de leer el correo por hora
+MINUTOS_PARA_ESCALAR = 120      # un pendiente que sigue después de esto se avisa a la persona
+MINUTOS_SIN_N8N = 30            # si n8n está programado y no corre en este tiempo, se avisa
+VENTANA_HORAS = 48
+
+
+def _cargar_env(ruta):
+    """Lee un archivo KEY=valor sin sobrescribir lo que ya esté en el entorno."""
+    for linea in Path(ruta).read_text(encoding="utf-8").splitlines():
+        linea = linea.strip()
+        if linea and not linea.startswith("#") and "=" in linea:
+            clave, valor = linea.split("=", 1)
+            os.environ.setdefault(clave.strip(), valor.strip().strip('"'))
+
+
+def _hora(texto):
+    try:
+        momento = datetime.fromisoformat(str(texto).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return momento.astimezone().replace(tzinfo=None) if momento.tzinfo else momento
+
+
+class Supervisor:
+    def __init__(self, db, pedir, ordenar, gmail_ids=None, avisar_mac=None, analizar=None, chrome=None,
+                 tunel=None, ahora=datetime.now, n8n_programado=False):
+        self.db, self.pedir, self.ordenar = Path(db), pedir, ordenar
+        self.gmail_ids, self.avisar_mac, self.analizar = gmail_ids, avisar_mac, analizar
+        self.chrome, self.tunel, self.ahora, self.n8n_programado = chrome, tunel, ahora, n8n_programado
+        self.db.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(self.db)) as c, c:
+            c.execute("CREATE TABLE IF NOT EXISTS ciclos (id INTEGER PRIMARY KEY, hora TEXT, estado TEXT, "
+                      "hallazgos TEXT, acciones TEXT, correos TEXT)")
+            c.execute("CREATE TABLE IF NOT EXISTS acciones (id INTEGER PRIMARY KEY, hora TEXT, accion TEXT, "
+                      "trabajo TEXT, clave TEXT, resultado TEXT)")
+            c.execute("CREATE TABLE IF NOT EXISTS gmail_vistos (id TEXT PRIMARY KEY, primera_vez TEXT)")
+            c.execute("CREATE TABLE IF NOT EXISTS avisados (clave TEXT, dia TEXT, PRIMARY KEY (clave, dia))")
+
+    # --- Memoria operativa -------------------------------------------------------------------------
+
+    def _sql(self, consulta, *valores):
+        with closing(sqlite3.connect(self.db)) as c, c:
+            return c.execute(consulta, valores).fetchall()
+
+    def _ultima_accion(self, accion, clave=None):
+        filas = self._sql("SELECT hora FROM acciones WHERE accion = ? AND (? IS NULL OR clave = ?) "
+                          "ORDER BY hora DESC LIMIT 1", accion, clave, clave)
+        return _hora(filas[0][0]) if filas else None
+
+    def _hacer(self, accion, trabajo="", clave="", mensaje=""):
+        resultado = self.ordenar(accion, trabajo, mensaje)
+        self._sql("INSERT INTO acciones (hora, accion, trabajo, clave, resultado) VALUES (?, ?, ?, ?, ?)",
+                  self.ahora().isoformat(timespec="seconds"), accion, trabajo, clave,
+                  json.dumps(resultado, ensure_ascii=False)[:500])
+        return {"accion": accion, "trabajo": trabajo, "ok": "error" not in resultado}
+
+    # --- Un ciclo ----------------------------------------------------------------------------------
+
+    def ciclo(self, recuperar=True, avisar=True):
+        """`recuperar` y `avisar` son falsos cuando pregunta el modelo: entonces solo se mira."""
+        ahora = self.ahora()
+        hallazgos, acciones = [], []
+        correos = {"estado": "sin_revisar"}
+
+        def hallar(clave, texto, nivel="atencion"):
+            hallazgos.append({"clave": clave, "texto": texto, "nivel": nivel})
+
+        servicio_ok = bool(self.pedir("GET", "/salud").get("ok"))
+        if not servicio_ok:
+            hallar("servicio", "El servicio de Finanzas no responde: n8n y el agente no pueden pedirle nada.", "falla")
+        else:
+            if self.tunel is not None and not self.tunel():
+                hallar("tunel", "El túnel no responde: n8n no llega al servicio. Hay que revisar su dirección.", "falla")
+            desde = (ahora - timedelta(hours=VENTANA_HORAS)).date().isoformat()
+            eventos = self.pedir("GET", "/eventos", params={"desde": desde}).get("eventos") or []
+            correos = self._revisar_correos(eventos, ahora, hallar, acciones, recuperar)
+            self._revisar_avisos(eventos, hallar, acciones, recuperar)
+            self._revisar_trabajos(ahora, hallar)
+            hoy = ahora.date().isoformat()
+            for e in eventos:
+                if e.get("tipo", "error") == "error" and str(e.get("hora", "")).startswith(hoy):
+                    hallar(f"error:{e.get('hora')}:{e.get('nodo')}",
+                           f"n8n: falló «{e.get('nodo')}» en «{e.get('workflow')}» a las {e.get('hora')}: "
+                           f"{e.get('mensaje')}")
+            if self.n8n_programado:
+                ultima = max((_hora(e.get("hora")) for e in eventos if e.get("tipo") == "ejecucion"),
+                             default=None, key=lambda h: h or datetime.min)
+                if ultima is None or (ahora - ultima) > timedelta(minutes=MINUTOS_SIN_N8N):
+                    hallar("n8n_quieto", f"n8n no ha corrido en los últimos {MINUTOS_SIN_N8N} minutos.", "falla")
+
+        estado = ("falla" if any(h["nivel"] == "falla" for h in hallazgos)
+                  else "atencion" if hallazgos else "ok")
+        informe = {"hora": ahora.isoformat(timespec="seconds"), "estado": estado, "hallazgos": hallazgos,
+                   "acciones": acciones, "correos": correos,
+                   "chrome": None if self.chrome is None else ("abierto" if self.chrome() else "cerrado")}
+        if avisar and hallazgos:
+            informe["aviso"] = self._avisar(hallazgos, servicio_ok, ahora)
+        self._sql("INSERT INTO ciclos (hora, estado, hallazgos, acciones, correos) VALUES (?, ?, ?, ?, ?)",
+                  informe["hora"], estado, json.dumps(hallazgos, ensure_ascii=False),
+                  json.dumps(acciones, ensure_ascii=False), json.dumps(correos, ensure_ascii=False))
+        return informe
+
+    def _revisar_correos(self, eventos, ahora, hallar, acciones, recuperar):
+        if self.gmail_ids is None:
+            return {"estado": "sin_conectar"}
+        try:
+            ids = list(self.gmail_ids())
+        except Exception as error:  # noqa: BLE001 - cualquier falla de Gmail se informa, no tumba el ciclo
+            hallar("gmail", f"No se pudo consultar la etiqueta de Gmail: {type(error).__name__}.")
+            return {"estado": "error"}
+        procesados = {e.get("mensaje_id") for e in eventos if e.get("tipo") == "entrada" and e.get("mensaje_id")}
+        for i in ids:
+            self._sql("INSERT OR IGNORE INTO gmail_vistos (id, primera_vez) VALUES (?, ?)", i,
+                      ahora.isoformat(timespec="seconds"))
+        primera = dict(self._sql("SELECT id, primera_vez FROM gmail_vistos"))
+        pendientes = [i for i in ids if i not in procesados
+                      and (ahora - _hora(primera[i])) > timedelta(minutes=MINUTOS_PARA_PENDIENTE)]
+        if pendientes:
+            ultima = self._ultima_accion("leer_correo")
+            if recuperar and (ultima is None or (ahora - ultima) > timedelta(minutes=MINUTOS_ENTRE_LECTURAS)):
+                acciones.append(self._hacer("leer_correo"))
+            viejos = [i for i in pendientes if (ahora - _hora(primera[i])) > timedelta(minutes=MINUTOS_PARA_ESCALAR)]
+            if viejos:
+                hallar("correos_sin_procesar", f"{len(viejos)} correo(s) de la etiqueta siguen sin procesar "
+                       f"después de {MINUTOS_PARA_ESCALAR} minutos, aunque se pidió a n8n que los leyera.")
+        return {"estado": "conectado", "en_etiqueta": len(ids), "procesados": len([i for i in ids if i in procesados]),
+                "pendientes": pendientes}
+
+    def _revisar_avisos(self, eventos, hallar, acciones, recuperar):
+        avisos = [e for e in eventos if e.get("tipo") == "notificacion"]
+        enviados = {(e.get("trabajo"), e.get("hora")) for e in avisos if e.get("estado") == "enviada"}
+        for e in avisos:
+            if e.get("estado") != "fallida":
+                continue
+            clave = f"aviso:{e.get('trabajo') or e.get('ejecucion')}:{e.get('hora')}"
+            despues = any(t == e.get("trabajo") and h > e.get("hora", "") for t, h in enviados if t)
+            if despues or self._ultima_accion("reenviar", clave):
+                continue
+            if recuperar and e.get("trabajo"):
+                acciones.append(self._hacer("reenviar", e.get("trabajo"), clave))
+            else:  # sin trabajo no se sabe qué reenviar: lo ve una persona
+                hallar(clave, f"n8n no pudo enviar el aviso «{e.get('nodo') or 'sin nombre'}» del trabajo "
+                       f"{e.get('trabajo') or '(sin trabajo)'} a las {e.get('hora')}.")
+
+    def _revisar_trabajos(self, ahora, hallar):
+        from herramientas import PLAZOS, _minutos_desde
+        lista = self.pedir("GET", "/trabajos")
+        for t in (lista.get("trabajos") or []) + (lista.get("millas") or []):
+            plazo, minutos = PLAZOS.get(t.get("estado")), _minutos_desde(t.get("creado"), ahora)
+            if plazo and minutos is not None and minutos > plazo:
+                hallar(f"colgado:{t.get('trabajo')}", f"El trabajo {t.get('trabajo')} lleva {int(minutos)} minutos "
+                       f"en «{t.get('estado')}» (plazo: {plazo}). No se reintenta solo.")
+
+    def _avisar(self, hallazgos, servicio_ok, ahora):
+        dia = ahora.date().isoformat()
+        nuevos = [h for h in hallazgos if not self._sql("SELECT 1 FROM avisados WHERE clave = ? AND dia = ?",
+                                                         h["clave"], dia)]
+        if not nuevos:
+            return "ya avisado hoy"
+        texto = "Supervisor de Finanzas:\n" + "\n".join(f"- {h['texto']}" for h in nuevos)
+        if servicio_ok and self.analizar is not None:
+            analisis = self.analizar(nuevos)
+            if analisis:
+                texto += "\n\nLo que analiza el agente:\n" + analisis
+        resultado = self.ordenar("notificar", "", texto)
+        canal = "correo"
+        if "error" in resultado and self.avisar_mac is not None:
+            self.avisar_mac(texto)
+            canal = "mac"
+        for h in nuevos:
+            self._sql("INSERT OR IGNORE INTO avisados (clave, dia) VALUES (?, ?)", h["clave"], dia)
+        return canal
+
+    # --- Informe -----------------------------------------------------------------------------------
+
+    def informe(self):
+        """Lo que responde el agente a «¿cómo va todo hoy?». Solo datos registrados."""
+        hoy = self.ahora().date().isoformat()
+        ultimo = self._sql("SELECT hora, estado, hallazgos, acciones, correos FROM ciclos ORDER BY id DESC LIMIT 1")
+        eventos = self.pedir("GET", "/eventos", params={"desde": hoy}).get("eventos") or []
+
+        def cuantos(tipo, estado=None):
+            return sum(1 for e in eventos if e.get("tipo", "error") == tipo and (estado is None or e.get("estado") == estado))
+        return {
+            "ultimo_ciclo": None if not ultimo else {
+                "hora": ultimo[0][0], "estado": ultimo[0][1], "hallazgos": json.loads(ultimo[0][2]),
+                "acciones": json.loads(ultimo[0][3]), "correos": json.loads(ultimo[0][4])},
+            "hoy": {"ciclos": self._sql("SELECT COUNT(*) FROM ciclos WHERE hora LIKE ?", hoy + "%")[0][0],
+                    "entradas": cuantos("entrada"), "notificaciones_enviadas": cuantos("notificacion", "enviada"),
+                    "notificaciones_fallidas": cuantos("notificacion", "fallida"),
+                    "ejecuciones": cuantos("ejecucion"), "errores": cuantos("error"),
+                    "acciones": self._sql("SELECT COUNT(*) FROM acciones WHERE hora LIKE ?", hoy + "%")[0][0]},
+        }
+
+
+# --- Armado con el entorno real ----------------------------------------------------------------------
+
+LLAVERO_GMAIL = "finanzas-gmail-lectura"
+
+
+def _gmail():
+    sys.path.insert(0, str(AQUI.parent / "conectores"))
+    import gmail
+    return gmail
+
+
+def _ids_de_gmail():
+    etiqueta = os.environ.get("GMAIL_ETIQUETA", "")
+    if not etiqueta:
+        return None
+    gmail = _gmail()
+    guardado = gmail.Llavero(servicio=LLAVERO_GMAIL, cuenta="lectura").leer()
+    if not guardado:
+        return None
+    return lambda: gmail.ids_de_etiqueta(guardado, etiqueta)
+
+
+def _avisar_mac(texto):
+    limpio = texto.replace('"', "'").replace("\\", " ")[:240]
+    subprocess.run(["osascript", "-e", f'display notification "{limpio}" with title "Finanzas: supervisor"'],
+                   capture_output=True)
+
+
+def _tunel():
+    url = os.environ.get("SUPERVISOR_TUNEL_URL", "")
+    if not url:
+        return None
+    import httpx
+
+    def responde():
+        try:
+            return httpx.get(f"{url}/salud", timeout=10).status_code == 200
+        except httpx.HTTPError:
+            return False
+    return responde
+
+
+def _analizar_con_el_nucleo(hallazgos):
+    """Abre el hilo «Supervisión · fecha» en el servidor del agente y le pide que analice. Si no responde, nada."""
+    import uuid
+
+    import httpx
+    servidor = os.environ.get("AGENTE_SERVIDOR", "http://127.0.0.1:2024")
+    dia = datetime.now().date().isoformat()
+    hilo = str(uuid.uuid5(uuid.NAMESPACE_URL, f"supervision:{dia}"))
+    pedido = ("El supervisor encontró estos problemas:\n" + "\n".join(f"- {h['texto']}" for h in hallazgos) +
+              "\n\nAnaliza la causa probable con tus herramientas (revisar_salud, ver_actividad_n8n, ver_trabajo) y "
+              "di qué hacer en pocas líneas. No lances revisiones de millas, no ordenes nada a n8n y no apruebes nada.")
+    try:
+        with httpx.Client(base_url=servidor, timeout=120) as cliente:
+            cliente.post("/threads", json={"thread_id": hilo, "if_exists": "do_nothing",
+                                           "metadata": {"titulo": f"Supervisión · {dia}"}})
+            salida = cliente.post(f"/threads/{hilo}/runs/wait", json={
+                "assistant_id": "finanzas", "input": {"messages": [{"role": "user", "content": pedido}]}}).json()
+        contenido = (salida.get("messages") or [{}])[-1].get("content", "")
+        if isinstance(contenido, list):
+            contenido = " ".join(p.get("text", "") for p in contenido if isinstance(p, dict))
+        return str(contenido)[:1500]
+    except (httpx.HTTPError, ValueError):
+        return ""
+
+
+def desde_el_entorno():
+    import herramientas
+    return Supervisor(
+        Path(os.environ.get("SUPERVISION_DB", AQUI / "datos" / "supervision.sqlite")),
+        pedir=herramientas._pedir, ordenar=herramientas._ordenar, gmail_ids=_ids_de_gmail(),
+        avisar_mac=_avisar_mac, analizar=_analizar_con_el_nucleo, chrome=herramientas._chrome_abierto,
+        tunel=_tunel(), n8n_programado=os.environ.get("N8N_PROGRAMADO") == "1")
+
+
+def vigilar(supervisor, cada=900, veces=None, dormir=None):
+    """Repite el ciclo cada `cada` segundos. Un ciclo que falla se registra y no detiene la vigilancia."""
+    import time
+    dormir = dormir or time.sleep
+    n = 0
+    while veces is None or n < veces:
+        try:
+            informe = supervisor.ciclo()
+            print(json.dumps({"hora": informe["hora"], "estado": informe["estado"],
+                              "hallazgos": len(informe["hallazgos"]), "acciones": len(informe["acciones"])},
+                             ensure_ascii=False), flush=True)
+        except Exception as error:  # noqa: BLE001 - la vigilancia sigue aunque un ciclo falle
+            print(json.dumps({"error": f"{type(error).__name__}: {error}"[:300]}, ensure_ascii=False), flush=True)
+        n += 1
+        if veces is None or n < veces:
+            dormir(cada)
+
+
+def main(argumentos):
+    if "--env" in argumentos:
+        i = argumentos.index("--env")
+        _cargar_env(AQUI / argumentos[i + 1])
+        del argumentos[i:i + 2]
+    orden = argumentos[0] if argumentos else "ciclo"
+    if orden == "autorizar-gmail":
+        gmail = _gmail()
+        permiso = gmail.autorizar(gmail.leer_credencial(Path(argumentos[1]).expanduser()),
+                                  lambda u: subprocess.run(["open", u], check=True))
+        gmail.Llavero(servicio=LLAVERO_GMAIL, cuenta="lectura").guardar(permiso)
+        print("Permiso de solo lectura de Gmail guardado en el Llavero.")
+        return
+    supervisor = desde_el_entorno()
+    if orden == "vigilar":
+        vigilar(supervisor, cada=int(os.environ.get("SUPERVISOR_CADA", "900")))
+        return
+    salida = supervisor.ciclo() if orden == "ciclo" else supervisor.informe()
+    print(json.dumps(salida, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

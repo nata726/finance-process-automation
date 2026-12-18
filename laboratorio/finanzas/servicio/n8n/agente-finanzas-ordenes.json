@@ -1,0 +1,415 @@
+{
+  "name": "Finanzas · Órdenes del agente",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "nodes": [
+    {
+      "id": "o1",
+      "name": "Llega una orden",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "finanzas-ordenes",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "notes": "Obligatorio: la credencial Header Auth de la clave del agente. Publicar para la dirección de producción.",
+      "notesInFlow": true
+    },
+    {
+      "id": "o2",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "agente_url",
+              "value": "https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE",
+              "type": "string"
+            },
+            {
+              "id": "c",
+              "name": "aprueba",
+              "value": "CAMBIAR@correo-de-prueba",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "La misma dirección del agente y el mismo correo que en el flujo principal.",
+      "notesInFlow": true
+    },
+    {
+      "id": "o3",
+      "name": "¿Qué orden?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "leer",
+                    "leftValue": "={{ $('Llega una orden').first().json.body.accion === \"leer_correo\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Leer el correo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "avisar",
+                    "leftValue": "={{ [\"notificar\", \"reenviar\"].includes($('Llega una orden').first().json.body.accion) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Avisar"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "No permitida"
+        }
+      }
+    },
+    {
+      "id": "o4",
+      "name": "Leer el correo ahora",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        60
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Elegir «Finanzas · Flujo principal»"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "notes": "Entra por «Cuando lo pide el asistente» del principal.",
+      "notesInFlow": true
+    },
+    {
+      "id": "o5",
+      "name": "¿Hay trabajo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "trabajo",
+              "leftValue": "={{ !!$('Llega una orden').first().json.body.trabajo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "o6",
+      "name": "Traer el trabajo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        160
+      ],
+      "parameters": {
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos/{{ $('Llega una orden').first().json.body.trabajo }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "o7",
+      "name": "Enviar aviso",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        220
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "={{ $('Llega una orden').first().json.body.trabajo ? 'Finanzas: ' + $('Llega una orden').first().json.body.trabajo + ' · ' + ($json.estado || 'sin estado') : 'Finanzas: aviso del supervisor' }}",
+        "emailType": "text",
+        "message": "={{ $('Llega una orden').first().json.body.mensaje || (($json.mensaje || 'Sin mensaje.') + (($json.resultados || []).length ? '\n\n' + $json.resultados.map(x => x.resultado + ' · ' + x.vuelo + ' · ' + x.motivo).join('\n') : '')) }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "o8",
+      "name": "No permitida",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        380
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "o9",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -40
+      ],
+      "parameters": {
+        "width": 1500,
+        "height": 180,
+        "color": 5,
+        "content": "## Finanzas · Órdenes del agente\nEl agente persistente orquesta: pide leer el correo ahora, avisar el resultado de un trabajo o reenviar un aviso que falló. Cada aviso se cuenta al servicio, enviado o fallido."
+      }
+    },
+    {
+      "id": "v1",
+      "name": "Contar aviso enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        220
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'enviada', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Llega una orden').first().json.body.trabajo || ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "v2",
+      "name": "Contar aviso fallido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        380
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'fallida', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Llega una orden').first().json.body.trabajo || ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Llega una orden": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "¿Qué orden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué orden?": {
+      "main": [
+        [
+          {
+            "node": "Leer el correo ahora",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Hay trabajo?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No permitida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay trabajo?": {
+      "main": [
+        [
+          {
+            "node": "Traer el trabajo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traer el trabajo": {
+      "main": [
+        [
+          {
+            "node": "Enviar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar aviso": {
+      "main": [
+        [
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

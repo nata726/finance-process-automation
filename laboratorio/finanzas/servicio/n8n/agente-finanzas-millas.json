@@ -182,7 +182,7 @@
         "operation": "sendAndWait",
         "sendTo": "={{ $('Cuando lo pide el flujo').first().json.aprueba }}",
         "subject": "=Millas: inicia sesión en LifeMiles",
-        "message": "={{ $json.body.mensaje }}\n\nLa ventana de Chrome está abierta en el equipo donde corre el agente. Entra con tu clave y tu código, abre tu actividad y pulsa Listo. Si no lo haces en una hora, se intenta de nuevo.",
+        "message": "={{ $json.body.mensaje }}\n\nEl agente ya entró con el acceso guardado y abre la actividad solo. Si LifeMiles pide un código de verificación, escríbelo en la ventana de Chrome del equipo donde corre el agente y pulsa Listo. Si no te pide nada, pulsa Listo. Si no respondes en una hora, el agente vuelve a mirar (hasta 3 veces).",
         "approvalOptions": {
           "values": {
             "approvalType": "single",
@@ -199,7 +199,8 @@
             }
           }
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "id": "l6",
@@ -298,7 +299,7 @@
           "appendAttribution": false
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueErrorOutput"
     },
     {
       "id": "s9",
@@ -315,6 +316,62 @@
         "color": 5,
         "content": "## Finanzas · Millas\nEl agente abre LifeMiles en el equipo. Si falta la sesión, pide por correo que la persona entre y pulse Listo, y espera. Al final avisa vuelo por vuelo."
       }
+    },
+    {
+      "id": "v1",
+      "name": "Contar aviso enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cuando lo pide el flujo').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'enviada', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Pedir revisión de millas').first().json.trabajo || ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "v2",
+      "name": "Contar aviso fallido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        500
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cuando lo pide el flujo').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'fallida', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Pedir revisión de millas').first().json.trabajo || ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -406,6 +463,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -425,6 +489,24 @@
         [
           {
             "node": "¿Qué pidió el agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar el resultado de millas": {
+      "main": [
+        [
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
             "type": "main",
             "index": 0
           }

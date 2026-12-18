@@ -65,3 +65,36 @@ def test_la_lista_de_trabajos_incluye_las_millas(tmp_path):
     assert [t["trabajo"] for t in respuesta["millas"]] == ["m-prueba0001"]
     assert "trabajos" in respuesta
     assert cliente.get("/trabajos?estado=completado", headers=CON_CLAVE).json()["millas"][0]["estado"] == "completado"
+
+
+def test_n8n_cuenta_entradas_notificaciones_y_ejecuciones_y_se_filtran_por_tipo(tmp_path):
+    cliente = _cliente(tmp_path)
+    for datos in ({"tipo": "entrada", "ruta": "extractos", "remitente": "banco@ejemplo.com", "mensaje_id": "m1",
+                   "trabajo": "t-1", "hora": "2026-12-18T09:00:00Z"},
+                  {"tipo": "notificacion", "estado": "enviada", "trabajo": "t-1", "hora": "2026-12-18T09:01:00Z"},
+                  {"tipo": "ejecucion", "estado": "fin", "ejecucion": "99", "hora": "2026-12-18T09:02:00Z"},
+                  {"mensaje": "timeout", "nodo": "Enviar al agente", "hora": "2026-12-18T09:03:00Z"}):
+        assert cliente.post("/eventos", headers=CON_CLAVE, json=datos).status_code == 200
+    entradas = cliente.get("/eventos?tipo=entrada", headers=CON_CLAVE).json()["eventos"]
+    assert [(e["ruta"], e["remitente"], e["mensaje_id"], e["trabajo"]) for e in entradas] == [
+        ("extractos", "banco@ejemplo.com", "m1", "t-1")]
+    assert cliente.get("/eventos?tipo=notificacion", headers=CON_CLAVE).json()["eventos"][0]["estado"] == "enviada"
+    errores = cliente.get("/eventos?tipo=error", headers=CON_CLAVE).json()["eventos"]
+    assert [e["nodo"] for e in errores] == ["Enviar al agente"]
+    assert len(cliente.get("/eventos", headers=CON_CLAVE).json()["eventos"]) == 4
+
+
+def test_un_tipo_desconocido_se_rechaza(tmp_path):
+    cliente = _cliente(tmp_path)
+    assert cliente.post("/eventos", headers=CON_CLAVE, json={"tipo": "cualquiera"}).status_code == 422
+
+
+def test_la_tabla_vieja_se_migra_sin_perder_los_errores(tmp_path):
+    (tmp_path).mkdir(exist_ok=True)
+    with sqlite3.connect(tmp_path / "eventos.sqlite") as c:
+        c.execute("CREATE TABLE eventos (id INTEGER PRIMARY KEY, workflow TEXT, ejecucion TEXT, nodo TEXT, "
+                  "mensaje TEXT, hora TEXT, recibido TEXT)")
+        c.execute("INSERT INTO eventos (workflow, nodo, mensaje, hora, recibido) VALUES "
+                  "('Flujo principal', 'Enviar al agente', '502', '2026-12-17T10:00:00Z', '2026-12-17T10:00:01Z')")
+    eventos = _cliente(tmp_path).get("/eventos?tipo=error", headers=CON_CLAVE).json()["eventos"]
+    assert [e["mensaje"] for e in eventos] == ["502"]

@@ -229,6 +229,10 @@ def ingresar(a, acceso, espera=30):
         if pagina is None:
             raise Alto("La ventana está en otra página. Escribe /abrir para volver a la cuenta.")
         pagina.bring_to_front()
+        # Si la ventana quedó en otra página del sitio (por ejemplo, la de inicio), se va a la cuenta:
+        # sin sesión, LifeMiles redirige a su página de ingreso.
+        if not practica and not (urlsplit(pagina.url).hostname or "").startswith("sso."):
+            pagina.goto(_inicio(a), wait_until="domcontentloaded", timeout=30000)
         fin = time.monotonic() + espera
         while not pagina.locator(campo_usuario).first.is_visible():
             if _visible(pagina, CAPTCHA):
@@ -236,7 +240,10 @@ def ingresar(a, acceso, espera=30):
             if not practica:
                 enlace = pagina.get_by_text("Correo o número Lifemiles", exact=True)
                 if enlace.count() and enlace.first.is_visible():
-                    enlace.first.click()
+                    try:
+                        enlace.first.click(timeout=3000)
+                    except Error:
+                        pass  # todavía no responde: se vuelve a mirar en medio segundo
             if time.monotonic() > fin:
                 raise Alto("No apareció el formulario de ingreso. Puede que el sitio haya cambiado: hay que revisarlo.")
             pagina.wait_for_timeout(500)

@@ -46,7 +46,7 @@ flowchart LR
 | [`cerebro/`](cerebro/README.md) | **Núcleo** | El agente persistente: plan, subagente de millas, herramientas sobre el servicio, vigilancia, mapa del proceso, memoria y panel |
 | [`servicio/`](servicio/README.md) | Manos | API HTTP que llama n8n: trabajos, aprobación, millas, eventos y explicación. Incluye los workflows de n8n (`servicio/n8n/`) |
 | [`puntos/`](puntos/README.md) | Manos | Agente de login de LifeMiles, lector de la actividad, memoria sin duplicados, normalizador y comprobador de puntos |
-| `procesos/` | Reglas | Las reglas de cada proceso (T4, T6, T9), con su identificador del modelo |
+| `procesos/` | Reglas | Las reglas de cada proceso (T4, T6, T9), con su identificador del modelo, y la lectura de extractos en PDF con su control de saldos |
 | `comun/` | Apoyo | Escritura y comparación del Excel, tablas de entrada y datos ficticios |
 | `conectores/` | Apoyo | Lectura del ERP ficticio por MCP, fichas de acceso, Gmail y servidor de consulta del registro |
 | [`portales/`](portales/ENLACES.md) | Apoyo | Inicio de sesión, sitios inventados para practicar y las condiciones de cada sitio real |
@@ -56,7 +56,7 @@ flowchart LR
 | `pruebas/` | Pruebas | Las pruebas del laboratorio (`uv run pytest`). Las del núcleo están en `cerebro/pruebas/` |
 | `salidas/` | Local | Lo que producen las ejecuciones. No se versiona |
 
-**Cómo se habla cada pieza:** n8n → servicio por HTTP con clave Bearer. El servicio → n8n con un aviso a la dirección de retorno, solo a los sitios de `AGENTE_AVISOS`. Núcleo → servicio por HTTP con la misma clave, desde el mismo equipo. Servicio → núcleo por la API del servidor de LangGraph, para explicar. [Detalle y arquitectura en el servidor](../../docs/06-propuesta-final.md#3-arquitectura).
+**Cómo se habla cada pieza:** n8n → servicio por HTTP con clave Bearer. El servicio → n8n con un aviso a la dirección de retorno, solo a los sitios de `AGENTE_AVISOS`. Núcleo → servicio por HTTP con la misma clave, desde el mismo equipo. Servicio → núcleo por la API del servidor de LangGraph, para explicar. [Detalle y arquitectura en el servidor](../../docs/06-propuesta-final/README.md#3-arquitectura).
 
 **Calidad:**
 - `uv run pytest` en esta carpeta y en `cerebro/`;
@@ -153,7 +153,7 @@ flowchart TB
 
 | Carpeta | Qué tiene |
 |---|---|
-| `procesos/` | Las reglas de cada proceso, con su identificador del modelo |
+| `procesos/` | Las reglas de cada proceso, con su identificador del modelo, y la lectura de extractos en PDF con su control de saldos |
 | `comun/` | Escritura y comparación del Excel, tablas de entrada y datos ficticios |
 | `conductores/` | El ciclo del agente, su política, la orden directa y Hermes. Su [propuesta y resultados](conductores/HERMES.md) |
 | `conectores/` | Lectura del ERP ficticio por MCP, fichas de acceso y servidor de consulta del registro |

@@ -1,22 +1,27 @@
 """El servicio web que llama n8n. Todo pide la clave, salvo `/salud`.
 
-    POST /trabajos                    ruta, cuenta y el archivo (formulario)
+    POST /trabajos                    ruta, cuenta y el archivo (formulario): CSV, o PDF con control de saldos
     GET  /trabajos?estado=…           los últimos 20, o los de un estado
     GET  /rutas                       qué hace hoy cada ruta y qué le falta
     GET  /trabajos/{id}               cómo va
     POST /trabajos/{id}/decision      {"accion": "aprobar" | "rechazar", "huella": "..."}
     POST /trabajos/{id}/sesion-lista  la persona ya inició sesión en la ventana (millas)
     GET  /trabajos/{id}/copia         el Excel de esa versión
+    GET  /trabajos/{p-id}/texto       el texto de un PDF sin reglas, en trozos, para que el núcleo lo lea con el modelo
+    POST /trabajos/{p-id}/movimientos lo que transcribió el modelo; pasa por el mismo control de saldos
     GET  /estado                      si la copia cuadra con lo registrado
-    POST /eventos                     n8n cuenta un error de una ejecución (workflow Errores)
-    GET  /eventos?desde=…             los últimos eventos, para el agente persistente
+    POST /eventos                     n8n cuenta una entrada, una notificación, una ejecución o un error
+    GET  /eventos?tipo=…&desde=…      la actividad de n8n, para el agente persistente
+    POST /comprobantes                un comprobante de pago o cobro que llegó por correo (lo compara con el ERP)
+    GET  /comprobantes?estado=…       en_erp, falta_en_erp, por_revisar o sin_erp
 """
 
 import hmac
 import os
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
+from pdf_extracto import es_pdf
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
@@ -24,27 +29,35 @@ from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 
 from .agente import MENSAJES, Agente
-from .eventos import Eventos
+from .comprobantes import Comprobantes, leer_erp_ficticio
+from .eventos import Eventos, TipoDesconocido
 from .explicar import explicar, valido
+from .extractos_pdf import MENSAJES as MENSAJES_PDF
+from .extractos_pdf import ExtractosPdf
 from .millas import COPIAR_AADVANTAGE, FALTA_AADVANTAGE, LectorPuntos, Millas, avisar_por_http, aviso_permitido
 from .millas import MENSAJES as MENSAJES_MILLAS
 from .rutas import CAMPOS_AVISO, CUENTAS, POR_HABILITAR, cuenta_por_nombre
 
 LIMITE = 5 * 1024 * 1024
 EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | {"completado", "detenido", "bloqueado"}
+ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | set(MENSAJES_PDF) | {"completado", "detenido", "bloqueado"}
 
 
-def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avisos_permitidos=None):
+def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avisos_permitidos=None, leer_erp=None):
     """`avisos_permitidos`: sitios a los que el agente puede avisar, como la instancia de n8n (AGENTE_AVISOS)."""
     if not clave or len(clave) < 16:
         raise ValueError("Falta la clave del agente, o tiene menos de 16 caracteres.")
     agente = Agente(base, hoy)
+    extractos = ExtractosPdf(base, agente)
     millas = Millas(Path(base) / "millas", lector_millas or LectorPuntos(os.environ.get("AGENTE_MILLAS_MODO") or None),
                     avisar or avisar_por_http)
     if avisos_permitidos is None:
         avisos_permitidos = tuple(s.strip() for s in os.environ.get("AGENTE_AVISOS", "").split(",") if s.strip())
     eventos = Eventos(base)
+    if leer_erp is None:
+        ruta_erp = os.environ.get("ERP_COMPROBANTES") or Path(__file__).resolve().parents[1] / "datos/erp-ficticio-comprobantes.json"
+        leer_erp = lambda: leer_erp_ficticio(ruta_erp)  # noqa: E731 - el ERP real entra por MCP cuando exista (P-05)
+    comprobantes = Comprobantes(base, leer_erp)
     esperada = f"Bearer {clave}".encode()
 
     def con_clave(manejar):
@@ -98,6 +111,11 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         if len(contenido) > LIMITE:
             return JSONResponse({"error": "el archivo pasa de 5 MB"}, status_code=413)
         cuenta = str(formulario.get("cuenta") or "") or cuenta_por_nombre(archivo.filename)
+        if es_pdf(contenido) or (archivo.filename or "").lower().endswith(".pdf"):
+            if cuenta and cuenta not in CUENTAS:
+                return JSONResponse({"error": "la cuenta es tarjeta o corriente"}, status_code=422)
+            respuesta = await run_in_threadpool(extractos.recibir, contenido, archivo.filename, cuenta or None)
+            return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
         if cuenta not in CUENTAS:
             return JSONResponse({"error": "no se sabe de qué cuenta es: manda el campo cuenta, "
                                           "tarjeta o corriente"}, status_code=422)
@@ -110,6 +128,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             return JSONResponse({"error": "estado desconocido", "estados": sorted(ESTADOS)}, status_code=422)
         respuesta = await run_in_threadpool(agente.listar, estado)
         respuesta["millas"] = await run_in_threadpool(millas.listar, estado)
+        respuesta["extractos_pdf"] = await run_in_threadpool(extractos.listar, estado)
         return JSONResponse(respuesta)
 
     async def rutas(request):
@@ -117,7 +136,8 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
 
     async def ver(request):
         trabajo = request.path_params["trabajo"]
-        respuesta = await run_in_threadpool(millas.ver if trabajo.startswith("m-") else agente.ver, trabajo)
+        ver_uno = millas.ver if trabajo.startswith("m-") else extractos.ver if trabajo.startswith("p-") else agente.ver
+        respuesta = await run_in_threadpool(ver_uno, trabajo)
         return JSONResponse(respuesta or {"error": "no existe ese trabajo"}, status_code=200 if respuesta else 404)
 
     async def decision(request):
@@ -149,6 +169,21 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             return JSONResponse({"error": "la copia ya no es la de este trabajo"}, status_code=409)
         return FileResponse(ruta, media_type=EXCEL, filename=f"copia-{trabajo}.xlsx")
 
+    async def texto_pdf(request):
+        """El texto de un PDF sin reglas fijas, en trozos. Lo pide el núcleo para que el modelo lo transcriba."""
+        codigo, respuesta = await run_in_threadpool(extractos.partes, request.path_params["trabajo"])
+        return JSONResponse(respuesta, status_code=codigo)
+
+    async def transcrito(request):
+        try:
+            datos = await request.json()
+        except ValueError:
+            datos = None
+        if not isinstance(datos, dict):
+            return JSONResponse({"error": "se espera un JSON con las partes transcritas"}, status_code=422)
+        codigo, respuesta = await run_in_threadpool(extractos.transcrito, request.path_params["trabajo"], datos)
+        return JSONResponse(respuesta, status_code=codigo)
+
     async def explicar_trabajo(request):
         """n8n pide al agente persistente que explique un trabajo terminado. No lanza trabajo nuevo."""
         try:
@@ -167,10 +202,28 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             datos = None
         if not isinstance(datos, dict):
             return JSONResponse({"error": "se espera un JSON con el error de la ejecución"}, status_code=422)
-        return JSONResponse(await run_in_threadpool(eventos.registrar, datos))
+        try:
+            return JSONResponse(await run_in_threadpool(eventos.registrar, datos))
+        except TipoDesconocido as error:
+            return JSONResponse({"error": str(error)}, status_code=422)
 
     async def ver_eventos(request):
-        return JSONResponse(await run_in_threadpool(eventos.listar, request.query_params.get("desde") or None))
+        consulta = request.query_params
+        return JSONResponse(await run_in_threadpool(eventos.listar, consulta.get("desde") or None,
+                                                    consulta.get("tipo") or None))
+
+    async def nuevo_comprobante(request):
+        try:
+            datos = await request.json()
+        except ValueError:
+            datos = None
+        if not isinstance(datos, dict) or not (datos.get("texto") and datos.get("mensaje_id")):
+            return JSONResponse({"error": "se espera un JSON con mensaje_id, remitente, fecha y texto"}, status_code=422)
+        ahora = datetime.now(UTC).isoformat(timespec="seconds")
+        return JSONResponse(await run_in_threadpool(comprobantes.registrar, datos, ahora))
+
+    async def ver_comprobantes(request):
+        return JSONResponse(await run_in_threadpool(comprobantes.listar, request.query_params.get("estado") or None))
 
     async def estado(request):
         return JSONResponse(await run_in_threadpool(agente.estado))
@@ -184,7 +237,11 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         Route("/trabajos/{trabajo}/decision", con_clave(decision), methods=["POST"]),
         Route("/trabajos/{trabajo}/sesion-lista", con_clave(sesion_lista), methods=["POST"]),
         Route("/trabajos/{trabajo}/copia", con_clave(copia)),
+        Route("/trabajos/{trabajo}/texto", con_clave(texto_pdf)),
+        Route("/trabajos/{trabajo}/movimientos", con_clave(transcrito), methods=["POST"]),
         Route("/estado", con_clave(estado)),
+        Route("/comprobantes", con_clave(nuevo_comprobante), methods=["POST"]),
+        Route("/comprobantes", con_clave(ver_comprobantes), methods=["GET"]),
         Route("/eventos", con_clave(nuevo_evento), methods=["POST"]),
         Route("/eventos", con_clave(ver_eventos), methods=["GET"]),
         Route("/agente/explicar", con_clave(explicar_trabajo), methods=["POST"]),

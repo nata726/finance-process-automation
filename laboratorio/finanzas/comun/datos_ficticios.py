@@ -52,6 +52,41 @@ def crear_politica(ruta, ruta_reglas, **cambios):
     return Path(ruta)
 
 
+# Un extracto de cuenta corriente de un banco inventado, en el formato de muchos bancos de la región: fecha
+# día/mes/año y números con punto de miles y coma decimal. Las fechas van después del corte del libro de prueba.
+EXTRACTO_PDF = {
+    "inicial": "100,00", "final": "1.081,75",
+    "filas": [("11/12/2026", "PAPEL LUNA FICTICIO", "-25,00", "75,00"),
+              ("12/12/2026", "ABONO CLIENTE FICTICIO", "1.010,00", "1.085,00"),
+              ("13/12/2026", "CAFE FARO FICTICIO", "-3,25", "1.081,75")],
+}
+
+
+def crear_extracto_pdf(ruta=None, filas=None, inicial=None, final=None, banco="BANCO PRUEBA FICTICIO",
+                       titulo="Estado de cuenta corriente", moneda="USD", en_blanco=False):
+    """Un PDF inventado con texto real (no una imagen), como los que descarga un banco. Devuelve los bytes."""
+    from fpdf import FPDF  # solo para pruebas: no es una dependencia del servicio
+
+    pdf = FPDF()
+    pdf.add_page()
+    if not en_blanco:
+        pdf.set_font("Helvetica", size=10)
+        renglon = lambda texto: pdf.cell(0, 6, texto, new_x="LMARGIN", new_y="NEXT")
+        for linea in (banco, titulo, "Cuenta: ****0000", f"Moneda: {moneda}",
+                      f"Saldo inicial: {inicial or EXTRACTO_PDF['inicial']}", "Fecha  Descripción  Importe  Saldo"):
+            renglon(linea)
+        for fecha, descripcion, importe, saldo in filas or EXTRACTO_PDF["filas"]:
+            pdf.cell(28, 6, fecha)
+            pdf.cell(82, 6, descripcion)
+            pdf.cell(32, 6, importe, align="R")
+            pdf.cell(32, 6, saldo, align="R", new_x="LMARGIN", new_y="NEXT")
+        renglon(f"Saldo final: {final or EXTRACTO_PDF['final']}")
+    contenido = bytes(pdf.output())
+    if ruta:
+        Path(ruta).write_bytes(contenido)
+    return contenido
+
+
 if __name__ == "__main__":
     base = Path(sys.argv[1])
     if base.exists():

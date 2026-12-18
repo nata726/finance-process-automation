@@ -20,7 +20,8 @@ flowchart LR
 
 | Hace, con datos de prueba | Todavía no |
 |---|---|
-| Recibe el archivo de la tarjeta o de la cuenta corriente, de Drive o del correo | Buscar el abono de un aviso de cancelación |
+| Recibe el archivo de la tarjeta o de la cuenta corriente, de Drive o del correo, en CSV o en PDF | Buscar el abono de un aviso de cancelación |
+| Un PDF pasa por el control de saldos: solo lo que cuadra llega a la copia | Leer PDF escaneados (OCR) y las reglas de los bancos reales (P-33) |
 | Registra los avisos de cancelación una sola vez, sin el cuerpo del correo | Leer los archivos de 36PP, Droneview y seguros |
 | No procesa dos veces el mismo archivo | Consultar el ERP: responde «por habilitar» hasta tener el MCP |
 | Aplica las reglas, sin modelo de lenguaje | Millas: el navegador todavía no va dentro de Docker |
@@ -151,7 +152,7 @@ Es la ruta de millas. **Corre en el equipo, no en Docker,** porque usa una venta
    - Compara vuelo por vuelo con todo lo que recuerda, no solo con lo que se ve ese día. Avisa a n8n con un resumen (vuelos, registrados, movimientos conocidos y nuevos) y una fila por vuelo.
 
 **El acceso de LifeMiles:**
-- Se guarda en el Llavero del Mac, cifrado, con el nombre `finanzas-lifemiles`. Lo escribe la persona en una ventana de Terminal donde la clave no se ve: `security add-generic-password -U -s finanzas-lifemiles -a <correo o número> -w` (con `-w` al final, la clave se pide aparte y no queda en el historial).
+- Se guarda en el Llavero del Mac, cifrado, con el nombre `finanzas-lifemiles`: es un elemento «Contraseña genérica» del Llavero de macOS (`kSecClassGenericPassword`), que se crea con `security add-generic-password`. No es una passkey. Detalle y opciones en [credenciales](../../../docs/06-propuesta-final/credenciales.md). Lo escribe la persona en una ventana de Terminal donde la clave no se ve: `security add-generic-password -U -s finanzas-lifemiles -a <correo o número> -w` (con `-w` al final, la clave se pide aparte y no queda en el historial).
 - No va en `.env`, en n8n, en el repositorio ni en los mensajes del agente. Cuando el agente pase a un servidor, el equivalente es el gestor de secretos de ese servidor.
 - La memoria (`memoria-millas.sqlite`) vive en la carpeta de datos del agente, fuera del repositorio, y solo la lee el usuario del equipo.
 
@@ -179,6 +180,8 @@ Es la ruta de millas. **Corre en el equipo, no en Docker,** porque usa una venta
 | `POST /trabajos/{id}/decision` | `{"accion": "aprobar" o "rechazar", "huella": "..."}`. Solo vale con la huella de la versión que se mostró |
 | `POST /trabajos/{id}/sesion-lista` | Millas: la persona ya inició sesión. Opcional `{"aviso_url": "…"}` |
 | `GET /trabajos/{id}/copia` | El Excel de esa versión, mientras siga siendo la vigente |
+| `GET /trabajos/{p-id}/texto` | El texto de un PDF de un banco sin reglas fijas, en trozos que repiten unas líneas. Lo pide el núcleo para que el modelo lo transcriba |
+| `POST /trabajos/{p-id}/movimientos` | `{"partes": [...], "cuenta": "corriente"}`: lo que transcribió el modelo, trozo por trozo. Se lee con el mismo lector de números y pasa por el mismo control de saldos |
 | `GET /estado` | Si la copia cuadra con lo registrado |
 | `GET /salud` | Si está encendido; no pide clave |
 
@@ -194,6 +197,8 @@ Las respuestas llevan recuentos, identificadores y motivos, nunca importes ni de
 | `sin_cambios` | No había filas nuevas |
 | `detenido` | El archivo no se pudo usar, y la copia no cambió |
 | `copia_cambio` | La copia cambió después de mostrarla, y hay que revisarla |
+
+**Extractos en PDF** (`procesos/pdf_extracto.py` y `procesos/control_saldos.py`). El PDF llega por la misma ruta de movimientos. Si el banco tiene reglas fijas, se lee sin modelo; si no, queda en `formato_desconocido` hasta que el núcleo lo transcriba con permiso. En los dos casos decide el control de saldos: el saldo anterior más cada movimiento da el saldo de la fila, y el inicial más todos, el final; si el banco lista lo más reciente arriba, se prueba el orden inverso. Solo un extracto que cuadra se convierte al CSV interno y sigue como un CSV (`enviado`, con su `trabajo_movimientos`). Si no cuadra queda `control_diferencia`, `control_sin_saldo` o `control_error`, con la fila y el motivo. Otros estados: `sin_texto` (escaneado), `pdf_ilegible`, `falta_cuenta` y `moneda_no_admitida`. El PDF de prueba se crea con `uv run python datos/pdf-prueba/generar.py`.
 
 ## Pruebas
 
