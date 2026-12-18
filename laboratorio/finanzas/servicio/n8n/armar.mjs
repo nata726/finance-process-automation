@@ -1,5 +1,5 @@
-// Arma los dos workflows de n8n que acompañan al agente. No llevan credenciales ni direcciones reales.
-//   node armar.mjs    → agente-finanzas.json, agente-finanzas-errores.json y agente-finanzas-consultar.json
+// Arma los workflows de n8n que acompañan al agente. No llevan credenciales ni direcciones reales.
+//   node armar.mjs    → agente-finanzas*.json, uno por workflow (también «Finanzas · Extractos PDF», la plantilla adaptada)
 // Los nombres de parámetros se revisaron contra el código de n8n del 2026-12-17.
 import { writeFileSync } from 'node:fs';
 
@@ -659,6 +659,126 @@ const ordenes = {
 const finalesOrdenes = new Set(['Leer el correo ahora', 'No permitida', 'Nota']);
 contarAvisos(ordenes, AGENTE_ORDENES, `(${ORDEN}.trabajo || '')`, [1440, 220], finalesOrdenes);
 
+// La plantilla pública «Extracto bancario PDF a Google Sheets con IA», adaptada para analizarla en n8n. Conserva su
+// forma (Drive avisa, solo PDF, saltar lo procesado, uno por uno, descargar, leer, controlar, guardar y avisar), pero
+// leer y controlar los saldos lo hace el servicio, en código y con pruebas. No se publica junto al Flujo principal:
+// los dos leen la carpeta Entrada.
+const PDF = "$('Uno por uno').first().json";
+const AGENTE_PDF = "$('Configuración').first().json.agente_url";
+const APRUEBA_PDF = "={{ $('Configuración').first().json.aprueba }}";
+const notaPdf = (id, titulo, x, y, w, h, texto, color = 7) =>
+  nodo(id, titulo, 'n8n-nodes-base.stickyNote', 1, x, y, { width: w, height: h, color, content: `## ${titulo}\n${texto}` });
+const avisoPdf = (id, name, x, y, asunto, cuerpo) => nodo(id, name, 'n8n-nodes-base.gmail', 2.1, x, y, {
+  sendTo: APRUEBA_PDF, subject: asunto, emailType: 'text', message: cuerpo, options: { appendAttribution: false },
+});
+const extractosPdf = {
+  name: 'Finanzas · Extractos PDF', active: false,
+  settings: { executionOrder: 'v1', timezone: 'America/Bogota' },
+  nodes: [
+    nodo('x1', 'PDF nuevo en Entrada', 'n8n-nodes-base.googleDriveTrigger', 1, 0, 0, {
+      pollTimes: { item: [{ mode: 'everyMinute' }] }, triggerOn: 'specificFolder',
+      folderToWatch: carpeta('Elegir la carpeta Entrada'), event: 'fileCreated', options: {},
+    }, { notes: 'Como la plantilla: Drive avisa cada archivo nuevo de la carpeta.', notesInFlow: true }),
+    nodo('x2', 'Probar a mano', 'n8n-nodes-base.manualTrigger', 1, 0, 240, {}),
+    nodo('x3', 'Buscar PDF en Entrada', 'n8n-nodes-base.googleDrive', 3, 220, 240, {
+      resource: 'fileFolder', searchMethod: 'query', returnAll: true,
+      queryString: "=mimeType = 'application/pdf' and trashed = false and createdTime > '{{ $now.toUTC().minus({ days: 2 }).toISO() }}'",
+      filter: { folderId: carpeta('Elegir la carpeta Entrada'), whatToSearch: 'files' }, options: { fields: ['*'] },
+    }, { notes: 'Para probar sin esperar a Drive: los PDF de los últimos dos días.', notesInFlow: true }),
+    nodo('x4', 'Configuración', 'n8n-nodes-base.set', 3.4, 440, 100, {
+      includeOtherFields: true,
+      assignments: { assignments: [
+        { id: 'u', name: 'agente_url', value: 'https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE', type: 'string' },
+        { id: 'c', name: 'aprueba', value: 'CAMBIAR@correo-de-prueba', type: 'string' },
+      ] }, options: {},
+    }, { notes: 'La misma dirección del servicio y el mismo correo que en el Flujo principal.', notesInFlow: true }),
+    nodo('x5', '¿Es PDF?', 'n8n-nodes-base.if', 2.2, 660, 100, {
+      conditions: siVerdadero("={{ $json.mimeType === 'application/pdf' || /\\.pdf$/i.test($json.name || '') }}", 'pdf'), options: {},
+    }),
+    nodo('x6', '¿Ya lo vimos?', 'n8n-nodes-base.dataTable', 1, 880, 100, {
+      resource: 'row', operation: 'rowNotExists', dataTableId: tabla, matchType: 'allConditions',
+      filters: { conditions: [{ keyName: 'clave', condition: 'eq', keyValue: "={{ 'archivo:' + $json.id }}" }] },
+    }, { notes: 'En la plantilla eran las filas de la hoja; aquí, la tabla entradas-vistas.', notesInFlow: true }),
+    nodo('x7', 'Uno por uno', 'n8n-nodes-base.splitInBatches', 3, 1100, 100, { batchSize: 1, options: {} }),
+    nodo('x8', 'Descargar PDF', 'n8n-nodes-base.googleDrive', 3, 1320, 100, {
+      operation: 'download', fileId: { __rl: true, value: '={{ $json.id }}', mode: 'id' }, options: {},
+    }),
+    nodo('x9', 'Enviar al servicio', 'n8n-nodes-base.httpRequest', 4.2, 1540, 100, {
+      method: 'POST', url: `={{ ${AGENTE_PDF} }}/trabajos`, ...clave, sendBody: true, contentType: 'multipart-form-data',
+      bodyParameters: { parameters: [
+        { parameterType: 'formData', name: 'ruta', value: 'movimientos' },
+        { parameterType: 'formBinaryData', name: 'archivo', inputDataFieldName: 'data' },
+      ] }, options: { timeout: tiempo, response: { response: { neverError: true } } },
+    }, { ...reintentos, notes: 'Reemplaza a «extraer texto», «partir», el modelo y el nodo Code de la plantilla.', notesInFlow: true }),
+    nodo('x10', '¿Respondió el servicio?', 'n8n-nodes-base.if', 2.2, 1760, 100, {
+      conditions: siVerdadero('={{ !!$json.estado && $json.estado !== "espera_turno" }}', 'respondio'), options: {},
+    }, { notes: 'Si no respondió o pidió esperar turno, no se anota: la próxima vuelta lo intenta otra vez.', notesInFlow: true }),
+    nodo('x11', '¿Qué respondió?', 'n8n-nodes-base.switch', 3.2, 1980, 100, {
+      rules: { values: [
+        regla('={{ $json.estado === "esperando_aprobacion" }}', 'aprobar', 'Cuadra: aprobar'),
+        regla('={{ $json.estado === "formato_desconocido" }}', 'modelo', 'Banco sin reglas'),
+      ] }, options: { fallbackOutput: 'extra', renameFallbackOutput: 'No cuadra u otro' },
+    }),
+    nodo('x12', 'Datos para aprobar', 'n8n-nodes-base.set', 3.4, 2200, -80, {
+      includeOtherFields: true, assignments: { assignments: [
+        { id: 'u', name: 'agente_url', value: `={{ ${AGENTE_PDF} }}`, type: 'string' },
+        { id: 'c', name: 'aprueba', value: APRUEBA_PDF, type: 'string' },
+      ] }, options: {},
+    }),
+    nodo('x13', 'Lanzar aprobación', 'n8n-nodes-base.executeWorkflow', 1.2, 2420, -80, {
+      source: 'database', mode: 'each', options: { waitForSubWorkflow: false },
+      workflowId: { __rl: true, mode: 'id', value: 'CAMBIAR-POR-EL-ID-DE-APROBAR-COPIA', cachedResultName: 'Finanzas · Aprobar copia' },
+    }, { notes: 'La misma aprobación que un CSV: copia a Resultados y correo para aprobar.', notesInFlow: true }),
+    avisoPdf('x14', 'Avisar: banco sin reglas', 2200, 100, `=Extracto PDF sin reglas: {{ ${PDF}.name }}`,
+      '={{ $json.mensaje }}\n\nTrabajo {{ $json.trabajo }}. En el chat del agente: «lee el extracto {{ $json.trabajo }} con el modelo». Pide permiso.'),
+    avisoPdf('x15', 'Avisar el control', 2200, 280, `=Extracto PDF {{ ${PDF}.name }}: {{ $json.estado }}`,
+      '={{ $json.mensaje || $json.error || "El servicio no respondió." }}{{ $json.extracto_pdf && $json.extracto_pdf.motivo ? "\\n\\nMotivo: " + $json.extracto_pdf.motivo : "" }}'),
+    nodo('x16', 'Anotar como visto', 'n8n-nodes-base.dataTable', 1, 2640, 100, {
+      resource: 'row', operation: 'upsert', dataTableId: tabla, matchType: 'allConditions',
+      filters: { conditions: [{ keyName: 'clave', condition: 'eq', keyValue: `={{ 'archivo:' + ${PDF}.id }}` }] },
+      columns: { mappingMode: 'defineBelow', value: { clave: `={{ 'archivo:' + ${PDF}.id }}`, ruta: 'extractos',
+        visto: '={{ $now.toISO() }}' }, matchingColumns: [], schema: [] },
+    }, { onError: 'continueRegularOutput' }),
+    notaPdf('xn0', 'Finanzas · Extractos PDF (plantilla adaptada)', -60, -500, 2920, 170,
+      'Versión de la plantilla «Extracto bancario PDF a Google Sheets con IA» con la lógica del proyecto: **n8n trae el PDF y el servicio lo lee y controla los saldos en código.** ' +
+      'Es para analizarla y compararla: no se publica junto al Flujo principal, que ya lee la carpeta Entrada y acepta PDF. ' +
+      'Errores: en Ajustes, elegir «Finanzas · Errores del agente» (la plantilla traía su propio Error Trigger).', 5),
+    notaPdf('xn1', '1. Entrada', -60, -300, 1140, 880,
+      '**Plantilla:** Drive avisa un archivo nuevo, deja pasar solo los PDF y lee las filas de la hoja para saltar los ya procesados.\n' +
+      '**Aquí:** igual, pero lo ya visto está en la tabla entradas-vistas, la misma del Flujo principal, no en una hoja.'),
+    notaPdf('xn2', '2. Uno por uno', 1080, -300, 440, 880,
+      '**Plantilla:** un archivo a la vez y lo descarga.\n**Aquí:** igual. Un PDF que falla no frena a los demás.'),
+    notaPdf('xn3', '3. Leer y controlar', 1520, -300, 440, 880,
+      '**Plantilla:** extrae el texto, lo parte en trozos de 6000 caracteres, Gemini (plan gratuito) devuelve JSON y un nodo Code une los trozos y controla los saldos.\n' +
+      '**Aquí:** todo eso lo hace el servicio, con pruebas: reglas fijas por banco, el modelo de pago solo si el banco no tiene reglas y con permiso, y el mismo control de saldos. n8n no ve importes.'),
+    notaPdf('xn4', '4. Resultado', 1960, -300, 900, 880,
+      '**Plantilla:** agrega las filas a Google Sheets con la columna Control (OK, DIFERENCIA, SIN SALDO, ERROR) y avisa por correo.\n' +
+      '**Aquí:** si cuadra, copia de Excel y aprobación del Project Manager; si no, un aviso con la fila y el motivo; si el banco no tiene reglas, un aviso para leerlo con el modelo desde el agente.'),
+  ],
+  connections: {
+    'PDF nuevo en Entrada': { main: [[a('Configuración')]] },
+    'Probar a mano': { main: [[a('Buscar PDF en Entrada')]] },
+    'Buscar PDF en Entrada': { main: [[a('Configuración')]] },
+    'Configuración': { main: [[a('¿Es PDF?')]] },
+    '¿Es PDF?': { main: [[a('¿Ya lo vimos?')], []] },
+    '¿Ya lo vimos?': { main: [[a('Uno por uno')]] },
+    'Uno por uno': { main: [[], [a('Descargar PDF')]] },
+    'Descargar PDF': { main: [[a('Enviar al servicio')]] },
+    'Enviar al servicio': { main: [[a('¿Respondió el servicio?')]] },
+    '¿Respondió el servicio?': { main: [[a('¿Qué respondió?')], [a('Uno por uno')]] },
+    '¿Qué respondió?': { main: [[a('Datos para aprobar')], [a('Avisar: banco sin reglas')], [a('Avisar el control')]] },
+    'Datos para aprobar': { main: [[a('Lanzar aprobación')]] },
+    'Lanzar aprobación': { main: [[a('Anotar como visto')]] },
+    'Avisar: banco sin reglas': { main: [[a('Anotar como visto')]] },
+    'Avisar el control': { main: [[a('Anotar como visto')]] },
+    'Anotar como visto': { main: [[a('Uno por uno')]] },
+  },
+};
+const finalesPdf = new Set();
+contarAvisos(extractosPdf, AGENTE_PDF, `(${PDF}.trabajo || '')`, [2420, 280], finalesPdf);
+// Los avisos fallidos también vuelven al bucle, para que un correo que no sale no frene los demás PDF.
+for (const n of ['Avisar: banco sin reglas', 'Avisar el control']) extractosPdf.connections[n].main[1].push(a('Uno por uno'));
+
 // Comprobaciones: nombres únicos, conexiones a nodos que existen, nada sin salida, todo alcanzable y sin credenciales.
 function comprobar(wf, finales = new Set()) {
   const nombres = new Set(wf.nodes.map((n) => n.name));
@@ -696,8 +816,9 @@ writeFileSync(new URL('./agente-finanzas-aprobar.json', import.meta.url), compro
 writeFileSync(new URL('./agente-finanzas-millas.json', import.meta.url), comprobar(millas.wf, millas.finales) + '\n');
 writeFileSync(new URL('./agente-finanzas-subir.json', import.meta.url), comprobar(subir, new Set(['Responder con el enlace'])) + '\n');
 writeFileSync(new URL('./agente-finanzas-ordenes.json', import.meta.url), comprobar(ordenes, finalesOrdenes) + '\n');
+writeFileSync(new URL('./agente-finanzas-extractos-pdf.json', import.meta.url), comprobar(extractosPdf, finalesPdf) + '\n');
 const finalesConsulta = new Set(['Estado general', 'Lista de trabajos', 'Un trabajo', 'Rutas y lo que falta', 'No entendí']);
 const textoConsulta = comprobar(consultar, finalesConsulta);
 if (/method['"]?\s*:\s*['"](POST|PUT|PATCH|DELETE)/.test(JSON.stringify(consultar.nodes))) throw new Error('la consulta solo puede leer');
 writeFileSync(new URL('./agente-finanzas-consultar.json', import.meta.url), textoConsulta + '\n');
-console.log(`órdenes: ${ordenes.nodes.length}; principal: ${nodes.length}; errores: ${errores.nodes.length}; consultar: ${consultar.nodes.length}; aprobar: ${aprobar.wf.nodes.length}; millas: ${millas.wf.nodes.length}; subir: ${subir.nodes.length}; sin credenciales`);
+console.log(`órdenes: ${ordenes.nodes.length}; principal: ${nodes.length}; errores: ${errores.nodes.length}; consultar: ${consultar.nodes.length}; aprobar: ${aprobar.wf.nodes.length}; millas: ${millas.wf.nodes.length}; subir: ${subir.nodes.length}; extractos PDF: ${extractosPdf.nodes.length}; sin credenciales`);

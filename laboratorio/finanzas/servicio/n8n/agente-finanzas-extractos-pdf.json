@@ -1,0 +1,872 @@
+{
+  "name": "Finanzas · Extractos PDF",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "nodes": [
+    {
+      "id": "x1",
+      "name": "PDF nuevo en Entrada",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Elegir la carpeta Entrada"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "notes": "Como la plantilla: Drive avisa cada archivo nuevo de la carpeta.",
+      "notesInFlow": true
+    },
+    {
+      "id": "x2",
+      "name": "Probar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "x3",
+      "name": "Buscar PDF en Entrada",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        220,
+        240
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "returnAll": true,
+        "queryString": "=mimeType = 'application/pdf' and trashed = false and createdTime > '{{ $now.toUTC().minus({ days: 2 }).toISO() }}'",
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "",
+            "mode": "list",
+            "cachedResultName": "Elegir la carpeta Entrada"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "notes": "Para probar sin esperar a Drive: los PDF de los últimos dos días.",
+      "notesInFlow": true
+    },
+    {
+      "id": "x4",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "agente_url",
+              "value": "https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE",
+              "type": "string"
+            },
+            {
+              "id": "c",
+              "name": "aprueba",
+              "value": "CAMBIAR@correo-de-prueba",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "La misma dirección del servicio y el mismo correo que en el Flujo principal.",
+      "notesInFlow": true
+    },
+    {
+      "id": "x5",
+      "name": "¿Es PDF?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "pdf",
+              "leftValue": "={{ $json.mimeType === 'application/pdf' || /\\.pdf$/i.test($json.name || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "x6",
+      "name": "¿Ya lo vimos?",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        880,
+        100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Elegir la tabla entradas-vistas"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "clave",
+              "condition": "eq",
+              "keyValue": "={{ 'archivo:' + $json.id }}"
+            }
+          ]
+        }
+      },
+      "notes": "En la plantilla eran las filas de la hoja; aquí, la tabla entradas-vistas.",
+      "notesInFlow": true
+    },
+    {
+      "id": "x7",
+      "name": "Uno por uno",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "x8",
+      "name": "Descargar PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1320,
+        100
+      ],
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "x9",
+      "name": "Enviar al servicio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formData",
+              "name": "ruta",
+              "value": "movimientos"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "archivo",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notes": "Reemplaza a «extraer texto», «partir», el modelo y el nodo Code de la plantilla.",
+      "notesInFlow": true
+    },
+    {
+      "id": "x10",
+      "name": "¿Respondió el servicio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "respondio",
+              "leftValue": "={{ !!$json.estado && $json.estado !== \"espera_turno\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "Si no respondió o pidió esperar turno, no se anota: la próxima vuelta lo intenta otra vez.",
+      "notesInFlow": true
+    },
+    {
+      "id": "x11",
+      "name": "¿Qué respondió?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1980,
+        100
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "aprobar",
+                    "leftValue": "={{ $json.estado === \"esperando_aprobacion\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Cuadra: aprobar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "modelo",
+                    "leftValue": "={{ $json.estado === \"formato_desconocido\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Banco sin reglas"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "No cuadra u otro"
+        }
+      }
+    },
+    {
+      "id": "x12",
+      "name": "Datos para aprobar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2200,
+        -80
+      ],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "agente_url",
+              "value": "={{ $('Configuración').first().json.agente_url }}",
+              "type": "string"
+            },
+            {
+              "id": "c",
+              "name": "aprueba",
+              "value": "={{ $('Configuración').first().json.aprueba }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "x13",
+      "name": "Lanzar aprobación",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2420,
+        -80
+      ],
+      "parameters": {
+        "source": "database",
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": false
+        },
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "CAMBIAR-POR-EL-ID-DE-APROBAR-COPIA",
+          "cachedResultName": "Finanzas · Aprobar copia"
+        }
+      },
+      "notes": "La misma aprobación que un CSV: copia a Resultados y correo para aprobar.",
+      "notesInFlow": true
+    },
+    {
+      "id": "x14",
+      "name": "Avisar: banco sin reglas",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2200,
+        100
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Extracto PDF sin reglas: {{ $('Uno por uno').first().json.name }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje }}\n\nTrabajo {{ $json.trabajo }}. En el chat del agente: «lee el extracto {{ $json.trabajo }} con el modelo». Pide permiso.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "x15",
+      "name": "Avisar el control",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2200,
+        280
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Extracto PDF {{ $('Uno por uno').first().json.name }}: {{ $json.estado }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje || $json.error || \"El servicio no respondió.\" }}{{ $json.extracto_pdf && $json.extracto_pdf.motivo ? \"\\n\\nMotivo: \" + $json.extracto_pdf.motivo : \"\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "x16",
+      "name": "Anotar como visto",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Elegir la tabla entradas-vistas"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "clave",
+              "condition": "eq",
+              "keyValue": "={{ 'archivo:' + $('Uno por uno').first().json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "clave": "={{ 'archivo:' + $('Uno por uno').first().json.id }}",
+            "ruta": "extractos",
+            "visto": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "xn0",
+      "name": "Finanzas · Extractos PDF (plantilla adaptada)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -500
+      ],
+      "parameters": {
+        "width": 2920,
+        "height": 170,
+        "color": 5,
+        "content": "## Finanzas · Extractos PDF (plantilla adaptada)\nVersión de la plantilla «Extracto bancario PDF a Google Sheets con IA» con la lógica del proyecto: **n8n trae el PDF y el servicio lo lee y controla los saldos en código.** Es para analizarla y compararla: no se publica junto al Flujo principal, que ya lee la carpeta Entrada y acepta PDF. Errores: en Ajustes, elegir «Finanzas · Errores del agente» (la plantilla traía su propio Error Trigger)."
+      }
+    },
+    {
+      "id": "xn1",
+      "name": "1. Entrada",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ],
+      "parameters": {
+        "width": 1140,
+        "height": 880,
+        "color": 7,
+        "content": "## 1. Entrada\n**Plantilla:** Drive avisa un archivo nuevo, deja pasar solo los PDF y lee las filas de la hoja para saltar los ya procesados.\n**Aquí:** igual, pero lo ya visto está en la tabla entradas-vistas, la misma del Flujo principal, no en una hoja."
+      }
+    },
+    {
+      "id": "xn2",
+      "name": "2. Uno por uno",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        -300
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 880,
+        "color": 7,
+        "content": "## 2. Uno por uno\n**Plantilla:** un archivo a la vez y lo descarga.\n**Aquí:** igual. Un PDF que falla no frena a los demás."
+      }
+    },
+    {
+      "id": "xn3",
+      "name": "3. Leer y controlar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -300
+      ],
+      "parameters": {
+        "width": 440,
+        "height": 880,
+        "color": 7,
+        "content": "## 3. Leer y controlar\n**Plantilla:** extrae el texto, lo parte en trozos de 6000 caracteres, Gemini (plan gratuito) devuelve JSON y un nodo Code une los trozos y controla los saldos.\n**Aquí:** todo eso lo hace el servicio, con pruebas: reglas fijas por banco, el modelo de pago solo si el banco no tiene reglas y con permiso, y el mismo control de saldos. n8n no ve importes."
+      }
+    },
+    {
+      "id": "xn4",
+      "name": "4. Resultado",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1960,
+        -300
+      ],
+      "parameters": {
+        "width": 900,
+        "height": 880,
+        "color": 7,
+        "content": "## 4. Resultado\n**Plantilla:** agrega las filas a Google Sheets con la columna Control (OK, DIFERENCIA, SIN SALDO, ERROR) y avisa por correo.\n**Aquí:** si cuadra, copia de Excel y aprobación del Project Manager; si no, un aviso con la fila y el motivo; si el banco no tiene reglas, un aviso para leerlo con el modelo desde el agente."
+      }
+    },
+    {
+      "id": "v1",
+      "name": "Contar aviso enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        280
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'enviada', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Uno por uno').first().json.trabajo || ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "v2",
+      "name": "Contar aviso fallido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        440
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'fallida', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Uno por uno').first().json.trabajo || ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "PDF nuevo en Entrada": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar a mano": {
+      "main": [
+        [
+          {
+            "node": "Buscar PDF en Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar PDF en Entrada": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "¿Es PDF?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es PDF?": {
+      "main": [
+        [
+          {
+            "node": "¿Ya lo vimos?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "¿Ya lo vimos?": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uno por uno": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Descargar PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar PDF": {
+      "main": [
+        [
+          {
+            "node": "Enviar al servicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar al servicio": {
+      "main": [
+        [
+          {
+            "node": "¿Respondió el servicio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Respondió el servicio?": {
+      "main": [
+        [
+          {
+            "node": "¿Qué respondió?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué respondió?": {
+      "main": [
+        [
+          {
+            "node": "Datos para aprobar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: banco sin reglas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar el control",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos para aprobar": {
+      "main": [
+        [
+          {
+            "node": "Lanzar aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lanzar aprobación": {
+      "main": [
+        [
+          {
+            "node": "Anotar como visto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: banco sin reglas": {
+      "main": [
+        [
+          {
+            "node": "Anotar como visto",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar el control": {
+      "main": [
+        [
+          {
+            "node": "Anotar como visto",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anotar como visto": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
