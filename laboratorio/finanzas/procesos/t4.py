@@ -18,7 +18,7 @@ import sys
 from collections import Counter
 from contextlib import closing
 from datetime import date, timedelta
-from decimal import Decimal, ROUND_HALF_EVEN
+from decimal import ROUND_HALF_EVEN, Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "comun"))

@@ -1,7 +1,6 @@
 """El agente profundo, con un modelo falso que sigue un guion. Datos inventados."""
 
 import json
-import sqlite3
 import sys
 from pathlib import Path
 

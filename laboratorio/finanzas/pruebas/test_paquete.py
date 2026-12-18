@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from datos_ficticios import DATOS, crear_entrada, crear_politica
+
 from finanzas import Caso, NoDisponible, catalogo
 
 ESPERADO = json.loads((DATOS / "completo/esperado.json").read_text(encoding="utf-8"))

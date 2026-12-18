@@ -16,8 +16,8 @@ AQUI = Path(__file__).resolve().parent
 PAGINA = AQUI / "comprobador.html"
 sys.path.insert(0, str(AQUI.parent / "portales"))
 
-from acceso import leer_millas
-from portal_millas import CLAVE, CODIGO, USUARIO, crear_portal
+from acceso import leer_millas  # noqa: E402
+from portal_millas import CLAVE, CODIGO, USUARIO, crear_portal  # noqa: E402
 
 NOMBRES = {"lifemiles": "LifeMiles", "aadvantage": "AAdvantage"}
 

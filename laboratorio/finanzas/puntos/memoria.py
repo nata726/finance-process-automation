@@ -16,7 +16,7 @@ import sqlite3
 import unicodedata
 from collections import Counter
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def _llano(texto):
@@ -49,7 +49,7 @@ class Memoria:
 
     def guardar(self, programa, filas, meses_completos):
         """Agrega lo que no estaba. Devuelve cuántos movimientos son nuevos y cuántos ya se conocían."""
-        ahora = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        ahora = datetime.now(UTC).isoformat(timespec="seconds")
         vistas, nuevos = Counter(), 0
         with closing(sqlite3.connect(self.ruta)) as c, c:
             for fila in map(normalizar, filas):

@@ -24,11 +24,10 @@ AQUI = Path(__file__).resolve().parent
 for carpeta in (AQUI, AQUI.parent / "portales"):
     sys.path.insert(0, str(carpeta))
 
-from playwright.sync_api import Error, sync_playwright  # noqa: E402
-
 from capturar import PAGINA, ejemplo  # noqa: E402
 from lifemiles import leer_actividad  # noqa: E402
 from memoria import Memoria  # noqa: E402
+from playwright.sync_api import Error, sync_playwright  # noqa: E402
 
 BASE = Path(os.environ.get("PUNTOS_BASE", Path.home() / "hermes-lifemiles"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"

@@ -13,11 +13,12 @@ import pytest
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path.home() / "hermes-ensayo-t4/navegadores"))
 
 from datos_ficticios import crear_entrada, crear_politica
-from finanzas import Caso
 from navegador import traer_extracto
 from portal_ficticio import crear_portal
 from salida_unica import abrir
 from servidor import HERRAMIENTAS, crear_servidor
+
+from finanzas import Caso
 
 
 @pytest.fixture

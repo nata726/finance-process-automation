@@ -101,5 +101,6 @@ def test_sin_clave_no_responde(tmp_path, agente):
 def test_la_espera_cabe_en_el_corte_del_tunel():
     """El túnel temporal corta a los ~100 s: la espera por defecto debe ser menor."""
     import inspect
+
     from servicio.explicar import explicar
     assert inspect.signature(explicar).parameters["espera"].default < 100

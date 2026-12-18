@@ -14,13 +14,25 @@ import warnings
 import zipfile
 from pathlib import Path
 
-from lxml import etree
-
 from deshacer import cambios_que_la_insercion_no_explica
-from escritores import (EstructuraNoAdmitida, _columna, ida_y_vuelta_con_biblioteca,
-                        insertar_con_biblioteca, insertar_con_edicion_localizada)
-from inventario import (PRINCIPAL, comparar_partes, leer_hoja, localizar_hoja, parte_relacionada,
-                        partes, recuentos, recuentos_de_la_hoja)
+from escritores import (
+    EstructuraNoAdmitida,
+    _columna,
+    ida_y_vuelta_con_biblioteca,
+    insertar_con_biblioteca,
+    insertar_con_edicion_localizada,
+)
+from inventario import (
+    PRINCIPAL,
+    comparar_partes,
+    leer_hoja,
+    localizar_hoja,
+    parte_relacionada,
+    partes,
+    recuentos,
+    recuentos_de_la_hoja,
+)
+from lxml import etree
 
 FILA_DE_INSERCION = 2
 _RANGO = re.compile(r"\$?([A-Z]{1,3})\$?(\d+)?(?::\$?([A-Z]{1,3})\$?(\d+)?)?")

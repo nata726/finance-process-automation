@@ -4,7 +4,6 @@ Uso: uv run python conversar.py ["primer pedido"]     Salir: escribe «salir» o
 Usa el mismo servidor local que el panel (127.0.0.1:2024); las conversaciones se ven también en el panel.
 """
 
-import json
 import os
 import subprocess
 import sys

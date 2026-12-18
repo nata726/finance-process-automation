@@ -4,7 +4,6 @@ Corre solo en el equipo (127.0.0.1). Habla con el servidor local de LangGraph.
 Uso: uv run python panel.py   →   http://127.0.0.1:8791
 """
 
-import json
 import os
 from datetime import date
 from pathlib import Path

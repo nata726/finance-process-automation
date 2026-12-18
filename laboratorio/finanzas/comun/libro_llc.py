@@ -5,7 +5,7 @@ Los nombres de los encabezados se tomaron de la guía: falta contrastarlos con e
 """
 
 from datetime import date, timedelta
-from decimal import Decimal, ROUND_HALF_EVEN
+from decimal import ROUND_HALF_EVEN, Decimal
 
 from comparar import evaluar, rellenos_de
 from escritores import _columna, insertar_con_edicion_localizada

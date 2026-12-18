@@ -16,7 +16,7 @@ import time
 import urllib.request
 import uuid
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypedDict
 from urllib.parse import urlsplit
@@ -42,7 +42,7 @@ FALTA_AADVANTAGE = ("Una persona pega la actividad en el formulario de n8n. Amer
 
 
 def _ahora():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _es(error, nombre):

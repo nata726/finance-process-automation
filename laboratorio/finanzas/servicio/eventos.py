@@ -7,7 +7,7 @@ el nombre del workflow, la ejecución, el nodo y el mensaje de error, recortados
 import sqlite3
 import threading
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 LARGOS = {"workflow": 200, "ejecucion": 60, "nodo": 200, "mensaje": 500, "hora": 40}
@@ -28,7 +28,7 @@ class Eventos:
 
     def registrar(self, datos):
         fila = {campo: _texto(datos.get(campo), largo) for campo, largo in LARGOS.items()}
-        recibido = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        recibido = datetime.now(UTC).isoformat(timespec="seconds")
         fila["hora"] = fila["hora"] or recibido
         with self._cerrojo, closing(sqlite3.connect(self._tabla)) as c, c:
             c.execute("INSERT INTO eventos (workflow, ejecucion, nodo, mensaje, hora, recibido) VALUES (?,?,?,?,?,?)",

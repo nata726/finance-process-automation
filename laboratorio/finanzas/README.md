@@ -1,8 +1,68 @@
 # Finanzas en código
 
-**Estado:** borrador · **Fecha:** 2026-12-16 · **Ticket:** IFCORE-619 · **Datos:** ficticios
+**Estado:** borrador · **Fecha:** 2026-12-18 · **Ticket:** IFCORE-619 · **Datos:** de prueba, salvo LifeMiles con la cuenta personal autorizada
 
-Un solo paquete para los procesos de Finanzas que ya tienen modelo: categorización (T4), vuelos cancelados (T9) y millas (T6). Es una prueba de concepto: las reglas son una propuesta sin validar y nada está conectado a cuentas reales.
+Laboratorio de la automatización de Finanzas. **El núcleo es el agente persistente de [`cerebro/`](cerebro/README.md):**
+- orquesta y vigila el proceso;
+- explica los resultados y responde al Project Manager;
+- aprende con aprobación.
+
+Las demás piezas son sus entradas o sus manos:
+- **n8n** trae el trabajo: correo, carpeta y horario.
+- **El [servicio](servicio/README.md)** lo hace con reglas fijas.
+- **[`puntos/`](puntos/README.md)** entra a LifeMiles.
+
+Las reglas son una propuesta sin validar por el Project Manager.
+
+## Estructura
+
+```mermaid
+flowchart LR
+    subgraph gateway ["Entradas"]
+        n8nFlujos["n8n: correo, carpeta, horario"]
+    end
+    subgraph service ["Núcleo y manos"]
+        nucleo["Núcleo: agente persistente"]
+        servicioFinanzas["Servicio con reglas fijas"]
+        agenteLogin["Agente de login de millas"]
+        procesosReglas["Procesos y reglas"]
+    end
+    subgraph datastore ["Datos en el equipo"]
+        memoriaNucleo["Conversaciones y lecciones"]
+        trabajosEventos["Trabajos y eventos"]
+        memoriaMillas["Memoria de millas"]
+    end
+    n8nFlujos -->|"Pide trabajos y avisa errores"| servicioFinanzas
+    nucleo <-->|"Vigila, consulta y explica"| servicioFinanzas
+    servicioFinanzas -->|"Encarga la revisión"| agenteLogin
+    servicioFinanzas -->|"Aplica las reglas"| procesosReglas
+    nucleo -->|"Recuerda y aprende"| memoriaNucleo
+    servicioFinanzas -->|"Guarda cada trabajo"| trabajosEventos
+    agenteLogin -->|"Guarda sin duplicados"| memoriaMillas
+```
+
+| Carpeta | Papel | Qué tiene |
+|---|---|---|
+| [`cerebro/`](cerebro/README.md) | **Núcleo** | El agente persistente: plan, subagente de millas, herramientas sobre el servicio, vigilancia, mapa del proceso, memoria y panel |
+| [`servicio/`](servicio/README.md) | Manos | API HTTP que llama n8n: trabajos, aprobación, millas, eventos y explicación. Incluye los workflows de n8n (`servicio/n8n/`) |
+| [`puntos/`](puntos/README.md) | Manos | Agente de login de LifeMiles, lector de la actividad, memoria sin duplicados, normalizador y comprobador de puntos |
+| `procesos/` | Reglas | Las reglas de cada proceso (T4, T6, T9), con su identificador del modelo |
+| `comun/` | Apoyo | Escritura y comparación del Excel, tablas de entrada y datos ficticios |
+| `conectores/` | Apoyo | Lectura del ERP ficticio por MCP, fichas de acceso, Gmail y servidor de consulta del registro |
+| [`portales/`](portales/ENLACES.md) | Apoyo | Inicio de sesión, sitios inventados para practicar y las condiciones de cada sitio real |
+| `registro/` | Apoyo | Comprobador del historial y orden de los pendientes |
+| `conductores/` | Anterior | El ciclo con política y Hermes como conductor ([resultados](conductores/HERMES.md)). Lo reemplaza el núcleo |
+| `datos/` | Pruebas | Datos inventados, como los correos simulados de `datos/prueba-correo/` |
+| `pruebas/` | Pruebas | Las pruebas del laboratorio (`uv run pytest`). Las del núcleo están en `cerebro/pruebas/` |
+| `salidas/` | Local | Lo que producen las ejecuciones. No se versiona |
+
+**Cómo se habla cada pieza:** n8n → servicio por HTTP con clave Bearer. El servicio → n8n con un aviso a la dirección de retorno, solo a los sitios de `AGENTE_AVISOS`. Núcleo → servicio por HTTP con la misma clave, desde el mismo equipo. Servicio → núcleo por la API del servidor de LangGraph, para explicar. [Detalle y arquitectura en el servidor](../../docs/06-propuesta-final.md#3-arquitectura).
+
+**Calidad:**
+- `uv run pytest` en esta carpeta y en `cerebro/`;
+- `uvx ruff check .`;
+- la CI corre lo mismo en cada pull request (`.github/workflows/pruebas.yml`);
+- las variables de cada pieza están en su `.env.example`.
 
 ## Usarlo
 
@@ -21,9 +81,9 @@ Un servicio que llama n8n: recibe el archivo de movimientos, escribe en una copi
 
 Una página que se abre sin instalar nada y compara los vuelos con la actividad de LifeMiles y AAdvantage. [Cómo se usa y qué límites tiene](puntos/README.md).
 
-## El agente persistente
+## Prueba de concepto anterior: el ciclo con política
 
-Queda encendido y corre solo en el horario de su política. [Qué hace, cómo se conecta y qué demostró](../../docs/05-prueba-de-concepto/README.md).
+Antes del núcleo, este ciclo quedaba encendido y corría solo en el horario de su política. Se conserva como referencia; el agente persistente vigente es el de [`cerebro/`](cerebro/README.md). [Qué hace, cómo se conecta y qué demostró](../../docs/05-prueba-de-concepto/README.md).
 
 ```bash
 ./agente.sh ensayar              # el ensayo completo, con un corte a la mitad
@@ -62,7 +122,7 @@ Para registrar una decisión de una persona y volver a correr:
 
 La primera vez, en otro equipo: `./instalar.sh` (reúne los pasos que se hicieron a mano; no se ha ejecutado de principio a fin).
 
-## Cómo está armado
+## El paquete de procesos (T4, T6, T9)
 
 ```mermaid
 flowchart TB

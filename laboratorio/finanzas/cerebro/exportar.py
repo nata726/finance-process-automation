@@ -15,7 +15,8 @@ import httpx
 from openpyxl import Workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "puntos"))
-from normalizar_millas import COLUMNAS as NORMALIZADAS, normalizar_todo  # noqa: E402
+from normalizar_millas import COLUMNAS as NORMALIZADAS  # noqa: E402
+from normalizar_millas import normalizar_todo
 
 CARPETA = Path(os.environ.get("EXPORTES_MILLAS", Path.home() / "Documents/Finanzas/Millas"))
 COLUMNAS = {

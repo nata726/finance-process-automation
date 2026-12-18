@@ -14,8 +14,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 for carpeta in (".", "portales"):
     sys.path.insert(0, str(RAIZ / carpeta))
 
-from finanzas import Caso  # noqa: E402
 from navegador import traer_extracto  # noqa: E402
+
+from finanzas import Caso  # noqa: E402
 
 lector = argparse.ArgumentParser()
 lector.add_argument("caso")

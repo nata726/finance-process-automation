@@ -21,8 +21,9 @@ for carpeta_ in (".", "comun", "procesos", "portales", "registro", "conectores")
 
 import correo  # noqa: E402
 from accesos import leer_accesos  # noqa: E402
-from finanzas import AL_DIA, Caso, repasar  # noqa: E402
 from t4 import huella  # noqa: E402
+
+from finanzas import AL_DIA, Caso, repasar  # noqa: E402
 
 CAMPOS = {"version", "disparador", "modo", "procesos", "fuentes", "limites", "permisos", "retencion_dias"}
 ATENCION = {"en_revision", "cuarentena"}

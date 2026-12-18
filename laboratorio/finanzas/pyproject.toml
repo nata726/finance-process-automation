@@ -25,3 +25,19 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["pruebas"]
 pythonpath = ["comun", "procesos", "conductores", "portales", "registro", "conectores", "puntos", "."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["salidas", "datos"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# Estilo que el código ya usaba y que se ordenará aparte con `ruff format`, para no mezclar
+# un reformateo completo con cambios de lógica: líneas largas, lambdas con nombre, nombres de
+# una letra y zip sin strict.
+ignore = ["E501", "E731", "E741", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+# Las pruebas agregan rutas al sys.path antes de importar.
+"pruebas/*" = ["E402"]

@@ -5,10 +5,10 @@ from datetime import datetime
 
 from langchain_core.messages import AIMessage
 from langgraph.store.memory import InMemoryStore
+from test_cerebro import Guion
 
 import agente
 import herramientas
-from test_cerebro import Guion
 
 AHORA = datetime(2026, 12, 18, 10, 0, 0)
 

@@ -1,47 +1,149 @@
-# Agente de Finanzas
+# Núcleo: el agente persistente de Finanzas
 
-Es el agente que piensa: planifica, decide qué herramienta usar, explica el resultado, pide permiso y propone lo que aprendió. El trabajo lo hace el [servicio de Finanzas](../servicio/README.md) con reglas fijas; el agente nunca calcula ni escribe cifras.
+**Estado:** borrador · **Fecha:** 2026-12-18 · **Ticket:** IFCORE-619
 
-## Qué hace
+Esta carpeta es **el núcleo de la automatización de Finanzas**. El agente persistente:
+- orquesta el trabajo;
+- vigila que las ejecuciones salgan bien;
+- explica los resultados;
+- responde al Project Manager;
+- aprende con aprobación.
 
-| Pieza | Qué hace |
+Las demás piezas son sus entradas y sus manos:
+- **n8n** trae el trabajo: correo, carpeta y horario.
+- **El [servicio de Finanzas](../servicio/README.md)** lo hace con reglas fijas.
+- **[`puntos/`](../puntos/README.md)** entra a LifeMiles.
+
+El núcleo **nunca calcula ni escribe cifras, nunca aprueba y nunca cambia reglas.**
+
+## Cómo encaja
+
+```mermaid
+flowchart LR
+    subgraph client ["Project Manager"]
+        chatPm["Chat, panel o terminal"]
+    end
+    subgraph gateway ["Entradas"]
+        n8nFlujos["n8n: correo, carpeta, horario"]
+        servidorGrafo["Servidor de LangGraph"]
+    end
+    subgraph service ["Núcleo y manos"]
+        nucleo["Núcleo: agente persistente"]
+        subagenteMillas["Subagente de millas"]
+        servicioFinanzas["Servicio con reglas fijas"]
+    end
+    subgraph datastore ["Memoria"]
+        memoriaNucleo["Conversaciones y lecciones"]
+        mapaProceso["Mapa del proceso"]
+    end
+    subgraph external ["Externo"]
+        modeloLenguaje["Modelo de lenguaje"]
+    end
+    chatPm <-->|"Pregunta y ve el registro"| servidorGrafo
+    n8nFlujos -->|"Pide trabajos y avisa errores"| servicioFinanzas
+    servidorGrafo -->|"Abre la conversación"| nucleo
+    nucleo -->|"Delega millas"| subagenteMillas
+    subagenteMillas -->|"Lanza y espera"| servicioFinanzas
+    nucleo <-->|"Vigila, consulta y explica"| servicioFinanzas
+    nucleo -->|"Guarda y propone lecciones"| memoriaNucleo
+    nucleo -->|"Lee siempre"| mapaProceso
+    nucleo -.->|"Piensa sin calcular cifras"| modeloLenguaje
+```
+
+El circuito completo con n8n está en [Cómo se sostiene la lógica](../../../docs/06-propuesta-final.md#cómo-se-sostiene-la-lógica). Cuando un trabajo de millas termina, el servicio le pide al núcleo que lo explique (`POST /agente/explicar`), y n8n manda esa explicación en el correo.
+
+## Módulos
+
+| Archivo | Responsabilidad |
 |---|---|
-| `agente.py` | El agente profundo, con un subagente de millas, su plan paso a paso y la memoria de largo plazo en `/memories/` |
-| `herramientas.py` | Estado y trabajos del servicio; revisar millas de LifeMiles (pide permiso); revisar AAdvantage con la actividad que copió la persona; movimientos guardados; exportar |
-| `exportar.py` | Escribe CSV y Excel normalizados desde la memoria de millas, abre la carpeta y, si está configurado, los sube a Drive por n8n. El modelo no toca las cifras |
-| `instrucciones.md` | Cómo trabaja y lo que nunca hace |
-| `panel.py` y `panel.html` | Panel local: conversación, plan, cada paso, permisos y lecciones |
+| `agente.py` | Arma el agente con el harness de agente profundo (deepagents sobre LangGraph): instrucciones, herramientas, subagente `millas`, plan (`write_todos`), memoria `/memories/`, permisos y pausa antes de `revisar_millas`. Exporta `graph` para el servidor |
+| `herramientas.py` | Las herramientas: llamadas HTTP al servicio y lecturas de la memoria de millas. Sin lógica de negocio |
+| `exportar.py` | CSV y Excel normalizados desde la memoria de millas, de forma determinista, sin pasar por el modelo. Abre Finder y sube a Drive por n8n |
+| `instrucciones.md` | Cómo trabaja el agente y lo que nunca hace |
+| `conocimiento/proceso.md` | El mapa del proceso: workflows de n8n, franjas, estados de cada trabajo, problemas frecuentes y cómo responder. Se carga siempre junto a las instrucciones |
+| `panel.py` y `panel.html` | Panel local en el puerto 8791: conversaciones, plan, pasos, permisos y lecciones. `/salud` dice si el servidor del agente contesta |
 | `conversar.py` | La misma conversación desde la terminal |
+| `prueba/` | Configuración para correr una copia de prueba (puerto 2025) contra el servicio de práctica |
+| `pruebas/` | Pruebas con un modelo falso que sigue un guion. No llaman a ningún modelo ni a ninguna cuenta |
 
-## Reglas
+## Herramientas y su contrato
 
-- **Permiso:** pide permiso antes de entrar a una cuenta (`revisar_millas`).
-- **Cifras:** salen de las herramientas tal cual. Al modelo le llegan recuentos y resultados por vuelo.
-- **Memoria:** el agente propone lecciones en `/memories/propuestas/`. Solo lee las que una persona aprobó desde el panel, en `/memories/aprobadas/lecciones.md`, y no puede escribir ahí.
+Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CLAVE>` y devuelven JSON en texto.
+
+| Herramienta | Llama a | Devuelve | Permiso |
+|---|---|---|---|
+| `revisar_salud` | `GET /salud`, `GET /trabajos`, `GET /eventos`, Chrome 9222 | `servicio`, `chrome`, `alertas[]`: trabajos colgados según `PLAZOS` y errores de n8n de hoy | No |
+| `ver_eventos` | `GET /eventos?desde=` | Errores que contó n8n: workflow, ejecución, nodo, mensaje y hora | No |
+| `estado_finanzas` | `GET /estado` | Comprobaciones de la copia y trabajos | No |
+| `listar_trabajos` | `GET /trabajos?estado=` | `trabajos[]` (movimientos) y `millas[]` | No |
+| `ver_trabajo` | `GET /trabajos/{id}` | Un trabajo; los de millas empiezan con `m-` | No |
+| `revisar_millas` | `POST /trabajos` (`ruta=millas`) y espera | Resultado vuelo por vuelo, o qué falta: por ejemplo, el código | **Sí**, pausa |
+| `avisar_sesion_lista` | `POST /trabajos/{id}/sesion-lista` | Lo mismo, después del código | Lo da la persona |
+| `movimientos_millas` | Memoria de millas (SQLite, solo lectura) | Movimientos para dar contexto | No |
+| `exportar_millas` | Memoria de millas y servicio | Rutas del CSV y el Excel, y el enlace de Drive | No: escribe en una carpeta del equipo |
+| `revisar_aadvantage` | `POST /trabajos` con el archivo que copió la persona | Resultado por vuelo; el texto crudo no vuelve al modelo | No |
+
+## Memoria y persistencia
+
+| Memoria | Qué guarda | Dónde | Quién escribe |
+|---|---|---|---|
+| Conversaciones | Cada hilo con sus pasos. Las vueltas de n8n quedan como «n8n · ruta · fecha» | Servidor de LangGraph. Hoy, `langgraph dev` en `.langgraph_api/`, que no se versiona | El servidor |
+| Lecciones | `/memories/propuestas/` (propone el agente) y `/memories/aprobadas/lecciones.md` (lo que se usa) | Store del servidor de LangGraph | Propone el agente, aprueba una persona. El agente no puede escribir en `aprobadas/` |
+| Mapa del proceso | `conocimiento/proceso.md` | El repositorio | Una persona, con revisión |
+| Millas | Movimientos sin duplicados | SQLite del equipo, `MEMORIA_MILLAS` | El agente de login |
+
+## Controles
+
+- **Permiso:** pide permiso antes de entrar a una cuenta (`interrupt_on` en `revisar_millas`).
+- **Cifras:** salen de las herramientas tal cual. Los archivos los escribe `exportar.py` sin pasar por el modelo. Que el modelo no pegue tablas es una instrucción, no un bloqueo.
+- **Lecciones:** solo se usan las aprobadas.
 - **AAdvantage:** nunca abre el sitio de American, porque sus condiciones exigen un permiso escrito. La persona entra, copia su actividad y corre `../puntos/aadvantage_paso_a_paso.sh`.
+- **Secretos:**
+  - la clave del modelo está en el Llavero del Mac (`finanzas-modelo`);
+  - la clave del servicio está en `servicio/.env`;
+  - ninguna se versiona.
 - **Datos reales de Finanzas:** solo con la autorización de la Gerencia (P-03).
 
 ## Encenderlo
 
-Tiene su propio entorno; `uv.lock` y `.env` no se versionan.
+1. **`.env`:** se copia de `.env.example` y se completa. No se versiona.
+2. **La clave del modelo, en el Llavero:** `security add-generic-password -U -s finanzas-modelo -a agente -w`. Con `-w` al final, la clave se pide sin que se vea.
+3. **El servicio de Finanzas** tiene que estar encendido (8780).
+4. **`./encender.sh`:** levanta el servidor de LangGraph (127.0.0.1:2024) y el panel (http://127.0.0.1:8791).
+5. **Desde la terminal:** `uv run python conversar.py "¿Cómo van las ejecuciones de hoy?"`.
 
-1. **`.env`** (no se versiona) con estas variables:
-   - `AGENTE_MODELO`: el proveedor y el modelo;
-   - `AGENTE_CLAVE_ENV`: el nombre de la variable donde el proveedor espera su clave;
-   - `LANGSMITH_TRACING=false`;
-   - `SERVICIO_URL=http://127.0.0.1:8780`;
-   - y, para subir a Drive, `N8N_SUBIR_URL`.
-2. **La clave del modelo** va en el Llavero del Mac, con el nombre `finanzas-modelo`: `security add-generic-password -U -s finanzas-modelo -a agente -w`. Con `-w` al final, la clave se pide sin que se vea.
-3. **El servicio de Finanzas** tiene que estar encendido.
-4. **`./encender.sh`** levanta el servidor local de LangGraph (127.0.0.1:2024) y el panel (http://127.0.0.1:8791).
-   - Studio también funciona, en `https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024`, con una cuenta de LangSmith; los rastros quedan apagados.
-5. **Desde la terminal:** `uv run python conversar.py "Revisa mis millas"`.
+## Pruebas y calidad
 
-## Pruebas
+```bash
+uv run pytest          # modelo falso; sin red, sin cuentas
+uvx ruff check .       # estilo y errores comunes
+```
 
-`uv run pytest`. Usan un modelo falso que sigue un guion y comprueban que:
-- las herramientas funcionan contra un servicio de prueba;
-- el agente tiene su plan y no escribe en lo aprobado;
-- lee las lecciones aprobadas;
-- exporta con las mismas cifras de la memoria;
-- el texto copiado de AAdvantage no vuelve al modelo.
+Las pruebas comprueban que:
+- las herramientas funcionan contra un servicio falso;
+- el agente tiene su plan, vigila (`revisar_salud`, `ver_eventos`) y conoce el proceso;
+- no escribe en lo aprobado y lee las lecciones aprobadas;
+- exporta las mismas cifras de la memoria;
+- el texto copiado de AAdvantage no vuelve al modelo;
+- el panel responde a `/salud`.
+
+## Decisiones de diseño
+
+| Decisión | Por qué |
+|---|---|
+| El núcleo no hace el trabajo; lo hace el servicio | Las cifras y las reglas quedan en código que se prueba y se repite siempre igual. Si el agente cae, el proceso sigue y el correo sale sin explicación |
+| Harness de agente profundo y no un bucle propio | Plan, subagentes, archivos, permisos y resumen de contexto ya vienen resueltos y probados |
+| n8n le cuenta los errores al servicio, no al agente | El servidor del agente no se expone a internet. El servicio ya tiene clave y túnel |
+| Las lecciones pasan por aprobación | Lo que aprende el agente no cambia su comportamiento sin que una persona lo vea |
+| El mapa del proceso está en el repositorio | Es conocimiento revisable y versionado, no memoria que el agente pueda cambiar solo |
+| `uv.lock` no se versiona en esta carpeta | Nombra al proveedor del modelo. Las versiones clave están fijadas en `pyproject.toml` |
+
+## Hacia el servidor
+
+En el servidor de Tecnología:
+- `langgraph dev` se cambia por un servidor de LangGraph con Postgres para las conversaciones y la memoria;
+- los secretos se pasan a un gestor;
+- n8n pide un latido cada 15 minutos (`revisar_salud`);
+- el Project Manager conversa por el chat con registro y recibe avisos en Slack.
+
+LifeMiles sigue en un equipo de Finanzas con navegador. Ver la [propuesta](../../../docs/06-propuesta-final.md#en-el-servidor-propuesta).

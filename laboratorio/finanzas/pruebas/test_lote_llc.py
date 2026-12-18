@@ -9,10 +9,11 @@ import pytest
 from caso_llc import crear_caso, extractos
 from chase import comprobar_saldos, leer_csv
 from comparar import rellenos_de
-from finanzas import Caso
 from inventario import leer_hoja
 from libro_llc import cuadre_mensual
 from t4 import LoteDetenido, huella
+
+from finanzas import Caso
 
 HOY = date(2026, 12, 15)
 

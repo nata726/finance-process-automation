@@ -12,7 +12,6 @@ from pathlib import Path
 
 from openpyxl import Workbook
 from openpyxl.styles import PatternFill
-
 from t4 import huella
 
 DATOS = Path(__file__).resolve().parent.parent / "datos"

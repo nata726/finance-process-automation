@@ -7,12 +7,12 @@ import re
 from datetime import date
 
 import pytest
-from starlette.testclient import TestClient
-
 from datos_ficticios import DATOS
 from inventario import leer_hoja
-from servicio.app import crear_app
+from starlette.testclient import TestClient
 from t4 import huella
+
+from servicio.app import crear_app
 
 CLAVE = "clave-de-prueba-que-no-sirve-fuera"
 CON_CLAVE = {"Authorization": f"Bearer {CLAVE}"}

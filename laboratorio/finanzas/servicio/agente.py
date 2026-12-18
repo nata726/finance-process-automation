@@ -15,15 +15,14 @@ import sqlite3
 import threading
 import uuid
 from contextlib import closing
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TypedDict
 
+from datos_ficticios import DATOS, crear_libro, crear_politica
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
-
-from datos_ficticios import DATOS, crear_libro, crear_politica
 from t4 import COLUMNAS, RESULTADOS, Lote, huella
 
 from .rutas import CUENTAS, FALTA_CANCELACIONES, POR_HABILITAR
@@ -53,7 +52,7 @@ class Estado(TypedDict, total=False):
 
 
 def _ahora():
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _copiar(origen, destino):

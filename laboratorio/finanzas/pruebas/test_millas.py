@@ -17,6 +17,7 @@ os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path.home() / "hermes-ensa
 import agente as lector_puntos  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from portal_millas import CLAVE, CODIGO, USUARIO  # noqa: E402
+
 from servicio.app import crear_app  # noqa: E402
 
 CLAVE_AGENTE = "clave-de-prueba-que-no-sirve-fuera"
