@@ -27,10 +27,12 @@ AVISO = "http://127.0.0.1:9/n8n/espera"
 class LectorFalso:
     """Hace de navegador: la sesión se abre cuando la prueba lo dice."""
 
-    def __init__(self, sesiones=(), bloquea=False):
+    def __init__(self, sesiones=(), bloquea=False, ingreso="sin_acceso"):
         self.sesiones = list(sesiones)  # lo que responde cada revisión: True abierta, False falta
         self.bloquea = bloquea
+        self.ingreso = ingreso  # "entra", "sin_acceso" o la excepción que lanza al intentar entrar
         self.abierta = 0
+        self.ingresos = 0
 
     def abrir(self):
         self.abierta += 1
@@ -42,6 +44,15 @@ class LectorFalso:
         if self.sesiones.pop(0) if self.sesiones else True:
             return "lista"
         raise lector_puntos.FaltaSesion("Falta iniciar sesión.")
+
+    def ingresar(self):
+        self.ingresos += 1
+        if isinstance(self.ingreso, Exception):
+            raise self.ingreso
+        if self.ingreso == "sin_acceso":
+            raise lector_puntos.SinAcceso("No hay acceso guardado.")
+        self.sesiones = [True]
+        return "lista"
 
     def comparar(self):
         return {"vuelos": [
@@ -84,7 +95,7 @@ def test_sin_sesion_espera_a_la_persona_y_despues_compara(tmp_path):
     listo = cliente.post(f"/trabajos/{trabajo}/sesion-lista", headers=CON_CLAVE, json={"aviso_url": AVISO})
     assert listo.status_code == 200, listo.text
     final = esperar(cliente, trabajo, hasta=("completado",))
-    assert final["resumen"] == {"vuelos": 2, "registrados": 1, "leidas": 3}
+    assert final["resumen"] == {"vuelos": 2, "registrados": 1, "leidas": 3, "nuevas": 0}
     assert [r["resultado"] for r in final["resultados"]] == ["Registrado", "No registrado"]
     assert final["mensaje"].startswith("1 de 2 vuelos")
     assert avisos[-1] == (AVISO, final) and len(avisos) == 2
@@ -138,7 +149,7 @@ def test_si_se_apaga_mientras_espera_la_sesion_sigue_esperando(tmp_path):
 def test_aadvantage_no_se_lee_con_programas(tmp_path):
     cliente = abrir_servicio(tmp_path, LectorFalso(), [])
     respuesta = cliente.post("/trabajos", headers=CON_CLAVE, data={"ruta": "millas", "programa": "aadvantage"})
-    assert respuesta.status_code == 200 and respuesta.json()["estado"] == "por_habilitar"
+    assert respuesta.status_code == 200 and respuesta.json()["estado"] == "falta_actividad"
     assert "permiso escrito" in respuesta.json()["falta"]
     assert cliente.post("/trabajos", headers=CON_CLAVE, data={"ruta": "millas", "programa": "otro"}).status_code == 422
 
@@ -176,19 +187,86 @@ def practica(tmp_path, monkeypatch):
     lector_puntos.ejecutar("cerrar")
 
 
-def test_recorrido_completo_con_la_cuenta_de_practica(practica, tmp_path):
+def test_si_la_pagina_todavia_esta_en_blanco_espera_y_vuelve_a_mirar(monkeypatch):
+    from servicio.millas import LectorPuntos
+    respuestas = [lector_puntos.Cargando("en blanco"), lector_puntos.Cargando("en blanco"), "lista"]
+
+    def sesion(_ajustes):
+        respuesta = respuestas.pop(0)
+        if isinstance(respuesta, Exception):
+            raise respuesta
+        return respuesta
+
+    monkeypatch.setattr(lector_puntos, "sesion", sesion)
+    monkeypatch.setattr(lector_puntos, "ajustes", lambda: {"modo": "lifemiles"})
+    pausas = []
+    assert LectorPuntos(espera=10, pausa=2, dormir=pausas.append).sesion() == "lista"
+    assert pausas == [2, 2]
+
+
+def test_si_la_pagina_sigue_en_blanco_se_rinde_con_el_motivo(monkeypatch):
+    from servicio.millas import LectorPuntos
+
+    def sesion(_ajustes):
+        raise lector_puntos.Cargando("sigue en blanco")
+
+    monkeypatch.setattr(lector_puntos, "sesion", sesion)
+    monkeypatch.setattr(lector_puntos, "ajustes", lambda: {"modo": "lifemiles"})
+    with pytest.raises(lector_puntos.Cargando):
+        LectorPuntos(espera=6, pausa=2, dormir=lambda _s: None).sesion()
+
+
+# --- El ingreso automático -------------------------------------------------------------------
+
+
+def test_si_falta_la_sesion_el_agente_entra_solo_y_compara(tmp_path):
+    lector = LectorFalso(sesiones=[False], ingreso="entra")
+    cliente = abrir_servicio(tmp_path, lector, [])
+    trabajo = pedir_millas(cliente, aviso_url=AVISO).json()["trabajo"]
+    final = esperar(cliente, trabajo, hasta=("completado", "detenido", "esperando_inicio_sesion"))
+    assert final["estado"] == "completado", final
+    assert lector.ingresos == 1
+
+
+def test_si_piden_un_codigo_espera_a_la_persona_con_ese_motivo(tmp_path):
+    lector = LectorFalso(sesiones=[False, True], ingreso=lector_puntos.FaltaCodigo("LifeMiles pidió un código."))
+    cliente = abrir_servicio(tmp_path, lector, [])
+    trabajo = pedir_millas(cliente, aviso_url=AVISO).json()["trabajo"]
+    espera = esperar(cliente, trabajo)
+    assert espera["estado"] == "esperando_inicio_sesion"
+    assert "código" in espera["mensaje"]
+    cliente.post(f"/trabajos/{trabajo}/sesion-lista", headers=CON_CLAVE, json={})
+    assert esperar(cliente, trabajo, hasta=("completado", "detenido"))["estado"] == "completado"
+    assert lector.ingresos == 1
+
+
+def test_sin_acceso_guardado_espera_a_que_la_persona_entre(tmp_path):
+    lector = LectorFalso(sesiones=[False, True], ingreso=lector_puntos.SinAcceso("No hay acceso guardado."))
+    cliente = abrir_servicio(tmp_path, lector, [])
+    trabajo = pedir_millas(cliente, aviso_url=AVISO).json()["trabajo"]
+    assert esperar(cliente, trabajo)["estado"] == "esperando_inicio_sesion"
+
+
+def test_si_el_sitio_rechaza_el_acceso_no_lo_vuelve_a_intentar(tmp_path):
+    lector = LectorFalso(sesiones=[False] * 5, ingreso=lector_puntos.Alto("LifeMiles no aceptó el acceso."))
+    cliente = abrir_servicio(tmp_path, lector, [])
+    trabajo = pedir_millas(cliente, aviso_url=AVISO).json()["trabajo"]
+    final = esperar(cliente, trabajo)
+    assert final["estado"] == "detenido" and "no aceptó" in final["mensaje"]
+    assert lector.ingresos == 1
+
+
+def test_el_agente_entra_solo_en_la_cuenta_de_practica_y_pide_el_codigo(practica, tmp_path):
     carpeta, opciones = practica
     from servicio.millas import LectorPuntos
     avisos = []
     cliente = abrir_servicio(tmp_path / "servicio", LectorPuntos(), avisos)
     trabajo = pedir_millas(cliente, aviso_url=AVISO).json()["trabajo"]
-    assert esperar(cliente, trabajo)["estado"] == "esperando_inicio_sesion"
+    espera = esperar(cliente, trabajo)
+    assert espera["estado"] == "esperando_inicio_sesion" and "código" in espera["mensaje"], espera
 
-    with sync_playwright() as pw:  # lo que hace la persona en la ventana
+    with sync_playwright() as pw:  # la persona solo escribe el código
         pagina = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{opciones['puerto']}").contexts[0].pages[-1]
-        pagina.locator('[data-prueba="usuario"]').fill(USUARIO)
-        pagina.locator('[data-prueba="clave"]').fill(CLAVE)
-        pagina.locator("button").click()
         pagina.locator('[data-prueba="codigo"]').fill(CODIGO)
         pagina.locator("button").click()
         pagina.locator('[data-prueba="actividad"]').wait_for()
@@ -201,3 +279,145 @@ def test_recorrido_completo_con_la_cuenta_de_practica(practica, tmp_path):
     assert any(r["resultado"] == "No registrado" and "BOG-CTG" in r["vuelo"] for r in final["resultados"])
     texto = json.dumps(final) + json.dumps(avisos)
     assert not any(secreto in texto for secreto in (CLAVE, CODIGO, USUARIO))
+
+
+def test_el_acceso_se_toma_del_llavero_sin_mostrarlo(monkeypatch):
+    llamadas = []
+
+    def correr(orden, **_):
+        llamadas.append(orden)
+        class R:
+            returncode = 0
+            stdout = ('keychain: "x"\n    "acct"<blob>="persona@ejemplo.invalid"\n' if "-w" not in orden
+                      else "clave-ficticia\n")
+        return R()
+
+    monkeypatch.setattr(lector_puntos.subprocess, "run", correr)
+    assert lector_puntos.acceso_guardado() == ("persona@ejemplo.invalid", "clave-ficticia")
+    assert all(o[:2] == ["security", "find-generic-password"] and "finanzas-lifemiles" in o for o in llamadas)
+
+
+def test_sin_acceso_en_el_llavero_lo_dice(monkeypatch):
+    class R:
+        returncode, stdout = 44, ""
+    monkeypatch.setattr(lector_puntos.subprocess, "run", lambda orden, **_: R())
+    with pytest.raises(lector_puntos.SinAcceso):
+        lector_puntos.acceso_guardado()
+
+
+def test_un_marco_que_se_cierra_mientras_se_mira_no_detiene_el_ingreso():
+    from playwright.sync_api import Error
+
+    class Cerrado:
+        def locator(self, _selector):
+            raise Error("Frame was detached")
+
+    class Vivo:
+        def locator(self, _selector):
+            class L:
+                first = type("F", (), {"is_visible": lambda self: True})()
+                def count(self):
+                    return 1
+            return L()
+
+    class Pagina:
+        frames = [Cerrado(), Vivo()]
+
+    assert lector_puntos._visible(Pagina(), "input") is True
+
+
+# --- Abrir el detalle de los meses ---------------------------------------------------------------
+
+ACTIVIDAD_PLEGADA = """<main>
+<div id=meses></div>
+<button id=mas>Mostrar más actividad</button>
+<button onclick="window.malo = true">Comprar Millas</button>
+<script>
+  let quedan = 4;
+  const mes = n => { const d = document.createElement('section');
+    d.innerHTML = `<h3>Mes ${n}</h3><button>Mostrar transacciones</button><div hidden>03/${n}/2026 Vuelo BOG-MDE 500 millas</div>`;
+    const b = d.querySelector('button');
+    b.onclick = () => { const det = d.querySelector('div'); det.hidden = !det.hidden;
+                        b.textContent = det.hidden ? 'Mostrar transacciones' : 'Ocultar transacciones'; };
+    document.getElementById('meses').append(d); };
+  mes(12); mes(11);
+  document.getElementById('mas').onclick = () => { mes(10 - (4 - quedan)); if (--quedan === 0) document.getElementById('mas').remove(); };
+</script></main>"""
+
+
+def _pagina_plegada(pw):
+    ejecutable = next(Path(os.environ["PLAYWRIGHT_BROWSERS_PATH"]).glob("chromium_headless_shell-*/*/chrome-headless-shell"))
+    pagina = pw.chromium.launch(executable_path=str(ejecutable)).new_page()
+    pagina.set_content(ACTIVIDAD_PLEGADA)
+    return pagina
+
+
+def test_abre_mas_actividad_y_el_detalle_de_cada_mes_sin_tocar_otros_botones():
+    with sync_playwright() as pw:
+        pagina = _pagina_plegada(pw)
+        abiertos = lector_puntos._desplegar(pagina, veces_mas=10, pausa=50)
+        assert abiertos == {"mas_actividad": 4, "meses": 6}
+        assert pagina.get_by_text("Mostrar transacciones", exact=True).count() == 0
+        assert pagina.get_by_text("Ocultar transacciones", exact=True).count() == 6
+        assert not pagina.evaluate("window.malo === true")
+
+
+def test_carga_mas_actividad_solo_hasta_el_limite():
+    with sync_playwright() as pw:
+        pagina = _pagina_plegada(pw)
+        assert lector_puntos._desplegar(pagina, veces_mas=2, pausa=50) == {"mas_actividad": 2, "meses": 4}
+
+
+def test_la_segunda_revision_recuerda_lo_leido_y_no_duplica(practica, tmp_path):
+    carpeta, opciones = practica
+    from servicio.millas import LectorPuntos
+    cliente = abrir_servicio(tmp_path / "servicio", LectorPuntos(), [])
+    primero = pedir_millas(cliente).json()["trabajo"]
+    assert esperar(cliente, primero)["estado"] == "esperando_inicio_sesion"
+    with sync_playwright() as pw:
+        pagina = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{opciones['puerto']}").contexts[0].pages[-1]
+        pagina.locator('[data-prueba="codigo"]').fill(CODIGO)
+        pagina.locator("button").click()
+        pagina.locator('[data-prueba="actividad"]').wait_for()
+    cliente.post(f"/trabajos/{primero}/sesion-lista", headers=CON_CLAVE, json={})
+    uno = esperar(cliente, primero, hasta=("completado", "detenido"))
+    dos = esperar(cliente, pedir_millas(cliente).json()["trabajo"], hasta=("completado", "detenido"))
+    assert uno["estado"] == dos["estado"] == "completado", (uno, dos)
+    assert uno["resumen"]["nuevas"] == uno["resumen"]["leidas"] > 0
+    assert dos["resumen"]["nuevas"] == 0 and dos["resumen"]["leidas"] == uno["resumen"]["leidas"]
+    assert dos["resultados"] == uno["resultados"]
+
+
+# --- AAdvantage: la persona entra y copia su actividad; el servicio solo procesa el texto --------
+
+ACTIVIDAD_AA = """Activity
+12/02/2026  MIA-DFW  AA 1234  1,200 miles
+11/20/2026  DFW-ORD  AA 2345  800 miles
+"""
+
+
+def test_aadvantage_procesa_lo_que_la_persona_copio_sin_abrir_el_sitio(practica, tmp_path, monkeypatch):
+    carpeta, _ = practica
+    (carpeta / "vuelos-aadvantage.csv").write_text("fecha;ruta;tiquete\n2026-12-02;MIA-DFW;\n2026-11-25;DFW-LAX;\n")
+    from servicio.millas import LectorPuntos
+    abiertos = []
+    monkeypatch.setattr(lector_puntos, "abrir", lambda *a, **k: abiertos.append(a))
+    cliente = abrir_servicio(tmp_path / "servicio", LectorPuntos(), [])
+    respuesta = cliente.post("/trabajos", headers=CON_CLAVE, data={"ruta": "millas", "programa": "aadvantage"},
+                             files={"archivo": ("actividad.txt", ACTIVIDAD_AA.encode())})
+    assert respuesta.status_code == 200, respuesta.text
+    sobre = respuesta.json()
+    assert sobre["estado"] == "completado" and sobre["programa"] == "aadvantage" and sobre["trabajo"].startswith("m-")
+    assert sobre["resumen"]["vuelos"] == 2 and sobre["resumen"]["registrados"] == 1 and sobre["resumen"]["nuevas"] == 2
+    assert {r["resultado"] for r in sobre["resultados"]} == {"Registrado", "No registrado"}
+    assert cliente.get(f"/trabajos/{sobre['trabajo']}", headers=CON_CLAVE).json()["estado"] == "completado"
+    assert abiertos == []  # nunca abre un navegador hacia American
+    otra = cliente.post("/trabajos", headers=CON_CLAVE, data={"ruta": "millas", "programa": "aadvantage"},
+                        files={"archivo": ("actividad.txt", ACTIVIDAD_AA.encode())}).json()
+    assert otra["resumen"]["nuevas"] == 0  # la memoria no duplica
+
+
+def test_aadvantage_sin_archivo_explica_como_traer_la_actividad(tmp_path):
+    cliente = abrir_servicio(tmp_path, LectorFalso(), [])
+    sobre = cliente.post("/trabajos", headers=CON_CLAVE, data={"ruta": "millas", "programa": "aadvantage"}).json()
+    assert sobre["estado"] == "falta_actividad" and "copia" in sobre["mensaje"].lower()

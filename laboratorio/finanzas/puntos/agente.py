@@ -1,13 +1,15 @@
 """Las cinco órdenes del agente de puntos: abrir, explorar, leer, puntos y cerrar.
 
-Se conecta a una ventana de Chrome donde la persona ya entró. Solo lee: no pulsa nada, no
-escribe en la página y nunca pide ni guarda claves. Hermes llama a estas órdenes; no maneja
-la página. Solo admite la cuenta de práctica y LifeMiles.
+Se conecta a una ventana de Chrome del equipo. Para leer no pulsa nada. Para entrar (`ingresar`)
+usa el acceso guardado en el Llavero del Mac: lo escribe en el formulario y no lo muestra ni lo
+guarda en otro lado. Si el sitio pide un código, se detiene y lo escribe la persona; si muestra un
+captcha o bloquea, se detiene y no insiste. Solo admite la cuenta de práctica y LifeMiles.
 Uso: python agente.py {abrir|explorar|leer|puntos|cerrar}
 """
 
 import json
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -25,6 +27,8 @@ for carpeta in (AQUI, AQUI.parent / "portales"):
 from playwright.sync_api import Error, sync_playwright  # noqa: E402
 
 from capturar import PAGINA, ejemplo  # noqa: E402
+from lifemiles import leer_actividad  # noqa: E402
+from memoria import Memoria  # noqa: E402
 
 BASE = Path(os.environ.get("PUNTOS_BASE", Path.home() / "hermes-lifemiles"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -42,6 +46,26 @@ class FaltaSesion(Alto):
 
 class Bloqueo(Alto):
     """El sitio bloqueó la ventana. No se insiste."""
+
+
+class Cargando(Alto):
+    """La página todavía está en blanco o redirigiendo. Hay que esperar un poco y volver a mirar."""
+
+
+class FaltaCodigo(Alto):
+    """El sitio pidió un código de verificación. Lo escribe la persona; el agente no lo intenta."""
+
+
+class SinAcceso(Alto):
+    """No hay acceso guardado en el Llavero. La persona entra a mano o lo guarda."""
+
+
+LLAVERO = "finanzas-lifemiles"
+CODIGO_O_RETO = ("input[name=codigo], input[autocomplete=one-time-code], input[name*=otp i], "
+                 "input[id*=otp i], input[name*=code i], input[id*=code i]")
+CAPTCHA = "iframe[src*=recaptcha], iframe[src*=hcaptcha], iframe[src*='challenges.cloudflare'], iframe[title*=captcha i]"
+NO_ACEPTO = ("El sitio no aceptó el acceso guardado. No se vuelve a intentar, para no bloquear la cuenta: "
+             "revisa el correo y la clave en el Llavero y vuelve a pedirlo.")
 
 
 def ajustes():
@@ -130,7 +154,7 @@ def _pagina(navegador, a):
     if estado["entrada"] or (urlsplit(pagina.url).hostname or "").startswith("sso."):
         raise FaltaSesion("Falta iniciar sesión. Entra tú en la ventana, abre tu actividad y vuelve a pedirlo.")
     if estado["vacia"]:
-        raise Alto("La página está vacía o no terminó de cargar. Espera y vuelve a pedirlo.")
+        raise Cargando("La página está vacía o no terminó de cargar. Espera y vuelve a pedirlo.")
     return pagina
 
 
@@ -170,6 +194,78 @@ def abrir(a):
             "Después abre tu actividad y escribe /explorar.")
 
 
+def acceso_guardado(servicio=LLAVERO):
+    """Usuario y clave del Llavero del Mac. No se imprimen, no se guardan en archivos ni van en los mensajes."""
+    base = ["security", "find-generic-password", "-s", servicio]
+    ficha = subprocess.run(base, capture_output=True, text=True)
+    clave = subprocess.run([*base, "-w"], capture_output=True, text=True)
+    usuario = re.search(r'"acct"<blob>="([^"]+)"', ficha.stdout or "")
+    if ficha.returncode or clave.returncode or not usuario or not (clave.stdout or "").strip():
+        raise SinAcceso("No hay acceso de LifeMiles guardado en el Llavero de este Mac. Guárdalo con la ventana "
+                        "«guardar acceso» o entra tú en la ventana de Chrome.")
+    return usuario.group(1), clave.stdout.rstrip("\n")
+
+
+def _visible(pagina, selector):
+    """¿Hay algo visible con ese selector en algún marco? Los marcos que se cierran mientras se mira no cuentan."""
+    for marco in pagina.frames:
+        try:
+            encontrado = marco.locator(selector)
+            if encontrado.count() and encontrado.first.is_visible():
+                return True
+        except Error:
+            continue
+    return False
+
+
+def ingresar(a, acceso, espera=30):
+    """Entra con el acceso guardado. Termina en «lista», o se detiene si piden un código, un captcha o lo rechazan."""
+    usuario, clave = acceso
+    practica = a["modo"] == "practica"
+    campo_usuario, campo_clave, boton = (("[name=usuario]", "[name=clave]", "button") if practica
+                                         else ("#username", "#password", "#login-button"))
+    with sync_playwright() as pw:
+        navegador = _conectar(pw, a)
+        pagina = next((p for p in reversed(_pestanas(navegador)) if _permitida(p.url, a)), None)
+        if pagina is None:
+            raise Alto("La ventana está en otra página. Escribe /abrir para volver a la cuenta.")
+        pagina.bring_to_front()
+        fin = time.monotonic() + espera
+        while not pagina.locator(campo_usuario).first.is_visible():
+            if _visible(pagina, CAPTCHA):
+                raise Bloqueo("El sitio pidió un captcha. No se insiste: entra tú en la ventana si hace falta.")
+            if not practica:
+                enlace = pagina.get_by_text("Correo o número Lifemiles", exact=True)
+                if enlace.count() and enlace.first.is_visible():
+                    enlace.first.click()
+            if time.monotonic() > fin:
+                raise Alto("No apareció el formulario de ingreso. Puede que el sitio haya cambiado: hay que revisarlo.")
+            pagina.wait_for_timeout(500)
+        try:
+            pagina.locator(campo_usuario).first.fill(usuario)
+            pagina.locator(campo_clave).first.fill(clave)
+            pagina.locator(boton).first.click()
+        except Error:
+            raise Alto("No se pudo escribir en el formulario de ingreso. Hay que revisarlo.") from None
+        fin = time.monotonic() + espera
+        while time.monotonic() < fin:
+            pagina.wait_for_timeout(500)
+            if _visible(pagina, CAPTCHA):
+                raise Bloqueo("El sitio pidió un captcha. No se insiste: entra tú en la ventana si hace falta.")
+            if _visible(pagina, CODIGO_O_RETO):
+                raise FaltaCodigo("LifeMiles pidió un código de verificación.")
+            try:
+                dentro = (pagina.locator('[data-prueba="actividad"]').count() > 0 if practica
+                          else not (urlsplit(pagina.url).hostname or "").startswith("sso."))
+            except Error:
+                continue  # la página está cambiando: se vuelve a mirar en medio segundo
+            if dentro:
+                return "lista"
+        if pagina.locator(campo_clave).first.is_visible():
+            raise Alto(NO_ACEPTO)
+        raise Cargando("La página no terminó de cargar después de entrar.")
+
+
 def explorar(a):
     """Describe la página sin mostrar sus datos: solo palabras de una lista conocida y cantidades."""
     with sync_playwright() as pw:
@@ -207,20 +303,72 @@ def _comparador(pw):
     return hoja
 
 
+def _ir_a_la_actividad(pagina, a):
+    """Después de entrar, LifeMiles muestra el resumen; los vuelos están en la actividad."""
+    if a["modo"] == "practica" or urlsplit(pagina.url).path.rstrip("/") == urlsplit(_inicio(a)).path:
+        return
+    pagina.goto(_inicio(a), wait_until="domcontentloaded", timeout=30000)
+    try:
+        pagina.wait_for_load_state("networkidle", timeout=20000)
+    except Error:
+        pass  # algunas páginas nunca quedan quietas; se lee lo que haya
+
+
+def _desplegar(pagina, veces_mas=12, pausa=1500):
+    """Abre la actividad: carga meses anteriores y el detalle de cada mes. Solo pulsa esos dos botones."""
+    abiertos = {"mas_actividad": 0, "meses": 0}
+    for _ in range(veces_mas):
+        mas = pagina.get_by_text("Mostrar más actividad", exact=True)
+        if not mas.count() or not mas.first.is_visible():
+            break
+        mas.first.click()
+        abiertos["mas_actividad"] += 1
+        pagina.wait_for_timeout(pausa)
+    for _ in range(80):
+        cerrados = pagina.get_by_text("Mostrar transacciones", exact=True)
+        cerrado = next((cerrados.nth(i) for i in range(cerrados.count()) if cerrados.nth(i).is_visible()), None)
+        if cerrado is None:
+            break
+        cerrado.click()
+        abiertos["meses"] += 1
+        pagina.wait_for_timeout(pausa)
+    return abiertos
+
+
+def _recordar(a, leida, programa=None):
+    """Guarda lo leído en la memoria y devuelve todo lo que se conoce de la cuenta, sin duplicados."""
+    programa = programa or ("lifemiles" if a["modo"] == "lifemiles" else "practica")
+    memoria = Memoria(BASE / "datos" / "memoria-millas.sqlite")
+    completos = (sorted(m for m, completo in leida["meses"].items() if completo) if "meses" in leida
+                 else sorted({f["fecha"][:7] for f in leida["filas"]} - set(leida["mesesSinDetalle"])))
+    cambio = memoria.guardar(programa, leida["filas"], completos)
+    recordados = set(memoria.meses_completos(programa))
+    return {**leida, "filas": memoria.movimientos(programa), "nuevos": cambio["nuevos"],
+            "mesesSinDetalle": [m for m in leida["mesesSinDetalle"] if m not in recordados]}
+
+
 def _leer(pw, a):
-    pagina = _pagina(_conectar(pw, a), a)
+    navegador = _conectar(pw, a)
+    _ir_a_la_actividad(_pagina(navegador, a), a)
+    pagina = _pagina(navegador, a)
+    if a["modo"] != "practica":
+        _desplegar(pagina)
     bruto = pagina.evaluate("""() => ({
       tablas: [...document.querySelectorAll('table, [role=table], [role=grid]')].filter(t => t.getClientRects().length)
         .map(t => [...t.querySelectorAll('tr, [role=row]')].map(f => [...f.querySelectorAll('td, th, [role=cell], [role=gridcell], [role=columnheader]')]
           .map(c => c.innerText.replace(/[\\s;]+/g, ' ').trim()).join(';')).join('\\n')),
       texto: (document.querySelector('main') || document.body).innerText})""")
     hoja = _comparador(pw)
-    orden = "t => Comprobador.leerActividad(t, 'dm')"
-    leidas = [hoja.evaluate(orden, t) for t in bruto["tablas"]]
-    leida = max(leidas, key=lambda x: len(x["filas"]), default=None)
-    origen = "tabla"
-    if leida is None or not leida["filas"]:
-        leida, origen = hoja.evaluate(orden, bruto["texto"]), "texto"
+    if a["modo"] == "lifemiles":  # la página real tiene su propia forma: ver lifemiles.py
+        leida, origen = leer_actividad(bruto["texto"]), "lifemiles"
+    else:
+        orden = "t => Comprobador.leerActividad(t, 'dm')"
+        leidas = [hoja.evaluate(orden, t) for t in bruto["tablas"]]
+        leida = max(leidas, key=lambda x: len(x["filas"]), default=None)
+        origen = "tabla"
+        if leida is None or not leida["filas"]:
+            leida, origen = hoja.evaluate(orden, bruto["texto"]), "texto"
+    leida = _recordar(a, leida)
     if not leida["filas"]:
         raise Alto("Estoy en la página, pero no reconozco ningún movimiento. Abre tu actividad o escribe /explorar.")
     # Solo se puede afirmar algo desde el movimiento o el mes más antiguo que se ve.
@@ -250,12 +398,15 @@ def leer(a):
     return _resumen(cuenta) + "\nQuedaron guardados solo en este equipo."
 
 
-def _vuelos(a):
-    """La lista de vuelos: inventada en la práctica; en LifeMiles, un archivo que llena la persona."""
-    if a["modo"] == "practica":
+PROGRAMAS = {"lifemiles": "LifeMiles", "aadvantage": "AAdvantage"}
+
+
+def _vuelos(a, programa="lifemiles"):
+    """La lista de vuelos: inventada en la práctica de LifeMiles; si no, un archivo que llena la persona."""
+    if a["modo"] == "practica" and programa == "lifemiles":
         titulos, *filas = ejemplo()["vuelos"]
         return "\n".join([titulos, *(f.replace("Viajero A", DUENO) for f in filas if ";LifeMiles;" in f)])
-    ruta = BASE / "vuelos-lifemiles.csv"
+    ruta = BASE / f"vuelos-{programa}.csv"
     if not ruta.exists():
         ruta.write_text("fecha;ruta;tiquete\n", encoding="utf-8")
         ruta.chmod(0o600)
@@ -265,7 +416,38 @@ def _vuelos(a):
             subprocess.run(["open", "-t", str(ruta)], check=False)
         raise Alto("Faltan tus vuelos. Te abrí el archivo: escribe uno por línea, guárdalo y vuelve a pedir /puntos.\n"
                    "Ejemplo: 2026-12-03;BOG-MDE;1340000000001   (el tiquete es opcional)")
-    return "\n".join([f"programa;viajero;{titulos}", *(f"LifeMiles;{DUENO};{f}" for f in filas)])
+    return "\n".join([f"programa;viajero;{titulos}", *(f"{PROGRAMAS[programa]};{DUENO};{f}" for f in filas)])
+
+
+def comparar_texto(a, texto, programa="aadvantage"):
+    """Compara la actividad que la persona copió de su cuenta. No abre ningún sitio: solo lee el texto que trajo.
+
+    Es la vía de AAdvantage: American exige un permiso escrito para leer su sitio con programas.
+    """
+    vuelos = _vuelos(a, programa)
+    with sync_playwright() as pw:
+        hoja = _comparador(pw)
+        leida = hoja.evaluate("t => Comprobador.leerActividad(t, 'md')", texto)
+        if not leida["filas"]:
+            raise Alto("No reconocí movimientos en lo que copiaste. Copia la actividad completa, con fechas y millas.")
+        leida = _recordar(a, leida, programa)
+        desde = min([f["fecha"] for f in leida["filas"]] + [f"{m}-01" for m in leida["mesesSinDetalle"]])
+        cuenta = {"programa": programa, "dueno": DUENO, "desde": desde, "hasta": date.today().isoformat(),
+                  "origen": "copiada", **leida}
+        salida = hoja.evaluate("""([texto, cuenta, programa]) => {
+          const leido = Comprobador.leerVuelos(texto, 'dm');
+          const ajustes = {hoy: cuenta.hasta, programas: {[programa]: {espera: 5, meses: 12, empresa: false}}};
+          return {problema: leido.problema, orden: Object.values(Comprobador.RESULTADOS),
+                  vuelos: Comprobador.evaluar(leido.vuelos, [cuenta], ajustes).map((r, i) => ({
+                    resultado: Comprobador.RESULTADOS[r.resultado], motivo: r.motivo,
+                    vuelo: `${leido.vuelos[i].fecha ?? 'sin fecha'}  ${leido.vuelos[i].ruta?.join('-') ?? 'sin ruta'}`}))}}""",
+                               [vuelos, cuenta, programa])
+    if salida["problema"]:
+        raise Alto(f"No entendí la lista de vuelos. {salida['problema']}")
+    vuelos = sorted(salida["vuelos"], key=lambda v: salida["orden"].index(v["resultado"]))
+    for v in vuelos:
+        v["motivo"] = v["motivo"].replace(f"la cuenta de {DUENO}", "la cuenta")
+    return {"vuelos": vuelos, "cuenta": cuenta}
 
 
 def sesion(a):

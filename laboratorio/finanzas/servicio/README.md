@@ -41,6 +41,8 @@ set -a; source servicio/.env; set +a
 uv run python -m servicio                 # escucha en 127.0.0.1:8780
 ```
 
+Para la ruta de millas, el servicio necesita también saber dónde está el navegador interno con que compara: `export PLAYWRIGHT_BROWSERS_PATH=~/hermes-ensayo-t4/navegadores`, o la carpeta donde se instaló. Sin eso, la revisión se detiene al leer.
+
 Con Docker Desktop abierto:
 
 ```bash
@@ -62,7 +64,7 @@ Cada vez que se abre, la dirección cambia. Cuando exista el servidor, el túnel
 
 ## Conectarlo a n8n
 
-1. Importar en n8n los tres workflows, desde el menú de tres puntos, «Import from File»: `n8n/agente-finanzas.json`, `n8n/agente-finanzas-errores.json` y `n8n/agente-finanzas-consultar.json`. En los ajustes del primero, elegir el segundo como «Error Workflow».
+1. Importar en n8n los cinco workflows, desde el menú de tres puntos, «Import from File»: `n8n/agente-finanzas.json`, `n8n/agente-finanzas-aprobar.json`, `n8n/agente-finanzas-millas.json`, `n8n/agente-finanzas-errores.json` y `n8n/agente-finanzas-consultar.json`. En «Lanzar aprobación» y «Lanzar millas» del principal, elegir «Finanzas · Aprobar copia» y «Finanzas · Millas». En los ajustes del primero, elegir el segundo como «Error Workflow».
 2. Credenciales:
    - **Google Drive y Gmail:** las de tu cuenta de prueba.
    - **Header Auth:** nombre `Authorization` y valor `Bearer` seguido de un espacio y la clave. `./clave.sh` la deja copiada.
@@ -78,6 +80,7 @@ Cada vez que se abre, la dirección cambia. Cuando exista el servidor, el túnel
    - si n8n lo permite, la credencial de Gmail con «Custom Scopes» y solo `gmail.readonly`, más el permiso de enviar para los avisos.
 6. Subir a Entrada un archivo de `datos/evaluacion/`, o mandar los correos de `datos/prueba-correo/`. El nombre del archivo debe decir de qué cuenta es: `tarjeta-diciembre.csv` o `corriente-diciembre.csv`.
 7. «Probar a mano» hace una vuelta completa en el momento. Activar el workflow lo deja corriendo cada 15 minutos.
+8. **Para que corra solo, publica también «Finanzas · Aprobar copia» y «Finanzas · Millas».** Una ejecución a mano usa el borrador de cada workflow, pero la programada usa la versión publicada. Si un workflow no tiene versión publicada, falla. Cada cambio posterior hay que volver a publicarlo.
 
 **Cómo arranca, como en el diagrama:**
 1. **«Cada 15 minutos»:** es el único disparador.
@@ -99,7 +102,8 @@ Una vuelta sin nada nuevo no manda correos.
 | Extractos | CSV adjunto o CSV de la carpeta Entrada. El agente escribe la copia y se pide la aprobación |
 | Cancelaciones | Asunto de cancelación de un remitente permitido. Se registra el aviso y se avisa |
 | ERP | Una vez al día. Pasa por el nodo MCP Client, apagado, y el agente responde «por habilitar» |
-| Millas y archivos | Una vez al día. Millas arranca el agente que hace el login; falta conectar su espera en n8n. Archivos responde «por habilitar» |
+| Archivos | Una vez al día. Responde «por habilitar» |
+| Millas | Una vez al día. Arranca el agente que hace el login, espera la sesión de la persona y avisa el resultado (franja 8) |
 | Revisar | Remitente no permitido, más de un CSV, un archivo que no es CSV o un correo que no se reconoce. Se avisa sin procesar |
 
 **Cómo se comporta el workflow:**
@@ -132,28 +136,43 @@ El «Financial agent» de n8n responde en Slack cómo va la automatización. Usa
 
 ## El agente que hace el login de millas
 
-Es la ruta de millas. **Corre en el equipo, no en Docker,** porque necesita una ventana de Chrome donde la persona inicie sesión. Fabián dijo que LifeMiles no se puede poner en un servidor.
+Es la ruta de millas. **Corre en el equipo, no en Docker,** porque usa una ventana de Chrome del equipo. Fabián dijo que LifeMiles no se puede poner en un servidor.
 
 1. **Pedido:** n8n pide `POST /trabajos` con `ruta=millas`, `programa=lifemiles` y su dirección de retorno en `aviso_url`. El servicio responde «en_proceso» enseguida.
 2. **Abre la cuenta:** el agente abre Chrome en LifeMiles con `puntos/agente.py` y Playwright.
-3. **Espera la sesión:** si falta iniciarla, queda en «esperando_inicio_sesion» y avisa a n8n.
-   - La persona entra en la ventana con su clave y su código. El programa no los ve ni los guarda.
-   - Después se responde con `POST /trabajos/{id}/sesion-lista`.
-   - Lo intenta hasta 3 veces.
-4. **Lee y compara:** lee la actividad y la compara vuelo por vuelo, con las reglas del comprobador. Avisa a n8n con un resumen y una fila por vuelo.
-5. **Si el sitio bloquea,** queda «bloqueado» y no insiste.
+3. **Entra solo, una vez:** si falta la sesión, toma el acceso del Llavero del Mac, pulsa «Correo o número Lifemiles», escribe y continúa.
+   - Si LifeMiles pide un código de verificación, queda en «esperando_inicio_sesion», avisa a n8n y la persona lo escribe en la ventana. Después se responde con `POST /trabajos/{id}/sesion-lista`. Lo espera hasta 3 veces.
+   - Si no hay acceso guardado, la persona entra a mano de la misma forma.
+   - Si el sitio rechaza el acceso o muestra un captcha, se detiene y no lo vuelve a intentar, para no bloquear la cuenta.
+4. **Abre toda la actividad:** va a la actividad, pulsa «Mostrar más actividad» (hasta 12 veces) y «Mostrar transacciones» en cada mes. No pulsa nada más.
+5. **Lee, recuerda y compara:**
+   - `puntos/lifemiles.py` lee la forma de la página: mes, total del mes y, por movimiento, fecha, vuelo, ruta, tiquete y millas. Los movimientos de aliados no traen fecha en la página: quedan con el primer día del mes y la nota «sin fecha en la página». Un mes está completo si lo que se ve suma su total.
+   - `puntos/memoria.py` guarda cada movimiento una sola vez, normalizado y con una huella. Leer otra vez no duplica nada; dos movimientos idénticos del mismo día siguen siendo dos. También recuerda los meses que se leyeron completos.
+   - Compara vuelo por vuelo con todo lo que recuerda, no solo con lo que se ve ese día. Avisa a n8n con un resumen (vuelos, registrados, movimientos conocidos y nuevos) y una fila por vuelo.
+
+**El acceso de LifeMiles:**
+- Se guarda en el Llavero del Mac, cifrado, con el nombre `finanzas-lifemiles`. Lo escribe la persona en una ventana de Terminal donde la clave no se ve: `security add-generic-password -U -s finanzas-lifemiles -a <correo o número> -w` (con `-w` al final, la clave se pide aparte y no queda en el historial).
+- No va en `.env`, en n8n, en el repositorio ni en los mensajes del agente. Cuando el agente pase a un servidor, el equivalente es el gestor de secretos de ese servidor.
+- La memoria (`memoria-millas.sqlite`) vive en la carpeta de datos del agente, fuera del repositorio, y solo la lee el usuario del equipo.
 
 **Otros datos:**
 - **AAdvantage** responde «por habilitar»: American exige un permiso escrito para leer su sitio con programas. Una persona pega la actividad.
 - **Avisos:** solo van a los sitios de `AGENTE_AVISOS`, por ejemplo la instancia de n8n. Cualquier otra dirección se rechaza.
 - **Modo:** `AGENTE_MILLAS_MODO=practica` usa la cuenta de práctica; `lifemiles`, la real.
-- **Lo que falta en n8n:** la espera de la sesión y del resultado, con un nodo Wait «On Webhook Call».
+- **Corre en su propio workflow, «Finanzas · Millas»,** que el flujo principal lanza sin esperarlo. En n8n, una espera pausa toda la ejecución; así el login no frena las demás rutas. Lo mismo pasa con la aprobación de extractos, que va en «Finanzas · Aprobar copia».
+- **En n8n, dentro de «Finanzas · Millas»:**
+  1. «Pedir revisión de millas» manda `aviso_url={{ $execution.resumeUrl }}`.
+  2. «Esperar al agente» aguarda su aviso, hasta 2 horas.
+  3. Si falta la sesión, «Pedir iniciar sesión» manda un correo con el botón «Listo», hasta 1 hora. Después «Avisar sesión lista» se lo cuenta al agente y n8n vuelve a esperar.
+  4. Al terminar, «Avisar el resultado de millas» manda el resumen y una línea por vuelo.
+  5. Si el agente no avisa a tiempo, el correo lo dice.
+- **Para que el aviso llegue,** el servicio debe tener la instancia de n8n en `AGENTE_AVISOS`.
 
 ## Lo que responde el agente
 
 | Ruta | Para qué |
 |---|---|
-| `POST /trabajos` | Formulario con `ruta` y `archivo`. `cuenta` (tarjeta o corriente) es opcional si el nombre del archivo la dice. Con `ruta=cancelaciones` se mandan `mensaje_id`, `aerolinea`, `fecha` y `asunto`, nunca el cuerpo. Con `ruta=millas`, `programa` y `aviso_url`. Las rutas `erp` y `archivos` responden «por habilitar» y qué falta |
+| `POST /trabajos` | Formulario con `ruta` y `archivo`. `cuenta` (tarjeta o corriente) es opcional si el nombre del archivo la dice. Con `ruta=cancelaciones` se mandan `mensaje_id`, `aerolinea`, `fecha` y `asunto`, nunca el cuerpo. Con `ruta=millas`, `programa=lifemiles` y `aviso_url` (patrón largo); con `programa=aadvantage` y `archivo`, la actividad que la persona copió de su cuenta, que se procesa al momento sin abrir el sitio de American Las rutas `erp` y `archivos` responden «por habilitar» y qué falta |
 | `GET /trabajos?estado=…` | Los últimos 20 trabajos, o solo los de un estado. Sin importes |
 | `GET /rutas` | Qué hace hoy cada ruta y qué le falta |
 | `GET /trabajos/{id}` | Cómo va un trabajo |

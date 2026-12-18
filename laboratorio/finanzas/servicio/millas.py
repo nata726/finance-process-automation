@@ -1,15 +1,18 @@
-"""El agente de login de millas: abre la cuenta, espera a que la persona inicie sesión, lee y compara.
+"""El agente de login de millas: abre la cuenta, entra con el acceso guardado, lee y compara.
 
-    abrir → revisar la sesión → (si falta) esperar a la persona, hasta 3 veces → leer y comparar
+    abrir → revisar la sesión → (si falta) entrar, una vez → (si piden un código) esperar a la persona,
+    hasta 3 veces → leer y comparar
 
-El navegador lo maneja `puntos/agente.py` (Playwright): solo lee, nunca escribe en la página ni ve la clave.
-La persona entra en la ventana de Chrome del equipo. Si el sitio bloquea, se detiene y no insiste.
+El navegador lo maneja `puntos/agente.py` (Playwright). El acceso sale del Llavero del Mac y no se guarda en
+ningún otro lado. El código de verificación lo escribe la persona. Si el sitio bloquea o rechaza el acceso,
+se detiene y no insiste.
 Es un trabajo largo: el servicio responde enseguida y avisa a n8n cuando hace falta la persona y cuando termina.
 """
 
 import json
 import sqlite3
 import threading
+import time
 import urllib.request
 import uuid
 from contextlib import closing
@@ -30,6 +33,10 @@ MENSAJES = {
                                "actividad y responde «Listo». La clave y el código los escribes tú; no se guardan.",
     "sin_sesion": f"No se inició sesión después de {INTENTOS} intentos. Se puede pedir otra vez más tarde.",
 }
+PIDE_CODIGO = ("LifeMiles pidió un código de verificación. Escríbelo tú en la ventana de Chrome de este equipo y "
+               "responde «Listo». El agente ya escribió el acceso guardado.")
+COPIAR_AADVANTAGE = ("Entra tú a AAdvantage en tu navegador, abre tu actividad, copia todo y mándalo como archivo "
+                     "(o usa el script paso a paso). El agente no abre el sitio de American.")
 FALTA_AADVANTAGE = ("Una persona pega la actividad en el formulario de n8n. American exige un permiso escrito "
                     "para leer su sitio con programas.")
 
@@ -60,10 +67,24 @@ def aviso_permitido(url, permitidos):
 
 
 class LectorPuntos:
-    """El lector real, `puntos/agente.py`. Usa la cuenta de práctica o LifeMiles, según sus ajustes o `modo`."""
+    """El lector real, `puntos/agente.py`. Usa la cuenta de práctica o LifeMiles, según sus ajustes o `modo`.
 
-    def __init__(self, modo=None):
-        self.modo = modo
+    Las páginas reales tardan en cargar y redirigen al ingreso: si la página todavía está en blanco, espera
+    y vuelve a mirar antes de decidir, hasta `espera` segundos.
+    """
+
+    def __init__(self, modo=None, espera=30, pausa=2, dormir=time.sleep):
+        self.modo, self.espera, self.pausa, self.dormir = modo, espera, pausa, dormir
+
+    def _con_paciencia(self, hacer):
+        intentos = max(1, int(self.espera / self.pausa))
+        for vez in range(intentos):
+            try:
+                return hacer()
+            except Exception as error:  # noqa: BLE001
+                if not _es(error, "Cargando") or vez == intentos - 1:
+                    raise
+                self.dormir(self.pausa)
 
     def _lector(self):
         import agente  # se importa al usarlo: el contenedor no trae el navegador
@@ -78,11 +99,24 @@ class LectorPuntos:
 
     def sesion(self):
         lector, ajustes = self._lector()
-        return lector.sesion(ajustes)
+        return self._con_paciencia(lambda: lector.sesion(ajustes))
 
     def comparar(self):
         lector, ajustes = self._lector()
-        return lector.comparar(ajustes)
+        return self._con_paciencia(lambda: lector.comparar(ajustes))
+
+    def comparar_texto(self, texto, programa):
+        lector, ajustes = self._lector()
+        return lector.comparar_texto(ajustes, texto, programa)
+
+    def ingresar(self):
+        lector, ajustes = self._lector()
+        if ajustes["modo"] == "practica":
+            from portal_millas import CLAVE, USUARIO  # datos inventados de la cuenta de práctica
+            acceso = (USUARIO, CLAVE)
+        else:
+            acceso = lector.acceso_guardado()
+        return self._con_paciencia(lambda: lector.ingresar(ajustes, acceso))
 
 
 class Estado(TypedDict, total=False):
@@ -90,6 +124,8 @@ class Estado(TypedDict, total=False):
     programa: str
     intentos: int
     sesion: bool
+    ingreso: bool
+    pide: str
     final: str
     mensaje: str
     resumen: dict
@@ -136,6 +172,18 @@ class Millas:
                 return {"sesion": False} if _es(error, "FaltaSesion") else _fallo(error)
             return {"sesion": True}
 
+        def ingresar(estado):
+            # Una sola vez por trabajo: si el sitio rechaza el acceso, repetirlo puede bloquear la cuenta.
+            try:
+                lector.ingresar()
+            except Exception as error:  # noqa: BLE001
+                if _es(error, "FaltaCodigo"):
+                    return {"ingreso": True, "pide": "codigo"}
+                if _es(error, "SinAcceso"):
+                    return {"ingreso": True, "pide": "sesion"}
+                return {"ingreso": True, **_fallo(error)}
+            return {"ingreso": True, "pide": ""}
+
         def esperar(estado):
             # Antes de la pausa no hay efectos: al reanudar, este paso se ejecuta otra vez.
             interrupt({"trabajo": estado["trabajo"], "pide": "iniciar_sesion"})
@@ -154,22 +202,27 @@ class Millas:
             return {"final": "completado", "resultados": vuelos,
                     "mensaje": f"{registrados} de {len(vuelos)} vuelos tienen sus puntos registrados.",
                     "resumen": {"vuelos": len(vuelos), "registrados": registrados,
-                                "leidas": len(datos["cuenta"].get("filas", []))}}
+                                "leidas": len(datos["cuenta"].get("filas", [])),
+                                "nuevas": datos["cuenta"].get("nuevos", 0)}}
 
         def despues_de_revisar(estado):
             if estado.get("final"):
                 return END
             if estado.get("sesion"):
                 return "leer"
+            if not estado.get("ingreso"):
+                return "ingresar"
             return "agotado" if estado.get("intentos", 0) >= INTENTOS else "esperar"
 
         grafo = StateGraph(Estado)
-        for nombre, paso in (("abrir", abrir), ("revisar", revisar), ("esperar", esperar), ("agotado", agotado),
-                             ("leer", leer)):
+        for nombre, paso in (("abrir", abrir), ("revisar", revisar), ("ingresar", ingresar), ("esperar", esperar),
+                             ("agotado", agotado), ("leer", leer)):
             grafo.add_node(nombre, paso)
         grafo.add_edge(START, "abrir")
         grafo.add_conditional_edges("abrir", lambda e: END if e.get("final") else "revisar", ["revisar", END])
-        grafo.add_conditional_edges("revisar", despues_de_revisar, ["leer", "agotado", "esperar", END])
+        grafo.add_conditional_edges("revisar", despues_de_revisar, ["leer", "ingresar", "agotado", "esperar", END])
+        grafo.add_conditional_edges("ingresar", lambda e: END if e.get("final") else ("esperar" if e.get("pide") else "revisar"),
+                                    ["esperar", "revisar", END])
         grafo.add_edge("esperar", "revisar")
         grafo.add_edge("agotado", END)
         grafo.add_edge("leer", END)
@@ -204,8 +257,11 @@ class Millas:
             final = "en_proceso"
         else:
             final = valores.get("final", "detenido")
+        mensaje = valores.get("mensaje") if final not in MENSAJES else MENSAJES[final]
+        if final == "esperando_inicio_sesion" and valores.get("pide") == "codigo":
+            mensaje = PIDE_CODIGO
         self._sql("UPDATE trabajos SET estado = ?, mensaje = ?, resumen = ?, resultados = ? WHERE trabajo = ?",
-                  final, valores.get("mensaje") if final not in MENSAJES else MENSAJES[final],
+                  final, mensaje,
                   json.dumps(valores.get("resumen", {})), json.dumps(valores.get("resultados", [])), trabajo)
         return self.ver(trabajo)
 
@@ -248,6 +304,26 @@ class Millas:
                       trabajo, programa, aviso_url, _ahora())
             self._lanzar(trabajo, {"trabajo": trabajo, "programa": programa})
             return self.ver(trabajo)
+
+    def procesar_copiada(self, programa, texto):
+        """La actividad que la persona copió de su cuenta: se compara y queda como un trabajo completado."""
+        trabajo = "m-" + uuid.uuid4().hex[:10]
+        try:
+            datos = self.lector.comparar_texto(texto, programa)
+        except Exception as error:  # noqa: BLE001
+            fallo = _fallo(error)
+            self._sql("INSERT INTO trabajos (trabajo, programa, estado, mensaje, creado) VALUES (?, ?, ?, ?, ?)",
+                      trabajo, programa, fallo["final"], fallo["mensaje"], _ahora())
+            return self.ver(trabajo)
+        vuelos = [{"vuelo": v["vuelo"], "resultado": v["resultado"], "motivo": v["motivo"]} for v in datos["vuelos"]]
+        registrados = sum(v["resultado"] == "Registrado" for v in vuelos)
+        resumen = {"vuelos": len(vuelos), "registrados": registrados, "leidas": len(datos["cuenta"].get("filas", [])),
+                   "nuevas": datos["cuenta"].get("nuevos", 0)}
+        self._sql("INSERT INTO trabajos (trabajo, programa, estado, mensaje, resumen, resultados, creado) "
+                  "VALUES (?, ?, 'completado', ?, ?, ?, ?)", trabajo, programa,
+                  f"{registrados} de {len(vuelos)} vuelos tienen sus puntos registrados.", json.dumps(resumen),
+                  json.dumps(vuelos), _ahora())
+        return self.ver(trabajo)
 
     def sesion_lista(self, trabajo, aviso_url=None):
         """La persona dice que ya entró. Solo vale si el trabajo está esperando su sesión."""

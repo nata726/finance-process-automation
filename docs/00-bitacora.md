@@ -1018,6 +1018,28 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - Se unió la rama del comprobador de puntos y se agregó al servicio la ruta de millas. Es un grafo de LangGraph: abre la cuenta con Playwright, espera a que la persona inicie sesión (hasta 3 veces), lee y compara vuelo por vuelo, y avisa a n8n cuando hace falta la persona y cuando termina. Si el sitio bloquea, no insiste. — Explícito (código y pruebas)
 - AAdvantage no se lee con programas: responde «por habilitar». — Explícito
 - 10 pruebas nuevas. Una recorre la cuenta de práctica con Chrome: «2 de 6 vuelos tienen sus puntos registrados», sin que aparezcan el usuario, la clave ni el código. — Explícito
-- Sin probar: LifeMiles real, la espera en n8n y el túnel. — Por confirmar
+- Millas tiene su propia salida en el flujo principal: pide la revisión, espera el aviso del agente, pide la sesión por correo con un botón «Listo» y avisa el resultado vuelo por vuelo. — Explícito (armado y simulado con avisos de prueba)
+- Comprobado el 17: n8n en la nube llama al servicio por el túnel con su clave («Estado general» respondió). — Explícito
+- Fallo de diseño encontrado en la primera vuelta real: en n8n, una espera (el «Listo» de millas) pausó toda la ejecución, y el CSV de la carpeta no se leyó. Corrección: la aprobación y millas pasan a workflows propios, «Finanzas · Aprobar copia» y «Finanzas · Millas», que el principal lanza sin esperar. — Explícito
+- Natalia aprobó la prueba real con su cuenta personal de LifeMiles; el servicio pasó a modo LifeMiles. AAdvantage sigue a mano. Para la prueba, el buzón leído es el de su correo de Inflight, solo la etiqueta Finanzas-Prueba y con datos inventados; para correos reales falta el visto bueno de Miki. — Explícito (Natalia, 2026-12-17)
+- Sin probar: la espera de millas dentro de n8n. — Por confirmar
+
+**Ingreso automático y memoria de millas (2026-12-17, noche):**
+- Natalia pidió que el agente haga el ingreso y que el acceso se guarde en un entorno seguro: «lo ideal es que siempre use las credenciales y que se guarde en un entorno seguro». Se eligió el Llavero del Mac en lugar de un `.env`, porque va cifrado y queda fuera del proyecto. La clave la escribió ella en una ventana de Terminal, sin pasar por el chat. — Explícito (Natalia, 2026-12-17)
+- El agente entra una sola vez por revisión. Si LifeMiles pide un código, lo pide a la persona; ante un captcha o un rechazo, se detiene sin repetir. — Explícito (código y pruebas)
+- Natalia pidió abrir el detalle de los meses, extraer lo útil y que el agente tenga memoria normalizada y sin duplicados. El agente abre la actividad completa, la lee con un lector propio de la página de LifeMiles y guarda cada movimiento una vez en una memoria local. — Explícito (Natalia, 2026-12-17)
+- Prueba real con su cuenta: en una revisión el agente entró solo. En las dos siguientes, con la sesión ya abierta, abrió la actividad y leyó los mismos movimientos; la segunda no agregó ninguno, así que la memoria no duplica. Los meses de los vuelos de prueba quedaron completos. — Explícito (resultado en el equipo)
+- Los dos vuelos de prueba salieron «No registrado»: su ruta no aparece en la cuenta. Falta confirmar si es un vuelo sin acreditar o si el archivo de vuelos escribe la ruta distinta a la página (escala o destino final). — Por confirmar
+- Fallos encontrados y corregidos en la prueba real: un marco de la página que se cerraba durante la revisión, la página de inicio después de entrar (el resumen, no la actividad) y el navegador interno que el servicio no encontraba. — Explícito
+- La suite completa del laboratorio pasa. — Explícito
+
+**Agente profundo, normalizador, exportación y AAdvantage (2026-12-17, noche):**
+- Natalia pidió un agente que piense con un modelo de lenguaje, persistente y que aprenda, junto a n8n. Se construyó con Deep Agents sobre LangGraph en `laboratorio/finanzas/cerebro/`. Planifica, delega en un subagente de millas, pide permiso antes de entrar a una cuenta, explica el resultado y propone lecciones que solo usa cuando una persona las aprueba. El modelo no calcula ni escribe cifras. Se elige en un archivo local que no se versiona, y su clave vive en el Llavero. — Explícito (Natalia, 2026-12-17; código y pruebas)
+- Prueba real desde el panel: «revisa mis millas», permiso, revisión de LifeMiles, explicación vuelo por vuelo y una lección propuesta. — Explícito
+- El agente copió cifras a través del modelo para «entregar un CSV» y lo guardó en su espacio interno. Se corrigió con una herramienta de exportación determinista: CSV y Excel normalizados en una carpeta del equipo, con subida a Drive por un webhook de n8n que está por crear. — Explícito
+- Normalizador de millas: cada movimiento queda en columnas fijas. Son el tipo (vuelo, aliado, redención o reverso), la aerolínea, el vuelo, el origen, el destino, el tiquete, la referencia (el PNR o la actividad), las fechas y las millas con su signo. Las líneas de un mismo tiquete y tramo se marcan para revisar, sin borrarlas. En la cuenta real no quedó ningún movimiento sin reconocer. — Explícito
+- AAdvantage: Natalia pidió varias veces el ingreso automático. Se mantuvo la regla: American exige un permiso escrito para usar programas en su sitio. En su lugar quedó un paso a paso: la persona entra, copia su actividad y el servicio la procesa sin abrir el sitio. También quedó redactada la solicitud de permiso a American. — Explícito (Natalia, 2026-12-17)
+- Si Inflight tiene AAdvantage Business, su portal entrega reportes en CSV de viajes, millas ganadas o transferidas, gasto, estados mensuales y créditos de viaje. Eso permitiría automatizar AAdvantage sin entrar al sitio. Falta saber si la empresa está inscrita y ver un reporte. — Por confirmar
+- Propuesta final con lo que ya funciona: `docs/06-propuesta-final.md`, en borrador para la muestra del 2026-12-18. — Explícito
 
 **Validación:** pendiente. Daniel no ha visto el flujo.

@@ -22,7 +22,7 @@ from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 
 from .agente import MENSAJES, Agente
-from .millas import FALTA_AADVANTAGE, LectorPuntos, Millas, aviso_permitido, avisar_por_http
+from .millas import COPIAR_AADVANTAGE, FALTA_AADVANTAGE, LectorPuntos, Millas, aviso_permitido, avisar_por_http
 from .rutas import CAMPOS_AVISO, CUENTAS, POR_HABILITAR, cuenta_por_nombre
 
 LIMITE = 5 * 1024 * 1024
@@ -59,8 +59,12 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         if ruta == "millas":
             programa = str(formulario.get("programa") or "lifemiles")
             if programa == "aadvantage":
-                return JSONResponse({"ruta": "millas", "programa": programa, "estado": "por_habilitar",
-                                     "mensaje": "AAdvantage no se lee con programas.", "falta": FALTA_AADVANTAGE})
+                archivo = formulario.get("archivo")
+                if archivo is None or not hasattr(archivo, "read"):
+                    return JSONResponse({"ruta": "millas", "programa": programa, "estado": "falta_actividad",
+                                         "mensaje": COPIAR_AADVANTAGE, "falta": FALTA_AADVANTAGE})
+                texto = (await archivo.read()).decode("utf-8", "replace")
+                return JSONResponse(await run_in_threadpool(millas.procesar_copiada, programa, texto))
             if programa != "lifemiles":
                 return JSONResponse({"error": "programa desconocido: lifemiles o aadvantage"}, status_code=422)
             aviso = str(formulario.get("aviso_url") or "") or None
