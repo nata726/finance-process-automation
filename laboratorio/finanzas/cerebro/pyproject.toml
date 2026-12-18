@@ -1,0 +1,24 @@
+[project]
+name = "finanzas-cerebro"
+version = "0.1.0"
+description = "Agente profundo de Finanzas: planifica, usa las herramientas del servicio y aprende con aprobación"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "deepagents==0.7.53",
+    "langgraph-cli[inmem]>=0.5,<0.6",
+    "langgraph-checkpoint-sqlite>=3.1,<4",
+    "httpx>=0.28,<1",
+    "openpyxl>=3.1,<4",
+    "starlette>=1.10,<2",
+    "uvicorn>=0.58,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]
+pythonpath = ["."]

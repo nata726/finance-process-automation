@@ -1,0 +1,75 @@
+"""El agente profundo de Finanzas: planifica, delega en subagentes, usa las herramientas del servicio y aprende.
+
+- El modelo se elige en `.env` (`AGENTE_MODELO`), que no se versiona. Su clave sale del Llavero del Mac
+  (`finanzas-modelo`) y se entrega en la variable que diga `AGENTE_CLAVE_ENV`.
+- La memoria de largo plazo vive en `/memories/`: lo que propone el agente va a `/memories/propuestas/`;
+  lo aprobado por una persona, a `/memories/aprobadas/lecciones.md`, que el agente lee en cada conversación.
+- `langgraph dev` carga `graph` (ver `langgraph.json`) y le da su propio guardado y su Store.
+"""
+
+import os
+import subprocess
+from pathlib import Path
+
+from deepagents import create_deep_agent
+from deepagents.backends import CompositeBackend, StateBackend, StoreBackend
+from deepagents.middleware.filesystem import FilesystemPermission
+from langchain.agents.middleware import TodoListMiddleware
+
+from herramientas import DE_MILLAS, GENERALES
+
+AQUI = Path(__file__).resolve().parent
+INSTRUCCIONES = (AQUI / "instrucciones.md").read_text(encoding="utf-8")
+NAMESPACE = ("finanzas",)
+LECCIONES = "/memories/aprobadas/lecciones.md"
+
+MILLAS = {
+    "name": "millas",
+    "description": "Revisa las millas de LifeMiles: lanza la revisión real, espera, y trae el resultado vuelo por vuelo "
+                   "y los movimientos guardados. Úsalo para cualquier pedido sobre millas o puntos.",
+    "system_prompt": (
+        "Eres el subagente de millas. Lanza la revisión con `revisar_millas` (pide aprobación), espera su resultado "
+        "y devuélvelo completo: estado, mensaje, resumen y cada vuelo con su resultado y motivo. Si el resultado pide "
+        "un código, dilo tal cual y no sigas. Si te piden contexto, usa `movimientos_millas`. Si piden los datos o un CSV, "
+        "usa `exportar_millas` y devuelve la ruta y el enlace. No inventes ni copies cifras."),
+    "tools": DE_MILLAS,
+    "interrupt_on": {"revisar_millas": True},
+}
+
+
+def preparar_clave_del_modelo(buscar=subprocess.run):
+    """Pone la clave del modelo en la variable que espera su proveedor, tomándola del Llavero si hace falta."""
+    variable = os.environ.get("AGENTE_CLAVE_ENV")
+    if not variable or os.environ.get(variable):
+        return
+    leida = buscar(["security", "find-generic-password", "-s", "finanzas-modelo", "-w"], capture_output=True, text=True)
+    if leida.returncode == 0 and leida.stdout.strip():
+        os.environ[variable] = leida.stdout.strip()
+
+
+def construir(model=None, checkpointer=None, store=None):
+    return create_deep_agent(
+        model=model or os.environ["AGENTE_MODELO"],
+        tools=GENERALES,
+        system_prompt=INSTRUCCIONES,
+        subagents=[MILLAS],
+        middleware=[TodoListMiddleware()],  # el plan paso a paso (write_todos)
+        memory=[LECCIONES],
+        backend=CompositeBackend(default=StateBackend(),
+                                 routes={"/memories/": StoreBackend(namespace=lambda _rt: NAMESPACE)}),
+        permissions=[FilesystemPermission(operations=["write"], paths=["/memories/aprobadas/**"], mode="deny")],
+        interrupt_on={"revisar_millas": True},
+        checkpointer=checkpointer,
+        store=store,
+        name="finanzas",
+    )
+
+
+def _para_el_servidor():
+    if not os.environ.get("AGENTE_MODELO"):
+        return None  # en las pruebas se construye con un modelo falso
+    preparar_clave_del_modelo()
+    return construir()
+
+
+graph = _para_el_servidor()
