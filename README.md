@@ -1,5 +1,48 @@
 # Automatización de funciones de PM — InflightLLC
 
+## Orquestación
+
+El proyecto ya tiene un producto en prueba. **Su núcleo es un agente persistente** ([`laboratorio/finanzas/cerebro/`](laboratorio/finanzas/cerebro/README.md)):
+- orquesta, vigila las ejecuciones y explica los resultados;
+- responde al Project Manager;
+- aprende solo con aprobación.
+
+Las demás piezas son sus entradas y sus manos:
+- **n8n** trae el trabajo.
+- **El servicio de Finanzas** lo hace con reglas fijas.
+- **Un agente de login** revisa LifeMiles.
+
+```mermaid
+flowchart LR
+    subgraph client ["Project Manager"]
+        correoPm["Correo: aprobar y avisos"]
+        chatPm["Chat con el registro"]
+    end
+    subgraph gateway ["Entradas"]
+        n8nFlujos["n8n: correo, carpeta, horario"]
+    end
+    subgraph service ["Núcleo y manos"]
+        nucleo["Núcleo: agente persistente"]
+        servicioFinanzas["Servicio con reglas fijas"]
+        agenteLogin["Agente de login de millas"]
+    end
+    subgraph datastore ["Datos en el equipo"]
+        memoriaNucleo["Conversaciones y lecciones"]
+        trabajosEventos["Trabajos, eventos y millas"]
+    end
+    correoPm <-->|"Aprueba y recibe resultados"| n8nFlujos
+    chatPm <-->|"Pregunta y ve cada paso"| nucleo
+    n8nFlujos -->|"Pide trabajos y cuenta errores"| servicioFinanzas
+    nucleo <-->|"Vigila, consulta y explica"| servicioFinanzas
+    servicioFinanzas -->|"Encarga la revisión"| agenteLogin
+    nucleo -->|"Recuerda y propone"| memoriaNucleo
+    servicioFinanzas -->|"Guarda cada trabajo"| trabajosEventos
+```
+
+- **El detalle de punta a punta:** [orquestación](docs/06-propuesta-final/orquestacion.md), con las secuencias de un extracto, de millas y de la vigilancia, los estados de cada trabajo y los contratos entre piezas.
+- **La propuesta completa:** [propuesta final](docs/06-propuesta-final/README.md).
+- **El código:** [`laboratorio/finanzas/`](laboratorio/finanzas/README.md#estructura).
+
 ## Propósito
 
 Este proyecto documenta con rigor el entendimiento, el modelado, el diseño, la construcción y la validación de la automatización del trabajo manual que hoy hace **Daniel en Finanzas** de InflightLLC.
@@ -51,7 +94,9 @@ El objetivo no es la solución más rápida, sino un proceso serio de automatiza
 | [Mapa de flujos y accesos de IFCORE-619](docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Vista gráfica del contexto del asistente de Daniel, las cuentas por tarea, el orden para revisarlas y el inicio de sesión |
 | [Cuentas](docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Una nota por cuenta en `docs/02-entendimiento/cuentas/`, con su segmento, ola y nivel de acceso; la tabla está en la sección 3 del mapa |
 | [Expedientes por tarea](docs/tareas/T4-categorizacion/1-entendimiento.md) | Fase 1, en borrador: T4 con su [modelo](docs/tareas/T4-categorizacion/2-modelo.md), [T6](docs/tareas/T6-millas-y-puntos/1-entendimiento.md) y [T9](docs/tareas/T9-vuelos-cancelados/1-entendimiento.md). Los valida Daniel |
-| [**Propuesta final**](docs/06-propuesta-final.md) | **Lo que ya funciona y cómo sigue:** estado de los 11 procesos, arquitectura (entradas, reglas fijas, agente y memoria), controles, decisiones pendientes y olas. Borrador para validar con Daniel y aprobar con Miki |
+| [**Propuesta final**](docs/06-propuesta-final/README.md) | **Lo que ya funciona y cómo sigue:** estado de los 11 procesos, arquitectura (entradas, reglas fijas, agente y memoria), controles, decisiones pendientes y olas. Borrador para validar con Daniel y aprobar con Miki |
+| [**Orquestación**](docs/06-propuesta-final/orquestacion.md) | Cómo se coordinan n8n, el servicio, el agente de login y el núcleo: arquitectura, secuencias de punta a punta, estados de cada trabajo, contratos entre piezas y quién decide qué |
+| [Prueba de concepto anterior](docs/05-prueba-de-concepto/README.md) | El ciclo con política y su comparativa. La reemplaza el núcleo de la propuesta final |
 | [Propuesta agéntica](docs/04-propuesta-agentica/propuesta-agentica.md) | Hipótesis por validar: agentes para T1–T12, olas, principios y tensiones abiertas; una nota por agente y un [canvas](docs/04-propuesta-agentica/propuesta-agentica.canvas). La acompañan la [arquitectura mínima](docs/04-propuesta-agentica/arquitectura-minima.md), los [criterios de viabilidad](docs/04-propuesta-agentica/criterios-de-viabilidad.md) con sus revisiones, entre ellas la [viabilidad de la propuesta por proceso](docs/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md), y una guía de [conceptos](docs/04-propuesta-agentica/conceptos-de-la-arquitectura.md) |
 | [Restricciones y criterios](docs/03-restricciones-y-riesgos/restricciones-y-criterios.md) | Restricciones, criterios de priorización y de éxito |
 | [Riesgos iniciales](docs/03-restricciones-y-riesgos/riesgos-iniciales.md) | Riesgos generales y sus controles |
@@ -59,30 +104,38 @@ El objetivo no es la solución más rápida, sino un proceso serio de automatiza
 
 ## Estructura
 
+| Carpeta | Qué tiene | Se versiona |
+|---|---|---|
+| `docs/` | **El expediente con el método:** contexto, entendimiento, restricciones, propuesta agéntica, prueba de concepto (`05`) y propuesta final con su orquestación (`06`) | Sí |
+| `laboratorio/finanzas/` | **El producto en prueba.** El núcleo en `cerebro/`, el servicio y los workflows de n8n en `servicio/`, el agente de login en `puntos/`, las reglas en `procesos/`, y sus pruebas | Sí |
+| `laboratorio/facturas/` | Exploración técnica separada: recuperación de facturas (T7), con datos ficticios | Sí |
+| `laboratorio/viabilidad/` | Pruebas de viabilidad con datos ficticios: escritura en el Excel, pausa y reanudación | Sí |
+| `investigacion/` | Insumo de la investigación: plataformas, diseño, modelos y referencias. Lo que se valida pasa a `docs/` | Sí |
+| `.github/` | Plantilla de pull request y pruebas automáticas (`workflows/pruebas.yml`) | Sí |
+| `fuentes/` | Originales confidenciales: transcripciones y extractos | **Nunca** |
+
 ```
-README.md
-CONTRIBUTING.md                 flujo de git y de pull requests
-.github/                        plantilla de pull request
-fuentes/                        originales confidenciales (transcripciones, extractos); nunca se versiona
 docs/
-  00-inicio.md                  punto de entrada en Obsidian
-  00-tablero.base               vistas de cuentas, agentes y expedientes (Obsidian Bases)
-  00-metodologia.md
-  00-bitacora.md
-  01-contexto/                  contexto común: reunión, actores, glosario, preguntas abiertas
-  02-entendimiento/             visión de conjunto: inventario de tareas, mapa de procesos, guía de observación, notas de sesiones
-    cuentas/                    una nota por cuenta de donde sale la información
-  03-restricciones-y-riesgos/   restricciones, criterios y riesgos generales
-  04-propuesta-agentica/        propuesta agéntica (hipótesis), una nota por agente, revisiones de viabilidad y su canvas
-  plantillas/                   plantillas de nota de cuenta, de agente y de revisión de viabilidad
-  tareas/Tn-nombre/             expediente por tarea: T4, T6 y T9, en la fase 1 (borrador)
-investigacion/                  investigación de apoyo: plataformas, hipótesis técnicas, diseño del agente, fuentes externas, borradores de modelos
-laboratorio/facturas/           exploración técnica de la recuperación de facturas (T7), con datos ficticios
+  00-inicio.md · 00-metodologia.md · 00-bitacora.md · 00-tablero.base
+  01-contexto/                  reunión, actores, glosario, preguntas abiertas
+  02-entendimiento/             inventario de tareas, mapa de procesos, sesiones, cuentas
+  03-restricciones-y-riesgos/
+  04-propuesta-agentica/        hipótesis, agentes, viabilidad
+  05-prueba-de-concepto/        prueba de concepto anterior (ciclo con política)
+  06-propuesta-final/           propuesta vigente y orquestación
+  plantillas/ · tareas/Tn-nombre/
+laboratorio/finanzas/
+  cerebro/                      núcleo: agente persistente
+  servicio/                     API que llama n8n; n8n/ tiene los workflows
+  puntos/                       agente de login de millas y comprobador
+  procesos/ · comun/ · conectores/ · portales/ · registro/ · conductores/
+  datos/ · pruebas/
 ```
 
 ## Investigación y laboratorio
 
 - [Investigación](investigacion/README.md): material de trabajo que sostiene el modelado. Lo que se valida pasa a `docs/` por pull request.
+- [Laboratorio de Finanzas](laboratorio/finanzas/README.md): el producto en prueba, con su núcleo.
 - [Laboratorio de facturas](laboratorio/facturas/README.md): prueba técnica con cuentas y documentos ficticios. No es una implementación aprobada ni valida los procesos de Finanzas.
 - La carpeta del proyecto es también una bóveda de Obsidian. Se entra por el [inicio](docs/00-inicio.md); el [mapa del proyecto](investigacion/mapa-del-proyecto.canvas) recorre la investigación, el [tablero de la investigación](investigacion/tablero.base) agrupa pedidos, modelos y temas, y el [canvas de la propuesta](docs/04-propuesta-agentica/propuesta-agentica.canvas) une cuentas y agentes.
 

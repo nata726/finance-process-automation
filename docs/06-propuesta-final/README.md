@@ -20,7 +20,7 @@ aprueba: Miki
 - n8n trae lo que llega (correo, carpeta, horario).
 - Un servicio propio hace el trabajo con reglas fijas.
 - Un agente con un modelo de lenguaje planifica, explica y aprende.
-- Ninguna cifra la calcula ni la escribe el modelo, y nada se registra sin que una persona lo apruebe. — Explícito (código en `laboratorio/finanzas/`, [bitácora del 2026-12-17](00-bitacora.md))
+- Ninguna cifra la calcula ni la escribe el modelo, y nada se registra sin que una persona lo apruebe. — Explícito (código en `laboratorio/finanzas/`, [bitácora del 2026-12-17](../00-bitacora.md))
 
 **Qué ya funciona** (probado el 2026-12-17):
 - **Millas LifeMiles, con datos reales:** el sistema entra solo con un acceso guardado de forma cifrada, abre toda la actividad, la normaliza, la guarda sin duplicados, compara vuelo por vuelo y entrega CSV y Excel.
@@ -54,16 +54,16 @@ Son los 11 procesos de la propuesta enviada al líder técnico el 2026-12-14. «
 | Ventas semanales | Ya funciona en la cuenta de Daniel | Sin cambios | Que no dependa de su cuenta |
 | Comparación con TI | Por confirmar | — | Saber si se sigue usando |
 
-Fuentes: inventario y mapa de procesos ([inventario](02-entendimiento/inventario-de-tareas.md), [mapa](02-entendimiento/mapa-de-procesos.md)); [viabilidad por proceso](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md); bitácora del 2026-12-17.
+Fuentes: inventario y mapa de procesos ([inventario](../02-entendimiento/inventario-de-tareas.md), [mapa](../02-entendimiento/mapa-de-procesos.md)); [viabilidad por proceso](../04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md); bitácora del 2026-12-17.
 
 ## 3. Arquitectura
 
-**El núcleo es el agente persistente** ([`cerebro/`](../laboratorio/finanzas/cerebro/README.md)):
+**El núcleo es el agente persistente** ([`cerebro/`](../../laboratorio/finanzas/cerebro/README.md)):
 - orquesta, vigila, explica y aprende con aprobación;
 - n8n es su entrada;
 - el servicio y el agente de login son sus manos.
 
-Detalle de la estructura completa en el [README del laboratorio](../laboratorio/finanzas/README.md#estructura). — Explícito
+Cómo se guardan las credenciales y qué opciones hay: [credenciales](credenciales.md). Detalle de la estructura completa en el [README del laboratorio](../../laboratorio/finanzas/README.md#estructura). — Explícito
 
 ```mermaid
 flowchart LR
@@ -103,9 +103,9 @@ flowchart LR
 
 | Capa | Qué hace | Dónde está |
 |---|---|---|
-| **Entradas** | Lee el correo con su credencial, vigila la carpeta Entrada y dispara por horario. Reparte por proceso y avisa | n8n ([flujos](../laboratorio/finanzas/servicio/n8n/)) |
-| **Manos** | Lee, normaliza, aplica las reglas, escribe la copia, entra a LifeMiles y compara las millas. Siempre igual, sin modelo de lenguaje | [Servicio](../laboratorio/finanzas/servicio/README.md) y [puntos](../laboratorio/finanzas/puntos/) |
-| **Cerebro** | Planifica, decide qué herramienta usar, explica el resultado, pide permiso y propone lo que aprendió | [Agente](../laboratorio/finanzas/cerebro/) |
+| **Entradas** | Lee el correo con su credencial, vigila la carpeta Entrada y dispara por horario. Reparte por proceso y avisa | n8n ([flujos](../../laboratorio/finanzas/servicio/n8n/)) |
+| **Manos** | Lee, normaliza, aplica las reglas, escribe la copia, entra a LifeMiles y compara las millas. Siempre igual, sin modelo de lenguaje | [Servicio](../../laboratorio/finanzas/servicio/README.md) y [puntos](../../laboratorio/finanzas/puntos/) |
+| **Cerebro** | Planifica, decide qué herramienta usar, explica el resultado, pide permiso y propone lo que aprendió | [Agente](../../laboratorio/finanzas/cerebro/) |
 | **Memoria** | Movimientos de millas sin duplicados; lecciones que una persona aprobó | En el equipo, fuera del repositorio |
 | **Ver** | Panel con la conversación, el plan, cada paso, los permisos y las lecciones; también la terminal | Panel local del agente |
 
@@ -134,7 +134,7 @@ Las piezas forman un solo circuito, y cada una tiene un trabajo que no hace ning
 
 ### El agente persistente: harness, memoria y vigilancia
 
-**Harness.** El agente usa un arnés de agente profundo (deepagents, sobre LangGraph) que trae resuelto lo que el agente necesita para trabajar solo. — Explícito ([agente](../laboratorio/finanzas/cerebro/agente.py))
+**Harness.** El agente usa un arnés de agente profundo (deepagents, sobre LangGraph) que trae resuelto lo que el agente necesita para trabajar solo. — Explícito ([agente](../../laboratorio/finanzas/cerebro/agente.py))
 - Un plan paso a paso, visible en el chat.
 - Un subagente para millas.
 - Archivos de trabajo propios.
@@ -147,7 +147,7 @@ Las piezas forman un solo circuito, y cada una tiene un trabajo que no hace ning
 |---|---|---|
 | Conversaciones | Cada conversación, con sus pasos; cada vuelta de n8n queda como «n8n · ruta · fecha» | Servidor local del agente, en modo de desarrollo |
 | Lecciones | Lo que propone el agente y lo que una persona aprobó; el agente solo usa lo aprobado y no puede escribir ahí | Memoria de largo plazo del agente |
-| Mapa del proceso | Los workflows, las rutas, los estados y qué hacer ante cada error | [Conocimiento](../laboratorio/finanzas/cerebro/conocimiento/proceso.md), en el repositorio |
+| Mapa del proceso | Los workflows, las rutas, los estados y qué hacer ante cada error | [Conocimiento](../../laboratorio/finanzas/cerebro/conocimiento/proceso.md), en el repositorio |
 | Millas | Cada movimiento, sin duplicados | SQLite del equipo |
 | Trabajos y eventos | Cada trabajo con su estado y su resultado, y los errores que cuenta n8n | SQLite del servicio |
 
@@ -262,4 +262,4 @@ Con esos archivos la comparación de AAdvantage queda automática sin entrar al 
 | **3. Con el ERP** | Recibos y órdenes; cargos para millas y cancelaciones; plan de caja | Decisión 2 |
 | **4. En servidor** | Todo lo que sale de archivos y del ERP corre sin el equipo de Daniel | Decisión 6 |
 
-Cada proceso pasa por las fases de la [metodología](00-metodologia.md): un modelo validado por Daniel y un diseño aprobado antes de operar.
+Cada proceso pasa por las fases de la [metodología](../00-metodologia.md): un modelo validado por Daniel y un diseño aprobado antes de operar.
