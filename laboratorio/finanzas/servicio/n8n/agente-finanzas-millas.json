@@ -1,0 +1,394 @@
+{
+  "name": "Finanzas · Millas",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "nodes": [
+    {
+      "id": "s0",
+      "name": "Cuando lo pide el flujo",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "Lo llama «Finanzas · Flujo principal», sin esperar a que termine.",
+      "notesInFlow": true
+    },
+    {
+      "id": "l1",
+      "name": "Pedir revisión de millas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cuando lo pide el flujo').first().json.agente_url }}/trabajos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formData",
+              "name": "ruta",
+              "value": "millas"
+            },
+            {
+              "parameterType": "formData",
+              "name": "programa",
+              "value": "lifemiles"
+            },
+            {
+              "parameterType": "formData",
+              "name": "aviso_url",
+              "value": "={{ $execution.resumeUrl }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "l2",
+      "name": "¿Empezó?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "empezo",
+              "leftValue": "={{ $json.estado === \"en_proceso\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "l3",
+      "name": "Esperar al agente",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 2,
+        "resumeUnit": "hours",
+        "options": {}
+      },
+      "notes": "Sigue cuando el agente avisa: falta la sesión o terminó. Máximo 2 horas.",
+      "notesInFlow": true
+    },
+    {
+      "id": "l4",
+      "name": "¿Qué pidió el agente?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        960,
+        200
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "sesion",
+                    "leftValue": "={{ $json.body?.estado === \"esperando_inicio_sesion\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Falta la sesión"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Terminó"
+        }
+      }
+    },
+    {
+      "id": "l5",
+      "name": "Pedir iniciar sesión",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        80
+      ],
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Cuando lo pide el flujo').first().json.aprueba }}",
+        "subject": "=Millas: inicia sesión en LifeMiles",
+        "message": "={{ $json.body.mensaje }}\n\nLa ventana de Chrome está abierta en el equipo donde corre el agente. Entra con tu clave y tu código, abre tu actividad y pulsa Listo. Si no lo haces en una hora, se intenta de nuevo.",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "single",
+            "approveLabel": "Listo"
+          }
+        },
+        "options": {
+          "appendAttribution": false,
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 1,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "l6",
+      "name": "Avisar sesión lista",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cuando lo pide el flujo').first().json.agente_url }}/trabajos/{{ $json.body?.trabajo ?? $('Pedir revisión de millas').first().json.trabajo }}/sesion-lista",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ aviso_url: $execution.resumeUrl }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "l7",
+      "name": "Esperar al agente otra vez",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1680,
+        80
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 2,
+        "resumeUnit": "hours",
+        "options": {}
+      }
+    },
+    {
+      "id": "l8",
+      "name": "Avisar el resultado de millas",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        340
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Cuando lo pide el flujo').first().json.aprueba }}",
+        "subject": "=Millas: {{ $json.body?.estado || $json.estado || \"sin respuesta\" }}",
+        "emailType": "text",
+        "message": "={{ $json.body?.mensaje || $json.mensaje || \"El agente no avisó en el plazo.\" }}{{ ($json.body?.resultados || []).length ? \"\\n\\n\" + $json.body.resultados.map(r => r.resultado + \" · \" + r.vuelo + \" · \" + r.motivo).join(\"\\n\") : \"\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "s9",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -160
+      ],
+      "parameters": {
+        "width": 1100,
+        "height": 140,
+        "color": 5,
+        "content": "## Finanzas · Millas\nEl agente abre LifeMiles en el equipo. Si falta la sesión, pide por correo que la persona entre y pulse Listo, y espera. Al final avisa vuelo por vuelo."
+      }
+    }
+  ],
+  "connections": {
+    "Cuando lo pide el flujo": {
+      "main": [
+        [
+          {
+            "node": "Pedir revisión de millas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir revisión de millas": {
+      "main": [
+        [
+          {
+            "node": "¿Empezó?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Empezó?": {
+      "main": [
+        [
+          {
+            "node": "Esperar al agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar el resultado de millas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar al agente": {
+      "main": [
+        [
+          {
+            "node": "¿Qué pidió el agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué pidió el agente?": {
+      "main": [
+        [
+          {
+            "node": "Pedir iniciar sesión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar el resultado de millas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir iniciar sesión": {
+      "main": [
+        [
+          {
+            "node": "Avisar sesión lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar sesión lista": {
+      "main": [
+        [
+          {
+            "node": "Esperar al agente otra vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar al agente otra vez": {
+      "main": [
+        [
+          {
+            "node": "¿Qué pidió el agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

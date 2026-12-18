@@ -137,7 +137,8 @@ const nodes = [
       regla('={{ $json.ruta === "extractos" }}', 'extractos', 'Extractos'),
       regla('={{ $json.ruta === "cancelaciones" }}', 'cancelaciones', 'Cancelaciones'),
       regla('={{ $json.ruta === "erp" }}', 'erp', 'ERP'),
-      regla('={{ $json.ruta === "millas" || $json.ruta === "archivos" }}', 'otras', 'Millas y archivos'),
+      regla('={{ $json.ruta === "archivos" }}', 'archivos', 'Archivos'),
+      regla('={{ $json.ruta === "millas" }}', 'millas', 'Millas'),
     ] }, options: { fallbackOutput: 'extra', renameFallbackOutput: 'Revisar' },
   }),
 
@@ -217,6 +218,77 @@ const nodes = [
     options: { timeout: tiempo, response: { response: { neverError: true } } },
   }, reintentos),
   avisar('k4', 'Avisar la ruta', 2640, -480, '=Ruta {{ $json.ruta }}: {{ $json.estado || "error" }}'),
+  // --- Millas: el agente de login. Trabajo largo: n8n pide, espera el aviso del agente y sigue. -------------
+  // El agente avisa a la dirección de retorno de esta ejecución ($execution.resumeUrl) cuando hace falta
+  // que la persona inicie sesión y cuando termina. La clave y el código los escribe la persona en la ventana.
+  nodo('l1', 'Pedir revisión de millas', 'n8n-nodes-base.httpRequest', 4.2, 0, 0, {
+    method: 'POST', url: `={{ ${AGENTE} }}/trabajos`, ...clave, sendBody: true, contentType: 'multipart-form-data',
+    bodyParameters: { parameters: [
+      { parameterType: 'formData', name: 'ruta', value: 'millas' },
+      { parameterType: 'formData', name: 'programa', value: 'lifemiles' },
+      { parameterType: 'formData', name: 'aviso_url', value: '={{ $execution.resumeUrl }}' },
+    ] }, options: { timeout: tiempo, response: { response: { neverError: true } } },
+  }, reintentos),
+  nodo('l2', '¿Empezó?', 'n8n-nodes-base.if', 2.2, 0, 0, {
+    conditions: siVerdadero('={{ $json.estado === "en_proceso" }}', 'empezo'), options: {},
+  }),
+  nodo('l3', 'Esperar al agente', 'n8n-nodes-base.wait', 1.1, 0, 0, {
+    resume: 'webhook', httpMethod: 'POST', limitWaitTime: true, limitType: 'afterTimeInterval',
+    resumeAmount: 2, resumeUnit: 'hours', options: {},
+  }, { notes: 'Sigue cuando el agente avisa: falta la sesión o terminó. Máximo 2 horas.', notesInFlow: true }),
+  nodo('l4', '¿Qué pidió el agente?', 'n8n-nodes-base.switch', 3.2, 0, 0, {
+    rules: { values: [
+      regla('={{ $json.body?.estado === "esperando_inicio_sesion" }}', 'sesion', 'Falta la sesión'),
+    ] }, options: { fallbackOutput: 'extra', renameFallbackOutput: 'Terminó' },
+  }),
+  nodo('l5', 'Pedir iniciar sesión', 'n8n-nodes-base.gmail', 2.1, 0, 0, {
+    operation: 'sendAndWait', sendTo: APRUEBA, subject: '=Millas: inicia sesión en LifeMiles',
+    message: '={{ $json.body.mensaje }}\n\nLa ventana de Chrome está abierta en el equipo donde corre el agente. ' +
+      'Entra con tu clave y tu código, abre tu actividad y pulsa Listo. Si no lo haces en una hora, se intenta de nuevo.',
+    approvalOptions: { values: { approvalType: 'single', approveLabel: 'Listo' } },
+    options: { appendAttribution: false,
+      limitWaitTime: { values: { limitType: 'afterTimeInterval', resumeAmount: 1, resumeUnit: 'hours' } } },
+  }),
+  nodo('l6', 'Avisar sesión lista', 'n8n-nodes-base.httpRequest', 4.2, 0, 0, {
+    method: 'POST', url: `={{ ${AGENTE} }}/trabajos/{{ $json.body?.trabajo ?? $('Pedir revisión de millas').first().json.trabajo }}/sesion-lista`, ...clave,
+    sendBody: true, specifyBody: 'json', jsonBody: '={{ JSON.stringify({ aviso_url: $execution.resumeUrl }) }}',
+    options: { timeout: tiempo, response: { response: { neverError: true } } },
+  }, reintentos),
+  nodo('l7', 'Esperar al agente otra vez', 'n8n-nodes-base.wait', 1.1, 0, 0, {
+    resume: 'webhook', httpMethod: 'POST', limitWaitTime: true, limitType: 'afterTimeInterval',
+    resumeAmount: 2, resumeUnit: 'hours', options: {},
+  }),
+  nodo('l8', 'Avisar el resultado de millas', 'n8n-nodes-base.gmail', 2.1, 0, 0, {
+    sendTo: APRUEBA, subject: '=Millas: {{ $json.body?.estado || $json.estado || "sin respuesta" }}', emailType: 'text',
+    message: '={{ $json.body?.mensaje || $json.mensaje || "El agente no avisó en el plazo." }}' +
+      '{{ ($json.body?.resultados || []).length ? "\\n\\n" + $json.body.resultados.map(r => r.resultado + " · " + r.vuelo + " · " + r.motivo).join("\\n") : "" }}',
+    options: { appendAttribution: false },
+  }, { onError: 'continueRegularOutput' }),
+
+  // --- Lo que espera a una persona corre en su propio workflow, para no frenar las demás rutas ----------
+  // En n8n, una espera (Wait o sendAndWait) pausa toda la ejecución. Por eso la aprobación de la copia y
+  // la revisión de millas se lanzan sin esperarlas y viven en «Finanzas · Aprobar copia» y «Finanzas · Millas».
+  nodo('p1', 'Datos para aprobar', 'n8n-nodes-base.set', 3.4, 0, 0, {
+    includeOtherFields: true, assignments: { assignments: [
+      { id: 'u', name: 'agente_url', value: `={{ ${AGENTE} }}`, type: 'string' },
+      { id: 'c', name: 'aprueba', value: APRUEBA, type: 'string' },
+    ] }, options: {},
+  }),
+  nodo('p2', 'Lanzar aprobación', 'n8n-nodes-base.executeWorkflow', 1.2, 0, 0, {
+    source: 'database', mode: 'each', options: { waitForSubWorkflow: false },
+    workflowId: { __rl: true, mode: 'id', value: 'CAMBIAR-POR-EL-ID-DE-APROBAR-COPIA', cachedResultName: 'Finanzas · Aprobar copia' },
+  }, { notes: 'No espera: la aprobación sigue en su propio workflow.', notesInFlow: true }),
+  nodo('p3', 'Datos para millas', 'n8n-nodes-base.set', 3.4, 0, 0, {
+    includeOtherFields: true, assignments: { assignments: [
+      { id: 'u', name: 'agente_url', value: `={{ ${AGENTE} }}`, type: 'string' },
+      { id: 'c', name: 'aprueba', value: APRUEBA, type: 'string' },
+    ] }, options: {},
+  }),
+  nodo('p4', 'Lanzar millas', 'n8n-nodes-base.executeWorkflow', 1.2, 0, 0, {
+    source: 'database', mode: 'once', options: { waitForSubWorkflow: false },
+    workflowId: { __rl: true, mode: 'id', value: 'CAMBIAR-POR-EL-ID-DE-MILLAS', cachedResultName: 'Finanzas · Millas' },
+  }, { notes: 'No espera: el login y su espera siguen en su propio workflow.', notesInFlow: true }),
+
   avisar('k5', 'Avisar: revisar', 2200, -80, '=Correo para revisar: {{ $json.asunto || "sin asunto" }}'),
 
   nodo('nota', 'Nota', 'n8n-nodes-base.stickyNote', 1, -40, -420, {
@@ -246,6 +318,11 @@ const POS = {
   'Registrar el aviso': [2160, 580], 'Avisar el aviso': [2400, 580],
   'ERP · MCP (apagado)': [2160, 840], 'Consultar la ruta': [2400, 840], 'Avisar la ruta': [2640, 840],
   'Avisar: revisar': [2160, 1100],
+  'Datos para aprobar': [3360, 0], 'Lanzar aprobación': [3600, 0],
+  'Datos para millas': [2160, 1400], 'Lanzar millas': [2400, 1400],
+  'Pedir revisión de millas': [2160, 1400], '¿Empezó?': [2400, 1400], 'Esperar al agente': [2640, 1400],
+  '¿Qué pidió el agente?': [2880, 1400], 'Pedir iniciar sesión': [3120, 1340], 'Avisar sesión lista': [3360, 1340],
+  'Esperar al agente otra vez': [3600, 1340], 'Avisar el resultado de millas': [3120, 1520],
   '¿Respondió el agente?': [3120, 1100], 'Anotar como visto': [3360, 1100],
   'Nota': [-80, 160],
 };
@@ -253,11 +330,12 @@ const POS = {
 const FRANJAS = [
   ['1. Disparador', -80, 420, 460, 660, 7, 'Cada 15 minutos, o a mano para probar.'],
   ['2. Qué toca y lectura', 420, 420, 1640, 660, 7, 'Lee el correo y la carpeta, deja pasar solo lo nuevo y decide la ruta.'],
-  ['3. Extractos', 2100, -120, 2380, 600, 5, 'El agente escribe la copia, se sube a Resultados y se pide la aprobación.'],
+  ['3. Extractos', 2100, -120, 1700, 600, 5, 'El agente escribe la copia. La aprobación sigue aparte, en «Finanzas · Aprobar copia».'],
   ['4. Cancelaciones', 2100, 500, 560, 240, 4, 'Registra el aviso, sin el cuerpo del correo.'],
-  ['5. Rutas diarias', 2100, 760, 800, 240, 6, 'Millas, ERP y archivos, una vez al día. Hoy: por habilitar.'],
+  ['5. Rutas diarias', 2100, 760, 800, 240, 6, 'ERP y archivos, una vez al día. Hoy: por habilitar.'],
   ['6. Revisar', 2100, 1020, 560, 240, 3, 'Lo que no se reconoce va a una persona.'],
   ['7. Marcar como visto', 3040, 1020, 560, 240, 2, 'Solo cuando el agente respondió; si no, se reintenta.'],
+  ['8. Millas · agente de login', 2100, 1280, 600, 260, 1, 'Una vez al día. Sigue aparte, en «Finanzas · Millas».'],
 ];
 for (const n of nodes) {
   if (!POS[n.name]) throw new Error(`falta la posición de ${n.name}`);
@@ -279,17 +357,15 @@ const connections = {
   '¿Ya lo vimos?': { main: [[a('Identificar')]] },
   'Identificar': { main: [[a('Switch por ruta')]] },
   'Switch por ruta': { main: [[a('Uno por uno')], [a('Registrar el aviso')], [a('ERP · MCP (apagado)')],
-    [a('Consultar la ruta')], [a('Avisar: revisar')]] },
+    [a('Consultar la ruta')], [a('Datos para millas')], [a('Avisar: revisar')]] },
+  'Datos para millas': { main: [[a('Lanzar millas')]] },
   'Uno por uno': { main: [[], [a('¿Ya trae el archivo?')]] },
   '¿Ya trae el archivo?': { main: [[a('Enviar al agente')], [a('Descargar archivo')]] },
   'Descargar archivo': { main: [[a('Enviar al agente')]] },
   'Enviar al agente': { main: [[a('¿Qué respondió?'), a('¿Respondió el agente?')]] },
-  '¿Qué respondió?': { main: [[a('Bajar la copia')], [a('Sin acción')], [a('Avisar')]] },
-  'Bajar la copia': { main: [[a('Subir copia a Resultados')]] },
-  'Subir copia a Resultados': { main: [[a('Pedir aprobación')]] },
-  'Pedir aprobación': { main: [[a('Enviar la decisión')]] },
-  'Enviar la decisión': { main: [[a('Avisar el resultado')]] },
-  'Avisar el resultado': { main: [[a('Uno por uno')]] },
+  '¿Qué respondió?': { main: [[a('Datos para aprobar')], [a('Sin acción')], [a('Avisar')]] },
+  'Datos para aprobar': { main: [[a('Lanzar aprobación')]] },
+  'Lanzar aprobación': { main: [[a('Uno por uno')]] },
   'Sin acción': { main: [[a('Uno por uno')]] },
   'Avisar': { main: [[a('Uno por uno')]] },
   'Registrar el aviso': { main: [[a('Avisar el aviso'), a('¿Respondió el agente?')]] },
@@ -299,7 +375,57 @@ const connections = {
   '¿Respondió el agente?': { main: [[a('Anotar como visto')], []] },
 };
 // Los nodos donde termina un camino a propósito: un aviso final o el registro de lo visto.
-const FINALES = new Set(['Anotar como visto', 'Avisar el aviso', 'Avisar la ruta', 'Nota']);
+const FINALES = new Set(['Anotar como visto', 'Avisar el aviso', 'Avisar la ruta', 'Lanzar millas', 'Nota']);
+
+// --- Los dos workflows que esperan a una persona --------------------------------------------------
+// Toman los mismos nodos de arriba. Lo que antes leían de «Configuración» o de «Enviar al agente» lo reciben
+// ahora del flujo principal, en el ítem que entra por «Cuando lo pide el flujo».
+const ENTRADA = "$('Cuando lo pide el flujo').first().json";
+function separar(nombre, propios, posiciones, conexiones, finales, texto) {
+  const movidos = propios.map((n) => nodes.splice(nodes.findIndex((x) => x.name === n), 1)[0]);
+  const ajustados = JSON.parse(JSON.stringify(movidos)
+    .replaceAll("$('Configuración').first().json", ENTRADA)
+    .replaceAll("$('Enviar al agente').item.json", ENTRADA));
+  for (const n of ajustados) n.position = posiciones[n.name];
+  const wf = {
+    name: nombre, active: false, settings: { executionOrder: 'v1', timezone: 'America/Bogota' },
+    nodes: [
+      nodo('s0', 'Cuando lo pide el flujo', 'n8n-nodes-base.executeWorkflowTrigger', 1.1, 0, 200, { inputSource: 'passthrough' },
+        { notes: 'Lo llama «Finanzas · Flujo principal», sin esperar a que termine.', notesInFlow: true }),
+      ...ajustados,
+      nodo('s9', 'Nota', 'n8n-nodes-base.stickyNote', 1, -60, -160, { width: 1100, height: 140, color: 5, content: `## ${nombre}\n${texto}` }),
+    ],
+    connections: { 'Cuando lo pide el flujo': { main: [[a(propios[0])]] }, ...conexiones },
+  };
+  if (JSON.stringify(wf).includes("$('Configuración')") || JSON.stringify(wf).includes("$('Enviar al agente')"))
+    throw new Error(`${nombre}: quedó una referencia al flujo principal`);
+  return { wf, finales };
+}
+const aprobar = separar('Finanzas · Aprobar copia',
+  ['Bajar la copia', 'Subir copia a Resultados', 'Pedir aprobación', 'Enviar la decisión', 'Avisar el resultado'],
+  { 'Bajar la copia': [240, 200], 'Subir copia a Resultados': [480, 200], 'Pedir aprobación': [720, 200],
+    'Enviar la decisión': [960, 200], 'Avisar el resultado': [1200, 200] },
+  { 'Bajar la copia': { main: [[a('Subir copia a Resultados')]] },
+    'Subir copia a Resultados': { main: [[a('Pedir aprobación')]] },
+    'Pedir aprobación': { main: [[a('Enviar la decisión')]] },
+    'Enviar la decisión': { main: [[a('Avisar el resultado')]] } },
+  new Set(['Avisar el resultado', 'Nota']),
+  'Sube la copia a Resultados, pide la aprobación por correo (48 horas) y le manda la decisión al agente. Corre aparte para no frenar el flujo principal.');
+const millas = separar('Finanzas · Millas',
+  ['Pedir revisión de millas', '¿Empezó?', 'Esperar al agente', '¿Qué pidió el agente?', 'Pedir iniciar sesión',
+   'Avisar sesión lista', 'Esperar al agente otra vez', 'Avisar el resultado de millas'],
+  { 'Pedir revisión de millas': [240, 200], '¿Empezó?': [480, 200], 'Esperar al agente': [720, 200],
+    '¿Qué pidió el agente?': [960, 200], 'Pedir iniciar sesión': [1200, 80], 'Avisar sesión lista': [1440, 80],
+    'Esperar al agente otra vez': [1680, 80], 'Avisar el resultado de millas': [1200, 340] },
+  { 'Pedir revisión de millas': { main: [[a('¿Empezó?')]] },
+    '¿Empezó?': { main: [[a('Esperar al agente')], [a('Avisar el resultado de millas')]] },
+    'Esperar al agente': { main: [[a('¿Qué pidió el agente?')]] },
+    '¿Qué pidió el agente?': { main: [[a('Pedir iniciar sesión')], [a('Avisar el resultado de millas')]] },
+    'Pedir iniciar sesión': { main: [[a('Avisar sesión lista')]] },
+    'Avisar sesión lista': { main: [[a('Esperar al agente otra vez')]] },
+    'Esperar al agente otra vez': { main: [[a('¿Qué pidió el agente?')]] } },
+  new Set(['Avisar el resultado de millas', 'Nota']),
+  'El agente abre LifeMiles en el equipo. Si falta la sesión, pide por correo que la persona entre y pulse Listo, y espera. Al final avisa vuelo por vuelo.');
 
 const principal = {
   name: 'Finanzas · Flujo principal', nodes, connections, active: false,
@@ -366,6 +492,32 @@ const consultar = {
   },
 };
 
+// El agente sube sus archivos a Drive (por ejemplo, las millas en CSV y Excel). Un archivo por pedido.
+// La misma Header Auth de la clave del servicio protege el webhook; la carpeta es Resultados.
+const subir = {
+  name: 'Finanzas · Subir a Drive', active: false,
+  settings: { executionOrder: 'v1', timezone: 'America/Bogota' },
+  nodes: [
+    nodo('s1', 'Llega un archivo del agente', 'n8n-nodes-base.webhook', 2, 0, 0, {
+      httpMethod: 'POST', path: 'finanzas-subir', authentication: 'headerAuth', responseMode: 'responseNode', options: {},
+    }, { notes: 'Obligatorio: elegir la credencial Header Auth de la clave del agente.', notesInFlow: true }),
+    nodo('s2', 'Guardar en Resultados', 'n8n-nodes-base.googleDrive', 3, 240, 0, {
+      name: '={{ $binary[Object.keys($binary)[0]].fileName }}', inputDataFieldName: '={{ Object.keys($binary)[0] }}',
+      driveId: { __rl: true, value: 'My Drive', mode: 'list' }, folderId: carpeta('Elegir la carpeta Resultados'), options: {},
+    }, { notes: 'Obligatorio: elegir la carpeta Resultados.', notesInFlow: true }),
+    nodo('s3', 'Responder con el enlace', 'n8n-nodes-base.respondToWebhook', 1.1, 480, 0, {
+      respondWith: 'json', options: {},
+      responseBody: '={{ JSON.stringify({ enlace: "https://drive.google.com/file/d/" + $json.id + "/view", id: $json.id }) }}',
+    }),
+    nodo('s4', 'Nota', 'n8n-nodes-base.stickyNote', 1, -60, -220, { width: 700, height: 180, color: 5,
+      content: '## Finanzas · Subir a Drive\nEl agente manda un archivo (CSV o Excel) y queda en la carpeta Resultados. Responde con el enlace. Hay que publicarlo para que su dirección de producción funcione.' }),
+  ],
+  connections: {
+    'Llega un archivo del agente': { main: [[a('Guardar en Resultados')]] },
+    'Guardar en Resultados': { main: [[a('Responder con el enlace')]] },
+  },
+};
+
 // Comprobaciones: nombres únicos, conexiones a nodos que existen, nada sin salida, todo alcanzable y sin credenciales.
 function comprobar(wf, finales = new Set()) {
   const nombres = new Set(wf.nodes.map((n) => n.name));
@@ -376,7 +528,8 @@ function comprobar(wf, finales = new Set()) {
   const sinSalida = wf.nodes.filter((n) => !esNota(n) && !finales.has(n.name) && !wf.connections[n.name] && n.name !== 'Avisar del error');
   if (sinSalida.length) throw new Error('nodos sin salida: ' + sinSalida.map((n) => n.name).join(', '));
   const destinos = new Set(Object.values(wf.connections).flatMap(({ main }) => main.flat().map((s) => s.node)));
-  const sueltos = wf.nodes.filter((n) => !esNota(n) && !n.type.toLowerCase().includes('trigger') && !destinos.has(n.name));
+  const esEntrada = (n) => n.type.toLowerCase().includes('trigger') || n.type === 'n8n-nodes-base.webhook';
+  const sueltos = wf.nodes.filter((n) => !esNota(n) && !esEntrada(n) && !destinos.has(n.name));
   if (sueltos.length) throw new Error('nodos a los que no llega nada: ' + sueltos.map((n) => n.name).join(', '));
   const texto = JSON.stringify(wf, null, 2);
   if (wf.nodes.some((n) => n.credentials) || /Bearer [A-Fa-f0-9]{32,}/.test(texto)) throw new Error('lleva una credencial');
@@ -398,8 +551,11 @@ if (disparadores.length !== 1 || disparadores[0].type !== 'n8n-nodes-base.schedu
   throw new Error('debe haber un solo disparador programado: ' + disparadores.map((n) => n.name).join(', '));
 writeFileSync(new URL('./agente-finanzas.json', import.meta.url), comprobar(principal, FINALES) + '\n');
 writeFileSync(new URL('./agente-finanzas-errores.json', import.meta.url), comprobar(errores) + '\n');
+writeFileSync(new URL('./agente-finanzas-aprobar.json', import.meta.url), comprobar(aprobar.wf, aprobar.finales) + '\n');
+writeFileSync(new URL('./agente-finanzas-millas.json', import.meta.url), comprobar(millas.wf, millas.finales) + '\n');
+writeFileSync(new URL('./agente-finanzas-subir.json', import.meta.url), comprobar(subir, new Set(['Responder con el enlace'])) + '\n');
 const finalesConsulta = new Set(['Estado general', 'Lista de trabajos', 'Un trabajo', 'Rutas y lo que falta', 'No entendí']);
 const textoConsulta = comprobar(consultar, finalesConsulta);
 if (/method['"]?\s*:\s*['"](POST|PUT|PATCH|DELETE)/.test(JSON.stringify(consultar.nodes))) throw new Error('la consulta solo puede leer');
 writeFileSync(new URL('./agente-finanzas-consultar.json', import.meta.url), textoConsulta + '\n');
-console.log(`principal: ${nodes.length} nodos; errores: ${errores.nodes.length}; consultar: ${consultar.nodes.length}; sin credenciales`);
+console.log(`principal: ${nodes.length}; errores: ${errores.nodes.length}; consultar: ${consultar.nodes.length}; aprobar: ${aprobar.wf.nodes.length}; millas: ${millas.wf.nodes.length}; subir: ${subir.nodes.length}; sin credenciales`);

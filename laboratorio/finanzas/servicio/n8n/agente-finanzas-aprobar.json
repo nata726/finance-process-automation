@@ -1,0 +1,235 @@
+{
+  "name": "Finanzas · Aprobar copia",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "nodes": [
+    {
+      "id": "s0",
+      "name": "Cuando lo pide el flujo",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "notes": "Lo llama «Finanzas · Flujo principal», sin esperar a que termine.",
+      "notesInFlow": true
+    },
+    {
+      "id": "a2",
+      "name": "Bajar la copia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "url": "={{ $('Cuando lo pide el flujo').first().json.agente_url }}/trabajos/{{ $json.trabajo }}/copia",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "d2",
+      "name": "Subir copia a Resultados",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "name": "=Copia {{ $('Cuando lo pide el flujo').first().json.trabajo }}.xlsx",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Elegir la carpeta Resultados"
+        },
+        "options": {}
+      },
+      "notes": "Obligatorio: elegir la carpeta Resultados. Sin carpeta la subida falla.",
+      "notesInFlow": true
+    },
+    {
+      "id": "g1",
+      "name": "Pedir aprobación",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Cuando lo pide el flujo').first().json.aprueba }}",
+        "subject": "=Aprobar copia de movimientos {{ $('Cuando lo pide el flujo').first().json.trabajo }}",
+        "message": "={{ $('Cuando lo pide el flujo').first().json.mensaje }}\n\nEscritas: {{ $('Cuando lo pide el flujo').first().json.resumen.escritas }}. Repetidas: {{ $('Cuando lo pide el flujo').first().json.resumen.repetidas }}. Pendientes de revisar: {{ $('Cuando lo pide el flujo').first().json.resumen.pendientes }}.\nLa copia está en la carpeta Resultados. El libro principal no se toca. Si no hay respuesta en 48 horas, cuenta como rechazo.",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Aprobar",
+            "disapproveLabel": "Rechazar"
+          }
+        },
+        "options": {
+          "appendAttribution": false,
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 48,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Enviar la decisión",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Cuando lo pide el flujo').first().json.agente_url }}/trabajos/{{ $('Cuando lo pide el flujo').first().json.trabajo }}/decision",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ accion: $json.data?.approved === true ? 'aprobar' : 'rechazar', huella: $('Cuando lo pide el flujo').first().json.huella }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "g2",
+      "name": "Avisar el resultado",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        200
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Cuando lo pide el flujo').first().json.aprueba }}",
+        "subject": "=Copia de movimientos: {{ $json.estado || \"error\" }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje || $json.motivo || $json.error || \"El agente no respondió.\" }}{{ $json.falta ? \"\\n\\nFalta: \" + $json.falta : \"\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "s9",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -160
+      ],
+      "parameters": {
+        "width": 1100,
+        "height": 140,
+        "color": 5,
+        "content": "## Finanzas · Aprobar copia\nSube la copia a Resultados, pide la aprobación por correo (48 horas) y le manda la decisión al agente. Corre aparte para no frenar el flujo principal."
+      }
+    }
+  ],
+  "connections": {
+    "Cuando lo pide el flujo": {
+      "main": [
+        [
+          {
+            "node": "Bajar la copia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bajar la copia": {
+      "main": [
+        [
+          {
+            "node": "Subir copia a Resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir copia a Resultados": {
+      "main": [
+        [
+          {
+            "node": "Pedir aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir aprobación": {
+      "main": [
+        [
+          {
+            "node": "Enviar la decisión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar la decisión": {
+      "main": [
+        [
+          {
+            "node": "Avisar el resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
