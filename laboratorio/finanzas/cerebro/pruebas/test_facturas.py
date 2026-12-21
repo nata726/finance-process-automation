@@ -69,3 +69,10 @@ def test_obtener_facturas_pide_permiso_y_el_agente_tiene_las_dos_herramientas():
     agente.construir(model=Mira(messages=iter([AIMessage(content="ok")])), store=InMemoryStore()).invoke(
         {"messages": [{"role": "user", "content": "hola"}]})
     assert {"obtener_facturas", "ver_facturas"} <= set(nombres)
+
+
+def test_obtener_facturas_de_otra_cuenta_de_adobe(monkeypatch):
+    pedidos = []
+    monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: pedidos.append(o) or {"trabajo": "f-9", "estado": "espera_turno"})
+    herramientas.obtener_facturas.invoke({"proveedor": "adobe", "cuenta": "teamadmin"})
+    assert pedidos[0] == {"data": {"ruta": "facturas", "proveedor": "adobe:teamadmin"}}

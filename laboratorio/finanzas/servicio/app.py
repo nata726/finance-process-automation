@@ -108,10 +108,12 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
         if ruta == "facturas":
             from cuentas.agente import PROVEEDORES
+            from cuentas.correr import valido
 
             proveedor = str(formulario.get("proveedor") or "")
-            if proveedor not in PROVEEDORES:
-                return JSONResponse({"error": f"proveedor desconocido; hay: {', '.join(PROVEEDORES)}"}, status_code=422)
+            if not valido(proveedor):
+                return JSONResponse({"error": f"proveedor desconocido; hay: {', '.join(PROVEEDORES)}, y otra cuenta "
+                                              "del mismo va como <proveedor>:<nombre>"}, status_code=422)
             respuesta = await run_in_threadpool(facturas.iniciar, proveedor)
             return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
         if ruta == "cancelaciones":

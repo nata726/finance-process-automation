@@ -7,7 +7,9 @@ Cada ciclo (lo lanza el programador del Mac cada 15 minutos, o el agente cuando 
 3. ¿Hay avisos que n8n no pudo enviar, errores de n8n hoy o trabajos colgados?
 4. Recupera solo lo seguro, con límites: pedir a n8n que lea el correo (una vez por hora) y reenviar un aviso
    fallido (una vez). Nunca entra a una cuenta, nunca aprueba ni registra nada financiero.
-5. Lo que no puede resolver se lo pasa al núcleo para que lo analice y avisa a la persona una sola vez por día y
+5. La agenda: a su hora, pide una vez al día la descarga de facturas de cada proveedor (FACTURAS_AGENDA, por
+   ejemplo «adobe@7»). Si no termina, no se repite ese día: se avisa.
+6. Lo que no puede resolver se lo pasa al núcleo para que lo analice y avisa a la persona una sola vez por día y
    por problema: por correo con n8n o, si n8n no responde, con una notificación del Mac.
 
 Guarda cada ciclo en `supervision.sqlite`: es la memoria operativa con la que el agente responde
@@ -55,10 +57,11 @@ def _hora(texto):
 
 class Supervisor:
     def __init__(self, db, pedir, ordenar, gmail_ids=None, avisar_mac=None, analizar=None, chrome=None,
-                 tunel=None, ahora=datetime.now, n8n_programado=False):
+                 tunel=None, ahora=datetime.now, n8n_programado=False, agenda=()):
         self.db, self.pedir, self.ordenar = Path(db), pedir, ordenar
         self.gmail_ids, self.avisar_mac, self.analizar = gmail_ids, avisar_mac, analizar
         self.chrome, self.tunel, self.ahora, self.n8n_programado = chrome, tunel, ahora, n8n_programado
+        self.agenda = tuple(agenda)
         self.db.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.db)) as c, c:
             c.execute("CREATE TABLE IF NOT EXISTS ciclos (id INTEGER PRIMARY KEY, hora TEXT, estado TEXT, "
@@ -108,6 +111,8 @@ class Supervisor:
             correos = self._revisar_correos(eventos, ahora, hallar, acciones, recuperar)
             self._revisar_avisos(eventos, hallar, acciones, recuperar)
             self._revisar_trabajos(ahora, hallar)
+            if recuperar:
+                self._cumplir_agenda(ahora, acciones)
             hoy = ahora.date().isoformat()
             for e in eventos:
                 if e.get("tipo", "error") == "error" and str(e.get("hora", "")).startswith(hoy):
@@ -177,11 +182,32 @@ class Supervisor:
     def _revisar_trabajos(self, ahora, hallar):
         from herramientas import PLAZOS, _minutos_desde
         lista = self.pedir("GET", "/trabajos")
-        for t in (lista.get("trabajos") or []) + (lista.get("millas") or []):
+        for t in lista.get("facturas") or []:
+            if t.get("estado") in ("detenido", "bloqueado"):
+                hallar(f"facturas:{t.get('trabajo')}", f"La descarga de facturas de {t.get('proveedor')} no terminó "
+                       f"({t.get('trabajo')}): {t.get('mensaje')} No se repite sola hoy.")
+        for t in (lista.get("trabajos") or []) + (lista.get("millas") or []) + (lista.get("facturas") or []):
             plazo, minutos = PLAZOS.get(t.get("estado")), _minutos_desde(t.get("creado"), ahora)
             if plazo and minutos is not None and minutos > plazo:
                 hallar(f"colgado:{t.get('trabajo')}", f"El trabajo {t.get('trabajo')} lleva {int(minutos)} minutos "
                        f"en «{t.get('estado')}» (plazo: {plazo}). No se reintenta solo.")
+
+    def _cumplir_agenda(self, ahora, acciones):
+        """Una descarga por cuenta y por día, desde su hora. Una vez pedida, no se repite ese día pase lo que pase;
+        si otra descarga estaba en curso, se pide en el siguiente ciclo."""
+        hoy = ahora.date()
+        for proveedor, hora in self.agenda:
+            ultima = self._ultima_accion("facturas", proveedor)
+            if ahora.hour < hora or (ultima is not None and ultima.date() == hoy):
+                continue
+            respuesta = self.pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": proveedor})
+            if respuesta.get("estado") == "espera_turno":
+                continue  # hay otra descarga en curso (una sola ventana a la vez): se intenta en el siguiente ciclo
+            self._sql("INSERT INTO acciones (hora, accion, trabajo, clave, resultado) VALUES (?, ?, ?, ?, ?)",
+                      ahora.isoformat(timespec="seconds"), "facturas", respuesta.get("trabajo", ""), proveedor,
+                      json.dumps(respuesta, ensure_ascii=False)[:500])
+            acciones.append({"accion": "facturas", "trabajo": respuesta.get("trabajo", ""),
+                             "ok": "error" not in respuesta})
 
     def _avisar(self, hallazgos, servicio_ok, ahora):
         dia = ahora.date().isoformat()
@@ -292,13 +318,24 @@ def _analizar_con_el_nucleo(hallazgos):
         return ""
 
 
+def agenda_del_entorno():
+    """FACTURAS_AGENDA="adobe@7, otro@9": proveedor y hora del día (0 a 23) de su descarga."""
+    agenda = []
+    for parte in os.environ.get("FACTURAS_AGENDA", "").split(","):
+        if "@" in parte:
+            proveedor, hora = parte.strip().split("@", 1)
+            agenda.append((proveedor.strip(), int(hora)))
+    return tuple(agenda)
+
+
 def desde_el_entorno():
     import herramientas
     return Supervisor(
         Path(os.environ.get("SUPERVISION_DB", AQUI / "datos" / "supervision.sqlite")),
         pedir=herramientas._pedir, ordenar=herramientas._ordenar, gmail_ids=_ids_de_gmail(),
         avisar_mac=_avisar_mac, analizar=_analizar_con_el_nucleo, chrome=herramientas._chrome_abierto,
-        tunel=_tunel(), n8n_programado=os.environ.get("N8N_PROGRAMADO") == "1")
+        tunel=_tunel(), n8n_programado=os.environ.get("N8N_PROGRAMADO") == "1",
+        agenda=agenda_del_entorno())
 
 
 def vigilar(supervisor, cada=900, veces=None, dormir=None):

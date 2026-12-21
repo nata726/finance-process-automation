@@ -25,7 +25,7 @@ ESPERA_MILLAS = int(os.environ.get("ESPERA_MILLAS", "420"))  # segundos que se e
 ACTIVOS = ("en_proceso",)
 CHROME = os.environ.get("CHROME_DEPURACION", "http://127.0.0.1:9222")
 # Cuánto puede quedarse un trabajo en cada estado antes de que el agente lo marque como colgado (minutos).
-PLAZOS = {"en_proceso": 20, "esperando_inicio_sesion": 70, "procesando": 30, "esperando_aprobacion": 48 * 60}
+PLAZOS = {"en_proceso": 20, "esperando_codigo": 15, "esperando_inicio_sesion": 70, "procesando": 30, "esperando_aprobacion": 48 * 60}
 
 
 def _clave():
@@ -382,11 +382,13 @@ SIGUIENTE_FACTURAS = {
 
 
 @tool
-def obtener_facturas(proveedor: str = "adobe") -> str:
+def obtener_facturas(proveedor: str = "adobe", cuenta: str = "") -> str:
     """Baja las facturas que faltan de la cuenta de un proveedor: el servicio entra con el acceso guardado, descarga
     el PDF de cada pago, lo anota en el registro sin repetir y lo sube a Drive. Espera el resultado y lo devuelve,
-    sin importes. Proveedores: `adobe`."""
-    inicio = _pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": proveedor})
+    sin importes. Proveedores: `adobe`. `cuenta` vacía es la cuenta de siempre; otra cuenta del mismo proveedor va
+    por su nombre corto (por ejemplo `teamadmin`), si su acceso está guardado."""
+    destino = f"{proveedor}:{cuenta}" if cuenta else proveedor
+    inicio = _pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": destino})
     if not inicio.get("trabajo"):
         return json.dumps(inicio, ensure_ascii=False)
     sobre = inicio if inicio.get("estado") == "espera_turno" else _esperar(inicio["trabajo"])

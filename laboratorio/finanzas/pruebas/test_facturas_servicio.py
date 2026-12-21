@@ -124,3 +124,12 @@ def test_las_facturas_bajadas_se_ven_sin_importes(tmp_path):
     r = cliente.get("/facturas", headers=CON_CLAVE, params={"proveedor": "adobe"}).json()
     assert r["total"] == 1 and r["facturas"][0]["numero"] == "9990000003"
     assert "10.70" not in json.dumps(r)
+
+
+def test_acepta_otra_cuenta_del_mismo_proveedor_y_rechaza_nombres_raros(tmp_path):
+    vistos = []
+    cliente = abrir(tmp_path, lambda proveedor, pedir_codigo: vistos.append(proveedor) or BAJADA)
+    trabajo = pedir(cliente, "adobe:teamadmin").json()["trabajo"]
+    esperar(cliente, trabajo, {"completado"})
+    assert vistos == ["adobe:teamadmin"]
+    assert pedir(cliente, "adobe:../x").status_code == 422
