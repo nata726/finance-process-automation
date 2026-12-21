@@ -15,9 +15,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from agente import CAPTCHA, CODIGO_O_RETO, _visible  # el agente de puntos: mismas señales de código y captcha
-from pdf_extracto import PdfIlegible, texto_pdf
+from lector_documentos import leer as leer_documento
 from playwright.sync_api import Error
 from playwright.sync_api import TimeoutError as Tarda
+from validar_factura import validar
 
 from .factura_pdf import leer_adobe
 
@@ -137,7 +138,7 @@ def _clave(texto):
     return "|".join(lineas[:3])
 
 
-def _bajar(pagina, proveedor, cuenta, registro, carpeta, pausa):
+def _bajar(pagina, proveedor, cuenta, registro, carpeta, pausa, ocr=None):
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)
     pagina.goto(proveedor.facturas, wait_until="domcontentloaded", timeout=60000)
@@ -157,25 +158,28 @@ def _bajar(pagina, proveedor, cuenta, registro, carpeta, pausa):
             uno.click()
         temporal = carpeta / ".descarga.pdf"
         espera.value.save_as(temporal)
-        try:
-            datos = proveedor.leer("\n".join(texto_pdf(temporal.read_bytes())))
-        except PdfIlegible:
-            datos = proveedor.leer("")
+        leido = leer_documento(temporal.read_bytes(), "factura.pdf", ocr)  # texto directo; OCR solo si no lo trae
+        datos = proveedor.leer(leido["texto"])
+        validacion = validar(datos)
         nombre = f"{proveedor.nombre}-{datos['fecha'] or 'sin-fecha'}-{datos['numero'] or i}.pdf"
         temporal.replace(carpeta / nombre)
-        registro.guardar(proveedor.nombre, cuenta, clave, datos, nombre)
-        nuevas.append({"fecha": str(datos["fecha"] or ""), "numero": datos["numero"], "archivo": nombre})
+        registro.guardar(proveedor.nombre, cuenta, clave, datos, nombre, leido["lectura"], validacion)
+        nuevas.append({"fecha": str(datos["fecha"] or ""), "numero": datos["numero"], "archivo": nombre,
+                       "lectura": leido["lectura"], "validacion": validacion["estado"]})
         pagina.wait_for_timeout(pausa)
     return nuevas, ya_estaban
 
 
 def obtener(pagina, proveedor, acceso, registro, carpeta, pedir_codigo=lambda: None, limite=420, pausa=1500,
-            decir=print):
-    """Entra y baja lo que falta. Devuelve el estado y lo bajado, sin clave, sin código y sin importes."""
+            decir=print, ocr=None):
+    """Entra y baja lo que falta. Devuelve el estado y lo bajado, sin clave, sin código y sin importes.
+
+    Cada factura se lee y se valida al bajarla. `por_revisar` cuenta las que no cuadran o se leyeron con OCR."""
     estado, vistas = _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir)
     nuevas, ya_estaban = ([], 0)
     if estado == "dentro":
-        nuevas, ya_estaban = _bajar(pagina, proveedor, enmascarar(acceso[0]), registro, carpeta, pausa)
+        nuevas, ya_estaban = _bajar(pagina, proveedor, enmascarar(acceso[0]), registro, carpeta, pausa, ocr)
         estado = "completado"
     return {"proveedor": proveedor.nombre, "estado": estado, "nuevas": len(nuevas), "ya_estaban": ya_estaban,
+            "por_revisar": sum(1 for f in nuevas if f["validacion"] != "consistente" or f["lectura"] != "texto"),
             "pantallas": vistas, "facturas": nuevas}

@@ -1059,3 +1059,35 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - Se documentó cómo alojar el agente en AWS: [agentcore.md](06-propuesta-final/agentcore.md). — Explícito
 
 **Validación:** pendiente. El Project Manager no ha visto el resultado.
+
+**Cruce de cargos con facturas y lectura con OCR (2026-12-21, tarde):**
+- En el video de la sesión del 18, el Project Manager busca a mano de qué cuenta del proveedor es cada cargo de la tarjeta: el módulo de gastos no lo dice, y abre el PDF de cada cuenta hasta que el valor y la fecha coinciden. Natalia pidió automatizar ese etiquetado y tener en cuenta la fecha de facturación. — Explícito (video de la sesión, minutos 12 a 13; Natalia, 2026-12-21)
+- Se construyó el cruce: empareja cada cargo sin recibo con una factura bajada, por valor, moneda y fecha, con un margen de días. Lo que no es claro queda `ambiguo` o `sin_factura` para una persona. Al confirmar, el registro aprende en qué tarjeta y qué día cobra cada cuenta. — Explícito ([`procesos/cruce_facturas.py`](../laboratorio/finanzas/procesos/cruce_facturas.py), pruebas)
+- La regla es una propuesta: parte de la que ya usa el asistente del Project Manager y falta que él la valide, con el margen de días. — Por confirmar
+- Natalia decidió esperar la lectura del módulo de gastos por API para los cargos reales. Mientras tanto el cruce se prueba con cargos inventados. — Explícito (Natalia, 2026-12-21)
+- Prueba en vivo: con las facturas reales de la cuenta ya bajada y cargos de prueba con sus fechas, el agente emparejó los que correspondían y dejó sin factura el de otro día de cobro, sin mostrar importes. — Explícito
+- Natalia trajo una propuesta de OCR con Docling. Revisión: las facturas descargadas ya traen texto y se leen exactas sin OCR; el error de lectura que citaba la propuesta venía de leer una captura de video, no el PDF. Se adoptó Docling como respaldo local para documentos sin texto, y la validación de sumas para todo lo leído. — Explícito
+- Medición del OCR con las facturas reales convertidas en imagen: ver [`laboratorio/finanzas/ocr/README.md`](../laboratorio/finanzas/ocr/README.md). Lo leído con OCR espera la revisión de una persona. — Explícito
+- Pendiente: lectura de los cargos reales y forma de adjuntar el recibo (Tecnología); validación de la regla (Project Manager); cómo aprueba una persona una factura leída con OCR. — Por confirmar
+
+**Gastos del módulo como fuente oficial (2026-12-21, noche):**
+- Natalia pidió partir de lo dicho de forma explícita en la sesión del 18: con el PO se adjudica un gasto a un proyecto; el análisis de un proyecto exige emparejar cada gasto, al detalle, con un PO; y la automatización debe estar conectada al ERP, donde están todas las transacciones. — Explícito (sesión del 2026-12-18; la transcripción está pendiente de depositar en las fuentes)
+- Decisiones de Natalia: el reporte es el de las transacciones del módulo de gastos de noviembre y diciembre, de todas las cuentas; mientras no haya API, ella o el Project Manager exportan el CSV del módulo; el agente muestra el PO que ya trae el módulo y marca los que faltan, sin asignar ni proponer. — Explícito (Natalia, 2026-12-21)
+- Se construyó el lector de la exportación, el reporte por tarjeta y mes (recibo, categoría y PO) y la conexión del cruce a esos gastos. El agente solo recibe recuentos: sin importes, sin personas y sin nombres de comercios. El detalle queda en un archivo en la carpeta del equipo. — Explícito ([`procesos/gastos_csv.py`](../laboratorio/finanzas/procesos/gastos_csv.py), [`procesos/reporte_gastos.py`](../laboratorio/finanzas/procesos/reporte_gastos.py), pruebas)
+- Probado con un archivo inventado. La exportación real todavía no se ha hecho: los nombres de sus columnas y el reporte de los dos meses están por confirmar. — Por confirmar
+
+**Skills del agente (2026-12-21, noche):**
+- Natalia mostró las seis skills que el Project Manager tiene en su asistente y pidió que el agente tenga skills de ese tipo. Se revisó qué dice de cada una la documentación que él envió: la categorización bancaria y la tarea de recibos y PO contra el ERP están documentadas a fondo; las demás, poco o nada. — Explícito ([`laboratorio/finanzas/cerebro/skills/README.md`](../laboratorio/finanzas/cerebro/skills/README.md))
+- Decisiones de Natalia: las skills son para el agente persistente; se empieza por tres (recibos de proveedores, recibos y PO contra el ERP, y categorización bancaria); las demás se las pide ella al Project Manager. — Explícito (Natalia, 2026-12-21)
+- Cada proceso quedó en su propio archivo, que el agente abre cuando lo necesita y no puede cambiar. Lo específico de esos procesos salió del texto fijo del agente. — Explícito (código y pruebas)
+- La skill de categorización quedó marcada como incompleta: faltan las reglas vigentes (P-34). La de recibos y PO, parcial: falta la regla del falso pendiente, la lectura por API y cómo se elige el PO. — Explícito
+- Una skill describe el proceso; no lo valida. La validación sigue siendo del Project Manager. — Explícito (método del proyecto)
+
+**Categorías al día en QuickBooks (2026-12-21, noche):**
+- Natalia pidió usar la conexión con QuickBooks y el MCP del módulo de gastos para leer y para actualizar las categorías, porque el Gerente las quiere al día cada semana, los lunes a primera hora. — Explícito (Natalia, 2026-12-21)
+- En la sesión del 18 el Project Manager explicó que hoy una empresa externa categoriza cada mes sin el recibo, que el módulo tiene las mismas cuentas contables que QuickBooks y que quiere sincronizar cada semana lo categorizado en el módulo. — Explícito (sesión del 2026-12-18)
+- Decisiones de Natalia: la entrega son las categorías al día, no un informe; la automatización propone un lote y una persona lo aprueba; hoy no hay ningún acceso y hay que pedirlos. — Explícito (Natalia, 2026-12-21)
+- Se construyó, con un módulo y un QuickBooks inventados: el armado del lote (cambiar, ya igual, sin categoría, cuenta desconocida, sin par, ambiguo), la aprobación por una persona, la escritura solo de lo aprobado con registro de la cuenta anterior, y la agenda de los lunes en el supervisor. El agente puede ver el lote y prepararlo, no aprobarlo, y solo recibe recuentos. — Explícito (código y pruebas)
+- Prueba en vivo con datos inventados: el supervisor preparó el lote, se aprobó, el QuickBooks inventado quedó actualizado y el lote siguiente salió sin cambios. — Explícito
+- Fallo conocido: el aviso por correo del lote no llegó, porque el flujo de avisos de n8n sigue publicado con una dirección que ya caducó. Falta una dirección fija del servicio. — Explícito
+- La regla del lote es una propuesta. Faltan: los accesos al módulo y a QuickBooks, empezando por una empresa de prueba; saber si los movimientos «por revisar» del banco se pueden categorizar por la API; por dónde aprueba la persona; la validación del Project Manager y la autorización del Gerente antes de escribir en la contabilidad real. — Por confirmar

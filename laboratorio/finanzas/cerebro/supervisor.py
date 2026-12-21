@@ -9,7 +9,9 @@ Cada ciclo (lo lanza el programador del Mac cada 15 minutos, o el agente cuando 
    fallido (una vez). Nunca entra a una cuenta, nunca aprueba ni registra nada financiero.
 5. La agenda: a su hora, pide una vez al día la descarga de facturas de cada proveedor (FACTURAS_AGENDA, por
    ejemplo «adobe@7»). Si no termina, no se repite ese día: se avisa.
-6. Lo que no puede resolver se lo pasa al núcleo para que lo analice y avisa a la persona una sola vez por día y
+6. La agenda semanal: desde el lunes a su hora, prepara una vez el lote de categorías para QuickBooks
+   (CATEGORIAS_LUNES_HORA) y avisa. Solo prepara: nunca aprueba ni escribe.
+7. Lo que no puede resolver se lo pasa al núcleo para que lo analice y avisa a la persona una sola vez por día y
    por problema: por correo con n8n o, si n8n no responde, con una notificación del Mac.
 
 Guarda cada ciclo en `supervision.sqlite`: es la memoria operativa con la que el agente responde
@@ -57,11 +59,11 @@ def _hora(texto):
 
 class Supervisor:
     def __init__(self, db, pedir, ordenar, gmail_ids=None, avisar_mac=None, analizar=None, chrome=None,
-                 tunel=None, ahora=datetime.now, n8n_programado=False, agenda=()):
+                 tunel=None, ahora=datetime.now, n8n_programado=False, agenda=(), lunes_categorias=None):
         self.db, self.pedir, self.ordenar = Path(db), pedir, ordenar
         self.gmail_ids, self.avisar_mac, self.analizar = gmail_ids, avisar_mac, analizar
         self.chrome, self.tunel, self.ahora, self.n8n_programado = chrome, tunel, ahora, n8n_programado
-        self.agenda = tuple(agenda)
+        self.agenda, self.lunes_categorias = tuple(agenda), lunes_categorias
         self.db.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.db)) as c, c:
             c.execute("CREATE TABLE IF NOT EXISTS ciclos (id INTEGER PRIMARY KEY, hora TEXT, estado TEXT, "
@@ -113,6 +115,7 @@ class Supervisor:
             self._revisar_trabajos(ahora, hallar)
             if recuperar:
                 self._cumplir_agenda(ahora, acciones)
+                self._cumplir_semanal(ahora, acciones)
             hoy = ahora.date().isoformat()
             for e in eventos:
                 if e.get("tipo", "error") == "error" and str(e.get("hora", "")).startswith(hoy):
@@ -208,6 +211,29 @@ class Supervisor:
                       json.dumps(respuesta, ensure_ascii=False)[:500])
             acciones.append({"accion": "facturas", "trabajo": respuesta.get("trabajo", ""),
                              "ok": "error" not in respuesta})
+
+    def _cumplir_semanal(self, ahora, acciones):
+        """El lote de categorías para QuickBooks: una vez por semana, desde el lunes a su hora.
+
+        Si el equipo estuvo apagado el lunes, se prepara cuando vuelve esa misma semana. Solo prepara y avisa:
+        la decisión es de una persona."""
+        if self.lunes_categorias is None:
+            return
+        lunes = (ahora - timedelta(days=ahora.weekday())).replace(hour=self.lunes_categorias, minute=0, second=0,
+                                                                   microsecond=0)
+        ultima = self._ultima_accion("categorias")
+        if ahora < lunes or (ultima is not None and ultima >= lunes):
+            return
+        respuesta = self.pedir("POST", "/trabajos", data={"ruta": "categorias"})
+        trabajo = respuesta.get("trabajo", "")
+        self._sql("INSERT INTO acciones (hora, accion, trabajo, clave, resultado) VALUES (?, ?, ?, ?, ?)",
+                  ahora.isoformat(timespec="seconds"), "categorias", trabajo, lunes.date().isoformat(),
+                  json.dumps({k: respuesta.get(k) for k in ("trabajo", "estado", "resumen")}, ensure_ascii=False)[:500])
+        acciones.append({"accion": "categorias", "trabajo": trabajo, "ok": "error" not in respuesta})
+        if respuesta.get("estado") == "esperando_aprobacion":
+            cambios = (respuesta.get("resumen") or {}).get("cambiar", 0)
+            self.ordenar("notificar", trabajo, f"El lote de categorías para QuickBooks de la semana está listo: {cambios} "
+                         "gasto(s) por cambiar. Falta aprobarlo o rechazarlo; hasta entonces no se escribe nada.")
 
     def _avisar(self, hallazgos, servicio_ok, ahora):
         dia = ahora.date().isoformat()
@@ -328,6 +354,12 @@ def agenda_del_entorno():
     return tuple(agenda)
 
 
+def lunes_del_entorno():
+    """CATEGORIAS_LUNES_HORA="6": la hora del lunes (0 a 23) en que se prepara el lote de categorías. Vacío: apagado."""
+    hora = os.environ.get("CATEGORIAS_LUNES_HORA", "").strip()
+    return int(hora) if hora else None
+
+
 def desde_el_entorno():
     import herramientas
     return Supervisor(
@@ -335,7 +367,7 @@ def desde_el_entorno():
         pedir=herramientas._pedir, ordenar=herramientas._ordenar, gmail_ids=_ids_de_gmail(),
         avisar_mac=_avisar_mac, analizar=_analizar_con_el_nucleo, chrome=herramientas._chrome_abierto,
         tunel=_tunel(), n8n_programado=os.environ.get("N8N_PROGRAMADO") == "1",
-        agenda=agenda_del_entorno())
+        agenda=agenda_del_entorno(), lunes_categorias=lunes_del_entorno())
 
 
 def vigilar(supervisor, cada=900, veces=None, dormir=None):

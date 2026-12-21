@@ -11,6 +11,13 @@
     POST /trabajos/{p-id}/movimientos lo que transcribió el modelo; pasa por el mismo control de saldos
     POST /trabajos/{f-id}/codigo      el código de verificación que pidió el sitio (facturas); no se guarda
     GET  /facturas?proveedor=…        las facturas ya bajadas, sin importes
+    GET  /cruce?proveedor=…           de qué cuenta es cada cargo sin recibo, sin importes
+    POST /cruce/confirmar             una persona da por buenos los emparejados; ahí se anotan y se aprende
+    POST /cruce/exportar              el cruce en CSV y Excel, con importes, en una carpeta del equipo
+    POST /trabajos (ruta=categorias)   prepara el lote semanal de categorías para QuickBooks; no escribe
+    POST /trabajos/{c-id}/decision    una persona aprueba o rechaza el lote; solo entonces se escribe
+    GET  /gastos/reporte?desde=&hasta= los gastos del módulo por tarjeta y mes: recibo, categoría y PO, sin importes
+    POST /gastos/reporte/exportar     el detalle en CSV y Excel, con importes, en una carpeta del equipo
     GET  /estado                      si la copia cuadra con lo registrado
     POST /eventos                     n8n cuenta una entrada, una notificación, una ejecución o un error
     GET  /eventos?tipo=…&desde=…      la actividad de n8n, para el agente persistente
@@ -34,13 +41,17 @@ from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 
 from .agente import MENSAJES, Agente
+from .categorias import MENSAJES as MENSAJES_CATEGORIAS
+from .categorias import Categorias, leer_categorizados_ficticios, quickbooks_ficticio
 from .comprobantes import Comprobantes, leer_erp_ficticio
+from .cruce import Cruce, leer_cargos_ficticios
 from .eventos import Eventos, TipoDesconocido
 from .explicar import explicar, valido
 from .extractos_pdf import MENSAJES as MENSAJES_PDF
 from .extractos_pdf import ExtractosPdf
 from .facturas import MENSAJES as MENSAJES_FACTURAS
 from .facturas import Facturas
+from .gastos import Gastos
 from .millas import COPIAR_AADVANTAGE, FALTA_AADVANTAGE, LectorPuntos, Millas, avisar_por_http, aviso_permitido
 from .millas import MENSAJES as MENSAJES_MILLAS
 from .rutas import CAMPOS_AVISO, CUENTAS, POR_HABILITAR, cuenta_por_nombre
@@ -48,11 +59,12 @@ from .rutas import CAMPOS_AVISO, CUENTAS, POR_HABILITAR, cuenta_por_nombre
 LIMITE = 5 * 1024 * 1024
 CODIGO = re.compile(r"\d{4,8}")
 EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | set(MENSAJES_PDF) | set(MENSAJES_FACTURAS) | {"completado", "detenido", "bloqueado"}
+ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | set(MENSAJES_PDF) | set(MENSAJES_FACTURAS) | set(MENSAJES_CATEGORIAS) | {"completado", "detenido", "bloqueado"}
 
 
 def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avisos_permitidos=None, leer_erp=None,
-              correr_facturas=None, registro_facturas=None, pedir_codigo_a=None):
+              correr_facturas=None, registro_facturas=None, pedir_codigo_a=None, leer_cargos=None,
+              carpeta_cruce=None, gastos_csv=None, leer_categorizados=None, quickbooks=None):
     """`avisos_permitidos`: sitios a los que el agente puede avisar, como la instancia de n8n (AGENTE_AVISOS)."""
     if not clave or len(clave) < 16:
         raise ValueError("Falta la clave del agente, o tiene menos de 16 caracteres.")
@@ -91,6 +103,26 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             return await manejar(request)
         return envuelto
 
+    if carpeta_cruce is None:
+        carpeta_cruce = Path(os.environ.get("FACTURAS_BASE") or Path.home() / "Documents/Finanzas/Facturas") / "cruce"
+    # Los gastos reales llegan de la exportación del módulo (GASTOS_CSV); sin ella, los cargos son los inventados.
+    gastos = Gastos(gastos_csv or os.environ.get("GASTOS_CSV") or None, carpeta_cruce)
+    if leer_cargos is None and gastos.configurado:
+        leer_cargos = gastos.cargos
+    if leer_cargos is None:
+        ruta_cargos = os.environ.get("ERP_CARGOS") or Path(__file__).resolve().parents[1] / "datos/erp-ficticio-cargos.json"
+        leer_cargos = lambda: leer_cargos_ficticios(ruta_cargos)  # noqa: E731 - el módulo real, cuando haya lectura
+    cruce = Cruce(bajadas, leer_cargos, carpeta_cruce)
+    datos_prueba = Path(__file__).resolve().parents[1] / "datos"
+    if leer_categorizados is None:  # el módulo real entra por su MCP cuando Tecnología dé el acceso (P-05)
+        ruta_categorias = os.environ.get("ERP_CATEGORIAS") or datos_prueba / "erp-ficticio-categorias.json"
+        leer_categorizados = lambda: leer_categorizados_ficticios(ruta_categorias)  # noqa: E731
+    if quickbooks is None:  # el QuickBooks real entra por su API, primero en la empresa de prueba (P-49)
+        quickbooks = quickbooks_ficticio(base, datos_prueba / "quickbooks-ficticio.json")
+    categorias = Categorias(Path(base) / "categorias", leer_categorizados, quickbooks,
+                            Path(carpeta_cruce).parent / "categorias", hoy)
+    gastos.conectar(cruce)
+
     async def salud(request):
         return JSONResponse({"ok": True})
 
@@ -125,6 +157,12 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
                                               "del mismo va como <proveedor>:<nombre>"}, status_code=422)
             respuesta = await run_in_threadpool(facturas.iniciar, proveedor)
             return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
+        if ruta == "categorias":
+            desde, hasta = formulario.get("desde"), formulario.get("hasta")
+            fechas = _rango({"desde": desde, "hasta": hasta}) if (desde or hasta) else (None, None)
+            if fechas is None:
+                return JSONResponse({"error": "desde y hasta van como AAAA-MM-DD, en orden"}, status_code=422)
+            return JSONResponse(await run_in_threadpool(categorias.preparar, *fechas))
         if ruta == "cancelaciones":
             aviso = {campo: str(formulario.get(campo) or "").strip() for campo in CAMPOS_AVISO}
             if not aviso["mensaje_id"] or any(len(v) > CAMPOS_AVISO[k] for k, v in aviso.items()):
@@ -164,6 +202,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         respuesta["millas"] = await run_in_threadpool(millas.listar, estado)
         respuesta["extractos_pdf"] = await run_in_threadpool(extractos.listar, estado)
         respuesta["facturas"] = await run_in_threadpool(facturas.listar, estado)
+        respuesta["categorias"] = await run_in_threadpool(categorias.listar, estado)
         return JSONResponse(respuesta)
 
     async def rutas(request):
@@ -171,7 +210,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
 
     async def ver(request):
         trabajo = request.path_params["trabajo"]
-        ver_uno = {"m-": millas.ver, "p-": extractos.ver, "f-": facturas.ver}.get(trabajo[:2], agente.ver)
+        ver_uno = {"m-": millas.ver, "p-": extractos.ver, "f-": facturas.ver, "c-": categorias.ver}.get(trabajo[:2], agente.ver)
         respuesta = await run_in_threadpool(ver_uno, trabajo)
         return JSONResponse(respuesta or {"error": "no existe ese trabajo"}, status_code=200 if respuesta else 404)
 
@@ -182,7 +221,12 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             cuerpo = None
         if not isinstance(cuerpo, dict):
             return JSONResponse({"error": "se espera un JSON con accion y huella"}, status_code=422)
-        codigo, respuesta = await run_in_threadpool(agente.decidir, request.path_params["trabajo"],
+        trabajo = request.path_params["trabajo"]
+        if trabajo.startswith("c-"):  # el lote de categorías: aprobar es lo único que escribe en QuickBooks
+            codigo, respuesta = await run_in_threadpool(categorias.decidir, trabajo, cuerpo.get("accion"),
+                                                        cuerpo.get("huella"), cuerpo.get("quien") or "")
+            return JSONResponse(respuesta, status_code=codigo)
+        codigo, respuesta = await run_in_threadpool(agente.decidir, trabajo,
                                                     cuerpo.get("accion"), cuerpo.get("huella"))
         return JSONResponse(respuesta, status_code=codigo)
 
@@ -214,6 +258,55 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         proveedor = request.query_params.get("proveedor") or None
         filas = await run_in_threadpool(lambda: bajadas().listar(proveedor))
         return JSONResponse({"total": len(filas), "facturas": filas})
+
+    async def ver_cruce(request):
+        proveedor = request.query_params.get("proveedor") or ""
+        if not cruce.conoce(proveedor):
+            return JSONResponse({"error": "proveedor desconocido para el cruce"}, status_code=422)
+        return JSONResponse(await run_in_threadpool(cruce.ver, proveedor))
+
+    async def _proveedor_del_cuerpo(request):
+        try:
+            cuerpo = await request.json()
+        except ValueError:
+            cuerpo = None
+        proveedor = str(cuerpo.get("proveedor") or "") if isinstance(cuerpo, dict) else ""
+        return proveedor if cruce.conoce(proveedor) else None
+
+    async def confirmar_cruce(request):
+        proveedor = await _proveedor_del_cuerpo(request)
+        if proveedor is None:
+            return JSONResponse({"error": "proveedor desconocido para el cruce"}, status_code=422)
+        return JSONResponse(await run_in_threadpool(cruce.confirmar, proveedor))
+
+    async def exportar_cruce(request):
+        proveedor = await _proveedor_del_cuerpo(request)
+        if proveedor is None:
+            return JSONResponse({"error": "proveedor desconocido para el cruce"}, status_code=422)
+        return JSONResponse(await run_in_threadpool(cruce.exportar, proveedor))
+
+    def _rango(datos):
+        try:
+            desde, hasta = date.fromisoformat(str(datos.get("desde"))), date.fromisoformat(str(datos.get("hasta")))
+        except ValueError:
+            return None
+        return (desde, hasta) if desde <= hasta else None
+
+    async def reporte_gastos(request):
+        rango = _rango(request.query_params)
+        if rango is None:
+            return JSONResponse({"error": "desde y hasta van como AAAA-MM-DD, en orden"}, status_code=422)
+        return JSONResponse(await run_in_threadpool(gastos.reporte, *rango))
+
+    async def exportar_gastos(request):
+        try:
+            cuerpo = await request.json()
+        except ValueError:
+            cuerpo = None
+        rango = _rango(cuerpo) if isinstance(cuerpo, dict) else None
+        if rango is None:
+            return JSONResponse({"error": "desde y hasta van como AAAA-MM-DD, en orden"}, status_code=422)
+        return JSONResponse(await run_in_threadpool(gastos.exportar, *rango))
 
     async def copia(request):
         trabajo = request.path_params["trabajo"]
@@ -292,6 +385,11 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         Route("/trabajos/{trabajo}/codigo", con_clave(codigo), methods=["POST"]),
         Route("/trabajos/{trabajo}/copia", con_clave(copia)),
         Route("/facturas", con_clave(ver_facturas)),
+        Route("/gastos/reporte", con_clave(reporte_gastos)),
+        Route("/gastos/reporte/exportar", con_clave(exportar_gastos), methods=["POST"]),
+        Route("/cruce", con_clave(ver_cruce)),
+        Route("/cruce/confirmar", con_clave(confirmar_cruce), methods=["POST"]),
+        Route("/cruce/exportar", con_clave(exportar_cruce), methods=["POST"]),
         Route("/trabajos/{trabajo}/texto", con_clave(texto_pdf)),
         Route("/trabajos/{trabajo}/movimientos", con_clave(transcrito), methods=["POST"]),
         Route("/estado", con_clave(estado)),

@@ -146,6 +146,9 @@ class Facturas:
                    "drive": drive.get("drive", "pendiente"), "subidas": drive.get("subidas", 0)}
         mensaje = (f"{_plural(resumen['nuevas'], 'factura nueva', 'facturas nuevas')}; "
                    f"{resumen['ya_estaban']} ya estaban. Drive: {resumen['drive']}.")
+        if resultado.get("por_revisar"):  # no cuadran o se leyeron con OCR: las mira una persona antes de usarlas
+            resumen["por_revisar"] = resultado["por_revisar"]
+            mensaje += f" Por revisar: {resultado['por_revisar']}."
         self._anotar(trabajo, "completado", mensaje, resumen)
 
     def entregar_codigo(self, trabajo, codigo):

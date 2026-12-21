@@ -4,6 +4,8 @@
   (`finanzas-modelo`) y se entrega en la variable que diga `AGENTE_CLAVE_ENV`.
 - La memoria de largo plazo vive en `/memories/`: lo que propone el agente va a `/memories/propuestas/`;
   lo aprobado por una persona, a `/memories/aprobadas/lecciones.md`, que el agente lee en cada conversación.
+- Las skills viven en `skills/`: una carpeta por proceso, con su `SKILL.md`. El agente recibe siempre el nombre y la
+  descripción de cada una y abre el archivo completo cuando lo necesita. Las lee, pero no puede cambiarlas.
 - `langgraph dev` carga `graph` (ver `langgraph.json`) y le da su propio guardado y su Store.
 """
 
@@ -13,6 +15,7 @@ from pathlib import Path
 
 from deepagents import create_deep_agent
 from deepagents.backends import CompositeBackend, StateBackend, StoreBackend
+from deepagents.backends.filesystem import FilesystemBackend
 from deepagents.middleware.filesystem import FilesystemPermission
 from langchain.agents.middleware import TodoListMiddleware
 
@@ -24,9 +27,11 @@ INSTRUCCIONES = "\n\n".join((AQUI / nombre).read_text(encoding="utf-8")
                               for nombre in ("instrucciones.md", "conocimiento/proceso.md"))
 NAMESPACE = ("finanzas",)
 LECCIONES = "/memories/aprobadas/lecciones.md"
+SKILLS = "/skills/"
 
 # Herramientas que piden permiso a la persona antes de ejecutarse.
-PERMISOS = {"revisar_millas": True, "ordenar_a_n8n": True, "leer_extracto_con_modelo": True, "obtener_facturas": True}
+PERMISOS = {"revisar_millas": True, "ordenar_a_n8n": True, "leer_extracto_con_modelo": True, "obtener_facturas": True,
+            "confirmar_cruce_facturas": True, "preparar_categorias_quickbooks": True}
 
 MILLAS = {
     "name": "millas",
@@ -61,9 +66,12 @@ def construir(model=None, checkpointer=None, store=None):
         subagents=[MILLAS],
         middleware=[TodoListMiddleware()],  # el plan paso a paso (write_todos)
         memory=[LECCIONES],
-        backend=CompositeBackend(default=StateBackend(),
-                                 routes={"/memories/": StoreBackend(namespace=lambda _rt: NAMESPACE)}),
-        permissions=[FilesystemPermission(operations=["write"], paths=["/memories/aprobadas/**"], mode="deny")],
+        skills=[SKILLS],
+        backend=CompositeBackend(default=StateBackend(), routes={
+            "/memories/": StoreBackend(namespace=lambda _rt: NAMESPACE),
+            SKILLS: FilesystemBackend(root_dir=AQUI / "skills", virtual_mode=True)}),
+        permissions=[FilesystemPermission(operations=["write"], paths=["/memories/aprobadas/**", "/skills/**"],
+                                          mode="deny")],
         interrupt_on=PERMISOS,
         checkpointer=checkpointer,
         store=store,

@@ -29,7 +29,9 @@ def _pdf(indice):
     pdf.add_page()
     pdf.set_font("Helvetica", size=10)
     for linea in ("INVOICE", f"Service Term: {fecha} to {hasta}", f"{numero}Número de factura",
-                  f"{fecha}Fecha de la factura", f"{PEDIDO}Orden de compra", "GRAND TOTAL (USD) 10.70"):
+                  f"{fecha}Fecha de la factura", f"{PEDIDO}Orden de compra",
+                  "65000001 Plan de practica 1 EA 10.00 10.00 7.00% 0.70 10.70", "NET AMOUNT (USD)          10.00",
+                  "IMPUESTOS (VER LOS TIPOS)           0.70", "GRAND TOTAL (USD) 10.70"):
         pdf.cell(0, 6, linea, new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())
 

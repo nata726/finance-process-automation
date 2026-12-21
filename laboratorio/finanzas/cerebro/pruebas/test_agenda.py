@@ -116,3 +116,64 @@ def test_si_otra_descarga_esta_en_curso_la_cuenta_espera_al_siguiente_ciclo(tmp_
     s.ciclo()
     s.ciclo()
     assert [p["proveedor"] for p in servicio.pedidos] == ["adobe", "adobe:teamadmin"]
+
+
+# --- La agenda semanal: el lote de categorías para QuickBooks, los lunes -----------------------------------------
+
+class ConCategorias(ConFacturas):
+    def __call__(self, metodo, ruta, **opciones):
+        if metodo == "POST" and ruta == "/trabajos" and (opciones.get("data") or {}).get("ruta") == "categorias":
+            self.pedidos.append(opciones.get("data"))
+            return {"trabajo": "c-1", "estado": "esperando_aprobacion", "resumen": {"cambiar": 2, "sin_par": 1}}
+        return super().__call__(metodo, ruta, **opciones)
+
+
+def _semanal(tmp_path, servicio, hora, n8n=None):
+    return supervisor.Supervisor(tmp_path / "supervision.sqlite", pedir=servicio, ordenar=n8n or N8n(),
+                                 avisar_mac=lambda _t: None, analizar=lambda h: "", chrome=lambda: True,
+                                 ahora=lambda: hora, lunes_categorias=6)
+
+
+def test_el_lunes_a_su_hora_prepara_el_lote_una_vez_y_avisa_sin_importes(tmp_path):
+    servicio, n8n = ConCategorias(), N8n()
+    lunes = datetime(2026, 12, 21, 6, 5)
+    s = _semanal(tmp_path, servicio, lunes, n8n)
+    informe = s.ciclo()
+    s.ciclo()
+    assert servicio.pedidos == [{"ruta": "categorias"}]
+    assert {"accion": "categorias", "trabajo": "c-1", "ok": True} in informe["acciones"]
+    assert ("notificar", "c-1") in n8n.ordenes and n8n.ordenes.count(("notificar", "c-1")) == 1
+    martes = _semanal(tmp_path, servicio, datetime(2026, 12, 22, 9, 0))
+    martes.ciclo()
+    assert len(servicio.pedidos) == 1  # la misma semana no se repite
+
+
+def test_antes_de_la_hora_del_lunes_no_prepara_y_a_la_semana_siguiente_si(tmp_path):
+    servicio = ConCategorias()
+    _semanal(tmp_path, servicio, datetime(2026, 12, 21, 5, 59)).ciclo()
+    assert servicio.pedidos == []
+    _semanal(tmp_path, servicio, datetime(2026, 12, 21, 6, 0)).ciclo()
+    _semanal(tmp_path, servicio, datetime(2026, 12, 28, 6, 30)).ciclo()
+    assert len(servicio.pedidos) == 2
+
+
+def test_si_el_equipo_estuvo_apagado_el_lunes_lo_prepara_cuando_vuelve_esa_semana(tmp_path):
+    servicio = ConCategorias()
+    _semanal(tmp_path, servicio, datetime(2026, 12, 23, 10, 0)).ciclo()  # miércoles
+    assert servicio.pedidos == [{"ruta": "categorias"}]
+
+
+def test_el_supervisor_solo_prepara_nunca_decide_y_cuando_pregunta_el_modelo_ni_eso(tmp_path):
+    servicio = ConCategorias()
+    s = _semanal(tmp_path, servicio, datetime(2026, 12, 21, 7, 0))
+    s.ciclo(recuperar=False, avisar=False)
+    assert servicio.pedidos == []
+    s.ciclo()
+    assert all(isinstance(p, dict) and p.get("ruta") == "categorias" for p in servicio.pedidos)  # ningún pedido de decisión
+
+
+def test_la_hora_del_lunes_sale_del_entorno(monkeypatch):
+    monkeypatch.setenv("CATEGORIAS_LUNES_HORA", "6")
+    assert supervisor.lunes_del_entorno() == 6
+    monkeypatch.delenv("CATEGORIAS_LUNES_HORA")
+    assert supervisor.lunes_del_entorno() is None

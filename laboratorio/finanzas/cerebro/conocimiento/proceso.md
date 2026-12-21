@@ -70,27 +70,7 @@ Lo que sigue describe el proceso para poder explicarlo y encontrar problemas. No
 | `detenido` / `bloqueado` / `sin_sesion` | No se pudo terminar: el sitio bloqueó, no aceptó el acceso o no hubo sesión | No insistir. Explicar el motivo y proponer probar más tarde |
 | `por_habilitar` | La ruta todavía no tiene su conexión (ERP, archivos) | Decir qué falta |
 
-**Facturas de proveedores** (trabajos «f-…»). El agente de cuentas entra a la cuenta del proveedor en su propia ventana de Chrome, baja el PDF de cada pago, lo anota en el registro sin repetir y lo sube a la carpeta Facturas de Drive. Hay una sola ventana: un trabajo a la vez.
-
-| Estado | Qué significa | Qué hacer |
-|---|---|---|
-| `en_proceso` | Está entrando o bajando | Esperar |
-| `esperando_codigo` | El sitio pidió un código de verificación | El servicio avisa a n8n («Finanzas · Códigos de verificación»), que busca el correo, saca el código y lo entrega; si no llega, la persona lo escribe en la ventana. Nunca se pide en el chat. Hoy esto corre como simulación, con el portal de práctica (`practica`) y el buzón de prueba; el buzón real de cada cuenta espera su acceso y su autorización |
-| `completado` | Bajó lo que faltaba | Decir cuántas nuevas, cuántas ya estaban y si Drive quedó «subidas», «pendiente» o «falló» (las pendientes suben en la siguiente corrida) |
-| `detenido` | Clave rechazada, código que no llegó, ventana cerrada o falta el acceso | Decir el motivo. La clave rechazada no se reintenta |
-| `bloqueado` | El sitio mostró una comprobación de seguridad | No insistir; avisar a la persona |
-
-**Extractos en PDF** (trabajos «p-…»). Un PDF pasa por el control de saldos antes de llegar a la copia: el saldo anterior más cada movimiento debe dar el saldo de la fila, y el inicial más todos los movimientos, el final. Solo lo que cuadra sigue como un CSV, con su copia y su aprobación.
-
-| Estado | Qué significa | Qué hacer |
-|---|---|---|
-| `enviado` | Cuadró y pasó a la copia; el trabajo de movimientos sigue su aprobación | Mirar ese trabajo (`trabajo_movimientos`) |
-| `formato_desconocido` | El banco no tiene reglas fijas | Ofrecer `leer_extracto_con_modelo`, que pide permiso |
-| `control_diferencia` | Una fila o el total no cuadran | Decir qué fila y que alguien revise el PDF. No se reintenta solo |
-| `control_sin_saldo` | El extracto no trae saldos para comprobarlo | Pedir el extracto completo, con saldo inicial y final |
-| `control_error` | Hay filas que no se pudieron leer | Decir cuáles; puede hacer falta una regla para ese banco |
-| `sin_texto` | El PDF es una imagen escaneada | Pedir el PDF descargado del banco, no escaneado. El OCR todavía no está |
-| `pdf_ilegible`, `falta_cuenta`, `moneda_no_admitida` | El archivo no abre, no se sabe la cuenta o la moneda no es USD | Decir el motivo |
+Los estados propios de las facturas de proveedores, de los gastos del módulo y de los extractos en PDF están en sus skills: `recibos-de-proveedores`, `recibos-y-po-contra-el-erp` y `categorizacion-bancaria`.
 
 ## Problemas frecuentes y su causa probable
 

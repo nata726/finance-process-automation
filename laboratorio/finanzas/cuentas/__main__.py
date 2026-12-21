@@ -20,4 +20,9 @@ def main(nombre):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "revalidar":  # uv run python -m cuentas revalidar adobe
+        from .correr import revalidar
+
+        print(json.dumps(revalidar(sys.argv[2] if len(sys.argv) > 2 else "adobe"), ensure_ascii=False))
+        sys.exit(0)
     sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "adobe"))

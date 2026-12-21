@@ -16,7 +16,10 @@ import urllib.request
 from pathlib import Path
 
 from agente import SinAcceso, acceso_guardado
+from lector_documentos import leer as leer_documento
+from lector_documentos import ocr_del_entorno
 from playwright.sync_api import Error, sync_playwright
+from validar_factura import validar
 
 from .agente import PROVEEDORES, obtener
 from .drive import subir_pendientes
@@ -160,7 +163,8 @@ def correr(texto, pedir_codigo=lambda: None, decir=print):
         pagina = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{propia['puerto']}").contexts[0].new_page()
         pagina.bring_to_front()  # una pestaña propia: no depende de las que haya abiertas
         try:
-            resultado = obtener(pagina, proveedor, acceso, anotado, carpeta, pedir_codigo, decir=decir)
+            resultado = obtener(pagina, proveedor, acceso, anotado, carpeta, pedir_codigo, decir=decir,
+                                ocr=ocr_del_entorno())
         except Error as error:
             if "closed" not in str(error):
                 raise
@@ -170,3 +174,26 @@ def correr(texto, pedir_codigo=lambda: None, decir=print):
         resultado["drive"] = subir_pendientes(anotado, nombre, carpeta, os.environ.get("FACTURAS_SUBIR_URL", ""),
                                               _clave())
     return resultado
+
+
+def revalidar(texto, anotado=None, carpeta=None):
+    """Vuelve a leer y a validar las facturas ya bajadas de un proveedor, sin entrar a ninguna cuenta.
+
+    Sirve cuando cambian las reglas de lectura o para anotar lo bajado antes de que hubiera validación.
+    Devuelve solo recuentos."""
+    from collections import Counter
+
+    nombre, _ = separar(texto)
+    proveedor = PROVEEDORES[nombre]
+    anotado, carpeta = anotado or registro(), Path(carpeta or base() / nombre)
+    cuenta = Counter()
+    for fila in anotado.para_revalidar(nombre):
+        archivo = carpeta / (fila["archivo"] or "")
+        if not archivo.is_file():
+            cuenta["sin_archivo"] += 1
+            continue
+        leido = leer_documento(archivo.read_bytes(), archivo.name, ocr_del_entorno())
+        validacion = validar(proveedor.leer(leido["texto"]))
+        anotado.anotar_validacion(nombre, fila["clave"], leido["lectura"], validacion)
+        cuenta[validacion["estado"]] += 1
+    return dict(cuenta)

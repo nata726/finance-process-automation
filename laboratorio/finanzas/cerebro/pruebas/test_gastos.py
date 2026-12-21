@@ -1,0 +1,60 @@
+"""El reporte de gastos desde el chat: solo recuentos. Sin importes, sin personas y sin nombres de comercios."""
+
+import json
+
+from langchain_core.messages import AIMessage
+from langgraph.store.memory import InMemoryStore
+from test_cerebro import Guion
+
+import agente
+import herramientas
+
+REPORTE = {"estado": "listo", "archivo": "export.csv", "exportado": "2026-12-21T16:00", "ilegibles": 1,
+           "columnas_sin_reconocer": [], "columnas_que_faltan": [], "desde": "2026-11-01", "hasta": "2026-12-31",
+           "total": {"gastos": 7, "con_recibo": 2, "sin_recibo": 4, "espera_cargo": 1, "con_po": 3, "sin_po": 4,
+                     "con_categoria": 6, "sin_categoria": 1}, "descartados": 1, "otros_estados": 0,
+           "por_tarjeta_y_mes": [{"tarjeta": "1111", "mes": "2026-11", "gastos": 2, "sin_recibo": 1, "sin_po": 1}],
+           "comercios_sin_recibo": [{"comercio": "PAGO A PERSONA UNO", "gastos": 3}],
+           "cruce": {"adobe": {"emparejado": 1, "sin_factura": 2}}}
+
+
+def test_el_reporte_llega_con_recuentos_y_sin_comercios_ni_personas(monkeypatch):
+    pedidos = []
+    monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: pedidos.append((m, r, o)) or REPORTE)
+    texto = herramientas.ver_reporte_gastos.invoke({"desde": "2026-11-01", "hasta": "2026-12-31"})
+    assert pedidos == [("GET", "/gastos/reporte", {"params": {"desde": "2026-11-01", "hasta": "2026-12-31"}})]
+    salida = json.loads(texto)
+    assert salida["total"]["sin_po"] == 4 and salida["por_tarjeta_y_mes"][0]["tarjeta"] == "••1111"
+    assert salida["cruce"] == {"adobe": {"emparejado": 1, "sin_factura": 2}}
+    assert salida["comercios_distintos_sin_recibo"] == 1 and "PERSONA" not in texto and "comercios_sin_recibo" not in salida
+
+
+def test_con_exportar_deja_el_detalle_en_la_carpeta_y_devuelve_las_rutas(monkeypatch):
+    pedidos = []
+
+    def pedir(metodo, ruta, **opciones):
+        pedidos.append((metodo, ruta, opciones))
+        return REPORTE if metodo == "GET" else {"estado": "listo", "filas": 8, "csv": "/tmp/g.csv", "excel": "/tmp/g.xlsx"}
+    monkeypatch.setattr(herramientas, "_pedir", pedir)
+    monkeypatch.setattr(herramientas, "_abrir_en_finder", lambda ruta: None)
+    salida = json.loads(herramientas.ver_reporte_gastos.invoke({"desde": "2026-11-01", "hasta": "2026-12-31", "exportar": True}))
+    assert pedidos[1] == ("POST", "/gastos/reporte/exportar", {"json": {"desde": "2026-11-01", "hasta": "2026-12-31"}})
+    assert salida["archivos"] == {"csv": "/tmp/g.csv", "excel": "/tmp/g.xlsx"}
+
+
+def test_sin_exportacion_devuelve_el_mensaje_tal_cual(monkeypatch):
+    monkeypatch.setattr(herramientas, "_pedir", lambda *a, **k: {"estado": "sin_exportacion", "mensaje": "No hay una exportación."})
+    salida = json.loads(herramientas.ver_reporte_gastos.invoke({"desde": "2026-11-01", "hasta": "2026-12-31"}))
+    assert salida == {"estado": "sin_exportacion", "mensaje": "No hay una exportación."}
+
+
+def test_el_agente_tiene_la_herramienta_y_no_pide_permiso_para_leer():
+    nombres = []
+
+    class Mira(Guion):
+        def bind_tools(self, tools, **_):
+            nombres.extend(getattr(t, "name", None) or (t.get("name") if isinstance(t, dict) else "") for t in tools)
+            return self
+    agente.construir(model=Mira(messages=iter([AIMessage(content="ok")])), store=InMemoryStore()).invoke(
+        {"messages": [{"role": "user", "content": "hola"}]})
+    assert "ver_reporte_gastos" in nombres and "ver_reporte_gastos" not in agente.PERMISOS

@@ -1,0 +1,16 @@
+[project]
+name = "finanzas-ocr"
+version = "0.1.0"
+description = "Lectura de documentos sin texto (escaneados o en imagen) con Docling, en local. Aparte del servicio: es pesado."
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "docling>=2,<3",
+    "ocrmac>=1; sys_platform == 'darwin'",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

@@ -105,7 +105,7 @@ def listar_trabajos(estado: str = "") -> str:
 @tool
 def ver_trabajo(trabajo: str) -> str:
     """Muestra un trabajo del servicio por su identificador (millas empiezan con «m-»; extractos en PDF, con «p-»;
-    facturas de proveedores, con «f-»)."""
+    facturas de proveedores, con «f-»; lotes de categorías para QuickBooks, con «c-»)."""
     return json.dumps(_pedir("GET", f"/trabajos/{trabajo}"), ensure_ascii=False)
 
 
@@ -368,7 +368,8 @@ def leer_extracto_con_modelo(trabajo: str) -> str:
     return json.dumps(_leer_extracto(trabajo), ensure_ascii=False)
 
 
-VISIBLES_FACTURA = ("proveedor", "fecha", "numero", "desde", "hasta", "archivo", "enlace")
+VISIBLES_FACTURA = ("proveedor", "fecha", "numero", "desde", "hasta", "archivo", "enlace", "lectura", "validacion",
+                    "motivo")
 SIGUIENTE_FACTURAS = {
     "completado": "Cuenta cuántas facturas nuevas hubo y si quedaron en Drive. Para el detalle, `ver_facturas`.",
     "esperando_codigo": "El sitio pidió un código de verificación. Llega al correo de la cuenta y se entrega al "
@@ -409,7 +410,113 @@ def ver_facturas(proveedor: str = "") -> str:
                        "facturas": [{k: f.get(k) for k in VISIBLES_FACTURA} for f in filas[:12]]}, ensure_ascii=False)
 
 
+VISIBLES_CRUCE = ("tipo", "estado", "motivo", "cargo", "fecha_cargo", "comercio", "tarjeta", "cuenta", "numero",
+                  "fecha_factura", "enlace", "candidatas", "cuenta_sugerida")
+
+
+def _abrir_en_finder(ruta):
+    exportar.abrir_en_finder(ruta)
+
+
+@tool
+def ver_cruce_facturas(proveedor: str = "adobe", exportar: bool = False) -> str:
+    """De qué cuenta del proveedor es cada cargo que espera recibo: cruza los cargos del módulo de gastos con las
+    facturas bajadas, por valor y fecha de cobro. Devuelve, sin importes, cada cargo con su estado (`emparejado`,
+    `ambiguo`, `sin_factura`, `por_revisar`), la cuenta, el número de factura y el enlace; y las facturas sin cargo.
+    Con `exportar=True` deja además el CSV y el Excel de trabajo en la carpeta del equipo y devuelve sus rutas."""
+    cruce = _pedir("GET", "/cruce", params={"proveedor": proveedor})
+    if "filas" not in cruce:
+        return json.dumps(cruce, ensure_ascii=False)
+    salida = {k: cruce.get(k) for k in ("proveedor", "estado", "mensaje", "margen_dias", "resumen") if cruce.get(k) is not None}
+    salida["filas"] = [{k: f.get(k) for k in VISIBLES_CRUCE if f.get(k) not in (None, [], "")} for f in cruce["filas"]]
+    if exportar and cruce.get("estado") == "listo":
+        archivos = _pedir("POST", "/cruce/exportar", json={"proveedor": proveedor})
+        if archivos.get("excel"):
+            salida["archivos"] = {"csv": archivos.get("csv"), "excel": archivos["excel"]}
+            _abrir_en_finder(archivos["excel"])
+        else:
+            salida["archivos"] = archivos
+    return json.dumps(salida, ensure_ascii=False)
+
+
+@tool
+def confirmar_cruce_facturas(proveedor: str = "adobe") -> str:
+    """Da por buenos los cargos `emparejado` del cruce: cada factura queda anotada con su cargo y el registro
+    aprende en qué tarjeta y qué día cobra cada cuenta, para sugerirla la próxima vez. Solo cuando la persona lo
+    pide después de ver el cruce. No toca los ambiguos ni el módulo de gastos."""
+    return json.dumps(_pedir("POST", "/cruce/confirmar", json={"proveedor": proveedor}), ensure_ascii=False)
+
+
+@tool
+def ver_reporte_gastos(desde: str, hasta: str, exportar: bool = False) -> str:
+    """El reporte de los gastos del módulo entre dos fechas (AAAA-MM-DD): por tarjeta y por mes, cuántos gastos hay,
+    cuántos tienen o esperan recibo, cuántos tienen o no PO y categoría, y cuántos de los que esperan recibo ya se
+    emparejan con una factura bajada. Solo recuentos: sin importes, sin personas y sin nombres de comercios.
+    Con `exportar=True` deja el detalle en CSV y Excel en la carpeta del equipo y devuelve las rutas."""
+    reporte = _pedir("GET", "/gastos/reporte", params={"desde": desde, "hasta": hasta})
+    if reporte.get("estado") != "listo":
+        return json.dumps({k: reporte.get(k) for k in ("estado", "mensaje", "archivo", "faltan", "error") if reporte.get(k)},
+                          ensure_ascii=False)
+    salida = {k: reporte.get(k) for k in ("estado", "archivo", "exportado", "desde", "hasta", "ilegibles",
+                                          "columnas_que_faltan", "total", "descartados", "otros_estados", "cruce")}
+    salida["por_tarjeta_y_mes"] = [{**c, "tarjeta": f"••{c.get('tarjeta')}" if c.get("tarjeta") else "sin tarjeta"}
+                                   for c in reporte.get("por_tarjeta_y_mes") or []]
+    salida["comercios_distintos_sin_recibo"] = len(reporte.get("comercios_sin_recibo") or [])
+    if exportar:
+        archivos = _pedir("POST", "/gastos/reporte/exportar", json={"desde": desde, "hasta": hasta})
+        if archivos.get("excel"):
+            salida["archivos"] = {"csv": archivos.get("csv"), "excel": archivos["excel"]}
+            _abrir_en_finder(archivos["excel"])
+        else:
+            salida["archivos"] = archivos
+    return json.dumps(salida, ensure_ascii=False)
+
+
+VISIBLES_CATEGORIA = ("gasto", "estado", "motivo", "fecha", "tarjeta", "categoria", "cuenta_actual", "cuenta_nueva")
+SIGUIENTE_CATEGORIAS = {
+    "esperando_aprobacion": "Falta que una persona lo revise y decida aprobar o rechazar. Tú no decides. Di dónde está el "
+                            "archivo con el detalle.",
+    "sin_cambios": "No hay nada que aprobar: QuickBooks ya coincide con el módulo.",
+    "aplicado_con_pendientes": "Di cuántos quedaron pendientes: entran en el lote siguiente.",
+}
+
+
+def _lote_de_categorias(sobre):
+    if not sobre.get("trabajo"):
+        return {k: sobre.get(k) for k in ("estado", "mensaje", "error") if sobre.get(k)}
+    salida = {k: sobre.get(k) for k in ("trabajo", "estado", "mensaje", "desde", "hasta", "resumen", "solo_en_quickbooks",
+                                        "aplicados", "pendientes", "detalle") if sobre.get(k) is not None}
+    salida["filas"] = [{k: f.get(k) for k in VISIBLES_CATEGORIA if f.get(k) not in (None, "")} for f in sobre.get("filas") or []]
+    salida["siguiente"] = SIGUIENTE_CATEGORIAS.get(sobre.get("estado"), "")
+    return salida
+
+
+@tool
+def ver_categorias_quickbooks(trabajo: str = "") -> str:
+    """El lote semanal que lleva a QuickBooks la categoría de cada gasto del módulo: su estado, cuántos gastos se
+    van a cambiar y de qué cuenta a cuál, cuántos quedaron sin tocar y por qué, y dónde está el archivo con el
+    detalle. Sin importes ni nombres de comercios. Sin `trabajo`, muestra el lote más reciente."""
+    if not trabajo:
+        lotes = _pedir("GET", "/trabajos").get("categorias") or []
+        if not lotes:
+            return json.dumps({"estado": "sin_lotes", "mensaje": "Todavía no se ha preparado ningún lote de categorías."},
+                              ensure_ascii=False)
+        trabajo = lotes[0]["trabajo"]
+    return json.dumps(_lote_de_categorias(_pedir("GET", f"/trabajos/{trabajo}")), ensure_ascii=False)
+
+
+@tool
+def preparar_categorias_quickbooks(desde: str = "", hasta: str = "") -> str:
+    """Prepara el lote de categorías para QuickBooks de una semana (fechas AAAA-MM-DD; vacías, la semana anterior).
+    Lee el módulo de gastos y QuickBooks, compara las cuentas y deja el lote esperando la aprobación de una persona.
+    No escribe nada en QuickBooks."""
+    datos = {"ruta": "categorias", **({"desde": desde, "hasta": hasta} if desde and hasta else {})}
+    return json.dumps(_lote_de_categorias(_pedir("POST", "/trabajos", data=datos)), ensure_ascii=False)
+
+
 GENERALES = [informe_operativo, estado_finanzas, revisar_salud, verificar_correos, ver_actividad_n8n, ver_eventos,
              ordenar_a_n8n, ver_comprobantes, listar_trabajos, ver_trabajo, leer_extracto_con_modelo, movimientos_millas,
-             exportar_millas, revisar_aadvantage, obtener_facturas, ver_facturas]
+             exportar_millas, revisar_aadvantage, obtener_facturas, ver_facturas,
+             ver_cruce_facturas, confirmar_cruce_facturas, ver_reporte_gastos, ver_categorias_quickbooks,
+             preparar_categorias_quickbooks]
 DE_MILLAS = [revisar_millas, avisar_sesion_lista, movimientos_millas, ver_trabajo, exportar_millas, revisar_aadvantage]

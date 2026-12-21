@@ -1,0 +1,70 @@
+{
+ "_nota": "Datos inventados para probar la sincronización de categorías. Ningún dato es real.",
+ "gastos": [
+  {
+   "id": "m-201",
+   "fecha": "2026-12-14",
+   "comercio": "GASOLINERA INVENTADA",
+   "tarjeta": "1111",
+   "importe": "-6.40",
+   "categoria": "Comidas",
+   "cuenta": "6100"
+  },
+  {
+   "id": "m-202",
+   "fecha": "2026-12-15",
+   "comercio": "APARCAMIENTO INVENTADO",
+   "tarjeta": "1111",
+   "importe": "-9.00",
+   "categoria": "Estacionamiento",
+   "cuenta": "6300"
+  },
+  {
+   "id": "m-203",
+   "fecha": "2026-12-16",
+   "comercio": "SOFTWARE INVENTADO",
+   "tarjeta": "2222",
+   "importe": "-10.70",
+   "categoria": "Software",
+   "cuenta": "6400"
+  },
+  {
+   "id": "m-204",
+   "fecha": "2026-12-17",
+   "comercio": "CAFETERIA INVENTADA",
+   "tarjeta": "2222",
+   "importe": "-3.00",
+   "categoria": "",
+   "cuenta": ""
+  },
+  {
+   "id": "m-205",
+   "fecha": "2026-12-18",
+   "comercio": "TAXI INVENTADO",
+   "tarjeta": "1111",
+   "importe": "-12.50",
+   "categoria": "Transporte",
+   "cuenta": "6999"
+  },
+  {
+   "id": "m-206",
+   "fecha": "2026-12-19",
+   "comercio": "RESTAURANTE INVENTADO",
+   "tarjeta": "1111",
+   "importe": "-25.00",
+   "categoria": "Comidas",
+   "cuenta": "6100"
+  },
+  {
+   "id": "m-207",
+   "fecha": "2026-12-05",
+   "comercio": "FUERA DE LA SEMANA",
+   "tarjeta": "1111",
+   "importe": "-8.00",
+   "categoria": "Comidas",
+   "cuenta": "6100"
+  }
+ ],
+ "ingresos": [],
+ "inventario": []
+}

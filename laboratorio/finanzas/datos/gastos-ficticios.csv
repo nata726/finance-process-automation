@@ -1,0 +1,10 @@
+ID,Date,Expense,Account,Person,Category,PO,Amount,Currency,Status,Source
+x-001,2026-11-03,CAFETERIA INVENTADA,Banco Prueba ••1111,Persona Uno,Meals,PO-0001,-3.00,USD,Matched,Bank charge
+x-002,2026-11-24,ADOBE *000-000-0000,Banco Prueba ••1111,Persona Uno,SAAS,,-10.70,USD,Waiting for the receipt,Bank charge
+x-003,2026-11-28,HOTEL INVENTADO,Banco Prueba ••2222,Persona Dos,Lodging,PO-0002,-80.00,USD,Matched,Bank charge
+x-004,2026-12-01,ADOBE *000-000-0000,Banco Prueba ••1111,Persona Uno,SAAS,,-4.20,USD,Waiting for the receipt,Bank charge
+x-005,2026-12-05,TAXI INVENTADO,Banco Prueba ••2222,Persona Dos,,,-12.50,USD,Waiting for the receipt,Bank charge
+x-006,2026-12-09,RESTAURANTE INVENTADO,Banco Prueba ••2222,Persona Dos,Meals,,25.00,USD,Waiting for charge,User
+x-007,2026-12-12,ADOBE *000-000-0000,Banco Prueba ••1111,Persona Uno,SAAS,PO-0003,-10.70,USD,Waiting for the receipt,Bank charge
+x-008,2026-12-15,TIENDA INVENTADA,Banco Prueba ••1111,Persona Uno,Supplies,,-9.99,USD,Dismissed,Bank charge
+x-009,fecha rara,COMERCIO SIN FECHA,Banco Prueba ••1111,Persona Uno,,,-1.00,USD,Matched,Bank charge
