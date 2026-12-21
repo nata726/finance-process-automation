@@ -10,7 +10,7 @@ import os
 import pytest
 
 # Archivos donde todas las pruebas usan un navegador.
-CON_NAVEGADOR = {"test_puntos.py", "test_puntos_agente.py", "test_puntos_captura.py"}
+CON_NAVEGADOR = {"test_puntos.py", "test_puntos_agente.py", "test_puntos_captura.py", "test_cuentas_agente.py"}
 
 
 def _usa_navegador(item):

@@ -70,6 +70,16 @@ Lo que sigue describe el proceso para poder explicarlo y encontrar problemas. No
 | `detenido` / `bloqueado` / `sin_sesion` | No se pudo terminar: el sitio bloqueó, no aceptó el acceso o no hubo sesión | No insistir. Explicar el motivo y proponer probar más tarde |
 | `por_habilitar` | La ruta todavía no tiene su conexión (ERP, archivos) | Decir qué falta |
 
+**Facturas de proveedores** (trabajos «f-…»). El agente de cuentas entra a la cuenta del proveedor en su propia ventana de Chrome, baja el PDF de cada pago, lo anota en el registro sin repetir y lo sube a la carpeta Facturas de Drive. Hay una sola ventana: un trabajo a la vez.
+
+| Estado | Qué significa | Qué hacer |
+|---|---|---|
+| `en_proceso` | Está entrando o bajando | Esperar |
+| `esperando_codigo` | El sitio pidió un código de verificación | El código llega al correo de la cuenta y se entrega al servicio, o la persona lo escribe en la ventana. Nunca se pide en el chat |
+| `completado` | Bajó lo que faltaba | Decir cuántas nuevas, cuántas ya estaban y si Drive quedó «subidas», «pendiente» o «falló» (las pendientes suben en la siguiente corrida) |
+| `detenido` | Clave rechazada, código que no llegó, ventana cerrada o falta el acceso | Decir el motivo. La clave rechazada no se reintenta |
+| `bloqueado` | El sitio mostró una comprobación de seguridad | No insistir; avisar a la persona |
+
 **Extractos en PDF** (trabajos «p-…»). Un PDF pasa por el control de saldos antes de llegar a la copia: el saldo anterior más cada movimiento debe dar el saldo de la fila, y el inicial más todos los movimientos, el final. Solo lo que cuadra sigue como un CSV, con su copia y su aprobación.
 
 | Estado | Qué significa | Qué hacer |

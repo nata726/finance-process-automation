@@ -9,6 +9,8 @@
     GET  /trabajos/{id}/copia         el Excel de esa versión
     GET  /trabajos/{p-id}/texto       el texto de un PDF sin reglas, en trozos, para que el núcleo lo lea con el modelo
     POST /trabajos/{p-id}/movimientos lo que transcribió el modelo; pasa por el mismo control de saldos
+    POST /trabajos/{f-id}/codigo      el código de verificación que pidió el sitio (facturas); no se guarda
+    GET  /facturas?proveedor=…        las facturas ya bajadas, sin importes
     GET  /estado                      si la copia cuadra con lo registrado
     POST /eventos                     n8n cuenta una entrada, una notificación, una ejecución o un error
     GET  /eventos?tipo=…&desde=…      la actividad de n8n, para el agente persistente
@@ -18,6 +20,7 @@
 
 import hmac
 import os
+import re
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -34,16 +37,20 @@ from .eventos import Eventos, TipoDesconocido
 from .explicar import explicar, valido
 from .extractos_pdf import MENSAJES as MENSAJES_PDF
 from .extractos_pdf import ExtractosPdf
+from .facturas import MENSAJES as MENSAJES_FACTURAS
+from .facturas import Facturas
 from .millas import COPIAR_AADVANTAGE, FALTA_AADVANTAGE, LectorPuntos, Millas, avisar_por_http, aviso_permitido
 from .millas import MENSAJES as MENSAJES_MILLAS
 from .rutas import CAMPOS_AVISO, CUENTAS, POR_HABILITAR, cuenta_por_nombre
 
 LIMITE = 5 * 1024 * 1024
+CODIGO = re.compile(r"\d{4,8}")
 EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | set(MENSAJES_PDF) | {"completado", "detenido", "bloqueado"}
+ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | set(MENSAJES_PDF) | set(MENSAJES_FACTURAS) | {"completado", "detenido", "bloqueado"}
 
 
-def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avisos_permitidos=None, leer_erp=None):
+def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avisos_permitidos=None, leer_erp=None,
+              correr_facturas=None, registro_facturas=None):
     """`avisos_permitidos`: sitios a los que el agente puede avisar, como la instancia de n8n (AGENTE_AVISOS)."""
     if not clave or len(clave) < 16:
         raise ValueError("Falta la clave del agente, o tiene menos de 16 caracteres.")
@@ -58,6 +65,14 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         ruta_erp = os.environ.get("ERP_COMPROBANTES") or Path(__file__).resolve().parents[1] / "datos/erp-ficticio-comprobantes.json"
         leer_erp = lambda: leer_erp_ficticio(ruta_erp)  # noqa: E731 - el ERP real entra por MCP cuando exista (P-05)
     comprobantes = Comprobantes(base, leer_erp)
+    facturas = Facturas(Path(base) / "facturas", correr_facturas)
+
+    def bajadas():
+        if registro_facturas is not None:
+            return registro_facturas
+        from cuentas.correr import registro  # el registro real vive fuera del repositorio
+
+        return registro()
     esperada = f"Bearer {clave}".encode()
 
     def con_clave(manejar):
@@ -90,6 +105,14 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             if aviso and not aviso_permitido(aviso, avisos_permitidos):
                 return JSONResponse({"error": "el aviso solo puede ir a un sitio permitido (AGENTE_AVISOS)"}, status_code=422)
             respuesta = await run_in_threadpool(millas.iniciar, programa, aviso)
+            return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
+        if ruta == "facturas":
+            from cuentas.agente import PROVEEDORES
+
+            proveedor = str(formulario.get("proveedor") or "")
+            if proveedor not in PROVEEDORES:
+                return JSONResponse({"error": f"proveedor desconocido; hay: {', '.join(PROVEEDORES)}"}, status_code=422)
+            respuesta = await run_in_threadpool(facturas.iniciar, proveedor)
             return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
         if ruta == "cancelaciones":
             aviso = {campo: str(formulario.get(campo) or "").strip() for campo in CAMPOS_AVISO}
@@ -129,6 +152,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         respuesta = await run_in_threadpool(agente.listar, estado)
         respuesta["millas"] = await run_in_threadpool(millas.listar, estado)
         respuesta["extractos_pdf"] = await run_in_threadpool(extractos.listar, estado)
+        respuesta["facturas"] = await run_in_threadpool(facturas.listar, estado)
         return JSONResponse(respuesta)
 
     async def rutas(request):
@@ -136,7 +160,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
 
     async def ver(request):
         trabajo = request.path_params["trabajo"]
-        ver_uno = millas.ver if trabajo.startswith("m-") else extractos.ver if trabajo.startswith("p-") else agente.ver
+        ver_uno = {"m-": millas.ver, "p-": extractos.ver, "f-": facturas.ver}.get(trabajo[:2], agente.ver)
         respuesta = await run_in_threadpool(ver_uno, trabajo)
         return JSONResponse(respuesta or {"error": "no existe ese trabajo"}, status_code=200 if respuesta else 404)
 
@@ -161,6 +185,24 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             return JSONResponse({"error": "el aviso solo puede ir a un sitio permitido (AGENTE_AVISOS)"}, status_code=422)
         codigo, respuesta = await run_in_threadpool(millas.sesion_lista, request.path_params["trabajo"], aviso)
         return JSONResponse(respuesta, status_code=codigo)
+
+    async def codigo(request):
+        """El código de verificación de un trabajo de facturas. Se usa una vez y no se guarda ni se registra."""
+        try:
+            cuerpo = await request.json()
+        except ValueError:
+            cuerpo = None
+        valor = str(cuerpo.get("codigo") or "").strip() if isinstance(cuerpo, dict) else ""
+        if not CODIGO.fullmatch(valor):
+            return JSONResponse({"error": "se espera un JSON con codigo, de 4 a 8 dígitos"}, status_code=422)
+        estado_http, respuesta = await run_in_threadpool(facturas.entregar_codigo, request.path_params["trabajo"],
+                                                         valor)
+        return JSONResponse(respuesta, status_code=estado_http)
+
+    async def ver_facturas(request):
+        proveedor = request.query_params.get("proveedor") or None
+        filas = await run_in_threadpool(lambda: bajadas().listar(proveedor))
+        return JSONResponse({"total": len(filas), "facturas": filas})
 
     async def copia(request):
         trabajo = request.path_params["trabajo"]
@@ -236,7 +278,9 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         Route("/trabajos/{trabajo}", con_clave(ver)),
         Route("/trabajos/{trabajo}/decision", con_clave(decision), methods=["POST"]),
         Route("/trabajos/{trabajo}/sesion-lista", con_clave(sesion_lista), methods=["POST"]),
+        Route("/trabajos/{trabajo}/codigo", con_clave(codigo), methods=["POST"]),
         Route("/trabajos/{trabajo}/copia", con_clave(copia)),
+        Route("/facturas", con_clave(ver_facturas)),
         Route("/trabajos/{trabajo}/texto", con_clave(texto_pdf)),
         Route("/trabajos/{trabajo}/movimientos", con_clave(transcrito), methods=["POST"]),
         Route("/estado", con_clave(estado)),

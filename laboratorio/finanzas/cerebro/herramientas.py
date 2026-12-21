@@ -104,7 +104,8 @@ def listar_trabajos(estado: str = "") -> str:
 
 @tool
 def ver_trabajo(trabajo: str) -> str:
-    """Muestra un trabajo del servicio por su identificador (millas empiezan con «m-»; extractos en PDF, con «p-»)."""
+    """Muestra un trabajo del servicio por su identificador (millas empiezan con «m-»; extractos en PDF, con «p-»;
+    facturas de proveedores, con «f-»)."""
     return json.dumps(_pedir("GET", f"/trabajos/{trabajo}"), ensure_ascii=False)
 
 
@@ -367,7 +368,46 @@ def leer_extracto_con_modelo(trabajo: str) -> str:
     return json.dumps(_leer_extracto(trabajo), ensure_ascii=False)
 
 
+VISIBLES_FACTURA = ("proveedor", "fecha", "numero", "desde", "hasta", "archivo", "enlace")
+SIGUIENTE_FACTURAS = {
+    "completado": "Cuenta cuántas facturas nuevas hubo y si quedaron en Drive. Para el detalle, `ver_facturas`.",
+    "esperando_codigo": "El sitio pidió un código de verificación. Llega al correo de la cuenta y se entrega al "
+                        "servicio sin pasar por ti; la persona también puede escribirlo en la ventana de Chrome del "
+                        "agente. Nunca pidas el código en el chat. Vuelve a mirar el trabajo con `ver_trabajo`.",
+    "en_proceso": "Sigue en curso. Vuelve a mirarlo con `ver_trabajo`.",
+    "espera_turno": "Ya había una descarga en curso: mira ese trabajo con `ver_trabajo`.",
+    "bloqueado": "El sitio frenó al agente. No insistas ni lo pidas otra vez: avisa a la persona.",
+    "detenido": "No terminó. Di el motivo tal cual. Si es la clave, no se reintenta: la persona revisa el Llavero.",
+}
+
+
+@tool
+def obtener_facturas(proveedor: str = "adobe") -> str:
+    """Baja las facturas que faltan de la cuenta de un proveedor: el servicio entra con el acceso guardado, descarga
+    el PDF de cada pago, lo anota en el registro sin repetir y lo sube a Drive. Espera el resultado y lo devuelve,
+    sin importes. Proveedores: `adobe`."""
+    inicio = _pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": proveedor})
+    if not inicio.get("trabajo"):
+        return json.dumps(inicio, ensure_ascii=False)
+    sobre = inicio if inicio.get("estado") == "espera_turno" else _esperar(inicio["trabajo"])
+    salida = {k: sobre.get(k) for k in ("trabajo", "proveedor", "estado", "mensaje", "resumen") if sobre.get(k)}
+    salida["siguiente"] = SIGUIENTE_FACTURAS.get(sobre.get("estado"), "")
+    return json.dumps(salida, ensure_ascii=False)
+
+
+@tool
+def ver_facturas(proveedor: str = "") -> str:
+    """Las facturas ya bajadas de las cuentas de proveedores: cuántas hay, cuántas faltan por subir a Drive y las
+    12 más recientes con fecha, número, periodo y enlace. Sin importes. `proveedor` filtra (por ejemplo `adobe`)."""
+    respuesta = _pedir("GET", "/facturas", params={"proveedor": proveedor} if proveedor else None)
+    filas = respuesta.get("facturas")
+    if filas is None:
+        return json.dumps(respuesta, ensure_ascii=False)
+    return json.dumps({"total": len(filas), "sin_subir": sum(1 for f in filas if not f.get("enlace")),
+                       "facturas": [{k: f.get(k) for k in VISIBLES_FACTURA} for f in filas[:12]]}, ensure_ascii=False)
+
+
 GENERALES = [informe_operativo, estado_finanzas, revisar_salud, verificar_correos, ver_actividad_n8n, ver_eventos,
              ordenar_a_n8n, ver_comprobantes, listar_trabajos, ver_trabajo, leer_extracto_con_modelo, movimientos_millas,
-             exportar_millas, revisar_aadvantage]
+             exportar_millas, revisar_aadvantage, obtener_facturas, ver_facturas]
 DE_MILLAS = [revisar_millas, avisar_sesion_lista, movimientos_millas, ver_trabajo, exportar_millas, revisar_aadvantage]

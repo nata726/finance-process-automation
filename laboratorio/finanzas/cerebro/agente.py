@@ -26,7 +26,7 @@ NAMESPACE = ("finanzas",)
 LECCIONES = "/memories/aprobadas/lecciones.md"
 
 # Herramientas que piden permiso a la persona antes de ejecutarse.
-PERMISOS = {"revisar_millas": True, "ordenar_a_n8n": True, "leer_extracto_con_modelo": True}
+PERMISOS = {"revisar_millas": True, "ordenar_a_n8n": True, "leer_extracto_con_modelo": True, "obtener_facturas": True}
 
 MILLAS = {
     "name": "millas",
