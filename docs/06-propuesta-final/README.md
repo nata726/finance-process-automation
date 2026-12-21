@@ -165,6 +165,8 @@ Las piezas forman un solo circuito, y cada una tiene un trabajo que no hace ning
 
 ### En el servidor (propuesta)
 
+Si el servidor es AWS, [agentcore.md](agentcore.md) explica cómo alojar el agente en Amazon Bedrock AgentCore: Runtime, Browser y Secrets Manager, qué cambia en el código y qué falta probar. — Propuesto
+
 ```mermaid
 flowchart LR
     subgraph client ["Project Manager"]
@@ -263,3 +265,29 @@ Con esos archivos la comparación de AAdvantage queda automática sin entrar al 
 | **4. En servidor** | Todo lo que sale de archivos y del ERP corre sin el equipo de Daniel | Decisión 6 |
 
 Cada proceso pasa por las fases de la [metodología](../00-metodologia.md): un modelo validado por Daniel y un diseño aprobado antes de operar.
+
+## 7. Revisión del 2026-12-21: lo construido frente al paso a paso de Finanzas
+
+Después de la muestra, Natalia contrastó esta propuesta con la sesión del 2026-12-18 con Daniel y con su mapa del paso a paso de Finanzas. — Explícito (bitácora, 2026-12-21)
+
+**Lo que dice esa sesión** — Explícito
+- Todo gira alrededor de un cargo, que necesita su recibo, su categoría y su PO.
+- El destino es el módulo de gastos del ERP: Finanzas quiere dejar el libro de Excel y dejar de descargar los movimientos del banco.
+- El libro sigue vivo porque el estado «sin recibo» del módulo todavía no es fiable.
+- Casi todo lo manual está en conseguir el recibo: suscripciones, nómina y viajes.
+
+**Dónde queda cada pieza de esta propuesta**
+
+| Pieza | Decisión | Por qué |
+|---|---|---|
+| Extractos del banco (CSV y PDF) hacia la copia del libro | En pausa, como respaldo | Mejora un camino que Finanzas quiere reemplazar. No se borra |
+| Agente que entra a una cuenta con el acceso guardado | Se reutiliza | Es el mecanismo de «entrar a la cuenta y bajar el PDF» de los recibos que no llegan por correo |
+| Comparación de comprobantes con el ERP | Se reutiliza | Es la base para contrastar el módulo con otra fuente |
+| Núcleo, supervisor y n8n | Se conservan | n8n queda en pausa hasta tener una dirección fija para el servicio |
+| Millas | Sin cambio | Sigue siendo un pedido propio, del 2026-12-16 |
+
+**Por dónde sigue** — Explícito (decisión de Natalia, 2026-12-21)
+- Primero el informe de transacciones sin recibo: es lo que Daniel propuso definir con Natalia, y muestra qué recibos faltan.
+- Se respeta el orden del método: el modelo lo valida Daniel antes de construir. La lectura de extractos en PDF se construyó sin ese paso, y por eso queda en pausa.
+- Una parte grande de ese informe ya la hace la automatización de Daniel. «Automatizar una parte» o «no automatizar» son resultados posibles. — Inferido
+

@@ -52,6 +52,7 @@ La clave del modelo se guarda igual, con el ítem `finanzas-modelo`. La clave co
    - si Inflight tiene 1Password: una bóveda «Finanzas-automatización» y una cuenta de servicio de solo lectura para esa bóveda, con vencimiento.
 
    El servicio leería con `op read` al momento de entrar, igual que hoy con el Llavero. — Propuesto, decide Fabián (P-32)
+   - Si el servidor es AWS: AWS Secrets Manager, un secreto por cuenta, legible solo por el rol del agente. AgentCore Identity no tiene un tipo para usuario y clave de un sitio web. Ver [agentcore.md](agentcore.md#4-dónde-van-las-claves). — Propuesto
 3. **Passkeys:** si un sitio las ofrece, son la opción más segura. La entrada queda a cargo de la persona, como el código de verificación hoy, y el agente sigue desde la sesión abierta. — Propuesto
 4. **En cualquier caso:**
    - una credencial por cuenta y por persona dueña;
