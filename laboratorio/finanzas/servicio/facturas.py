@@ -1,8 +1,9 @@
 """El trabajo «obtener facturas de una cuenta»: entra a la cuenta del proveedor y baja las facturas que faltan.
 
 Es un trabajo largo: el servicio responde enseguida y el navegador corre en un hilo aparte (`cuentas/`).
-Si el sitio pide un código de verificación, el trabajo queda en `esperando_codigo` hasta que alguien lo entrega
-por `POST /trabajos/{id}/codigo`, o hasta que la persona lo escribe en la ventana. El código vive solo en memoria,
+Si el sitio pide un código de verificación, el trabajo queda en `esperando_codigo` y el servicio avisa una vez a n8n
+(`pedir_codigo_a`), que lo busca en el correo de la cuenta. Espera hasta que alguien lo entrega por
+`POST /trabajos/{id}/codigo`, o hasta que la persona lo escribe en la ventana. El código vive solo en memoria,
 se usa una vez y no se guarda en ninguna tabla ni registro. Un solo trabajo a la vez: hay una sola ventana.
 """
 
@@ -49,10 +50,10 @@ def correr_con_navegador(proveedor, pedir_codigo):
 
 
 class Facturas:
-    def __init__(self, base, correr=None):
+    def __init__(self, base, correr=None, pedir_codigo_a=None):
         Path(base).mkdir(parents=True, exist_ok=True)
         self._ruta, self._correr_cuenta = str(Path(base) / "facturas-trabajos.sqlite"), correr or correr_con_navegador
-        self._cerrojo, self._codigos = threading.RLock(), {}
+        self._cerrojo, self._codigos, self._pedir_codigo_a = threading.RLock(), {}, pedir_codigo_a
         self._sql("CREATE TABLE IF NOT EXISTS trabajos (trabajo TEXT PRIMARY KEY, proveedor TEXT, estado TEXT, "
                   "mensaje TEXT, resumen TEXT, creado TEXT, actualizado TEXT)")
         # Un trabajo que quedó a medias por un reinicio no puede seguir: su ventana y su código ya no existen.
@@ -99,19 +100,37 @@ class Facturas:
         threading.Thread(target=self._correr, args=(trabajo, proveedor), daemon=True).start()
         return sobre
 
-    def _pedir_codigo(self, trabajo):
-        """Lo llama el agente de cuentas mientras ve la pantalla del código. Entrega el código una sola vez."""
+    def _pedir_codigo(self, trabajo, simulado=None):
+        """Lo llama el agente de cuentas mientras ve la pantalla del código. Entrega el código una sola vez.
+
+        La primera vez avisa a n8n para que lo busque en el correo. `simulado` solo llega del portal de práctica:
+        es el código que ese portal «manda por correo», y viaja en el aviso sin guardarse aquí.
+        """
         with self._cerrojo:
             codigo = self._codigos.pop(trabajo, None)
             if codigo:
                 self._anotar(trabajo, "en_proceso", MENSAJES["en_proceso"])
-            elif self.ver(trabajo)["estado"] != "esperando_codigo":
-                self._anotar(trabajo, "esperando_codigo", MENSAJES["esperando_codigo"])
-            return codigo
+                return codigo
+            visto = self.ver(trabajo)
+            if visto["estado"] == "esperando_codigo":
+                return None
+            self._anotar(trabajo, "esperando_codigo", MENSAJES["esperando_codigo"])
+        if self._pedir_codigo_a is not None:
+            aviso = {"trabajo": trabajo, "proveedor": visto["proveedor"], "desde": _ahora()}
+            if simulado:
+                aviso["codigo_simulado"] = simulado
+            threading.Thread(target=self._avisar, args=(aviso,), daemon=True).start()
+        return None
+
+    def _avisar(self, aviso):
+        try:
+            self._pedir_codigo_a(aviso)
+        except Exception:  # noqa: BLE001, S110 - si n8n no responde, la persona todavía puede escribir el código
+            pass
 
     def _correr(self, trabajo, proveedor):
         try:
-            resultado = self._correr_cuenta(proveedor, lambda: self._pedir_codigo(trabajo))
+            resultado = self._correr_cuenta(proveedor, lambda simulado=None: self._pedir_codigo(trabajo, simulado))
         except Exception as error:  # noqa: BLE001 - un fallo del navegador no debe dejar el trabajo colgado
             self._anotar(trabajo, "detenido", f"La descarga falló ({type(error).__name__}). Se puede pedir otra vez.")
             return

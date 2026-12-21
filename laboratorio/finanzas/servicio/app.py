@@ -19,8 +19,10 @@
 """
 
 import hmac
+import json
 import os
 import re
+import urllib.request
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -50,7 +52,7 @@ ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | set(MENSAJES_PDF) | set(MENSAJE
 
 
 def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avisos_permitidos=None, leer_erp=None,
-              correr_facturas=None, registro_facturas=None):
+              correr_facturas=None, registro_facturas=None, pedir_codigo_a=None):
     """`avisos_permitidos`: sitios a los que el agente puede avisar, como la instancia de n8n (AGENTE_AVISOS)."""
     if not clave or len(clave) < 16:
         raise ValueError("Falta la clave del agente, o tiene menos de 16 caracteres.")
@@ -65,7 +67,14 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         ruta_erp = os.environ.get("ERP_COMPROBANTES") or Path(__file__).resolve().parents[1] / "datos/erp-ficticio-comprobantes.json"
         leer_erp = lambda: leer_erp_ficticio(ruta_erp)  # noqa: E731 - el ERP real entra por MCP cuando exista (P-05)
     comprobantes = Comprobantes(base, leer_erp)
-    facturas = Facturas(Path(base) / "facturas", correr_facturas)
+    url_codigos = os.environ.get("N8N_CODIGOS_URL", "")
+    if pedir_codigo_a is None and url_codigos and aviso_permitido(url_codigos, avisos_permitidos):
+        def pedir_codigo_a(aviso):
+            """Le pide a n8n que busque el código en el correo de la cuenta («Finanzas · Códigos de verificación»)."""
+            pedido = urllib.request.Request(url_codigos, data=json.dumps(aviso).encode(), method="POST", headers={
+                "Authorization": f"Bearer {clave}", "Content-Type": "application/json"})
+            urllib.request.urlopen(pedido, timeout=20).read()  # noqa: S310 - dirección configurada y permitida
+    facturas = Facturas(Path(base) / "facturas", correr_facturas, pedir_codigo_a)
 
     def bajadas():
         if registro_facturas is not None:

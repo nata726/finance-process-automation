@@ -74,3 +74,20 @@ def test_si_el_sitio_cambia_de_tabla_a_tarjetas_sigue_bajando_sin_repetir(practi
     practica["portal"].extra = True  # aparece una factura nueva
     r = correr(practica)
     assert (r["estado"], r["nuevas"], r["ya_estaban"]) == ("completado", 1, 3)
+
+
+def test_la_corrida_de_practica_usa_un_codigo_nuevo_y_baja_las_facturas(tmp_path, monkeypatch):
+    from cuentas import correr as corrida
+
+    monkeypatch.setenv("FACTURAS_PRACTICA", "1")
+    monkeypatch.setenv("FACTURAS_PRACTICA_OCULTA", "1")
+    monkeypatch.setenv("FACTURAS_PRACTICA_BASE", str(tmp_path))
+    vistos = []
+
+    def pedir_codigo(simulado=None):
+        vistos.append(simulado)
+        return simulado  # como si el correo hubiera llegado enseguida
+    r = corrida.correr("practica", pedir_codigo, decir=lambda *_: None)
+    assert (r["estado"], r["nuevas"]) == ("completado", 3) and "drive" not in r
+    assert vistos and vistos[0] != portal_practica.CODIGO and len(vistos[0]) == 6 and vistos[0].isdigit()
+    assert vistos[0] not in str(r)

@@ -1043,3 +1043,19 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - Propuesta final con lo que ya funciona: `docs/06-propuesta-final.md`, en borrador para la muestra del 2026-12-18. — Explícito
 
 **Validación:** pendiente. Daniel no ha visto el flujo.
+
+## 2026-12-21 — Facturas de cuentas de proveedores y código de verificación
+
+**Tipo:** construcción y prueba, con Natalia. **Fuente:** sesión de trabajo del 2026-12-21 y sesión del 2026-12-18 con el Project Manager (recibos que no llegan por correo).
+
+- Natalia pidió una habilidad reutilizable: el agente entra a la cuenta de un proveedor, baja la factura de cada pago y la deja lista para el registro de Finanzas. Lo pidió el Project Manager en la sesión del 18. — Explícito
+- Autorización: Natalia indicó que la cuenta de Adobe usada en la prueba está bajo su autoridad. La clave la guardó ella en el Llavero; no pasó por archivos ni por el modelo. — Explícito (Natalia, 2026-12-21)
+- Resultado con esa cuenta: el agente entró con la sesión guardada, bajó las facturas disponibles sin repetir y las subió a la carpeta Facturas de Drive. Funciona desde el chat, desde n8n y con la agenda diaria del supervisor. — Explícito (pruebas en vivo del 2026-12-21)
+- Una segunda cuenta de Adobe quedó en pausa por decisión de Natalia: el portal pidió verificar la identidad y el agente se detuvo sin reintentar. — Explícito
+- Condiciones de uso revisadas: Adobe no prohíbe programas, pero sí usar la cuenta de otra persona. Varios portales de viajes y el proveedor de nómina prohíben el acceso automatizado: para ellos se usará su vía oficial (correo o reporte). — Explícito (revisión del 2026-12-21, fuentes públicas)
+- Código de verificación: Natalia no tiene acceso al buzón de la cuenta. Decidió simular el camino completo con su propio buzón, autorizado solo para la prueba. Con un portal de práctica, n8n envió el correo, lo leyó, sacó el código y lo entregó; el agente terminó sin intervención. — Explícito (prueba del 2026-12-21)
+- En el primer intento de la simulación la ventana de práctica se cerró antes de recibir el código y el trabajo se detuvo; el segundo intento terminó bien. La causa del cierre no se determinó. — Explícito
+- Pendiente: acceso y autorización del buzón real de cada cuenta (P-03, P-11); cuentas con nombre de persona, solo con el visto bueno de su dueño o del Gerente; dirección fija del servicio. — Por confirmar
+- Se documentó cómo alojar el agente en AWS: [agentcore.md](06-propuesta-final/agentcore.md). — Explícito
+
+**Validación:** pendiente. El Project Manager no ha visto el resultado.

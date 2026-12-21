@@ -8,6 +8,7 @@ La usan la terminal (`python -m cuentas adobe:teamadmin`) y el servicio (trabajo
 import json
 import os
 import re
+import secrets
 import socket
 import subprocess
 import time
@@ -23,6 +24,7 @@ from .registro import Registro
 
 PUERTO = int(os.environ.get("CUENTAS_PUERTO", "9224"))
 PRIMER_PUERTO_EXTRA = 9230
+PRACTICA = "practica"  # el portal inventado: solo con FACTURAS_PRACTICA=1, para simular el código por correo
 NOMBRE_CUENTA = re.compile(r"[a-z0-9][a-z0-9-]{0,29}")
 
 
@@ -32,6 +34,8 @@ def separar(texto):
 
 
 def valido(texto):
+    if texto == PRACTICA:
+        return os.environ.get("FACTURAS_PRACTICA") == "1"
     nombre, cuenta = separar(texto)
     return nombre in PROVEEDORES and (":" not in str(texto) or bool(NOMBRE_CUENTA.fullmatch(cuenta)))
 
@@ -108,8 +112,40 @@ def _clave():
     return ""
 
 
+def _correr_practica(pedir_codigo, decir):
+    """El portal inventado, con un código nuevo en cada corrida. Nada sale del equipo ni sube a Drive.
+
+    Como un portal real, «manda» el código por correo: se lo pasa a `pedir_codigo(simulado=…)` para que n8n envíe
+    ese correo y después lo lea del buzón. El agente solo lo recibe cuando vuelve por el servicio.
+    """
+    from . import portal_practica
+
+    portal = portal_practica.encender(codigo=str(secrets.randbelow(900000) + 100000))
+    carpeta = Path(os.environ.get("FACTURAS_PRACTICA_BASE") or Path(__file__).resolve().parents[1] / "salidas"
+                   / "facturas-practica") / time.strftime("%Y%m%d-%H%M%S")
+    carpeta.mkdir(parents=True, exist_ok=True)
+    oculta = os.environ.get("FACTURAS_PRACTICA_OCULTA") == "1"
+    try:
+        with sync_playwright() as pw:
+            navegador = pw.chromium.launch() if oculta else pw.chromium.launch(channel="chrome", headless=False)
+            pagina = navegador.new_context(accept_downloads=True).new_page()
+            resultado = obtener(pagina, portal.proveedor, (portal_practica.USUARIO, portal_practica.CLAVE),
+                                Registro(carpeta / "facturas.sqlite"), carpeta,
+                                lambda: pedir_codigo(simulado=portal.codigo), limite=150, pausa=700, decir=decir)
+            navegador.close()
+    except Error as error:
+        if "closed" not in str(error):
+            raise
+        resultado = {"proveedor": PRACTICA, "estado": "ventana_cerrada", "nuevas": 0, "ya_estaban": 0}
+    finally:
+        portal.apagar()
+    return resultado
+
+
 def correr(texto, pedir_codigo=lambda: None, decir=print):
     """Devuelve el resultado de `obtener`, más `drive` si terminó. Sin clave, sin código y sin importes."""
+    if texto == PRACTICA:
+        return _correr_practica(pedir_codigo, decir)
     nombre, _ = separar(texto)
     proveedor, propia = PROVEEDORES[nombre], ventana(texto)
     vacio = {"proveedor": texto, "nuevas": 0, "ya_estaban": 0}

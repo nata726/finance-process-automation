@@ -39,7 +39,8 @@ def _pagina(cuerpo):
 
 
 class Portal:
-    def __init__(self):
+    def __init__(self, codigo=CODIGO):
+        self.codigo = codigo  # el que el portal «manda por correo»; en la simulación cambia en cada corrida
         self.captcha, self.intentos_de_clave, self.tarjetas, self.extra = False, 0, False, False
         self._pasos, self._dentro, self._confianza = {}, set(), set()
         portal = self
@@ -95,7 +96,7 @@ class Portal:
                     portal._pasos[sid] = "clave" if sid in portal._confianza else "aviso"
                 elif paso == "enviar":
                     portal._pasos[sid] = "codigo"
-                elif paso == "codigo" and campos.get("codigo") == CODIGO:
+                elif paso == "codigo" and campos.get("codigo") == portal.codigo:
                     portal._confianza.add(sid)
                     portal._pasos[sid] = "clave"
                 elif paso == "clave":
@@ -146,5 +147,5 @@ class Portal:
         self._servidor.server_close()
 
 
-def encender():
-    return Portal()
+def encender(codigo=CODIGO):
+    return Portal(codigo)

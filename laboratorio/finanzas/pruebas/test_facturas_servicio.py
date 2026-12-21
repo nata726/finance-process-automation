@@ -133,3 +133,64 @@ def test_acepta_otra_cuenta_del_mismo_proveedor_y_rechaza_nombres_raros(tmp_path
     esperar(cliente, trabajo, {"completado"})
     assert vistos == ["adobe:teamadmin"]
     assert pedir(cliente, "adobe:../x").status_code == 422
+
+
+# --- El código por correo: el servicio avisa a n8n cuando el sitio lo pide ---------------------------------------
+
+def _pide_codigo(simulado=None):
+    def correr(proveedor, pedir_codigo):
+        for _ in range(100):
+            if pedir_codigo(simulado=simulado) if simulado else pedir_codigo():
+                return BAJADA
+            time.sleep(0.05)
+        return {**BAJADA, "estado": "falta_codigo"}
+    return correr
+
+
+def abrir_con_aviso(tmp_path, correr, avisar):
+    return TestClient(crear_app(tmp_path / "agente", CLAVE, hoy=lambda: date(2026, 12, 21), lector_millas=object(),
+                                correr_facturas=correr, registro_facturas=Registro(tmp_path / "facturas.sqlite"),
+                                pedir_codigo_a=avisar))
+
+
+def test_cuando_el_sitio_pide_codigo_avisa_una_sola_vez_y_sin_el_codigo(tmp_path):
+    avisos = []
+    cliente = abrir_con_aviso(tmp_path, _pide_codigo(), avisos.append)
+    trabajo = pedir(cliente).json()["trabajo"]
+    esperar(cliente, trabajo, {"esperando_codigo"})
+    time.sleep(0.3)
+    assert len(avisos) == 1
+    assert avisos[0]["trabajo"] == trabajo and avisos[0]["proveedor"] == "adobe" and avisos[0]["desde"]
+    assert "codigo_simulado" not in avisos[0]
+    cliente.post(f"/trabajos/{trabajo}/codigo", headers=CON_CLAVE, json={"codigo": "246810"})
+    esperar(cliente, trabajo, {"completado"})
+
+
+def test_en_la_simulacion_el_aviso_lleva_el_codigo_que_mandaria_el_portal(tmp_path):
+    avisos = []
+    cliente = abrir_con_aviso(tmp_path, _pide_codigo(simulado="135790"), avisos.append)
+    trabajo = pedir(cliente).json()["trabajo"]
+    esperar(cliente, trabajo, {"esperando_codigo"})
+    time.sleep(0.2)
+    assert avisos[0]["codigo_simulado"] == "135790"
+    assert "135790" not in json.dumps(cliente.get(f"/trabajos/{trabajo}", headers=CON_CLAVE).json())
+    cliente.post(f"/trabajos/{trabajo}/codigo", headers=CON_CLAVE, json={"codigo": "135790"})
+    esperar(cliente, trabajo, {"completado"})
+
+
+def test_si_el_aviso_falla_el_trabajo_sigue_esperando_el_codigo(tmp_path):
+    def roto(_):
+        raise OSError("n8n no responde")
+    cliente = abrir_con_aviso(tmp_path, _pide_codigo(), roto)
+    trabajo = pedir(cliente).json()["trabajo"]
+    esperar(cliente, trabajo, {"esperando_codigo"})
+    assert cliente.post(f"/trabajos/{trabajo}/codigo", headers=CON_CLAVE, json={"codigo": "246810"}).status_code == 200
+    esperar(cliente, trabajo, {"completado"})
+
+
+def test_el_portal_de_practica_solo_se_acepta_si_esta_encendido(tmp_path, monkeypatch):
+    cliente = abrir(tmp_path, lambda *_: BAJADA)
+    monkeypatch.delenv("FACTURAS_PRACTICA", raising=False)
+    assert pedir(cliente, "practica").status_code == 422
+    monkeypatch.setenv("FACTURAS_PRACTICA", "1")
+    assert pedir(cliente, "practica").status_code == 200

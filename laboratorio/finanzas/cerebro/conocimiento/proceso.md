@@ -75,7 +75,7 @@ Lo que sigue describe el proceso para poder explicarlo y encontrar problemas. No
 | Estado | Qué significa | Qué hacer |
 |---|---|---|
 | `en_proceso` | Está entrando o bajando | Esperar |
-| `esperando_codigo` | El sitio pidió un código de verificación | El código llega al correo de la cuenta y se entrega al servicio, o la persona lo escribe en la ventana. Nunca se pide en el chat |
+| `esperando_codigo` | El sitio pidió un código de verificación | El servicio avisa a n8n («Finanzas · Códigos de verificación»), que busca el correo, saca el código y lo entrega; si no llega, la persona lo escribe en la ventana. Nunca se pide en el chat. Hoy esto corre como simulación, con el portal de práctica (`practica`) y el buzón de prueba; el buzón real de cada cuenta espera su acceso y su autorización |
 | `completado` | Bajó lo que faltaba | Decir cuántas nuevas, cuántas ya estaban y si Drive quedó «subidas», «pendiente» o «falló» (las pendientes suben en la siguiente corrida) |
 | `detenido` | Clave rechazada, código que no llegó, ventana cerrada o falta el acceso | Decir el motivo. La clave rechazada no se reintenta |
 | `bloqueado` | El sitio mostró una comprobación de seguridad | No insistir; avisar a la persona |
