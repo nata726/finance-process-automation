@@ -29,6 +29,21 @@ Los archivos de Daniel (2026-12-11) describen nueve procesos. El [mapa de proces
 | T14 | Registro de seguros (candidata) | cuando hace falta y en cada renovación | Por definir | Por confirmar | 1, por confirmar |
 | T15 | Libro mayor de 36PP (candidata) | mensual | Por definir | Por confirmar | 1, por confirmar |
 | T16 | Resumen semanal de ventas (candidata) | semanal | Por definir; ya está automatizado | Por confirmar | 1, por confirmar |
+| T17 | Categorías al día en QuickBooks (candidata; número provisional) — [expediente](../tareas/T17-categorias-quickbooks/1-entendimiento.md) | semanal (lunes) | Alta según el Gerente; por confirmar ([P-39](../01-contexto/preguntas-abiertas.md)) | Sí: accesos al módulo y a QuickBooks | 1 y 2, en borrador |
+| T18 | Reporte de gastos de TI (candidata; número provisional) | por confirmar | Por definir; está en la lista del Gerente | Sí: tableros de costos y módulo de gastos | 1, por confirmar |
+
+### La lista de reportes del Gerente (2026-12-21)
+
+El Gerente recibe seis reportes del Project Manager. La [sesión del 2026-12-21](sesiones/2026-12-21-reportes-del-gerente.md) los revisó uno por uno, y [Qué necesitamos de cada reporte](requisitos-por-reporte.md) dice qué hace falta para cada uno y de quién.
+
+| Reporte | Tarea | Qué cambia en la tarea |
+|---|---|---|
+| Transacciones sin categorizar en QuickBooks | T17 | Es un reporte por compañía, para seis compañías; mide lo que les falta a los contadores externos. La API no entrega los pendientes del banco (P-51) |
+| Recibos pendientes por titular | T10 | Se agrupa por titular y usa estados de color (P-54). El destino es el ERP |
+| Inventario de activos fijos | T1 | Cruza la base de inventario con las compras de activos. Entrar a Amazon y completar el inventario es manual (P-59, P-60) |
+| Puntos de fidelidad | T6 | Parte de una pestaña con todos los viajes, que incluye hoteles y autos |
+| Gastos de TI | T18 | Tarea nueva |
+| Análisis de caja semanal | T2 | Depende de que la categorización esté al día |
 
 La prioridad es **tentativa**: sale solo de lo dicho en la reunión. La definitiva se fija con los [criterios de priorización](../03-restricciones-y-riesgos/restricciones-y-criterios.md), después de medir la línea base y validarla con Miki.
 
@@ -231,6 +246,8 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 
 **Qué falta saber**
 - Si el propio módulo de gastos ya ofrece este listado (P-04).
+
+**Expediente** (2026-12-21): [entendimiento](../tareas/T10-informe-sin-recibo/1-entendimiento.md) y [propuesta de modelo](../tareas/T10-informe-sin-recibo/2-modelo.md), en borrador. Una parte grande del cruce ya la hace el asistente de Daniel; falta la regla del falso pendiente, un acceso que no dependa de su sesión y la exportación del módulo. — Inferido
 
 ## T11 — Asignación de PO y reembolso de viajes por proyecto
 
