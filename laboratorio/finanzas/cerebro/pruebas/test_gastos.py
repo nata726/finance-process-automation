@@ -58,3 +58,53 @@ def test_el_agente_tiene_la_herramienta_y_no_pide_permiso_para_leer():
     agente.construir(model=Mira(messages=iter([AIMessage(content="ok")])), store=InMemoryStore()).invoke(
         {"messages": [{"role": "user", "content": "hola"}]})
     assert "ver_reporte_gastos" in nombres and "ver_reporte_gastos" not in agente.PERMISOS
+
+
+# --- Los recibos pendientes por titular, a hoy -------------------------------------------------------------------
+
+PENDIENTES = {"estado": "listo", "archivo": "export.csv", "exportado": "2026-12-21T16:00", "ilegibles": 0,
+              "columnas_que_faltan": [], "total": {"titulares": 2, "sin_recibo": 4, "espera_cargo": 1, "con_recibo_bajado": 1},
+              "titulares": [{"titular": "Titular 1", "tarjetas": 1, "sin_recibo": 3, "con_recibo_bajado": 1, "espera_cargo": 0,
+                             "por_mes": {"2026-11": 1, "2026-12": 2}},
+                            {"titular": "Titular 2", "tarjetas": 1, "sin_recibo": 1, "con_recibo_bajado": 0, "espera_cargo": 1,
+                             "por_mes": {"2026-12": 1}}],
+              "por_mes": {"2026-11": 1, "2026-12": 3}, "sin_titular": 0, "otros_estados": 0}
+EXCEL = {"estado": "listo", "excel": "/tmp/p.xlsx", "titulares": 2, "sin_recibo": 4, "listos_para_subir": 1}
+
+
+def test_los_pendientes_por_titular_llegan_con_recuentos_el_archivo_y_su_fecha(monkeypatch):
+    pedidos = []
+    monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: pedidos.append((m, r, o)) or PENDIENTES)
+    salida = json.loads(herramientas.ver_recibos_pendientes.invoke({}))
+    assert pedidos == [("GET", "/gastos/pendientes", {})]
+    assert salida["total"] == {"titulares": 2, "sin_recibo": 4, "espera_cargo": 1, "con_recibo_bajado": 1}
+    assert salida["titulares"][0] == PENDIENTES["titulares"][0] and salida["por_mes"] == {"2026-11": 1, "2026-12": 3}
+    assert (salida["archivo"], salida["exportado"]) == ("export.csv", "2026-12-21T16:00")
+    assert "segun_el_modulo" in salida  # la advertencia de que el recuento dice lo que dice el módulo
+
+
+def test_con_exportar_deja_el_excel_de_pendientes_y_devuelve_la_ruta(monkeypatch):
+    pedidos, abiertos = [], []
+
+    def pedir(metodo, ruta, **opciones):
+        pedidos.append((metodo, ruta, opciones))
+        return PENDIENTES if metodo == "GET" else EXCEL
+    monkeypatch.setattr(herramientas, "_pedir", pedir)
+    monkeypatch.setattr(herramientas, "_abrir_en_finder", abiertos.append)
+    salida = json.loads(herramientas.ver_recibos_pendientes.invoke({"exportar": True}))
+    assert pedidos[1] == ("POST", "/gastos/pendientes/exportar", {})
+    assert salida["archivo_de_trabajo"] == {"excel": "/tmp/p.xlsx", "listos_para_subir": 1} and abiertos == ["/tmp/p.xlsx"]
+
+
+def test_los_pendientes_sin_exportacion_devuelven_el_mensaje_y_no_piden_el_excel(monkeypatch):
+    pedidos = []
+    monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: pedidos.append(m) or {
+        "estado": "sin_exportacion", "mensaje": "No hay una exportación."})
+    salida = json.loads(herramientas.ver_recibos_pendientes.invoke({"exportar": True}))
+    assert salida == {"estado": "sin_exportacion", "mensaje": "No hay una exportación."} and pedidos == ["GET"]
+
+
+def test_el_agente_tiene_la_herramienta_de_pendientes_y_no_pide_permiso_para_leer():
+    assert herramientas.ver_recibos_pendientes in herramientas.GENERALES
+    assert "ver_recibos_pendientes" not in agente.PERMISOS
+

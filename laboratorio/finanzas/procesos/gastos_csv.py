@@ -1,7 +1,7 @@
 """Lee la exportación en CSV del módulo de gastos: una fila normalizada por gasto. Sin modelo.
 
-El módulo es la fuente oficial: ahí están los cargos del banco y lo que registra cada persona, con el estado del
-recibo, la categoría y el PO. Mientras no haya lectura por API, la exportación la hace una persona con el botón
+El módulo reúne los cargos del banco y lo que registra cada persona, con el estado del recibo, la categoría y el
+PO. Todavía no es la fuente que manda: hoy manda el libro del Project Manager. Mientras no haya lectura por API, la exportación la hace una persona con el botón
 «Export CSV» y la deja en una carpeta fuera del repositorio.
 
 Las columnas se reconocen por su nombre (`COLUMNAS`). Lo que no se reconoce se informa en `sin_reconocer`; lo que

@@ -472,6 +472,35 @@ def ver_reporte_gastos(desde: str, hasta: str, exportar: bool = False) -> str:
     return json.dumps(salida, ensure_ascii=False)
 
 
+SEGUN_EL_MODULO = ("El recuento dice lo que dice el módulo de gastos, que todavía marca como pendientes recibos que el "
+                   "libro del Project Manager ya tiene. Dilo al dar los números.")
+
+
+@tool
+def ver_recibos_pendientes(exportar: bool = False) -> str:
+    """Cuántos cargos siguen sin recibo y de cuántos titulares, a la fecha de la exportación del módulo de gastos: la
+    primera pregunta del correo del Gerente. Devuelve el total, el reparto por mes, cuántos ya tienen su recibo bajado
+    de la cuenta del proveedor y cada titular por su número de fila («Titular 1»): sin nombres, sin importes y sin
+    comercios. Los recibos que esperan su cargo van aparte y no suman. Con `exportar=True` deja el Excel de trabajo
+    (resumen por titular con nombres, recibos listos para subir y detalle) en la carpeta del equipo y devuelve su ruta."""
+    pendientes = _pedir("GET", "/gastos/pendientes")
+    if pendientes.get("estado") != "listo":
+        return json.dumps({k: pendientes.get(k) for k in ("estado", "mensaje", "archivo", "faltan", "error")
+                           if pendientes.get(k)}, ensure_ascii=False)
+    salida = {k: pendientes.get(k) for k in ("estado", "archivo", "exportado", "ilegibles", "columnas_que_faltan", "aviso",
+                                             "total", "por_mes", "titulares", "sin_titular", "otros_estados")
+              if pendientes.get(k) is not None}
+    salida["segun_el_modulo"] = SEGUN_EL_MODULO
+    if exportar:
+        archivo = _pedir("POST", "/gastos/pendientes/exportar")
+        if archivo.get("excel"):
+            salida["archivo_de_trabajo"] = {"excel": archivo["excel"], "listos_para_subir": archivo.get("listos_para_subir")}
+            _abrir_en_finder(archivo["excel"])
+        else:
+            salida["archivo_de_trabajo"] = archivo
+    return json.dumps(salida, ensure_ascii=False)
+
+
 VISIBLES_CATEGORIA = ("gasto", "estado", "motivo", "fecha", "tarjeta", "categoria", "cuenta_actual", "cuenta_nueva")
 SIGUIENTE_CATEGORIAS = {
     "esperando_aprobacion": "Falta que una persona lo revise y decida aprobar o rechazar. Tú no decides. Di dónde está el "
@@ -517,6 +546,6 @@ def preparar_categorias_quickbooks(desde: str = "", hasta: str = "") -> str:
 GENERALES = [informe_operativo, estado_finanzas, revisar_salud, verificar_correos, ver_actividad_n8n, ver_eventos,
              ordenar_a_n8n, ver_comprobantes, listar_trabajos, ver_trabajo, leer_extracto_con_modelo, movimientos_millas,
              exportar_millas, revisar_aadvantage, obtener_facturas, ver_facturas,
-             ver_cruce_facturas, confirmar_cruce_facturas, ver_reporte_gastos, ver_categorias_quickbooks,
-             preparar_categorias_quickbooks]
+             ver_cruce_facturas, confirmar_cruce_facturas, ver_reporte_gastos, ver_recibos_pendientes,
+             ver_categorias_quickbooks, preparar_categorias_quickbooks]
 DE_MILLAS = [revisar_millas, avisar_sesion_lista, movimientos_millas, ver_trabajo, exportar_millas, revisar_aadvantage]

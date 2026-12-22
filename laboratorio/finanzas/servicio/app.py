@@ -18,6 +18,8 @@
     POST /trabajos/{c-id}/decision    una persona aprueba o rechaza el lote; solo entonces se escribe
     GET  /gastos/reporte?desde=&hasta= los gastos del módulo por tarjeta y mes: recibo, categoría y PO, sin importes
     POST /gastos/reporte/exportar     el detalle en CSV y Excel, con importes, en una carpeta del equipo
+    GET  /gastos/pendientes           los recibos pendientes por titular, a la fecha de la exportación; sin nombres
+    POST /gastos/pendientes/exportar  el Excel de trabajo: resumen por titular, recibos listos para subir y detalle
     GET  /estado                      si la copia cuadra con lo registrado
     POST /eventos                     n8n cuenta una entrada, una notificación, una ejecución o un error
     GET  /eventos?tipo=…&desde=…      la actividad de n8n, para el agente persistente
@@ -308,6 +310,12 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             return JSONResponse({"error": "desde y hasta van como AAAA-MM-DD, en orden"}, status_code=422)
         return JSONResponse(await run_in_threadpool(gastos.exportar, *rango))
 
+    async def pendientes_gastos(request):
+        return JSONResponse(await run_in_threadpool(gastos.pendientes))
+
+    async def exportar_pendientes(request):
+        return JSONResponse(await run_in_threadpool(gastos.exportar_pendientes))
+
     async def copia(request):
         trabajo = request.path_params["trabajo"]
         ruta = await run_in_threadpool(agente.copia_de, trabajo)
@@ -387,6 +395,8 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         Route("/facturas", con_clave(ver_facturas)),
         Route("/gastos/reporte", con_clave(reporte_gastos)),
         Route("/gastos/reporte/exportar", con_clave(exportar_gastos), methods=["POST"]),
+        Route("/gastos/pendientes", con_clave(pendientes_gastos)),
+        Route("/gastos/pendientes/exportar", con_clave(exportar_pendientes), methods=["POST"]),
         Route("/cruce", con_clave(ver_cruce)),
         Route("/cruce/confirmar", con_clave(confirmar_cruce), methods=["POST"]),
         Route("/cruce/exportar", con_clave(exportar_cruce), methods=["POST"]),
