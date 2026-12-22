@@ -11,10 +11,18 @@ import pytest
 
 # Archivos donde todas las pruebas usan un navegador.
 CON_NAVEGADOR = {"test_puntos.py", "test_puntos_agente.py", "test_puntos_captura.py", "test_cuentas_agente.py"}
+# Accesorios que abren un navegador o un portal de práctica.
+ACCESORIOS_CON_NAVEGADOR = {"practica", "entrar"}
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "navegador: abre un navegador real; se salta con SIN_NAVEGADOR=1")
 
 
 def _usa_navegador(item):
-    if item.path.name in CON_NAVEGADOR or "practica" in getattr(item, "fixturenames", ()):
+    if item.path.name in CON_NAVEGADOR or ACCESORIOS_CON_NAVEGADOR & set(getattr(item, "fixturenames", ())):
+        return True
+    if item.get_closest_marker("navegador"):
         return True
     try:
         return "playwright" in inspect.getsource(item.function)

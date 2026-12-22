@@ -99,6 +99,7 @@ def test_la_herramienta_escribe_abre_y_no_pasa_cifras_por_el_modelo(tmp_path, mo
     abiertos = []
     monkeypatch.setattr(exportar, "abrir_en_finder", abiertos.append)
     monkeypatch.delenv("N8N_SUBIR_URL", raising=False)
+    monkeypatch.setenv("AGENTE_CLAVE", "clave-de-prueba")
     salida = json.loads(herramientas.exportar_millas.invoke({"trabajo": "m-abc"}))
     assert Path(salida["archivos"]["excel"]).exists() and abiertos == [salida["archivos"]["excel"]]
     assert salida["drive"] == "pendiente"

@@ -1,6 +1,7 @@
 """El paquete completo: una orden, tres procesos y un informe escrito por el código."""
 
 import json
+import os
 import shutil
 import subprocess
 from datetime import date
@@ -14,6 +15,8 @@ from finanzas import Caso, NoDisponible, catalogo
 ESPERADO = json.loads((DATOS / "completo/esperado.json").read_text(encoding="utf-8"))
 HOY = date(2026, 12, 15)
 LAB = Path(__file__).resolve().parent.parent
+# El intérprete que usa `finanzas.sh`: existe solo donde se instaló el laboratorio.
+INSTALADO = Path(os.environ.get("HERMES_T4") or Path.home() / "hermes-ensayo-t4") / "entorno-nucleo/bin/python"
 
 
 @pytest.fixture
@@ -81,6 +84,7 @@ def test_catalogo_tiene_los_once():
     assert len(catalogo()) == 11 and sum(p["estado"] == "funciona con datos ficticios" for p in catalogo()) == 3
 
 
+@pytest.mark.skipif(not INSTALADO.exists(), reason="Necesita la instalación local del laboratorio")
 def test_linea_de_comandos(caso, tmp_path):
     orden = [LAB / "finanzas.sh"]
     assert "Recibos" in subprocess.run([*orden, "catalogo"], capture_output=True, text=True, check=True).stdout

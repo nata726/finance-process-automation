@@ -68,6 +68,7 @@ def test_verificar_descubre_una_copia_alterada(caso):
     assert caso.lote.verificar()["estado"] == "no_verificada"
 
 
+@pytest.mark.navegador
 @pytest.mark.parametrize("situacion, estado", [
     ("normal", "descargado"), ("sesion_vencida", "requiere_persona"),
     ("pagina_cambiada", "detenido"), ("enlace_externo", "detenido")])
@@ -98,6 +99,7 @@ def test_salida_unica_niega_lo_demas(tmp_path, pedido):
     assert "negado" in (tmp_path / "red.log").read_text(encoding="utf-8")
 
 
+@pytest.mark.navegador
 def test_la_cuenta_de_millas_se_lee_por_codigo_y_sin_devolver_la_clave(caso):
     from portal_millas import CLAVE, USUARIO
     from portal_millas import crear_portal as crear_millas
