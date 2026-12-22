@@ -921,3 +921,230 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Crear el libro ficticio en Excel, con las instrucciones de la [nota de la prueba](../laboratorio/viabilidad/escritura-excel/README.md) (Natalia).
 - [ ] Ejecutar la prueba de escritura sobre ese libro y abrir el resultado en Excel.
 - [ ] Anotar ese resultado en la revisión de viabilidad.
+
+---
+
+## 2026-12-18 — Sesión con Daniel: módulo de gastos, libro de Excel y QuickBooks
+
+**Participantes:** Daniel y Natalia (los oradores no están identificados en la transcripción; Inferido). Hora por confirmar.
+
+**Contexto:** Daniel mostró cómo trabaja hoy el informe de transacciones sin recibo, los recibos que no llegan por correo, los viajes, la nómina, su libro de Excel y la conexión que ya existe con QuickBooks. Natalia pidió trabajar por objetivos y retomar a las 14:00. — Explícito (transcripción de Notta, pegada por Natalia)
+
+**Qué se registró:**
+
+- La nota de la sesión, con la explicación de cada tramo y el diagrama del flujo de hoy: [sesión del 18](02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md). — Explícito
+- Daniel quiere dejar de descargar el CSV del banco y bajar los movimientos desde el módulo de gastos. — Explícito
+- Candidata nueva, sin número: sincronizar las categorías del módulo con QuickBooks, en lugar de la empresa externa que hoy categoriza. — Explícito (como objetivo, no como ahorro conseguido)
+- Discrepancia: la [nota de la nómina](02-entendimiento/cuentas/proveedor-de-nomina.md) habla de una interfaz de programación; Daniel habló de entrar con credenciales. — Por confirmar
+
+**Pendientes:**
+
+- [ ] Natalia: depositar la transcripción en `fuentes/` y confirmar la fecha y la hora.
+- [x] ~~Natalia: llevar a la sesión de las 14:00 el resumen por objetivos, el mapa y las preguntas.~~ Esa sesión no se hizo; continuaron el lunes 21 (Natalia, 2026-12-21).
+- [ ] Fabián: qué ofrece la conexión con QuickBooks y qué falta para sincronizar categorías.
+
+**Preguntas abiertas nuevas:** P-47 (estados del módulo), P-48 (API de nómina), P-49 (conexión con QuickBooks) y P-50 (base de ventas), en [preguntas abiertas](01-contexto/preguntas-abiertas.md). Se numeran desde P-47 porque otras ramas en curso ya usan hasta P-46. — Natalia pidió registrarlas el 2026-12-18
+
+---
+
+## 2026-12-21 — Reorden del trabajo alrededor del recibo y del módulo de gastos
+
+**Participantes:** Natalia.
+
+**Contexto:** Natalia pidió contrastar lo construido con la [sesión del 18](02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md) y con su mapa del paso a paso de Finanzas. — Explícito
+
+**Qué se decidió** (Natalia, 2026-12-21):
+
+- El trabajo se ordena alrededor del recibo y del módulo de gastos, que es donde el mapa pone lo manual y las metas. — Explícito
+- La lectura de extractos del banco hacia la copia del libro queda en pausa, como respaldo: mejora un camino que Finanzas quiere reemplazar. No se borra. — Explícito
+- Se empieza por el informe de transacciones sin recibo (T10), que es lo que Daniel propuso definir con Natalia. — Explícito
+- Se respeta el orden del método: primero el modelo, lo valida Daniel, y solo después se construye. — Explícito
+
+**Qué se registró:**
+
+- El expediente de T10: [entendimiento](tareas/T10-informe-sin-recibo/1-entendimiento.md) y [propuesta de modelo](tareas/T10-informe-sin-recibo/2-modelo.md), en borrador.
+- Hallazgo: el cruce entre el módulo y el libro ya lo hace el asistente de Daniel. Rehacerlo duplicaría su trabajo. — Inferido
+
+**Pendientes:**
+
+- [ ] Natalia: llevarle a Daniel las siete preguntas de T10 y recorrer casos reales.
+- [ ] Natalia: pedir a Fabián el acceso propio de solo lectura al módulo, el significado de los estados (P-47) y la fecha de la exportación.
+- [ ] Natalia: depositar la transcripción del 18 en `fuentes/`.
+- [x] Continuación de las 14:00 del 18: no hubo; continuaron el lunes 21 (Natalia, 2026-12-21).
+
+
+## 2026-12-21 — T17: categorías al día en QuickBooks
+
+**Tipo:** decisión y entendimiento, con Natalia. **Fuente:** sesión de trabajo del 2026-12-21 y [sesión del 18](02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md) [N12], [N13].
+
+**Qué se decidió:**
+
+- El Gerente quiere las categorías al día en QuickBooks cada semana, los lunes a primera hora. — Explícito (Natalia, 2026-12-21)
+- La entrega son las categorías al día, no un informe. La automatización propone un lote y una persona lo aprueba; solo se escribe lo aprobado. — Explícito (Natalia, 2026-12-21)
+- Hoy no hay accesos al módulo de gastos ni a QuickBooks: hay que pedirlos, empezando por una empresa de prueba. — Explícito (Natalia, 2026-12-21)
+
+**Qué se registró:**
+
+- El [expediente de T17](tareas/T17-categorias-quickbooks/1-entendimiento.md), con entendimiento y propuesta de modelo en borrador. El número es provisional (P-39).
+- La lógica se construyó y se probó con datos inventados en el laboratorio de Finanzas, antes de validar el modelo, por decisión de Natalia. El modelo sigue sin validar. — Explícito
+
+**Pendientes:**
+
+- [ ] Natalia: enviar a Tecnología el pedido de accesos (P-05, P-20, P-49).
+- [ ] Natalia: llevarle al Project Manager las preguntas de T17.
+- [ ] Gerente: autorizar la escritura en la contabilidad real, después de las semanas de comparación.
+
+## 2026-12-21 — Sesión con el Project Manager: la lista de reportes del Gerente
+
+**Tipo:** acompañamiento y entendimiento. **Fuente:** resumen escrito de la sesión de las 3:30 p. m., pegado por Natalia; la transcripción está pendiente.
+
+**Qué se registró:**
+
+- La [nota de la sesión](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md), en borrador: seis reportes, citados [R1] a [R6].
+- [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md), en borrador. Natalia indicó que la evaluación consiste en mostrar qué se necesita de cada uno; evalúan el Project Manager, el Gerente y Tecnología. — Explícito (Natalia, 2026-12-21)
+- Preguntas nuevas P-51 a P-55 y la tarea candidata T18, gastos de TI.
+
+**Hallazgos:**
+
+- Los movimientos del banco que QuickBooks tiene pendientes no se pueden leer ni aceptar por su API. — Explícito (documentación del proveedor, consultada el 2026-12-21)
+- El lote de T17 cambia gastos ya registrados: no produce el reporte de los lunes. El expediente quedó corregido. — Explícito
+- De los seis reportes, lo construido cubre parte de tres (QuickBooks, recibos y puntos) y nada de inventario, gastos de TI y caja. — Explícito (contraste con el código)
+- El resumen cierra diciendo que todo nace de categorizar cada transacción y que el módulo de gastos es la prioridad. — Explícito [R6]
+
+**Decisión de Natalia:** la exportación real de gastos del ERP no se prueba por ahora.
+
+**Validación:** pendiente. El Project Manager no ha visto la nota ni el documento de requisitos.
+
+**Pendientes:**
+
+- [x] Contrastar la nota con la transcripción (hecho el 2026-12-21; ver la entrada siguiente sobre esta sesión).
+- [ ] Natalia: confirmar con el Líder técnico quién retoma los tableros de costos (P-53).
+- [ ] Gerente y Tecnología: el camino para el reporte de QuickBooks (P-51).
+- [ ] Project Manager: compartir las tres skills y validar la nota.
+
+## 2026-12-21 — Transcripción completa de la sesión del 18: primera parte de los microprocesos
+
+**Tipo:** registro y corrección. **Fuente:** transcripción de Notta, «Primera parte de los microprocesos», entregada por Natalia el 2026-12-21.
+
+**Qué se registró:**
+
+- Es la misma sesión del viernes 18 que ya estaba registrada, no una nueva. Esta versión trae marcas de tiempo en toda la sesión y un tramo que faltaba. — Explícito
+- La [nota de la sesión](02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md) se reescribió por microproceso, con citas [mm:ss] y dos diagramas. Conserva las citas [N1] a [N14] que usan T10 y T17. — Explícito
+- La nota lista qué se corrigió y dónde no coinciden las dos transcripciones del mismo audio.
+
+**Hallazgos:**
+
+- Al migrar el módulo de gastos se quedaron recibos que Daniel ya había subido. Puede explicar parte de los falsos pendientes de T10 (P-56). — Explícito que no pasaron; la relación, Inferido
+- En la nómina, un cargo puede agrupar a dos personas y su importe se reconstruye sumando partidas (P-57). Bajar ese PDF no era una rutina: Daniel lo hizo por primera vez en la sesión. — Explícito
+- El informe mensual se calcula solo, pero sus datos se cargan a mano: pestañas, pagos y PO nuevos. — Explícito
+- P-07, P-38, P-47 y P-50 quedan respondidas en parte.
+
+**Segunda transcripción del mismo día:** Natalia entregó también «Automatización de Procesos Bancarios», que resultó ser la misma sesión, grabada solo con su micrófono.
+
+- La hora real fue en la mañana, de 10:22 a 11:45 aproximadamente. — Inferido
+- Permite saber qué dijo Natalia. Se corrigieron en la nota la propuesta de enviar los recibos por una API, la advertencia sobre el costo de una herramienta y el comentario sobre los filtros del módulo. — Explícito
+- No aporta procesos nuevos: la voz de Daniel no quedó grabada.
+
+**Validación:** pendiente. Daniel no ha validado la nota.
+
+**Pendientes:**
+
+- [ ] Natalia: depositar la transcripción en `fuentes/` (la del lunes 21 ya la entregó el mismo día).
+- [ ] Natalia: escuchar los cinco puntos donde las dos transcripciones no coinciden.
+- [ ] Daniel: validar los microprocesos.
+- [ ] Fabián: responder P-56 y P-57.
+
+## 2026-12-21 — Transcripción de la sesión del 21: los reportes del Gerente
+
+**Tipo:** registro y corrección. **Fuente:** transcripción del asistente de la reunión, de 3:39 a 5:14 p. m., entregada por Natalia el 2026-12-21.
+
+**Qué se registró:**
+
+- La [nota de la sesión](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md), hecha antes con un resumen, se completó con el paso a paso de cada reporte y las citas por hora. Conserva [R1] a [R7]. — Explícito
+- Se ajustaron [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md), el inventario y el expediente de T17.
+- Preguntas nuevas P-58 a P-60. P-47, P-49, P-52 y P-54 quedan respondidas en parte.
+
+**Hallazgos:**
+
+- La mayor parte de los reportes ya está automatizada, pero solo en el entorno del Project Manager. Su objetivo es poder compartirla [17:07]. — Explícito
+- El reporte de QuickBooks mide lo que les falta por categorizar a los contadores externos [15:40]. — Explícito
+- La categoría del módulo puede estar mal; corrigió una antes de usarla [15:50–15:51]. — Explícito
+- La hoja de licencias tiene claves vigentes [16:57]: no se pide ni se da a un agente con esas columnas (P-58). — Explícito (pantalla)
+- Para American Airlines, el Project Manager tuvo que pasar él mismo el control antirrobots [16:45–16:47]. LifeMiles no se revisó [16:42]. — Explícito
+
+**Segunda transcripción de la misma sesión:** Natalia entregó también la de Notta. No aporta procesos nuevos. — Explícito
+
+- Trae los dos primeros minutos, donde el Project Manager confirma que los datos llegan al módulo por Plaid [Notta 00:51].
+- No menciona Slack como canal del reporte de los lunes [Notta 23:43]; queda por confirmar (P-55).
+- Aclara que el naranja es lo nuevo o lo que se revisa con Tecnología [Notta 34:09].
+
+**Acuerdos:**
+
+- Natalia entrega el martes 22, hacia el mediodía, la lista de lo que necesita, qué toca con Tecnología y qué se puede hacer o no [17:08–17:10]. — Explícito
+- La meta es que la semana siguiente una parte de los entregables ya no se haga a mano [17:09]. — Explícito
+- Natalia pedirá los accesos por correo, para que quede registro [17:12]. — Explícito
+
+**Validación:** pendiente. El Project Manager no ha visto la nota.
+
+**Pendientes:**
+
+- [x] Preparar la lista del martes 22 (borrador del 2026-12-21).
+- [ ] Natalia: revisar la lista y enviarla al Project Manager.
+- [ ] Natalia: guardar la transcripción original en `fuentes/`.
+- [ ] Natalia: confirmar si LifeMiles sigue siendo prioridad.
+- [ ] Project Manager: compartir las skills y validar la nota.
+
+## 2026-12-21 — Lectura de todas las reuniones: la del 16, lo que se repite y QuickBooks
+
+**Tipo:** registro y contraste. **Fuente:** transcripciones de la reunión de arranque y de la observación del 9, de la reunión del 16 y de las sesiones del 18 y del 21; documentación del proveedor de QuickBooks, consultada el 2026-12-21.
+
+**Qué se registró:**
+
+- La [nota de la reunión del 16](02-entendimiento/sesiones/2026-12-16-avance-del-agente.md), en borrador. Esa reunión no estaba en la bitácora ni en las notas de sesión. — Explícito
+- En la [nota del 21](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md): el peso que el Project Manager le dio al cruce de recibos [16:15], dónde pidió ayuda [16:24–16:25], el alcance de la revisión de puntos [16:39] y tres datos vistos en pantalla.
+- Preguntas nuevas P-61 a P-63. P-51 tiene una opción más.
+
+**Hallazgos:**
+
+- Desde el día 9 piden lo mismo: resultados pequeños y con fecha, que lo automatizado se pueda compartir, la lista por dependencia con Tecnología, no atarse a las hojas de cálculo, reserva con las cifras y no entregar claves a un asistente. La tabla con las citas está en la nota del 16. — Inferido
+- La lista por dependencia se ha pedido tres veces: antes del 16, el 16 [37:58–40:20] y el 21 [17:08–17:10]. — Explícito
+- Dónde corre lo que entra con usuario y clave no está decidido: el Líder técnico dice que en un equipo local y el Project Manager no quiere depender del suyo (P-61). — Explícito
+- QuickBooks: el proveedor tiene un conector oficial para el asistente del Project Manager que sí revisa y categoriza los movimientos pendientes del banco, con la confirmación de la persona. Ni la API ni el MCP abierto del proveedor llegan a ellos. — Explícito (documentación del proveedor)
+- Ese conector solo funciona dentro del asistente: un agente propio sigue sin poder leer los pendientes. — Inferido
+
+**Ajustes a la entrega del martes 22** (borradores; los envía Natalia):
+
+- La lista abre con cómo se comparte lo que el Project Manager ya tiene y con lo que quedaría listo la semana siguiente.
+- Añade dos decisiones para Tecnología: dónde corre lo que entra con clave y cómo llega al módulo el recibo que se baje.
+- El cruce de recibos pasa a apoyo, el análisis de caja espera al módulo y QuickBooks incluye la vía del conector oficial.
+- Lleva un anexo con el paso a paso de cada reporte, para que el Project Manager lo corrija. Sería su primera validación.
+- Los accesos se piden por correo al Líder técnico y al Project Manager, como se acordó [17:12].
+
+**Validación:** pendiente. Ni el Project Manager ni el Líder técnico han visto la nota del 16.
+
+**Pendientes:**
+
+- [ ] Natalia: revisar y enviar la lista y el correo de accesos el martes 22.
+- [ ] Natalia: depositar la transcripción del 16 en `fuentes/`.
+- [ ] Natalia: confirmar qué se decidió en la reunión del lunes 21 a las 9:30 a. m.
+- [ ] Project Manager: corregir el anexo y confirmar qué conexión de QuickBooks tiene su asistente (P-51).
+- [ ] Líder técnico: responder P-61, P-62 y P-63.
+
+## 2026-12-22 — Contraste de los expedientes T10 y T17 con las transcripciones
+
+**Tipo:** revisión de fidelidad. **Fuente:** transcripciones del 9, del 18 y del 21, y blueprint de Inflight LLC. Lo pidió Natalia antes de integrar los expedientes.
+
+**Qué se corrigió en [T10](tareas/T10-informe-sin-recibo/1-entendimiento.md):**
+
+- El listado lo descarga Daniel en CSV [16:01–16:03]. La lectura con su sesión abierta solo está en el blueprint. P-T10-02 queda respondida. — Explícito
+- El modelo decía que el módulo es «la fuente oficial». Las fuentes dicen lo contrario: hoy manda el libro [LLC L226] y Daniel aún no se fía del módulo [59:59]. — Explícito
+- Una regla cambió: la fila verde que vuelve a faltar pasa a naranja [16:07], [16:13]; el blueprint decía rosado [LLC L239]. — Explícito
+- La tabla del falso pendiente suma dos casos, y el informe ya se guarda con fecha en lugar de sobrescribirse.
+
+**Qué se corrigió en [T17](tareas/T17-categorias-quickbooks/1-entendimiento.md):**
+
+- Lo mensual es el pago a la empresa externa [01:07:11]; cada cuánto categoriza no se dijo. Corregido también en la nota del 18. — Explícito
+- «A veces clasifica mal» era un ejemplo de Daniel, no un error visto. — Inferido
+- Daniel pidió partir hoy del Excel y mañana del módulo [01:10:59]. El modelo propuesto solo parte del módulo: queda anotado como diferencia. — Explícito
+
+**Validación:** pendiente. El contraste comprueba que los documentos digan lo que dicen las fuentes; no reemplaza la validación de Daniel.
