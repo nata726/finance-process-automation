@@ -36,10 +36,12 @@ Los archivos de Daniel (2026-12-11) describen nueve procesos. El [mapa de proces
 
 El Gerente recibe seis reportes del Project Manager. La [sesión del 2026-12-21](sesiones/2026-12-21-reportes-del-gerente.md) los revisó uno por uno, y [Qué necesitamos de cada reporte](requisitos-por-reporte.md) dice qué hace falta para cada uno y de quién.
 
+**Orden de trabajo (decisión de Natalia, 2026-12-22).** Los cinco primeros van en el orden del correo del Gerente [15:39–15:40] y se trabajan uno a la vez, de arriba abajo. El análisis de caja no está en ese correo: lo pidió aparte [16:59] y va al final. — Explícito
+
 | Reporte | Tarea | Qué cambia en la tarea |
 |---|---|---|
+| Recibos pendientes por titular | T10 y T7 | Se agrupa por titular y usa estados de color (P-54). El destino es el ERP |
 | Transacciones sin categorizar en QuickBooks | T17 | Es un reporte por compañía, para seis compañías; mide lo que les falta a los contadores externos. La API no entrega los pendientes del banco (P-51) |
-| Recibos pendientes por titular | T10 | Se agrupa por titular y usa estados de color (P-54). El destino es el ERP |
 | Inventario de activos fijos | T1 | Cruza la base de inventario con las compras de activos. Entrar a Amazon y completar el inventario es manual (P-59, P-60) |
 | Puntos de fidelidad | T6 | Parte de una pestaña con todos los viajes, que incluye hoteles y autos |
 | Gastos de TI | T18 | Tarea nueva |
@@ -248,6 +250,8 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Si el propio módulo de gastos ya ofrece este listado (P-04).
 
 **Expediente** (2026-12-21): [entendimiento](../tareas/T10-informe-sin-recibo/1-entendimiento.md) y [propuesta de modelo](../tareas/T10-informe-sin-recibo/2-modelo.md), en borrador. Una parte grande del cruce ya la hace el asistente de Daniel; falta la regla del falso pendiente, un acceso que no dependa de su sesión y la exportación del módulo. — Inferido
+
+**Incremento en el laboratorio** (2026-12-22): el recuento de recibos pendientes por titular, con datos inventados. Sus [requisitos y diseño](../tareas/T10-informe-sin-recibo/3-requisitos-y-diseno.md) están en borrador, sin aprobar, y el modelo sigue sin validar. La tarea no cambia de fase. — Explícito ([bitácora](../00-bitacora.md), 2026-12-22)
 
 ## T11 — Asignación de PO y reembolso de viajes por proyecto
 

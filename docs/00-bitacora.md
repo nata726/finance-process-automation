@@ -1148,3 +1148,87 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - Daniel pidió partir hoy del Excel y mañana del módulo [01:10:59]. El modelo propuesto solo parte del módulo: queda anotado como diferencia. — Explícito
 
 **Validación:** pendiente. El contraste comprueba que los documentos digan lo que dicen las fuentes; no reemplaza la validación de Daniel.
+
+---
+
+## 2026-12-22 — Orden de trabajo: el correo del Gerente, un proceso a la vez
+
+**Participantes:** Natalia.
+
+**Contexto:** Natalia mostró el correo del Gerente con sus cinco preguntas y pidió que ese sea el orden de trabajo, proceso por proceso. El correo ya figuraba como origen de la lista en la [sesión del 21](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md) [15:39–15:40]. — Explícito
+
+**Qué se decidió** (Natalia, 2026-12-22):
+
+- El orden es el del correo: recibos pendientes por titular (T10 y T7), transacciones sin categorizar en QuickBooks (T17), inventario (T1), puntos de fidelidad (T6) y gastos de TI (T18). El análisis de caja (T2) va después: el Gerente lo pidió aparte [16:59]. — Explícito
+- Se trabaja un proceso a la vez, con los mismos cinco pasos: qué pide el Gerente, cómo se hace hoy, qué hace falta y de quién, qué se construye con lo que ya hay y cómo se comprueba contra el reporte del Project Manager. — Explícito
+- Se pasa al siguiente cuando el proceso queda en manos del Project Manager para revisarlo, o cuando espera a otra persona. La espera se anota con quién y desde cuándo. — Explícito
+- El proceso 1 se empieza a construir en el laboratorio, con datos inventados, antes de que el Project Manager valide el [modelo de T10](tareas/T10-informe-sin-recibo/2-modelo.md). Cambia en ese punto la decisión del 2026-12-21, que ponía la validación antes de construir. Nada pasa a operación sin esa validación. — Explícito
+
+**Qué se registró:**
+
+- [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) y la tabla de la lista del Gerente en el [inventario de tareas](02-entendimiento/inventario-de-tareas.md), en el orden nuevo. Las marcas [R1] a [R6] de la nota de la sesión no cambian: son citas.
+- En el reporte de recibos se pide además el archivo que el Project Manager exporta del módulo de gastos.
+
+**Límite conocido del proceso 1:** el recuento por titular sale de la exportación del módulo, y el módulo todavía marca como pendientes recibos que el libro del Project Manager ya tiene (T10, tabla D). El recuento dice lo que dice el módulo; las diferencias con el reporte del Project Manager son esperables y hay que explicarlas una por una. — Inferido
+
+**Por confirmar con el Project Manager:**
+
+- Si el reporte de puntos es solo si cada viaje acumuló, que fue lo revisado en la sesión [R4], o también el saldo de cada programa.
+- Si en gastos de TI entran, además de licencias y suscripciones, la nube y los servicios de IA por departamento, como se vio en la sesión [R5].
+
+**Pendientes:**
+
+- [ ] Natalia: enviar la lista, ya en el orden del correo.
+- [ ] Project Manager: compartir el archivo que exporta del módulo de gastos.
+- [ ] Comparar el recuento por titular con el reporte del Project Manager del mismo día y anotar solo si coincide.
+
+---
+
+## 2026-12-22 — Proceso 1: recuento de recibos pendientes por titular, en el laboratorio
+
+**Tipo:** construcción y prueba con datos inventados, con Natalia. **Fuente:** decisión de Natalia de la entrada anterior; [sesión del 21](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md) [15:39–15:40], [16:14], [16:21].
+
+**Qué se construyó,** en la rama del laboratorio:
+
+- El recuento, por titular y por mes, de los cargos que el módulo de gastos tiene sin recibo. Sale del archivo que una persona exporta del módulo. — Explícito (código y pruebas)
+- Cuántos de esos pendientes ya tienen su recibo bajado de la cuenta del proveedor, con el cruce que ya existía. — Explícito (código y pruebas)
+- Un archivo de trabajo con el resumen por titular, los recibos listos para subir y el detalle de cada pendiente. Queda en una carpeta del equipo, fuera del repositorio. — Explícito
+- La consulta desde el chat del agente, y su paso en la skill de recibos y PO. — Explícito
+
+**Reserva:** el agente recibe solo recuentos y cada titular va por su número de fila. Los nombres, los comercios y los importes quedan en el archivo de trabajo, que no pasa por el modelo. — Explícito (pruebas)
+
+**Reglas aplicadas, todas propuestas:**
+
+- Una persona con varias tarjetas cuenta una sola vez [16:21].
+- Lo que espera su cargo se cuenta aparte y no suma a los pendientes [16:14].
+- Un cargo sin titular va aparte; no se le adjudica a nadie.
+- Lo descartado y lo que ya tiene recibo no cuentan.
+
+Las valida el Project Manager. — Por confirmar
+
+**Cambio frente al plan:** el archivo de trabajo tiene una tercera hoja, con el detalle de cada pendiente. Sirve para explicar una por una las diferencias con el reporte del Project Manager. — Explícito
+
+**Prueba de punta a punta, con un archivo inventado:**
+
+- El servicio devolvió el recuento y generó el archivo de trabajo. — Explícito (prueba del 2026-12-22)
+- El agente respondió la pregunta del Gerente sin nombres ni importes. Dijo de qué archivo y de qué fecha era el dato, y advirtió que el recuento es el del módulo. — Explícito
+- Sin exportación en la carpeta, el agente responde que falta y cómo dejarla. Así quedó el servicio de prueba. — Explícito
+- No se usó ningún dato real. — Explícito
+
+**Lo que no hace:**
+
+- No pasa por el libro del Project Manager, así que no descarta los falsos pendientes.
+- No distingue los reembolsos ni los pagos de la tarjeta, que la guía ignora [LLC L244] ([P-64](01-contexto/preguntas-abiertas.md)).
+- No lee el módulo: depende de que una persona exporte el archivo.
+- No sube el recibo al módulo ([P-62](01-contexto/preguntas-abiertas.md)).
+
+**Registro:** [T10, requisitos y diseño](tareas/T10-informe-sin-recibo/3-requisitos-y-diseno.md), en borrador. Cada requisito cita su parte del modelo y su prueba.
+
+**Validación:** pendiente. El Project Manager no ha visto el resultado, el modelo no está validado y el diseño no está aprobado.
+
+**Pendientes:**
+
+- [ ] Project Manager: compartir la exportación del módulo y validar las reglas.
+- [ ] Gerente: autorizar el uso de datos reales ([P-03](01-contexto/preguntas-abiertas.md)).
+- [ ] Natalia: con la exportación real, correr el recuento en su equipo y compararlo con el reporte del mismo día.
+- [ ] Tecnología: decir para cuándo sale el reporte directo del módulo. Si sale pronto, este incremento no pasa del laboratorio.
