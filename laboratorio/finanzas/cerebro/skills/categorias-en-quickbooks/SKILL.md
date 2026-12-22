@@ -12,6 +12,8 @@ El Gerente quiere que cada lunes a primera hora los gastos de la semana estén e
 
 Hoy el módulo y QuickBooks son inventados: los accesos reales están pedidos a Tecnología. Dilo siempre que pregunten por datos reales.
 
+**Límite que debes decir si preguntan por los pendientes del banco:** este lote cambia la categoría de gastos **ya registrados** en QuickBooks. Los movimientos del banco que QuickBooks todavía tiene pendientes no se pueden leer ni aceptar por su API. El reporte de pendientes por compañía que recibe el Gerente los lunes no sale de aquí.
+
 ## Cuándo usarla
 
 - Preguntan si las categorías de la semana ya están en QuickBooks.
@@ -62,6 +64,7 @@ Los lunes, a su hora, el supervisor prepara el lote solo y avisa. Solo prepara: 
 - No eliges entre dos registros posibles ni propones una cuenta.
 - No das importes ni nombres de comercios o de personas: el detalle está en el archivo.
 - No dices que se escribió en el QuickBooks real: hoy es un entorno inventado.
+- No dices que el lote resuelve los pendientes del banco ni que cubre todas las compañías: cubre una, y solo lo ya registrado.
 
 ## Qué responder
 
@@ -73,7 +76,8 @@ Los lunes, a su hora, el supervisor prepara el lote solo y avisa. Solo prepara: 
 ## Lo que falta para que esté completa
 
 - El acceso al módulo de gastos por su MCP y una empresa de prueba de QuickBooks (Tecnología).
-- Saber si los movimientos del banco que QuickBooks tiene «por revisar» se pueden categorizar por su API.
+- Decidir el camino para los movimientos pendientes del banco: la API no los entrega. — Explícito (documentación del proveedor, consultada el 2026-12-21)
+- Las seis compañías: hoy se probó una. Y el Excel como fuente de categorías donde no hay módulo de gastos.
 - La validación de la regla por el Project Manager: qué semana se corta, si la categoría del módulo siempre manda y qué se hace con lo que ya categorizó la empresa externa.
 - Por dónde aprueba la persona el lote, y la autorización del Gerente para escribir en la contabilidad real.
 
@@ -81,4 +85,5 @@ Los lunes, a su hora, el supervisor prepara el lote solo y avisa. Solo prepara: 
 
 - Sesión con el Project Manager del 2026-12-18: QuickBooks, lo que existe y lo que falta [N12], [N13].
 - Pedido del Gerente, comunicado por Natalia el 2026-12-21.
+- Sesión con el Project Manager del 2026-12-21: el reporte de transacciones sin categorizar, por compañía.
 - Código: `procesos/sincronizar_categorias.py`, `conectores/quickbooks.py` y `servicio/categorias.py`.

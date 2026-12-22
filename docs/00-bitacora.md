@@ -1091,3 +1091,9 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - Prueba en vivo con datos inventados: el supervisor preparó el lote, se aprobó, el QuickBooks inventado quedó actualizado y el lote siguiente salió sin cambios. — Explícito
 - Fallo conocido: el aviso por correo del lote no llegó, porque el flujo de avisos de n8n sigue publicado con una dirección que ya caducó. Falta una dirección fija del servicio. — Explícito
 - La regla del lote es una propuesta. Faltan: los accesos al módulo y a QuickBooks, empezando por una empresa de prueba; saber si los movimientos «por revisar» del banco se pueden categorizar por la API; por dónde aprueba la persona; la validación del Project Manager y la autorización del Gerente antes de escribir en la contabilidad real. — Por confirmar
+
+**Corrección tras la sesión del 2026-12-21 con el Project Manager (noche):**
+- En la sesión se vio que el reporte de los lunes sobre QuickBooks es la lista de movimientos del banco pendientes de categorizar, por compañía, para seis compañías, y que se envía por Slack. — Explícito (resumen de la sesión, pegado por Natalia)
+- Se comprobó en la documentación del proveedor que esos pendientes no se pueden leer ni aceptar por la API: solo entrega lo ya registrado. — Explícito (consultada el 2026-12-21)
+- El lote construido cambia la categoría de gastos ya registrados, en una compañía. No produce ese reporte. La skill del agente quedó corregida para decirlo. — Explícito
+- El camino a seguir es una decisión del Gerente y de Tecnología. No se construye nada más hasta tenerla. — Por confirmar
