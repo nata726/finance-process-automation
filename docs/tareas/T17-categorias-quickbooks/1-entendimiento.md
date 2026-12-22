@@ -7,15 +7,15 @@ tarea: T17
 
 # T17 — Categorías al día en QuickBooks: entendimiento y modelo
 
-**Estado:** borrador · **Creado:** 2026-12-21 · **Número de tarea:** provisional; lo confirma el Gerente ([P-39](../../01-contexto/preguntas-abiertas.md))
+**Estado:** borrador · **Creado:** 2026-12-21 · **Número de tarea:** provisional; lo confirma el Gerente ([P-39](../../01-contexto/preguntas-abiertas.md)) · **Contrastado con las transcripciones:** 2026-12-22
 
-Expediente de las fases 1 y 2 de la [metodología](../../00-metodologia.md). La fuente principal es la [sesión del 2026-12-18](../../02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md), citada como [N#]. Nada de esto está validado por el Project Manager.
+Expediente de las fases 1 y 2 de la [metodología](../../00-metodologia.md). La fuente principal es la [sesión del 2026-12-18](../../02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md), citada como [N#] o por su minuto, `[hh:mm:ss]`. Las horas entre 15:39 y 17:14, como [15:40], son de la [sesión del 2026-12-21](../../02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md). Nada de esto está validado por el Project Manager.
 
 ## Para validar
 
 - **Qué es:** llevar a QuickBooks, cada semana, la categoría que cada gasto ya tiene en el módulo de gastos.
 - **Quién lo pide:** el Gerente quiere las categorías al día en QuickBooks los lunes a primera hora. — Explícito (Natalia, 2026-12-21)
-- **Por qué:** hoy una empresa externa categoriza en QuickBooks cada mes, sin el recibo ni el contexto, y a veces clasifica mal [N12]. — Explícito
+- **Por qué:** hoy se le paga cada mes a una empresa externa para que categorice en QuickBooks [01:07:11]. Lo hace sin el recibo, por el nombre del comercio [01:09:33]. — Explícito. Por eso puede clasificar mal: Daniel lo explicó con un ejemplo, no mostró un error real [01:07:19–01:08:02]. — Inferido
 - **Qué decidió Natalia el 2026-12-21:** la automatización propone un lote y una persona lo aprueba; solo se escribe lo aprobado.
 
 ## Corrección del 2026-12-21
@@ -23,21 +23,27 @@ Expediente de las fases 1 y 2 de la [metodología](../../00-metodologia.md). La 
 La [sesión del 2026-12-21](../../02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md) [R1] cambia el alcance de esta tarea:
 
 - Lo que se entrega hoy cada lunes es un **reporte** de los movimientos del banco pendientes de categorizar, por compañía y por mes. Mide lo que les falta a los contadores externos [15:40]; el canal está por confirmar (P-55). Aplicar las categorías es el objetivo. — Explícito
-- Son seis compañías; algunas no tienen módulo de gastos y sus categorías están en el Excel. — Explícito
+- Son seis compañías; algunas no tienen módulo de gastos y sus categorías están en el Excel [15:51], [15:56], [15:59]. — Explícito
 - La categoría del módulo puede estar mal: el Project Manager corrigió una antes de usarla [15:50–15:51]. Al lote solo deberían entrar las ya revisadas. — Explícito el caso; la regla, Propuesta
 - Si el proveedor no existe en QuickBooks, hay que crearlo [15:44]. — Explícito
-- Esos pendientes **no se pueden leer ni aceptar por la API** de QuickBooks. — Explícito (documentación del proveedor)
+- Esos pendientes **no se pueden leer ni aceptar por la API** de QuickBooks. El proveedor tiene un conector oficial que sí los categoriza, pero solo dentro del asistente del Project Manager y con su confirmación (P-51). — Explícito (documentación del proveedor)
 - El modelo de abajo cambia la categoría de gastos ya registrados. Sirve para corregir lo mal clasificado; no produce el reporte de los lunes. Qué camino se toma es la pregunta P-51.
 
 ## 1. Proceso
 
-**Hoy** — Explícito [N12]:
-- En QuickBooks se registra la contabilidad: se crean las facturas y se categorizan los movimientos del banco.
-- Una empresa externa categoriza los movimientos cada mes. Ya puso reglas que clasifican algunos comercios, sin contexto.
-- El módulo de gastos tiene la información de primera mano, el recibo, y las mismas cuentas contables que QuickBooks: mismo nombre y misma numeración.
-- Ya existe una conexión con QuickBooks, hecha por el equipo técnico, para presupuestos y facturas [N12], [N13].
+**Hoy** — Explícito:
+- En QuickBooks se crean presupuestos y facturas y se categorizan los movimientos del banco [01:06:20].
+- De categorizar se encarga una empresa externa, a la que se le paga cada mes [01:07:11]. Ya puso reglas que clasifican algunos comercios [01:09:23]. Cada cuánto categoriza no se dijo. — Por confirmar
+- El módulo de gastos tiene la información de primera mano, el recibo, y las mismas cuentas contables que QuickBooks: mismo nombre y misma numeración [01:08:02], [01:10:04–01:10:23].
+- Ya existe una conexión con QuickBooks, hecha por el equipo técnico, para presupuestos y facturas [01:05:29], [01:13:23].
 
-**Lo que quiere el Project Manager** — Explícito [N12]: que lo categorizado en el módulo se sincronice a QuickBooks cada semana, después de cargar las categorías de esa semana. Lo imagina como un botón del módulo. Presenta como posible ahorro dejar de pagar a la empresa externa; no es un ahorro conseguido.
+**Lo que quiere el Project Manager** — Explícito:
+- Que lo ya categorizado se aplique en QuickBooks cada semana, después de cargar las categorías de esa semana [01:08:17], [01:10:40].
+- Que hoy se parta del Excel y, cuando el módulo sea fiable, del módulo [01:10:59]. El 21 repitió que puede ser cualquiera de los dos, con las categorías ya aprobadas [15:40].
+- Que el módulo tenga algún punto desde donde sincronizar [01:08:49].
+- Lo presenta como un ahorro posible, al no necesitar a la empresa externa [01:08:29]. No es un ahorro conseguido.
+
+**Diferencia con lo propuesto abajo:** el diagrama, los datos y las reglas parten solo del módulo. Falta el camino desde el Excel, que es el que Daniel pidió para hoy.
 
 **Propuesto:**
 
@@ -59,9 +65,10 @@ flowchart LR
 
 | Dato | De dónde sale | Etiqueta |
 |---|---|---|
-| Gasto del módulo: fecha, comercio, tarjeta, valor, categoría y cuenta contable | Módulo de gastos, por su MCP | Explícito que existe [N12]; el acceso, Por confirmar (P-05, P-20) |
+| Gasto del módulo: fecha, comercio, tarjeta, valor, categoría y cuenta contable | Módulo de gastos, por su MCP | Explícito que existe [01:10:04]; el acceso, Por confirmar (P-05, P-20) |
 | Gasto de QuickBooks: fecha, valor, cuenta contable y versión del registro | QuickBooks, por su API | Inferido de su documentación; el acceso, Por confirmar (P-49) |
-| Plan de cuentas | QuickBooks | Explícito que coincide con el del módulo [N12] |
+| Categorías en el Excel | Libro de cada compañía | Explícito que es el origen de hoy [01:10:59] y el de las compañías sin módulo [15:59]; el acceso, Por confirmar |
+| Plan de cuentas | QuickBooks | Explícito que coincide con el del módulo [01:10:23] |
 | Movimientos del banco que QuickBooks tiene pendientes | QuickBooks | La API no los entrega ni permite aceptarlos — Explícito (documentación del proveedor, 2026-12-21; [P-51](../../01-contexto/preguntas-abiertas.md)) |
 
 ## 3. Reglas
@@ -91,6 +98,7 @@ flowchart LR
 |---|---|
 | Project Manager | ¿Qué semana se corta y qué día se cargan las categorías en el módulo? |
 | Project Manager | ¿La categoría del módulo siempre manda sobre la que puso la empresa externa? |
+| Project Manager | ¿Cada cuánto categoriza la empresa externa? |
 | Project Manager | ¿Qué se hace con un periodo ya cerrado en QuickBooks? |
 | Project Manager | ¿Por dónde prefiere aprobar el lote: correo, chat o el módulo? |
 | Tecnología | ¿La conexión actual con QuickBooks se reutiliza o se crea otra? ¿Hay empresa de prueba? (P-49) |

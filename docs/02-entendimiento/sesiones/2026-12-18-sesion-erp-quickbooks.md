@@ -184,7 +184,7 @@ La construyó una persona del equipo técnico, que es también quien puede expli
 ### 9. Categorías en QuickBooks: lo que falta (T17) — [N12]
 
 **Hoy**
-- Una empresa externa categoriza los movimientos del banco cada mes [01:07:11]. — Explícito
+- Se le paga cada mes a una empresa externa para que categorice los movimientos del banco [01:07:11]. — Explícito. Cada cuánto lo hace, por confirmar
 - Solo ve el nombre del comercio y ya dejó algunas reglas [01:09:23–01:09:33]. — Explícito
 - Un mismo comercio puede ser combustible o comida: sin el recibo no se sabe [01:07:19–01:08:02]. — Explícito
 

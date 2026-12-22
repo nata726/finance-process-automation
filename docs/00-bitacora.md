@@ -1129,3 +1129,22 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Natalia: confirmar qué se decidió en la reunión del lunes 21 a las 9:30 a. m.
 - [ ] Project Manager: corregir el anexo y confirmar qué conexión de QuickBooks tiene su asistente (P-51).
 - [ ] Líder técnico: responder P-61, P-62 y P-63.
+
+## 2026-12-22 — Contraste de los expedientes T10 y T17 con las transcripciones
+
+**Tipo:** revisión de fidelidad. **Fuente:** transcripciones del 9, del 18 y del 21, y blueprint de Inflight LLC. Lo pidió Natalia antes de integrar los expedientes.
+
+**Qué se corrigió en [T10](tareas/T10-informe-sin-recibo/1-entendimiento.md):**
+
+- El listado lo descarga Daniel en CSV [16:01–16:03]. La lectura con su sesión abierta solo está en el blueprint. P-T10-02 queda respondida. — Explícito
+- El modelo decía que el módulo es «la fuente oficial». Las fuentes dicen lo contrario: hoy manda el libro [LLC L226] y Daniel aún no se fía del módulo [59:59]. — Explícito
+- Una regla cambió: la fila verde que vuelve a faltar pasa a naranja [16:07], [16:13]; el blueprint decía rosado [LLC L239]. — Explícito
+- La tabla del falso pendiente suma dos casos, y el informe ya se guarda con fecha en lugar de sobrescribirse.
+
+**Qué se corrigió en [T17](tareas/T17-categorias-quickbooks/1-entendimiento.md):**
+
+- Lo mensual es el pago a la empresa externa [01:07:11]; cada cuánto categoriza no se dijo. Corregido también en la nota del 18. — Explícito
+- «A veces clasifica mal» era un ejemplo de Daniel, no un error visto. — Inferido
+- Daniel pidió partir hoy del Excel y mañana del módulo [01:10:59]. El modelo propuesto solo parte del módulo: queda anotado como diferencia. — Explícito
+
+**Validación:** pendiente. El contraste comprueba que los documentos digan lo que dicen las fuentes; no reemplaza la validación de Daniel.

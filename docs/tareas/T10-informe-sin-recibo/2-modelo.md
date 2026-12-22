@@ -7,7 +7,7 @@ tarea: T10
 
 # T10 — Informe de transacciones sin recibo: modelo
 
-**Estado:** borrador · **Creado:** 2026-12-21
+**Estado:** borrador · **Creado:** 2026-12-21 · **Contrastado con las transcripciones:** 2026-12-22
 
 Propuesta de los cuatro modelos del **proceso actual** para la fase 2 de la [metodología](../../00-metodologia.md). No es un diseño ni propone una solución. Se apoya en el [entendimiento](1-entendimiento.md), que Daniel todavía no ha validado: hasta entonces todo es provisional. Las fuentes y las etiquetas se leen igual que allí.
 
@@ -17,23 +17,23 @@ El recorrido está en la [sección 2 del entendimiento](1-entendimiento.md#2-el-
 
 | Etapa | Qué se hace | Quién hoy | Fuente |
 |---|---|---|---|
-| Obtener | Leer las partidas del módulo de gastos | El asistente, con la sesión de Daniel; o Daniel, que descarga el listado | [LLC L244], [N9] |
+| Obtener | Exportar las partidas del módulo de gastos en CSV | Daniel | [52:18], [16:01–16:03] |
 | Asociar | Emparejar cada partida con una fila del libro | El asistente | [LLC L246] |
 | Identificar | Marcar qué sigue sin recibo y qué ya lo tiene | El asistente | [LLC L237–L241] |
-| Revisar | Decidir si cada pendiente es real | Daniel | [N9] |
+| Revisar | Decidir si cada pendiente es real | Daniel | [01:01:07–01:01:33], [16:12–16:15] |
 | Registrar | Dejar las marcas y el PO en el libro | El asistente; Daniel aprueba los cambios de PO | [LLC L248–L253] |
-| Informar | Armar el listado por tarjetahabiente y entregarlo | El asistente arma; Daniel entrega | [LLC L256], [N11] |
+| Informar | Armar el listado por tarjetahabiente y entregarlo | El asistente arma; Daniel entrega | [LLC L256], [16:20–16:21] |
 
 **Esperas y excepciones**
 - Si el libro está abierto, no se guarda y se pide cerrarlo [LLC L256]. — Explícito
 - Los cargos que el banco tiene como pendientes pueden no estar todavía en el libro: se listan aparte [LLC L246]. — Explícito
-- Si la sesión del módulo venció, se le pide a Daniel que entre de nuevo [LLC L244]. — Explícito
+- Si se lee el módulo con la sesión de Daniel y venció, se le pide que entre de nuevo [LLC L244]. — Explícito. En las sesiones del 18 y del 21 usó el CSV.
 
 ## 2. Modelo de datos
 
 Solo nombres de campos. Ningún valor.
 
-**Partida del módulo de gastos** [LLC L244] — Explícito
+**Partida del módulo de gastos** [LLC L244] — Explícito para la lectura con la sesión abierta. Las columnas del CSV que se usa hoy, Por confirmar
 
 | Clase | Campos |
 |---|---|
@@ -54,14 +54,14 @@ Estado de conciliación de cada partida: falta el recibo, coincide, diferencia d
 
 **Informe** [LLC L256] — Explícito
 
-Agrupado por tarjetahabiente: fecha, comercio, importe y PO, con un resumen arriba.
+Agrupado por tarjetahabiente: fecha, comercio, importe y PO, con un resumen arriba y el detalle por mes [16:21].
 
 **Clave de cruce:** importe exacto, tarjeta cuando el módulo la muestra y fecha con tres días de margen; uno a uno, la fecha más cercana primero [LLC L246]. — Explícito
 
 **Huecos**
 - Una partida sin tarjeta corresponde a la cuenta principal [LLC L244]. — Explícito
 - Se ignoran los reembolsos y los pagos de la tarjeta [LLC L244]. — Explícito
-- Qué dato dice que un pendiente es falso: Por confirmar (P-T10-03).
+- Qué dato dice que un pendiente es falso: hay dos señales conocidas (tabla D); si hay más, Por confirmar (P-T10-03).
 
 ## 3. Modelo de reglas
 
@@ -71,8 +71,11 @@ Agrupado por tarjetahabiente: fecha, comercio, importe y PO, con un resumen arri
 |---|---|---|---|
 | Sin recibo | Sigue sin recibo | Queda igual | [LLC L238] |
 | Sin recibo | Ya tiene recibo | Pasa a «recibo recibido» y se copia el PO si falta | [LLC L238], [LLC L250] |
-| Recibo recibido | Vuelve a faltar, o el cargo ya no está | Vuelve a «sin recibo» y se informa | [LLC L239] |
+| Recibo recibido | Vuelve a faltar | Pasa a naranja, «revisar con Tecnología» | [16:07], [16:13] |
+| Recibo recibido | El cargo ya no está en el módulo | Vuelve a «sin recibo» o se informa | [LLC L239] |
 | Marca propia de Daniel | Sin recibo | No se toca; se lista | [LLC L240], [LLC L254] |
+
+**Regla que cambió:** el blueprint, con reglas del 2026-12-07, dice que una fila verde que vuelve a faltar pasa a rosado [LLC L239]. El 21 el asistente la pasó a naranja y Daniel lo explicó así. — Explícito que son distintas; cuál queda escrita, Por confirmar
 
 ### Tabla B — Qué se hace con una fila nueva
 
@@ -93,41 +96,45 @@ Agrupado por tarjetahabiente: fecha, comercio, importe y PO, con un resumen arri
 
 | Condición | Resultado | Etiqueta |
 |---|---|---|
-| El módulo dice «sin recibo» y el libro ya tiene la factura | Falso pendiente: no va al informe | Explícito [N9]; cómo se ve «ya tiene la factura» en el libro, Por confirmar |
-| Compra y reembolso en el mismo itinerario | Hay que mirar el viaje antes de reclamar | Explícito [N6]; la regla, Por confirmar |
+| El módulo dice «sin recibo» y el libro ya tiene la factura | Falso pendiente: no va al informe | Explícito [01:00:09–01:00:36]; cómo se ve «ya tiene la factura» en el libro, Por confirmar |
+| Daniel ya subió el recibo y el módulo lo tiene como «esperando cargo», sin unirlo al cargo del banco | Falso pendiente: la fila vuelve a verde y se avisa a Tecnología | Explícito el caso [16:14–16:19]; que sea la regla, Inferido |
+| El recibo se subió antes de migrar el módulo y no pasó | Causa posible; falta saber cuáles son | Explícito que no pasaron [12:27]; el efecto, Inferido (P-56) |
+| Compra y reembolso en el mismo itinerario | Hay que mirar el viaje antes de reclamar | Explícito [22:15–22:28], [28:19]; la regla, Por confirmar |
 | Otros casos | Por confirmar | P-T10-04 |
 
 **Solapes y huecos:** la tabla D está incompleta a propósito. Es la regla que falta escribir, y solo Daniel puede completarla.
 
 ### Tabla E — ¿De qué cuenta del proveedor es el cargo?
 
-El módulo de gastos muestra el comercio, la fecha, la tarjeta y el valor del cargo, pero no la cuenta del proveedor. Hoy el Project Manager abre el PDF de cada cuenta hasta que el valor y la fecha coinciden. — Explícito (video de la sesión del 2026-12-18, minutos 12 a 13)
+El módulo de gastos muestra el comercio, la fecha, la tarjeta y el valor del cargo, pero no la cuenta del proveedor. Hoy el Project Manager abre la facturación de una cuenta tras otra y compara fecha, valor y tarjeta [08:15–08:51], [11:59–13:08]. — Explícito que compara y cambia de cuenta; que no haya otra forma de ubicarla, Inferido [10:56]
 
 | Condición | Resultado | Etiqueta |
 |---|---|---|
-| Una sola factura del proveedor con el mismo valor y moneda, y el cargo cae el día de la factura o dentro del margen de días | Emparejado: el cargo queda con su cuenta y su factura | Propuesto; parte de la regla del asistente actual [LLC L224–L258]. El margen, Por confirmar |
+| Una sola factura del proveedor con el mismo valor y moneda, y el cargo cae el día de la factura o dentro del margen de días | Emparejado: el cargo queda con su cuenta y su factura | Propuesto; se apoya en cómo el asistente actual empareja el módulo con el libro [LLC L246]. El margen, Por confirmar |
 | Varias facturas posibles, o varios cargos iguales para una factura | Ambiguo: se listan las candidatas y decide una persona | Propuesto |
 | Varias facturas posibles, y solo una es de una cuenta que ya cobró antes en esa tarjeta | Emparejado con esa cuenta | Propuesto; Por confirmar si es aceptable |
 | Ninguna factura corresponde | Sin factura: falta bajar otra cuenta o el recibo llega por otra vía. Si se conoce la cuenta que suele cobrar ese día en esa tarjeta, se sugiere | Propuesto |
 | Una factura del periodo que ningún cargo pide | Se informa | Propuesto |
 | La factura se leyó con OCR o sus sumas no cuadran | No entra al cruce hasta que la revise una persona | Propuesto |
 
-**Solapes y huecos:** la fecha de facturación distingue las cuentas solo si cobran en días distintos; dos cuentas con el mismo valor y el mismo día quedan ambiguas hasta conocer su tarjeta. Falta validar la tabla con el Project Manager y probarla con cargos reales, que esperan la lectura del módulo de gastos.
+**Solapes y huecos:** la fecha de facturación distingue las cuentas solo si cobran en días distintos; dos cuentas con el mismo valor y el mismo día quedan ambiguas hasta conocer su tarjeta. El Project Manager ya compara la tarjeta [11:59] y está anotando la de cada cuenta junto a su valor [11:14–11:43]: falta decidir si entra en la tabla como condición. Falta validar la tabla con el Project Manager y probarla con cargos reales, que esperan la lectura del módulo de gastos.
 
 ### Tabla F — Qué trae cada gasto del módulo y qué le falta
 
-El módulo de gastos es la fuente oficial: reúne los cargos del banco y lo que registra cada persona [N9]. — Explícito. La automatización debe estar conectada a él [N12]. — Explícito
+El módulo de gastos reúne los cargos del banco y lo que registra cada persona [01:05], [50:43]. — Explícito
+
+**Todavía no es la fuente que manda.** El blueprint pone al libro como fuente de verdad [LLC L226], y Daniel no se fía aún del módulo [28:19], [59:59]. Que el módulo reemplace al libro es el objetivo [19:14–19:37]. — Explícito. Lo que dijo sobre conectar la automatización al módulo se refería a las categorías de QuickBooks, no a este informe [01:08:36]. — Explícito
 
 | Lo que necesita un gasto | Para qué | Quién lo pone hoy | Fuente |
 |---|---|---|---|
-| Recibo | Respaldar el gasto; sin él aparece en el informe sin recibo | La persona lo sube, o el Project Manager lo busca en la cuenta del proveedor | [N1], [N3] — Explícito |
-| Categoría | Agrupar los gastos y, más adelante, sincronizarlos con la contabilidad | La automatización del Project Manager, con su revisión | [N5], [N12] — Explícito |
-| PO | Adjudicar el gasto a un proyecto y saber cuánto costó ejecutarlo. Hay PO internos que no son de un proyecto de venta | El Project Manager; para viajes, con su automatización. El PO sale de la base de ventas y finanzas | [N5], [N10], [N13] — Explícito |
+| Recibo | Respaldar el gasto; sin él aparece en el informe sin recibo | La persona lo sube, o el Project Manager lo busca en la cuenta del proveedor | [15:20], [14:14] — Explícito |
+| Categoría | Agrupar los gastos y, más adelante, sincronizarlos con la contabilidad | La automatización del Project Manager, con su revisión | [20:22], [01:10:40], [S 13:43] — Explícito |
+| PO | Adjudicar el gasto a un proyecto y saber cuánto costó ejecutarlo. Hay PO internos [LLC L258]; que no sean de un proyecto de venta, Inferido [54:28] | El Project Manager; para viajes, con su automatización. El PO sale de la base de ventas y finanzas | [20:22–20:37], [53:42–54:15], [01:11:50] — Explícito |
 
 | Estado en el módulo | Cómo se cuenta en el reporte | Etiqueta |
 |---|---|---|
-| Espera recibo | Sin recibo: es un cargo del banco | Explícito [N9] |
-| Espera cargo | Recibo registrado cuyo cargo aún no llega | Explícito [N9] |
+| Espera recibo | Sin recibo: es un cargo del banco | Explícito [51:02] |
+| Espera cargo | Recibo registrado que todavía no tiene unido su cargo; el cargo puede estar ya en el módulo | Explícito [16:14] |
 | Emparejado | Con recibo | Inferido: por la pestaña del módulo; el significado exacto, Por confirmar (P-05, P-47) |
 | Descartado | No entra en los recuentos | Inferido; Por confirmar |
 
@@ -138,24 +145,24 @@ El módulo de gastos es la fuente oficial: reúne los cargos del banco y lo que 
 | Punto | Quién decide hoy | Qué nunca se hace solo |
 |---|---|---|
 | Ventana de meses que se revisa | Daniel | Ampliarla [LLC L234] |
-| Falso pendiente | Daniel | Descartarlo sin su revisión [N9] |
+| Falso pendiente | Daniel | Descartarlo sin su revisión [01:01:07–01:01:33] |
 | Cambio de un PO ya escrito | Daniel | Cambiarlo sin su aprobación [LLC L253] |
 | Marcas propias de Daniel | Daniel | Tocarlas [LLC L254] |
-| A quién se le reclama un recibo | Daniel | Reclamar sin certeza [N6] |
+| A quién se le reclama un recibo | Daniel | Reclamar sin certeza [28:19] |
 | Entrega al Gerente | Daniel | — |
 
 **Evidencia que queda hoy:** el libro actualizado y una nota corta con lo que cambió, lo nuevo sin recibo, los PO agregados y las diferencias [LLC L256]. — Explícito
 
 **Riesgos que ya se ven**
-- El acceso al módulo depende de la sesión personal de Daniel. — Explícito [LLC L244]
-- El archivo se edita en el mismo lugar y no guarda historial; Natalia sugirió conservar versiones [N11]. — Explícito
+- El acceso al módulo depende de Daniel: descarga el CSV o deja su sesión abierta. — Explícito [16:01–16:03], [LLC L244]
+- El libro se edita siempre en el mismo archivo [57:30]. — Explícito. El informe ya no se sobrescribe: desde el 18, cuando Natalia sugirió conservar versiones [57:30–58:09], cada uno se guarda con su fecha [16:03], [16:20]. — Explícito (pantalla)
 - El banco entra dos veces: al módulo por la conexión bancaria y al libro por el CSV. — Explícito ([sesión del 18](../../02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md))
 
 ## 5. Supuestos
 
 | # | Supuesto | Cómo se confirma |
 |---|---|---|
-| 1 | El blueprint describe lo que el asistente hace hoy | Daniel recorre casos reales (P-T10-07) |
+| 1 | El blueprint describe lo que el asistente hace hoy. Ya hay dos diferencias: la descarga en CSV y el naranja de la tabla A | Daniel recorre casos reales (P-T10-07) y pasa la versión vigente |
 | 2 | Las columnas del informe actual sirven para la exportación | P-T10-01 |
 | 3 | La mayoría de los falsos pendientes se explican con una sola regla | P-T10-03 y P-T10-04 |
 
