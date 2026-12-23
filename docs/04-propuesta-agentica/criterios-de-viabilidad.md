@@ -2,6 +2,7 @@
 tipo: criterio
 estado: borrador
 fecha: 2026-12-11
+vigencia: vigente
 ---
 
 # Criterios de viabilidad técnica

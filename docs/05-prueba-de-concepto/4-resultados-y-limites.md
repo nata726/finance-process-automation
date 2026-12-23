@@ -1,4 +1,13 @@
+---
+tipo: prueba-de-concepto
+estado: borrador
+fecha: 2026-12-16
+vigencia: respaldo
+---
+
 # Resultados y límites
+
+> **Vigencia (2026-12-23).** Queda de respaldo. Propone seguir con la categorización (T4), que está en pausa; hoy manda el [orden del correo del Gerente](../00-inicio.md).
 
 **Estado:** borrador · **Fecha:** 2026-12-16 · **Datos:** ficticios
 

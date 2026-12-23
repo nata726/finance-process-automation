@@ -1,4 +1,13 @@
+---
+tipo: prueba-de-concepto
+estado: borrador
+fecha: 2026-12-16
+vigencia: respaldo
+---
+
 # Comparativa de alternativas
+
+> **Vigencia (2026-12-23).** Queda de respaldo. Recomienda Hermes para probar valor en T4, que está en pausa. Otros documentos lo excluyen y el conductor sigue sin decidir: contradicción 1 de la [alineación por proceso](../04-propuesta-agentica/alineacion-por-proceso.md).
 
 **Estado:** borrador, sin validar por Fabián ni Miki · **Fecha:** 2026-12-16 · **Datos:** ficticios
 

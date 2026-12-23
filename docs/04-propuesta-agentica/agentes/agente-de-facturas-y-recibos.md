@@ -6,6 +6,7 @@ tareas:
 ola: ola-3
 autonomia_inicial: sugerencia
 estado: hipótesis
+vigencia: respaldo
 ---
 
 # Agente de facturas y recibos

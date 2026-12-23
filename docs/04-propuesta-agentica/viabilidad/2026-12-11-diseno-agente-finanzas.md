@@ -10,9 +10,12 @@ agentes:
 veredicto: viable-con-condiciones
 fecha: "2026-12-11"
 estado: borrador
+vigencia: respaldo
 ---
 
 # Viabilidad: diseño del agente persistente de Finanzas
+
+> **Vigencia (2026-12-23).** Queda de respaldo. Revisa un diseño con T4 como MVP, y T4 está en pausa; hoy manda el [orden del correo del Gerente](../../00-inicio.md). Lo que falta decidir está en la [alineación por proceso](../alineacion-por-proceso.md).
 
 **Diseño revisado:** `investigacion/diseno/2026-12-11-agente-finanzas/`, con 13 archivos: índice, resumen para Fabián, arquitectura y diagramas, memoria, paso a paso de T4, selección de tecnologías, plan de validación y fuentes · **Veredicto:** viable con condiciones · **Estado:** borrador
 

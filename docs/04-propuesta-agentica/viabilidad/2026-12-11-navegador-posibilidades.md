@@ -10,9 +10,12 @@ agentes:
 veredicto: viable-con-condiciones
 fecha: "2026-12-11"
 estado: borrador
+vigencia: respaldo
 ---
 
 # Viabilidad: posibilidades del navegador para traer los extractos
+
+> **Vigencia (2026-12-23).** Queda de respaldo. Su fin es traer extractos del banco, y eso está en pausa desde el 2026-12-21; hoy manda el [orden del correo del Gerente](../../00-inicio.md). Las reglas de entrada a páginas se deciden en la [alineación por proceso](../alineacion-por-proceso.md).
 
 **Diseño revisado:** el navegador supervisado de la [arquitectura mínima](../arquitectura-minima.md) · **Veredicto:** viable con condiciones, para la combinación recomendada · **Estado:** borrador
 
