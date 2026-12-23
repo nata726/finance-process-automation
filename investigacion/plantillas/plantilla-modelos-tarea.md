@@ -4,6 +4,7 @@ tipo: indice
 estado: borrador
 tarea: por-definir
 validacion: pendiente
+vigencia: vigente
 ---
 
 # {{title}}

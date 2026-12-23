@@ -5,6 +5,7 @@ tema: arquitectura
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Viabilidad técnica de T4 y arquitectura mínima

@@ -1,3 +1,10 @@
+---
+tipo: laboratorio
+estado: borrador
+fecha: 2026-12-15
+vigencia: respaldo
+---
+
 # Pruebas de viabilidad
 
 **Estado:** borrador · **Fecha:** 2026-12-15 · **Ticket:** IFCORE-619

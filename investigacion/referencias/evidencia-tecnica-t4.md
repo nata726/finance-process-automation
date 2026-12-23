@@ -5,6 +5,7 @@ tema: referencias
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Evidencia técnica para la viabilidad de T4

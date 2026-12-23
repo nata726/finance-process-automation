@@ -6,6 +6,7 @@ tarea: T6
 estado: borrador
 pedido: ../pedidos/2026-12-10-acceso-programas-fidelidad.md
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Acceso a programas de fidelidad sin compartir contraseñas

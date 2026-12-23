@@ -3,9 +3,12 @@ tipo: investigacion
 tema: finanzas
 tarea: T4
 estado: borrador
+vigencia: respaldo
 ---
 
 # Qué procesos describe Daniel y cuál investigar primero
+
+> **Vigencia (2026-12-23).** Respaldo. Recomienda empezar por T4, que está en pausa desde el 2026-12-21. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22. El inventario de las guías sigue sirviendo como fuente.
 
 **Inferido · prioridad para Fabián.** Empezar con una ejecución reproducible de la categorización bancaria de la LLC sobre una copia ficticia. El documento de la LLC describe una implementación previa. La primera decisión es si puede reproducirse y reutilizarse. El resto de la cartera aporta dependencias y patrones, con responsables y resultados distintos. [S04 L58–118] · [Levantamiento](../../docs/02-entendimiento/IFCORE-619-levantamiento.md)
 

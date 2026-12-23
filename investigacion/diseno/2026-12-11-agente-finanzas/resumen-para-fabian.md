@@ -5,9 +5,12 @@ tema: arquitectura
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Propuesta para revisión técnica
+
+> **Vigencia (2026-12-23).** Respaldo. Propone empezar por T4, que está en pausa desde el 2026-12-21. El [orden de trabajo](../../../docs/00-inicio.md) cambió el 2026-12-22. Lo actual está en [automatización por proceso](../../automatizacion-por-proceso/README.md).
 
 **Inferido — recomendación:** construir por incrementos un asistente persistente de Finanzas, empezando por T4. El asistente conserva una responsabilidad entre ejecuciones: preparar lotes verificables, mantener excepciones pendientes y registrar únicamente lo aprobado. Cada lote termina o queda pendiente; el objetivo continúa hasta que se pause o retire. Respaldo: D1–D4, R1 y R2 del [registro de fuentes](fuentes-y-trazabilidad.md).
 

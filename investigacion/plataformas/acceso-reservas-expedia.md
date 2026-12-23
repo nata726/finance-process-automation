@@ -6,6 +6,7 @@ tarea: T6
 estado: borrador
 pedido: ../pedidos/2026-12-10-acceso-reservas-expedia.md
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Vías oficiales para reservas y reembolsos de Expedia

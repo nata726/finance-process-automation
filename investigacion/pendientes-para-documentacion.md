@@ -2,9 +2,12 @@
 fecha: 2026-12-10
 tipo: indice
 estado: borrador
+vigencia: vigente
 ---
 
 # Pendientes para la documentación
+
+> **Vigencia (2026-12-23).** Vigente: la lista sigue abierta. Las filas son del 10 al 16 de diciembre, anteriores al orden de trabajo del 2026-12-22; al revisarlas, contrastarlas con el [inicio](../docs/00-inicio.md).
 
 Hallazgos de la investigación que deberían cambiar algo en `docs/`: una decisión, una pregunta abierta, el inventario o la bitácora. Cada uno se revisa y entra por pull request.
 
@@ -91,5 +94,18 @@ Hallazgos de la investigación que deberían cambiar algo en `docs/`: una decisi
 | T6 · alcance y cancelación | C-T6-06 debería exigir confirmar que el cargo no es pasaje antes de descartarlo. Revisar H-T6-19 porque R-T6-04 ya excluye vuelos cancelados. La cancelación por parte del comprador se deriva a T9 y los cambios de la aerolínea quedan para Daniel. | [Modelo T6](../docs/tareas/T6-millas-y-puntos/2-modelo.md), R-T6-01, R-T6-02, R-T6-04, R-T6-05, H-T6-19 y C-T6-16 · [Modelo T9](../docs/tareas/T9-vuelos-cancelados/2-modelo.md), R-T9-002 |
 | T9 · fuente y cierre | En el resumen usar «vista de movimientos por confirmar». Usar la coincidencia de importes para localizar posibles abonos. Antes de cerrar, verificar que el abono corresponde al caso y que no se utilizó en otra devolución. Daniel confirma la conciliación. Separar la etiqueta «refund» del ERP de un abono comprobado. | [Informe](../docs/02-entendimiento/IFCORE-619-informe-de-procesos.md), §5.3 · [Modelo T9](../docs/tareas/T9-vuelos-cancelados/2-modelo.md), K-4, K-5, S-T9-02, C-13 y §4.3 · [Herramientas por proceso](../docs/04-propuesta-agentica/herramientas-por-proceso.md), T9 |
 | T9 · excepciones | Evaluar «no comparable» en R-T9-103 solo si hay abono. Sin abono y sin crédito comunicado, conservar el pendiente. Si se comunica crédito de viaje, enviarlo a revisión aunque no exista abono. Un aviso repetido debe contrastarse con el caso abierto. | [Modelo T9](../docs/tareas/T9-vuelos-cancelados/2-modelo.md), R-T9-003, R-T9-102 a R-T9-106 y HS-01 |
-| T9 · autoridad sobre plazos | Aclarar en FigJam y en la página 5 del PDF de la propuesta que Daniel describe la práctica y Miki aprueba plazo y tolerancia. Todo reclamo externo requiere aprobación previa. | [Ficha T9 en FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=44-1895) · [Modelo T9](../docs/tareas/T9-vuelos-cancelados/2-modelo.md), U-T9-01, U-T9-02 y C-11 |
+| T9 · autoridad sobre plazos | Ajustado en la ficha de FigJam y en la página 4 de la propuesta del 15 de diciembre. Daniel describe la práctica y Miki aprueba el plazo y la tolerancia. Los reclamos quedan fuera de la automatización. | [Ficha T9 en FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=44-1895) · [Modelo T9](../docs/tareas/T9-vuelos-cancelados/2-modelo.md), U-T9-01, U-T9-02 y C-11 |
 | T6 y T9 · estado editorial | Retirar en ambos avisos iniciales la indicación de que falta anotar el adelanto de los modelos. La bitácora ya recoge esa decisión. Mantener la validación abierta. | [Modelo T6](../docs/tareas/T6-millas-y-puntos/2-modelo.md) y [Modelo T9](../docs/tareas/T9-vuelos-cancelados/2-modelo.md), aviso inicial · [Bitácora del 14 de diciembre](../docs/00-bitacora.md) |
+| Alcance local y dependencias de TI | **Explícito.** Fabián plantea iniciar los flujos de archivos en el escritorio. Los cargos de tarjeta siguen pendientes de exposición por MCP. **Inferido.** Las fichas de presentación ya distinguen T4 local, T9 condicionado al archivo y T6 con TI. **Por confirmar.** Contrastar P-05 y E-14 con la versión vigente antes de editar documentos comunes. | Orientación de Fabián compartida por Natalia el 15 dic 2026 · [Revisión técnica](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=53-1921) · [Orden por dificultad](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=56-1906) · [Propuesta](arquitectura/propuesta-automatizacion-finanzas.md) |
+
+## Autonomía por proceso y evidencia del 15 de diciembre de 2026
+
+| Elemento | Propuesta para revisión | Fuente y estado |
+|---|---|---|
+| Contraste de pruebas | Distinguir el resultado de pausa y reanudación de la prueba de Excel que requiere el libro ficticio. Reflejar la fecha de cada evidencia cuando el equipo integre su revisión. | **Explícito** en las salidas revisadas del 15 de diciembre y el [contraste de pruebas](https://www.figma.com/board/Whoif5XJxvSwXEHAqodZMZ?node-id=1-6). **Por confirmar** la incorporación al dictamen. |
+| Autonomía de T4 | Evaluar la autorización previa por clase después de la validación supervisada. Definir suplencia, cambio de versión, cierre parcial y condiciones para regresar a revisión. Separar libro de trabajo y maestro. | **Inferido** del objetivo de Natalia del 15 de diciembre y la [metodología de autonomía](arquitectura/metodologia-autonomia-finanzas.md). **Por confirmar** con Daniel, Miki y Fabián según [P-13, P-19, P-38 y P-41](../docs/01-contexto/preguntas-abiertas.md). |
+
+
+## Ensayo comparativo de T4 solicitado el 16 de diciembre de 2026
+
+**Explícito · solicitud de Natalia.** Preparar la prueba de concepto de Hermes con datos ficticios y compararla con LangGraph. **Inferido · propuesta para revisión.** Incorporar el [diseño](arquitectura/poc-hermes-t4.md), los [criterios de evaluación](arquitectura/poc-hermes-t4-evaluacion.md) y la [investigación oficial y comunitaria](referencias/hermes-t4-documentacion-y-reddit.md) como un ensayo alternativo. No hay instalación ni resultados ejecutados. El núcleo, las reglas y las herramientas se mantienen reutilizables. **Por confirmar.** Versión, modelo, presupuesto, recálculo y decisión después de medir. La documentación canónica conserva su estado hasta revisión.

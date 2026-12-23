@@ -5,9 +5,12 @@ tema: arquitectura
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Entrega de investigación del agente persistente de Finanzas
+
+> **Vigencia (2026-12-23).** Respaldo. Toda la carpeta diseña el agente de T4, que está en pausa desde el 2026-12-21. El [orden de trabajo](../../../docs/00-inicio.md) cambió el 2026-12-22.
 
 **Para:** revisión técnica de Fabián. **Estado:** hipótesis de diseño; no desplegada ni validada con Finanzas. **Alcance:** T4 primero; T6 y T9 como evolución. El estado oficial permanece en la [documentación del proyecto](../../../docs/00-inicio.md).
 

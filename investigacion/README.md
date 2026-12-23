@@ -1,12 +1,174 @@
+---
+tipo: indice
+estado: borrador
+fecha: 2026-12-23
+vigencia: vigente
+---
+
 # Investigación
 
-**Estado:** borrador · **Fecha:** 2026-12-10
+Aquí está la investigación que sostiene el proyecto: opciones técnicas, plataformas, fuentes externas y borradores. Es material de trabajo, no decisiones. El estado real se lee en el [inicio](../docs/00-inicio.md).
 
-Aquí se guarda la investigación que sostiene el proyecto: plataformas, alternativas técnicas, fuentes externas y borradores de modelos. Es material de trabajo. La documentación de referencia, con lo validado, está en [docs/](../docs/00-metodologia.md).
+## Lo que vale hoy
 
-## Finanzas · guía de lectura para Natalia y Fabián
+La investigación del 23 de diciembre, en [automatizacion-por-proceso/](automatizacion-por-proceso/README.md), sigue el orden de trabajo actual. Es insumo: sus recomendaciones son preliminares y ningún proceso está validado por Daniel.
 
-**Objetivo explícito.** Daniel quiere que la operación pueda continuar en su ausencia y que alimente el Excel mientras siga siendo el destino de trabajo. **Estado explícito.** La evaluación técnica del agente es favorable con condiciones y sigue en borrador. La reproducción de T4 con un lote de referencia es una comprobación pendiente. [Observación de Daniel](../docs/02-entendimiento/sesiones/2026-12-09-observacion.md) [S 33:15–33:55, 51:26–52:54] · [Evaluación de viabilidad](../docs/04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md)
+| Informe | Qué dice, en una línea |
+|---|---|
+| [Proceso 1 · Recibos pendientes por titular](automatizacion-por-proceso/proceso-1.md) | Automatizar una parte: el sistema propone el recibo y Daniel decide cada caso dudoso |
+| [Proceso 2 · QuickBooks sin categorizar](automatizacion-por-proceso/proceso-2.md) | Automatizar una parte: no hay API de la bandeja de pendientes, pero sí un indicador sustituto |
+| [Proceso 3 · Inventario](automatizacion-por-proceso/proceso-3.md) | Automatizar una parte: los pedidos salen por reporte o API, sin navegador; el serial se toma al recibir el equipo |
+| [Proceso 4 · Puntos de fidelidad](automatizacion-por-proceso/proceso-4.md) | Prevenir antes que controlar: la entrada a la cuenta y el captcha no se automatizan |
+| [Piezas transversales](automatizacion-por-proceso/transversal.md) | Compara orquestación, aprobación por lotes y conectores, e incluye las fuentes de los gastos de TI (proceso 5) |
+| [Verificación](automatizacion-por-proceso/verificacion.md) | La segunda revisión de cada afirmación contra su fuente |
+
+El proceso 6, caja semanal, todavía no tiene informe. Lo que tiene que decidir Natalia está en la [alineación por proceso](../docs/04-propuesta-agentica/alineacion-por-proceso.md).
+
+**También vigentes:**
+
+- [Pendientes para la documentación](pendientes-para-documentacion.md): lista abierta de lo que debería cambiar en `docs/`.
+- Plantillas: [modelos de tarea](plantillas/plantilla-modelos-tarea.md), [ficha de cuenta](plantillas/ficha-de-cuenta.md) y [nota de reunión](plantillas/nota-de-reunion.md).
+- [Tablero](tablero.base): todas las notas, por proceso, por vigencia y por tema.
+
+## Cómo leer la vigencia
+
+- **vigente:** se usa hoy.
+- **respaldo:** en pausa; puede volver a hacer falta.
+- **historico:** se conserva como registro; no se usa para decidir.
+
+## Respaldo, por tema
+
+### Varios procesos (15 al 17 de diciembre)
+
+| Nota | De qué trata | Vigencia |
+|---|---|---|
+| [Montaje en n8n](arquitectura/montaje-n8n-finanzas.md) | Guía de montaje por rutas, con un [flujo de prueba](arquitectura/n8n-prueba-t6.json) de puntos | respaldo |
+| [Metodología de autonomía](arquitectura/metodologia-autonomia-finanzas.md) | Cuándo puede Daniel recibir el resultado sin aprobar cada caso | respaldo |
+| [Viabilidad del asistente](arquitectura/viabilidad-agente-finanzas.md) | Evaluación técnica: viable con condiciones | respaldo |
+| [Propuesta por proceso](arquitectura/propuesta-automatizacion-finanzas.md) | Once procesos, con el orden anterior | respaldo |
+| [Panorama operativo](arquitectura/panorama-operativo-finanzas.md) | Qué trabajo llega, quién lo hace y cuál es la salida (sin fecha) | respaldo |
+| [Lectura de las guías de Daniel](referencias/lectura-finanzas-daniel.md) | Inventario de las guías recibidas y sus huellas (sin fecha) | respaldo |
+
+### Ensayo de Hermes (16 de diciembre)
+
+| Nota | De qué trata | Vigencia |
+|---|---|---|
+| [Diseño de la prueba](arquitectura/poc-hermes-t4.md) | Comparar Hermes y LangGraph con datos ficticios de T4 | respaldo |
+| [Protocolo de evaluación](arquitectura/poc-hermes-t4-evaluacion.md) | Casos y criterios; no trae resultados | respaldo |
+| [Documentación y comunidad](referencias/hermes-t4-documentacion-y-reddit.md) | Fuentes oficiales y experiencias de Reddit | respaldo |
+
+El resultado del ensayo está en la [comparativa](../docs/05-prueba-de-concepto/6-comparativa.md).
+
+### Puntos, viajes y devoluciones (T6 y T9)
+
+| Nota | De qué trata | Vigencia |
+|---|---|---|
+| [Acceso a programas de fidelidad](plataformas/acceso-programas-fidelidad.md) | Roles y vías oficiales; antecedente del proceso 4 ([pedido](pedidos/2026-12-10-acceso-programas-fidelidad.md)) | respaldo |
+| [Reservas y reembolsos de Expedia](plataformas/acceso-reservas-expedia.md) | Vías oficiales y límites de uso ([pedido](pedidos/2026-12-10-acceso-reservas-expedia.md)) | respaldo |
+| [Conciliación de reembolsos](referencias/conciliacion-reembolsos-vuelos.md) | Vuelos cancelados, T9, fuera del orden actual ([pedido](pedidos/2026-12-10-conciliacion-reembolsos-vuelos.md)) | respaldo |
+
+Los pedidos conservan el estado pendiente hasta que se revise su respuesta.
+
+### Categorización de extractos (T4, en pausa)
+
+| Nota | De qué trata | Vigencia |
+|---|---|---|
+| [Borradores del modelo](modelos/t4-borradores.md) | Índice de [proceso](modelos/t4-proceso.md), [datos](modelos/t4-datos.md), [reglas](modelos/t4-reglas.md) y [control](modelos/t4-control.md) ([pedido](pedidos/2026-12-10-modelo-T4-categorizacion.md)) | respaldo |
+| [Lectura operativa](modelos/t4-lectura-operativa.md) | El proceso según la guía de la LLC | respaldo |
+| [Entrega de diseño del 11 de diciembre](diseno/2026-12-11-agente-finanzas/leeme.md) | Once notas del agente persistente; el índice da la ruta de lectura | respaldo |
+| [Viabilidad técnica](arquitectura/viabilidad-tecnica-t4.md) | Propuesta por etapas y sus condiciones | respaldo |
+| [Boceto](arquitectura/boceto-propuesta-t4.md) | Versión breve, con [lienzo](arquitectura/boceto-t4.canvas) | respaldo |
+| [Contrato y pruebas](arquitectura/contrato-y-pruebas-t4.md) | Entradas ficticias, controles y recuperación | respaldo |
+| [Tecnología por operación](arquitectura/t4-tecnologia-por-operacion.md) | Qué herramienta para cada operación | respaldo |
+| [Agente persistente](arquitectura/agente-persistente-t4.md) | Objetivo, eventos y memoria entre lotes | respaldo |
+| [Harness y tools](arquitectura/harness-y-tools-t4.md) | Catálogo de herramientas y controles | respaldo |
+| [Deep Agents y create_agent](arquitectura/comparacion-deep-agents-create-agent-t4.md) | Comparación de los dos marcos | respaldo |
+| [Evidencia técnica](referencias/evidencia-tecnica-t4.md) | Fuentes oficiales, capacidades y límites | respaldo |
+| [Mapa de LangChain](referencias/mapa-documentacion-langchain.md) | Documentación oficial consultada | respaldo |
+| [Plantilla Persistent Agent](referencias/revision-persistent-agent.md) | Revisión del código de referencia, sin desplegar | respaldo |
+
+El modelo de T4 que se consulta es el de su [expediente](../docs/tareas/T4-categorizacion/2-modelo.md).
+
+### Piezas técnicas y facturas (10 de diciembre)
+
+| Nota | De qué trata | Vigencia |
+|---|---|---|
+| [Cuentas y sesiones](arquitectura/cuentas-y-sesiones.md) | Cómo se entra a cada cuenta y quién responde | respaldo |
+| [Harness](arquitectura/harness.md) | Controles que rodean al agente | respaldo |
+| [LangGraph y conductor](arquitectura/langgraph-y-conductor.md) | Orden de etapas y estado | respaldo |
+| [Memoria y RAG](arquitectura/memoria-y-rag.md) | Qué se guarda y dónde | respaldo |
+| [n8n](arquitectura/n8n.md) | Inicio y programación de trabajos | respaldo |
+| [Tools Playwright](arquitectura/tools-playwright.md) | Acciones permitidas en el navegador | respaldo |
+| [Validación y evidencia](arquitectura/validacion-y-evidencia.md) | Qué se comprueba antes de registrar | respaldo |
+| [Laboratorio de facturas](piloto-facturas/laboratorio-y-evidencia.md) | Qué se probó con datos ficticios | respaldo |
+| [Plan de pruebas de facturas](piloto-facturas/plan-de-pruebas.md) | Casos y resultado esperado | respaldo |
+
+### Fichas de plataformas y fuentes (10 de diciembre)
+
+Las fichas tienen los datos de cada cuenta por confirmar. Todas son respaldo.
+
+- Plataforma interna y finanzas: [ERP](plataformas/erp-inflight.md), [Plaid](plataformas/plaid.md), [Bancolombia](plataformas/bancolombia.md), [Excel y Google Sheets](plataformas/excel-y-google-sheets.md).
+- Viajes y puntos: [Expedia](plataformas/expedia.md), [Uber](plataformas/uber.md), [Lyft](plataformas/lyft.md), [Airbnb](plataformas/airbnb.md), [Booking](plataformas/booking.md), [Advantage](plataformas/programa-advantage.md).
+- Correo: [Gmail](plataformas/correo-gmail.md).
+- Fuentes: [fuentes oficiales](referencias/fuentes-de-investigacion.md) y [registro de fuentes](referencias/registro-de-fuentes.md).
+
+### Código
+
+[Finanzas](../laboratorio/finanzas/README.md) (T4, T9 y T6), [facturas](../laboratorio/facturas/README.md) (T7) y [pruebas de viabilidad](../laboratorio/viabilidad/README.md). Todo con datos ficticios.
+
+## Histórico
+
+| Nota | Qué la reemplaza |
+|---|---|
+| [Arquitectura propuesta](arquitectura/arquitectura-propuesta.md) | [Piezas transversales](automatizacion-por-proceso/transversal.md) |
+| [Ficha del primer piloto](piloto-facturas/ficha-del-primer-piloto.md) (facturas de Expedia) | [Proceso 1](automatizacion-por-proceso/proceso-1.md) |
+| [Inventario de plataformas](plataformas/inventario-de-plataformas.md) | [Mapa de flujos y accesos](../docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) |
+| [Uso profesional de Obsidian](arquitectura/uso-profesional-de-obsidian.md) | [Inicio](../docs/00-inicio.md) |
+| [Mapa del proyecto](mapa-del-proyecto.canvas) (lienzo de la exploración de facturas) | [Inicio](../docs/00-inicio.md) |
+
+## Reglas
+
+1. **Sin datos reales de la empresa:** nada de cifras, números de cuenta, contraseñas, códigos ni contenido de las transcripciones. Los ejemplos usan datos inventados.
+2. **Cada afirmación lleva su fuente:** enlace y fecha de consulta para las fuentes externas, o cita a `docs/` para lo del proyecto. Lo que no tiene fuente se marca «sin confirmar».
+3. **No se duplica `docs/`.** Las decisiones, las preguntas abiertas y la bitácora viven en `docs/`. Si algo de la investigación debe cambiar allí, se anota en [pendientes-para-documentacion.md](pendientes-para-documentacion.md) y entra por pull request.
+4. **Las soluciones son hipótesis.** Nada de lo que está aquí autoriza a construir: el modelo se valida con Daniel y el diseño se aprueba antes ([metodología](../docs/00-metodologia.md)).
+5. **Estilo:** español, voz neutra, enlaces Markdown relativos (no `[[wikilinks]]`).
+
+**Estados de un pedido:** el pedido con respuesta entregada sigue pendiente hasta su revisión. El término expediente se reserva a `docs/tareas/`; aquí no hay decisiones ni validaciones oficiales.
+
+## Formato de cada nota
+
+El nombre del archivo va en minúsculas y con guiones, por ejemplo `expedia.md`. Los pedidos y sus respuestas pueden llevar la fecha: `2026-12-10-acceso-reservas-expedia.md`.
+
+```markdown
+---
+fecha: 2026-12-10
+tipo: investigacion        # investigacion | modelo | pedido | indice
+estado: borrador           # pendiente | borrador | revisado | usado
+vigencia: vigente          # vigente | respaldo | historico
+tarea: T6                  # si aplica
+proceso: 4                 # si aplica
+pedido: pedidos/2026-12-10-acceso-reservas-expedia.md   # si responde a un pedido
+---
+```
+
+Secciones de una nota de investigación: Pregunta, Respuesta corta, Detalle, Fuentes y Lo que no se pudo confirmar.
+
+| Carpeta | Contenido |
+|---|---|
+| `automatizacion-por-proceso/` | La investigación vigente, un informe por proceso |
+| `pedidos/` | Preguntas de investigación y encargos, uno por archivo |
+| `modelos/` | Borradores de los modelos de una tarea antes de integrarse en `docs/tareas/` |
+| `diseno/` | Entregas de diseño para revisión técnica |
+| `arquitectura/` | Hipótesis técnicas; ninguna está aprobada |
+| `plataformas/` | Una nota por plataforma o sistema |
+| `piloto-facturas/` | Exploración de facturas (T7) con datos ficticios |
+| `referencias/` | Fuentes externas y lectura de las guías recibidas |
+| `plantillas/` | Plantillas de notas |
+
+## Archivo: guía de lectura de T4 para la revisión técnica
+
+> **Vigencia (2026-12-23).** Histórico. Es la guía del 11 al 15 de diciembre, cuando T4 iba primero. Se conserva por sus enlaces a los tableros de FigJam.
 
 | Pregunta de revisión | Dónde encontrar la respuesta |
 |---|---|
@@ -17,7 +179,7 @@ Aquí se guarda la investigación que sostiene el proyecto: plataformas, alterna
 | ¿Qué solución se propone y bajo qué condiciones sería viable? | [Resumen para Fabián](diseno/2026-12-11-agente-finanzas/resumen-para-fabian.md) · [Tecnología por operación](arquitectura/t4-tecnologia-por-operacion.md) · [Evaluación y ajustes pedidos](../docs/04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md) |
 | ¿Cómo se comprueba antes de delegar la operación? | [Extracto ficticio en FigJam](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=9-450) · [Contrato y pruebas de T4](arquitectura/contrato-y-pruebas-t4.md) · [Preguntas y responsables](../docs/01-contexto/preguntas-abiertas.md) |
 
-### Un caso que une las piezas
+**Un caso que une las piezas:** un cargo contabilizado antes del corte que llega en un extracto posterior.
 
 | Etapa | Cargo contabilizado antes del corte que llega en un extracto posterior |
 |---|---|
@@ -26,107 +188,3 @@ Aquí se guarda la investigación que sostiene el proyecto: plataformas, alterna
 | Diseño · Inferido | Conservar el cargo como excepción identificable y permitir que el resto del lote avance si la política lo admite. El informe distingue lote procesado de cargo conciliado. [Ejemplo visual](https://www.figma.com/board/b5IrfLTJXozYC9qRWCoFkE?node-id=9-450) |
 | Prueba · Inferido | Usar el libro inicial y un extracto ficticio con un cargo nuevo, uno repetido y uno tardío. Comparar cada destino con el resultado acordado y repetir el lote para comprobar que no se duplica el efecto. [Contrato de pruebas](arquitectura/contrato-y-pruebas-t4.md) |
 | Integración · Por confirmar | Fabián verifica qué ofrece el conector existente del ERP, los permisos, la equivalencia con el extracto y el destino autorizado. Estos resultados orientan la vía de entrada del piloto operativo. [Revisión técnica, acceso e integración](../docs/04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md) |
-
-**Mantenimiento propuesto · Inferido.** Cuando cambie una regla, actualizar su nota de investigación con la entidad, fuente y estado; ajustar el ejemplo o prueba afectada y después su vista en FigJam. Las propuestas de cambio a la documentación se registran en [pendientes para documentación](pendientes-para-documentacion.md). El [tablero de Obsidian](tablero.base) permite encontrar los pedidos y modelos relacionados. La versión revisada de las decisiones sigue el circuito de la [metodología del proyecto](../docs/00-metodologia.md).
-
-## Empezar aquí
-
-1. Abrir el [mapa del proyecto](mapa-del-proyecto.canvas) en Obsidian para recorrer las categorías y el flujo.
-2. Revisar las [plataformas por categoría](plataformas/inventario-de-plataformas.md) y la [arquitectura propuesta](arquitectura/arquitectura-propuesta.md), que es una hipótesis.
-3. Ver los [pedidos](pedidos/) abiertos y los [pendientes para la documentación](pendientes-para-documentacion.md).
-
-## Estado actual
-
-| Área | Situación |
-|---|---|
-| Prioridad | El levantamiento IFCORE-619 y los modelos de Finanzas (T4, T6 y T9) |
-| Laboratorio de facturas | Datos ficticios; Playwright, n8n, LangGraph y persistencia local. Es una exploración técnica de T7, separada: no sustituye la priorización del levantamiento |
-| Acceso real a plataformas | No validado; alta supervisada, MFA y suplente por definir |
-| RAG y supervisor con modelo | Pendiente; el laboratorio actual es determinista |
-| Correo | Fase futura; distinto del correo que se usa para iniciar sesión o recuperar una cuenta |
-| Entrega de informes al asistente de IA de la empresa | Consulta por MCP pendiente de implementar |
-
-## Estructura
-
-| Carpeta | Contenido |
-|---|---|
-| [pedidos/](pedidos/) | Preguntas de investigación y encargos de modelación, uno por archivo |
-| [modelos/](modelos/) | Borradores de los cuatro modelos de cada tarea (proceso, datos, reglas y control) antes de integrarse en `docs/tareas/` |
-| `plataformas/` | Una nota por plataforma o sistema: qué permite, cómo se accede y qué riesgos tiene |
-| `arquitectura/` | Hipótesis técnicas para la fase de diseño. Ninguna está aprobada |
-| `piloto-facturas/` | Exploración de la recuperación de facturas (T7) con datos ficticios |
-| `referencias/` | Registro de las fuentes externas consultadas |
-| `plantillas/` | Plantillas de notas |
-
-El código de la exploración de facturas está en [`../laboratorio/facturas/`](../laboratorio/).
-
-## Formato de cada nota
-
-Nombre del archivo: en minúsculas y con guiones, por ejemplo `expedia.md` o `2026-12-10-acceso-reservas-expedia.md` para pedidos y respuestas.
-
-Encabezado:
-
-```markdown
----
-fecha: 2026-12-10
-tipo: investigacion        # investigacion | modelo | pedido | indice
-estado: borrador           # pendiente | borrador | revisado | usado
-tarea: T6                  # si aplica
-pedido: pedidos/2026-12-10-acceso-reservas-expedia.md   # si responde a un pedido
----
-```
-
-Secciones de una nota de investigación: Pregunta, Respuesta corta, Detalle, Fuentes y Lo que no se pudo confirmar.
-
-## Reglas
-
-1. **Sin datos reales de la empresa:** nada de cifras, números de cuenta, contraseñas, códigos ni contenido de las transcripciones. Los ejemplos usan datos inventados.
-2. **Cada afirmación lleva su fuente:** enlace y fecha de consulta para las fuentes externas, o cita a `docs/` para lo del proyecto. Lo que no tiene fuente se marca «sin confirmar».
-3. **No se duplica `docs/`.** Las decisiones, las preguntas abiertas y la bitácora viven en `docs/`. Si algo de la investigación debe cambiar allí, se anota en [pendientes-para-documentacion.md](pendientes-para-documentacion.md) y entra por pull request.
-4. **Las soluciones son hipótesis.** Nada de lo que está aquí autoriza a construir: el modelo se valida con Daniel y el diseño se aprueba antes ([metodología](../docs/00-metodologia.md)).
-5. **Estilo:** español, voz neutra, enlaces Markdown relativos (no `[[wikilinks]]`).
-
-## Tablero y borradores para revisión
-
-- [Tablero único de investigación](tablero.base): pedidos pendientes, modelos por tarea e investigación por tema.
-- [Borradores de T4](modelos/t4-borradores.md): proceso, datos, reglas y control con fuentes documentales.
-- [Plantilla de modelos de tarea](plantillas/plantilla-modelos-tarea.md).
-
-Los pedidos con respuesta entregada conservan estado pendiente hasta revisión. El término expediente se reserva a docs/tareas/; este espacio mantiene borradores y referencias, no decisiones ni validaciones oficiales.
-
-## Viabilidad y diseño mínimo de T4
-
-- [Viabilidad técnica de T4](arquitectura/viabilidad-tecnica-t4.md): propuesta por etapas y condiciones pendientes, como hipótesis de diseño.
-- [Evidencia técnica](referencias/evidencia-tecnica-t4.md): fuentes oficiales consultadas, capacidades y límites.
-- [Contrato y pruebas](arquitectura/contrato-y-pruebas-t4.md): entradas ficticias, controles, recuperación y evidencias para revisión técnica.
-
-Inferido — propuesta del 2026-12-11: para T4, demostrar primero el núcleo con archivos y conductor; evaluar modelo, RAG, navegación y operación en incrementos separados. No modifica la arquitectura del laboratorio de facturas ni acredita validación de Finanzas. Respaldo: las tres notas enlazadas y la metodología.
-
-## Boceto para revisar T4
-
-- [Propuesta breve y diagrama](arquitectura/boceto-propuesta-t4.md).
-- [Canvas editable en Obsidian](arquitectura/boceto-t4.canvas).
-
-Inferido — hipótesis para revisión: el boceto separa núcleo, controles y ampliaciones; remite a la propuesta existente y a las dependencias del levantamiento. No acredita implementación ni validación.
-
-## Exploración del agente persistente
-
-- [Objetivo, eventos, memoria y ejecución persistente de T4](arquitectura/agente-persistente-t4.md).
-- [Revisión de la plantilla de referencia](referencias/revision-persistent-agent.md), fijada a una revisión del código y sin despliegue.
-
-Inferido — hipótesis: el flujo de T4 permanece como trabajador interno; la persistencia añade seguimiento entre lotes y ejecuciones sin ampliar sus permisos. Fuentes y condiciones: las dos notas enlazadas.
-
-## Harness, tools y lectura del ecosistema
-
-- [Harness y catálogo de tools para T4](arquitectura/harness-y-tools-t4.md): alcance del agente, controles y orden del ensayo ficticio.
-- [Mapa de documentación LangChain](referencias/mapa-documentacion-langchain.md): fuentes oficiales, capacidades y límites de la lectura.
-- [Comparación de Deep Agents y create_agent para T4](arquitectura/comparacion-deep-agents-create-agent-t4.md): recomendación alineada con las seis piezas de la arquitectura mínima y ensayo comparable pendiente.
-
-Inferido — propuesta para revisión: comenzar con create_agent dentro de LangGraph, conservando una skill aprobada por tarea; evaluar por separado RAG, navegación y runtime. La comparación explica los ajustes propuestos a la arquitectura mínima. No es una decisión aprobada. Respaldo: las notas enlazadas.
-
-## Entrega consolidada para revisión técnica
-
-- [Carpeta de la propuesta del agente persistente de Finanzas](diseno/2026-12-11-agente-finanzas/leeme.md): resumen para Fabián, arquitectura, memoria, paso a paso de T4, selección y validación.
-- [Vista corta del primer ensayo](diseno/2026-12-11-agente-finanzas/primer-ensayo.md): piezas mínimas y ampliaciones posteriores.
-
-Inferido — hipótesis para revisión: conserva las seis responsabilidades de la arquitectura mínima y propone create_agent como primer harness. Las dependencias del levantamiento y la validación por fases siguen vigentes. Respaldo: las fuentes de la entrega.

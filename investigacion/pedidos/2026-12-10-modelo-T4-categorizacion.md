@@ -5,6 +5,7 @@ tipo: pedido
 tarea: T4
 estado: pendiente
 respuesta: ../modelos/t4-borradores.md
+vigencia: respaldo
 ---
 
 # Modelo de T4: categorización de transacciones bancarias en el Excel

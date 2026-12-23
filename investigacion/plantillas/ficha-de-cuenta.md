@@ -3,6 +3,7 @@ tipo: plantilla
 estado: plantilla
 actualizado: 2026-12-10
 proyecto: Inflight
+vigencia: vigente
 ---
 
 # Plantilla de ficha de cuenta

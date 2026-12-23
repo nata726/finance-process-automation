@@ -3,6 +3,7 @@ tipo: investigacion
 tema: finanzas
 tarea: T4
 estado: borrador
+vigencia: respaldo
 ---
 
 # T4 de la LLC · reconstrucción del proceso

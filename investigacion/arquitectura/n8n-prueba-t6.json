@@ -1,0 +1,268 @@
+{
+  "name": "Finanzas · Reparto y prueba T6",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Inicio manual",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000001",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Datos de prueba",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000002",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        400
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Para explorar otra salida cambia solo la siguiente línea.\nconst ruta = 'millas'; // extractos, cancelaciones, erp, archivos, otra\nconst pruebas = [\n  ['Alba','vigente','completa','visible'],\n  ['Brisa','vigente','bloqueada','desconocido'],\n  ['Cielo','vigente','completa','sin_coincidencia'],\n  ['Delta','cancelado_comprador','omitida','desconocido'],\n  ['Eco','vigente','parcial','desconocido'],\n  ['Alba','vigente','completa','visible']\n];\nreturn (ruta === 'millas' ? pruebas : [pruebas[0]]).map(([caso,reserva,consulta,evidencia])=>({json:{ruta,caso,reserva,consulta,evidencia,modo:'prueba'}}));"
+      }
+    },
+    {
+      "name": "Identificar lote",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000003",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        400
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(({json})=>({json:{...json,ejecucion:String($execution.id),clave:json.ruta+'|'+json.caso}}));"
+      }
+    },
+    {
+      "name": "Repartir por ruta",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000004",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        680,
+        340
+      ],
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 6,
+        "output": "={{ ['millas','extractos','cancelaciones','erp','archivos','otra'].indexOf($json.ruta) < 0 ? 5 : ['millas','extractos','cancelaciones','erp','archivos','otra'].indexOf($json.ruta) }}"
+      }
+    },
+    {
+      "name": "T6 · Simular decisión",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000005",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        950,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Casos cerrados de demostración. Sin conexión al portal ni al motor.\nconst vistos = new Set();\nreturn $input.all().map(({json:r})=>{\n let estado='en_revision';\n if (!r.clave || !r.caso || r.modo!=='prueba') throw new Error('Entrada de prueba incompleta');\n if (vistos.has(r.clave)) estado='repetido_en_lote';\n else if (r.reserva==='cancelado_comprador') estado='derivar_t9';\n else if (r.reserva==='vigente'){\n  if (r.consulta==='bloqueada') estado='pendiente_de_acceso';\n  else if (r.consulta==='completa' && r.evidencia==='visible') estado='propuesto';\n  else if (r.consulta==='completa' && r.evidencia==='sin_coincidencia') estado='pendiente_de_acreditacion';\n }\n vistos.add(r.clave);\n return {json:{ejecucion:r.ejecucion,caso:r.caso,estado,modo:r.modo}};\n});"
+      }
+    },
+    {
+      "name": "Comprobar T6",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000006",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1190,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const filas=$input.all().map(i=>i.json);\nconst esperado=['Alba:propuesto','Brisa:pendiente_de_acceso','Cielo:pendiente_de_acreditacion','Delta:derivar_t9','Eco:en_revision','Alba:repetido_en_lote'];\nconst obtenido=filas.map(r=>r.caso+':'+r.estado);\nif(JSON.stringify(obtenido)!==JSON.stringify(esperado))throw new Error('Resultado distinto al previsto. Revisar la salida T6.');\nreturn [{json:{prueba:'correcta',entradas:filas.length,casos_unicos:new Set(filas.map(r=>r.caso)).size,escrituras:0,resultados:filas}}];"
+      }
+    },
+    {
+      "name": "T4 · Extractos",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000007",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        950,
+        180
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(({json:r})=>({json:{ruta:r.ruta,ejecucion:r.ejecucion,estado:'solo_enrutamiento',escrituras:0}}));"
+      }
+    },
+    {
+      "name": "T9 · Cancelaciones",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000008",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        950,
+        360
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(({json:r})=>({json:{ruta:r.ruta,ejecucion:r.ejecucion,estado:'solo_enrutamiento',escrituras:0}}));"
+      }
+    },
+    {
+      "name": "ERP · Lectura",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000009",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        950,
+        540
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(({json:r})=>({json:{ruta:r.ruta,ejecucion:r.ejecucion,estado:'solo_enrutamiento',escrituras:0}}));"
+      }
+    },
+    {
+      "name": "Archivos · Entidades",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000010",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        950,
+        720
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(({json:r})=>({json:{ruta:r.ruta,ejecucion:r.ejecucion,estado:'solo_enrutamiento',escrituras:0}}));"
+      }
+    },
+    {
+      "name": "Sin ruta · Revisar",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000011",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        950,
+        900
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(({json:r})=>({json:{ruta:r.ruta,ejecucion:r.ejecucion,estado:'ruta_desconocida',escrituras:0}}));"
+      }
+    },
+    {
+      "name": "Guía del ensayo",
+      "id": "7cf7a90c-00eb-43b4-aec9-000000000012",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        10,
+        20
+      ],
+      "parameters": {
+        "content": "## Finanzas · Prueba manual\nEjecuta el flujo y abre **Comprobar T6**. Espera seis entradas, cinco casos y cero escrituras.\n\nLas otras salidas solo prueban el reparto. Cambia ruta en **Datos de prueba** para verlas. Sin red, credenciales ni publicación.",
+        "height": 245,
+        "width": 505
+      }
+    }
+  ],
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Datos de prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos de prueba": {
+      "main": [
+        [
+          {
+            "node": "Identificar lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identificar lote": {
+      "main": [
+        [
+          {
+            "node": "Repartir por ruta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repartir por ruta": {
+      "main": [
+        [
+          {
+            "node": "T6 · Simular decisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "T4 · Extractos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "T9 · Cancelaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ERP · Lectura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archivos · Entidades",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin ruta · Revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "T6 · Simular decisión": {
+      "main": [
+        [
+          {
+            "node": "Comprobar T6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

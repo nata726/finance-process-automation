@@ -5,6 +5,7 @@ tipo: pedido
 estado: pendiente
 tarea: T6
 respuesta: ../plataformas/acceso-programas-fidelidad.md
+vigencia: respaldo
 ---
 
 # Consultar puntos de fidelidad sin compartir contraseñas

@@ -3,6 +3,7 @@ tipo: indice
 estado: activo
 actualizado: 2026-12-10
 proyecto: Inflight
+vigencia: respaldo
 ---
 
 # Registro de fuentes

@@ -5,9 +5,12 @@ tema: arquitectura
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Diseño de operación automática de T4
+
+> **Vigencia (2026-12-23).** Respaldo. T4 está en pausa. Operar sin aprobar cada lote está sin decidir (contradicción 5 de la [alineación por proceso](../../../docs/04-propuesta-agentica/alineacion-por-proceso.md)).
 
 **Explícito — objetivo solicitado:** Natalia pide que el proceso habitual ocurra automáticamente, sin iniciar cada ejecución ni aprobar manualmente cada lote. Fuente: instrucción de Natalia del 2026-12-11 sobre la imagen de arquitectura.
 
