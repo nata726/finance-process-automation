@@ -8,6 +8,7 @@ ola: ola-2
 acceso_actual: "—"
 acceso_objetivo: "B"
 estado: borrador
+vigencia: vigente
 ---
 
 # Correo con avisos de cancelación

@@ -1,3 +1,10 @@
+---
+tipo: sesion
+estado: borrador
+fecha: 2026-12-21
+vigencia: vigente
+---
+
 # Sesión con el Project Manager: los reportes de la lista del Gerente — 2026-12-21
 
 **Estado:** borrador. Contrastado con la transcripción el 2026-12-21. Falta que el Project Manager lo valide.
@@ -68,6 +75,7 @@ Es un correo del Gerente con cinco preguntas: recibos pendientes por titular, tr
 - Un cargo figuraba en una tarjeta que ya no se usa y correspondía a otra; lo dejó anotado [15:46–15:49]. — Explícito
 - El módulo tenía mal la categoría de un gasto y la corrigió antes de anotarla [15:50–15:51]. **La categoría del módulo no siempre es la buena:** solo sirve la ya revisada. — Explícito el caso; la regla, Inferido
 - Dos compañías tenían el banco desconectado, así que no se sabe qué les falta [15:54], [15:57]. Es una falla de QuickBooks que no han podido resolver; reconecta el Gerente, que tiene la cuenta principal del banco [15:57]. — Explícito
+  - **Discrepancia (2026-12-23).** Las capturas muestran un aviso de conexión en cinco de las seis compañías, no en dos. Lo recoge la [bitácora](../../00-bitacora.md), entrada del 2026-12-22 «Modelo de los cuatro primeros procesos y entrega al Project Manager». Daniel lo confirma. — Explícito (pantalla)
 - Otra cuenta daba un error repetido al traer sus movimientos [15:43], [15:47]. — Explícito (pantalla)
 
 **Frecuencia:** todos los lunes [16:01]. — Explícito. Una transcripción dice «Slack todos los lunes» y la otra solo «Todos los lunes» [Notta 23:43]: lo más probable es que «Slack» sea un error de reconocimiento. — Inferido. El canal queda **Por confirmar**.

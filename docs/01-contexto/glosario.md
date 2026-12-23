@@ -1,3 +1,9 @@
+---
+tipo: referencia
+estado: borrador
+vigencia: vigente
+---
+
 # Glosario
 
 **Estado:** borrador

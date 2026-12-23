@@ -1,17 +1,26 @@
+---
+tipo: requisitos
+estado: borrador
+fecha: 2026-12-21
+vigencia: vigente
+---
+
 # Qué necesitamos de cada reporte
 
-**Estado:** borrador · **Fecha:** 2026-12-21 · **Para:** el Project Manager, el Gerente y Tecnología
+**Estado:** borrador · **Fecha:** 2026-12-21 · **Orden actualizado:** 2026-12-22 · **Pedidos por proceso:** 2026-12-22 · **Para:** el Project Manager, el Gerente y Tecnología
 
 Son los seis reportes de la lista del Gerente, revisados en la [sesión del 2026-12-21](sesiones/2026-12-21-reportes-del-gerente.md), citada como [R1] a [R6]. Por cada uno: qué es, qué hace falta para automatizarlo y de quién. Sin eso no se puede avanzar más allá de las pruebas con datos inventados.
 
 Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripción (Explícito). Las marcas [hh:mm] son la hora del reloj. Lo que se pide es una propuesta: lo ajusta cada responsable.
 
+**Orden.** Los cinco primeros van en el orden del correo del Gerente, que es el orden en que se trabajan, un proceso a la vez (decisión de Natalia, 2026-12-22). El análisis de caja no está en ese correo: el Gerente lo pidió aparte [16:59] y queda al final. Las marcas [R1] a [R6] son las de la nota de la sesión y no siguen este orden. — Explícito
+
 ## En una página
 
 | Reporte | Del Project Manager | De Tecnología | Del Gerente |
 |---|---|---|---|
-| **1. Sin categorizar en QuickBooks** | El Excel del reporte y el de las compañías sin módulo; validar las reglas | Conexión con QuickBooks y empresa de prueba; lectura del módulo de gastos | Decidir el camino ante el límite de QuickBooks; autorizar la escritura contable |
-| **2. Recibos pendientes** | El archivo de categorización y qué significa cada color | El reporte directo del ERP; los estados de un gasto | Autorizar los buzones y las cuentas de proveedores |
+| **1. Recibos pendientes** | El archivo de categorización y qué significa cada color | El reporte directo del ERP; los estados de un gasto | Autorizar los buzones y las cuentas de proveedores |
+| **2. Sin categorizar en QuickBooks** | El Excel del reporte y el de las compañías sin módulo; validar las reglas | Conexión con QuickBooks y empresa de prueba; lectura del módulo de gastos | Decidir el camino ante el límite de QuickBooks; autorizar la escritura contable |
 | **3. Inventario de activos** | La base, la pestaña de compras y su skill | Si el inventario se leerá del ERP | Frecuencia y qué quiere ver |
 | **4. Puntos de fidelidad** | La pestaña de viajes; qué programas y de quién es cada cuenta | Un equipo que no sea solo el suyo | Aceptar que entra una persona, o pedir el permiso a la aerolínea |
 | **5. Gastos de TI** | La hoja de licencias, sin claves, y la pestaña de suscripciones | Quién retoma los tableros; lectura de los costos | Formato y frecuencia |
@@ -19,7 +28,25 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 
 **Común a todos:** un equipo siempre encendido con dirección fija, la autorización sobre servicios externos ([P-03](../01-contexto/preguntas-abiertas.md)), el canal de avisos y las skills que el Project Manager va a compartir.
 
-## 1. Transacciones sin categorizar en QuickBooks
+## 1. Recibos pendientes por titular
+
+**Qué es.** La lista de gastos sin recibo, por titular de tarjeta y por mes. Hoy el Project Manager exporta los gastos del ERP y su asistente los compara con el archivo de categorización y marca cada fila con un color. El objetivo es bajar el reporte directo del ERP, ya pedido a Tecnología [R2].
+
+| De quién | Qué necesitamos | Para qué |
+|---|---|---|
+| Project Manager | El archivo que exporta del módulo de gastos | Contar los pendientes por titular mientras no haya lectura directa |
+| Project Manager | El archivo de categorización; aclarar el morado ([P-54](../01-contexto/preguntas-abiertas.md)) | Usar los mismos estados; los demás colores ya están claros |
+| Project Manager | Validar la regla del cruce y el margen de días ([T10](../tareas/T10-informe-sin-recibo/2-modelo.md)) | Hoy es una propuesta |
+| Project Manager | Decir si quiere este reporte de nuestro lado o solo los recibos que faltan | No duplicar lo que ya hace su asistente |
+| Tecnología | Para cuándo estará el reporte directo del ERP | Si llega pronto, no se construye otro |
+| Tecnología | Qué estados tiene un gasto y dónde se adjunta un recibo ([P-47](../01-contexto/preguntas-abiertas.md)) | Leer bien el archivo y devolver el recibo |
+| Gerente | Autorizar los buzones de las cuentas de proveedores ([P-11](../01-contexto/preguntas-abiertas.md)) | El código de verificación llega ahí |
+
+**Ya hay.** Un lector de la exportación, un reporte por tarjeta y mes, el cruce de cargos con facturas por importe exacto y fecha del documento, y la descarga de facturas de un proveedor. Desde el 2026-12-22 también cuenta por titular y mes, con datos ficticios (PR 24, sin integrar). No se ha probado con la exportación real.
+
+**Para Tecnología.** Aparecieron cinco fallos en el cruce del ERP: usa la fecha de carga, no reconoce el comercio por la descripción, acepta importes distintos, pone un identificador interno donde va el PO y marca como cruzados gastos sin recibo [R2].
+
+## 2. Transacciones sin categorizar en QuickBooks
 
 **Qué es.** Cada lunes el Gerente recibe los movimientos del banco que QuickBooks tiene pendientes de categorizar, por compañía y por mes, con la categoría sugerida. Muestra lo que les falta a los contadores externos [15:40]. Hoy se arma a mano, en seis compañías. El objetivo es que un agente aplique las categorías ya aprobadas en el ERP, o en el Excel donde todavía no hay módulo [R1].
 
@@ -41,23 +68,6 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 | Gerente | El canal del reporte ([P-55](../01-contexto/preguntas-abiertas.md)) | Hoy el aviso sale por correo |
 
 **Ya hay.** Un lote semanal con aprobación, probado con datos inventados. Cambia la categoría de gastos ya registrados, en una sola compañía. No lee los pendientes del banco ni detecta un banco desconectado.
-
-## 2. Recibos pendientes por titular
-
-**Qué es.** La lista de gastos sin recibo, por titular de tarjeta y por mes. Hoy el Project Manager exporta los gastos del ERP y su asistente los compara con el archivo de categorización y marca cada fila con un color. El objetivo es bajar el reporte directo del ERP, ya pedido a Tecnología [R2].
-
-| De quién | Qué necesitamos | Para qué |
-|---|---|---|
-| Project Manager | El archivo de categorización; aclarar el morado ([P-54](../01-contexto/preguntas-abiertas.md)) | Usar los mismos estados; los demás colores ya están claros |
-| Project Manager | Validar la regla del cruce y el margen de días ([T10](../tareas/T10-informe-sin-recibo/2-modelo.md)) | Hoy es una propuesta |
-| Project Manager | Decir si quiere este reporte de nuestro lado o solo los recibos que faltan | No duplicar lo que ya hace su asistente |
-| Tecnología | Para cuándo estará el reporte directo del ERP | Si llega pronto, no se construye otro |
-| Tecnología | Qué estados tiene un gasto y dónde se adjunta un recibo ([P-47](../01-contexto/preguntas-abiertas.md)) | Leer bien el archivo y devolver el recibo |
-| Gerente | Autorizar los buzones de las cuentas de proveedores ([P-11](../01-contexto/preguntas-abiertas.md)) | El código de verificación llega ahí |
-
-**Ya hay.** Un lector de la exportación, un reporte por tarjeta y mes, el cruce de cargos con facturas por importe exacto y fecha del documento, y la descarga de facturas de un proveedor. No se ha probado con la exportación real ni agrupa por titular.
-
-**Para Tecnología.** Aparecieron cinco fallos en el cruce del ERP: usa la fecha de carga, no reconoce el comercio por la descripción, acepta importes distintos, pone un identificador interno donde va el PO y marca como cruzados gastos sin recibo [R2].
 
 ## 3. Inventario de activos fijos
 
@@ -84,7 +94,7 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 | Tecnología | Un equipo encendido que no sea solo el del Project Manager | Que no dependa de su portátil |
 | Gerente | Aceptar que en la aerolínea entra una persona, o gestionar su permiso escrito | Sus condiciones no permiten programas sin permiso |
 
-**Ya hay.** Un comprobador en el que la persona entra a la cuenta y el programa compara, y un agente que lee otro programa de puntos con una cuenta de práctica.
+**Ya hay.** Un comprobador en el que la persona entra a la cuenta y el programa compara, y un agente que lee otro programa de puntos con una cuenta de práctica, probado después con una cuenta personal (PR 24, sin integrar y por decidir).
 
 ## 5. Gastos de TI
 
@@ -109,4 +119,63 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 | Project Manager | Qué parte quiere automatizar: copiar e imprimir, o también las notas | Las notas son su análisis |
 | Gerente | Qué decide con el reporte | Saber qué no puede fallar |
 
-**Ya hay.** Nada. Depende de que la categorización esté al día: por eso va después del reporte 1 [R6].
+**Ya hay.** Nada. Depende de que la categorización esté al día: por eso va después del reporte 2 [R6]. En el orden del 2026-12-22 va al final, porque el Gerente lo pidió aparte.
+
+## Pedidos del modelo de cada proceso (2026-12-22)
+
+Salen del modelo de cómo se hace hoy cada proceso, construido con la sesión del 2026-12-21: la grabación, el documento de capturas comentadas y los documentos del Project Manager ([bitácora](../00-bitacora.md), entrada del 2026-12-22). Completan las tablas de arriba y llevan un código para seguirlos: PM para el Project Manager, TI para el equipo de TI y G para el Gerente. Son propuestas y las ajusta cada responsable. — Por confirmar
+
+### 1. Recibos pendientes por titular
+
+| Código | De quién | Qué necesitamos |
+|---|---|---|
+| PM-1.1 | Project Manager | Validar este modelo. |
+| PM-1.2 | Project Manager | Compartir la tarea de conciliación y la skill de categorización con sus reglas. |
+| PM-1.3 | Project Manager | Escribir qué significa cada color y cada nota del libro. |
+| PM-1.4 | Project Manager | Libro y carpeta Missing Receipts en una unidad compartida, un archivo por día. |
+| TI-1.1 | Equipo de TI | Exportación de solo lectura del ERP con el número de PO real. |
+| TI-1.2 | Equipo de TI | El reporte por titular generado desde el ERP. |
+| TI-1.3 | Equipo de TI | Corregir el emparejamiento: fecha del recibo, nombre y margen de 2 días. |
+| TI-1.4 | Equipo de TI | Atender la lista «For IT». |
+| G-1.1 | Gerente | Frecuencia, medio, columnas y meses del reporte. |
+
+### 2. Transacciones sin categorizar en QuickBooks
+
+| Código | De quién | Qué necesitamos |
+|---|---|---|
+| PM-2.1 | Project Manager | Validar este modelo. |
+| PM-2.2 | Project Manager | Excel 36PP y de Grupo Somos en una unidad compartida, con responsable. |
+| PM-2.3 | Project Manager | Las tarjetas que ya no se usan y su reemplazo. |
+| PM-2.4 | Project Manager | Formato fijo del Excel: título, fecha de corte y total. |
+| TI-2.1 | Equipo de TI | API de QuickBooks: aplicación con OAuth, seis autorizaciones, solo lectura. |
+| TI-2.2 | Equipo de TI | MCP del ERP con los cargos de Plaid: dirección, usuario de solo lectura y compañías cubiertas. |
+| G-2.1 | Gerente | Qué cuenta como «sin categorizar», hora, formato y quién aprueba. |
+
+### 3. Inventario de activos
+
+| Código | De quién | Qué necesitamos |
+|---|---|---|
+| PM-3.1 | Project Manager | Validar este modelo. |
+| PM-3.2 | Project Manager | Compartir asset-purchases-sync, la automatización de Amazon y las instrucciones del asistente. |
+| PM-3.3 | Project Manager | Definir las marcas «en inventario», la regla de paquetes y las compras personales. |
+| PM-3.4 | Project Manager | Una copia vigente del inventario y el número de orden como llave del cruce. |
+| PM-3.5 | Project Manager | Que la oficina de Colombia registre sus compras. |
+| TI-3.1 | Equipo de TI | Estado de la regla de activo, serial y garantía en el módulo de gastos. |
+| TI-3.2 | Equipo de TI | Si habrá módulo de inventario en el ERP. |
+| TI-3.3 | Equipo de TI | Si Amazon Business permite exportar pedidos y facturas. |
+| G-3.1 | Gerente | Si el formato del reporte le sirve y cada cuánto lo quiere. |
+
+### 4. Puntos de fidelidad
+
+| Código | De quién | Qué necesitamos |
+|---|---|---|
+| PM-4.1 | Project Manager | Validar este modelo. |
+| PM-4.2 | Project Manager | Cómo se arma Loyalty Programs y si se refresca sola. |
+| PM-4.3 | Project Manager | El criterio para elegir tiquetes y qué significan «Exp» y los colores. |
+| PM-4.4 | Project Manager | Llenar el programa y el número de socio de cada viaje. |
+| PM-4.5 | Project Manager | La autorización del titular de la cuenta de aerolínea. |
+| TI-4.1 | Equipo de TI | Si es aceptable que un asistente use el código de segundo factor. |
+| TI-4.2 | Equipo de TI | Si aplica el bloqueo desde servidores y si hay una vía oficial. |
+| TI-4.3 | Equipo de TI | Un campo de programa de puntos en el ERP. |
+| G-4.1 | Gerente | Confirmar vuelo por vuelo o un informe de saldos por programa. |
+| G-4.2 | Gerente | Si quiere un plan para recuperar millas. |

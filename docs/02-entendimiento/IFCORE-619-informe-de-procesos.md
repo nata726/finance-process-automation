@@ -3,9 +3,12 @@ tipo: informe
 estado: borrador para validar
 fecha: 2026-12-14
 tarea: IFCORE-619
+vigencia: historico
 ---
 
 # Procesos de Finanzas: entendimiento y propuesta de automatización
+
+> **Vigencia (2026-12-23).** Queda como registro del 14 de diciembre. Pone T4 primero y los recibos (T10) en la tercera ola; hoy manda el [orden del correo del Gerente](../00-inicio.md), y T4 está en pausa. Lo que se necesita de cada proceso está en [requisitos por reporte](requisitos-por-reporte.md).
 
 **Inflight LLC · Para Fabián y la dirección · Borrador para validar · 14 de diciembre de 2026**
 

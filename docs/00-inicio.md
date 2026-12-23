@@ -1,123 +1,99 @@
 ---
 tipo: indice
 estado: documento vivo
+fecha: 2026-12-23
+vigencia: vigente
 ---
 
 # Inicio
 
-Punto de entrada a la bóveda en Obsidian. En GitHub, el índice es el [README](../README.md).
+Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: si otro documento, un PDF o un mensaje dice algo distinto, vale lo que diga aquí, con su fecha.
 
-## Dónde estamos
+## Dónde estamos (2026-12-23)
 
-- **Fase:** las doce tareas están en la fase 1, entendimiento ([inventario](02-entendimiento/inventario-de-tareas.md)).
-- **Ticket IFCORE-619:** es el levantamiento de T4, T6 y T9. La entrega es hasta el 2026-12-18, fin del sprint ([plan día por día](02-entendimiento/IFCORE-619-levantamiento.md), en «Espacio para mejorar el entendimiento»).
-- **Informe para Fabián y la dirección:** el [informe de procesos](02-entendimiento/IFCORE-619-informe-de-procesos.md) reúne en un solo documento el panorama, el material de Daniel, los tres procesos del ticket, las herramientas propuestas y las decisiones pendientes (2026-12-14).
-- **Ingeniería de procesos:** la pidió Fabián el 2026-12-11. Hay un [mapa de procesos de Finanzas](02-entendimiento/mapa-de-procesos.md) y expedientes de [T4](tareas/T4-categorizacion/1-entendimiento.md), [T6](tareas/T6-millas-y-puntos/1-entendimiento.md) y [T9](tareas/T9-vuelos-cancelados/1-entendimiento.md), con entendimiento y modelo en borrador, listos para validar por mensajes con Daniel (2026-12-14). Las [herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md) son una propuesta por validar. Para presentarlos a Fabián, el [tablero de FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=10-455) reúne los diagramas: la propuesta (secciones 1 a 6), la cadena de procesos (7), T4 por roles (8), T6 (9), T9 (10), las herramientas propuestas (11), el panorama de los procesos (12) y su incorporación por olas (13). El [mapa de procesos](02-entendimiento/mapa-de-procesos.md) abre con el panorama en una página.
-- **Recibido de Daniel:** cuatro archivos MD de su asistente (2026-12-11).
-- **Esperando de Daniel:** el motor de categorización con `rules/inflight.json`, el material de T6 y T9, la lista de cuentas, el Excel y los extractos.
-- **Propuesta agéntica:** es una hipótesis por validar ([propuesta](04-propuesta-agentica/propuesta-agentica.md), [canvas](04-propuesta-agentica/propuesta-agentica.canvas)).
+- **Orden de trabajo:** los reportes del correo del Gerente, uno a la vez. La caja semanal va al final, porque se pidió aparte ([decisión del 2026-12-22](00-bitacora.md)).
+- **Fase:** los seis están en la fase 1, entendimiento. Para salir de ella, Daniel recorre de 3 a 5 casos reales, uno excepcional, y valida; también hacen falta la línea base y las incidencias abiertas aceptadas por escrito ([metodología](00-metodologia.md)).
+- **Lo que frena:** ninguna validación está registrada todavía.
+- **Lo que sigue:** validar el proceso 1 con Daniel. Los modelos de los procesos 1 a 4 se compartieron en el grupo el 2026-12-22; no consta respuesta.
 
-## Mapas de contenido
+## Los seis procesos
 
-| Área | Empieza por | Después |
-|---|---|---|
-| Método | [Metodología](00-metodologia.md) | [Bitácora](00-bitacora.md) |
-| Contexto | [Reunión de arranque](01-contexto/2026-12-09-reunion-arranque.md) | [Actores](01-contexto/actores.md), [glosario](01-contexto/glosario.md), [preguntas abiertas](01-contexto/preguntas-abiertas.md) |
-| Entendimiento | [Inventario de tareas](02-entendimiento/inventario-de-tareas.md) | [Informe de procesos](02-entendimiento/IFCORE-619-informe-de-procesos.md), [Mapa de procesos de Finanzas](02-entendimiento/mapa-de-procesos.md), [sesión de observación](02-entendimiento/sesiones/2026-12-09-observacion.md), [levantamiento de IFCORE-619](02-entendimiento/IFCORE-619-levantamiento.md), [guía de observación](02-entendimiento/guia-observacion-daniel.md) |
-| Expedientes por tarea | [T4: categorización](tareas/T4-categorizacion/1-entendimiento.md) | [Modelo de T4](tareas/T4-categorizacion/2-modelo.md), [T6: millas y puntos](tareas/T6-millas-y-puntos/1-entendimiento.md), [T9: vuelos cancelados](tareas/T9-vuelos-cancelados/1-entendimiento.md) |
-| Cuentas y accesos | [Mapa de flujos y accesos](02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Una nota por cuenta en `02-entendimiento/cuentas/` |
-| Restricciones y riesgos | [Restricciones y criterios](03-restricciones-y-riesgos/restricciones-y-criterios.md) | [Riesgos](03-restricciones-y-riesgos/riesgos-iniciales.md) |
-| Propuesta agéntica | [Propuesta](04-propuesta-agentica/propuesta-agentica.md) | [Herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md), [Conceptos de la arquitectura](04-propuesta-agentica/conceptos-de-la-arquitectura.md), [canvas](04-propuesta-agentica/propuesta-agentica.canvas), [arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md), [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md), [viabilidad de la propuesta por proceso](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md), [revisión de la plantilla Persistent-Agent](04-propuesta-agentica/viabilidad/2026-12-11-plantilla-persistent-agent.md) y una nota por agente en `04-propuesta-agentica/agentes/` |
-| Investigación | [Índice de la investigación](../investigacion/README.md) | [Laboratorio de facturas](../laboratorio/facturas/README.md) |
-| Tableros | [Tablero de cuentas, agentes y expedientes](00-tablero.base) | [Tablero de la investigación](../investigacion/tablero.base): pedidos, modelos en borrador e investigación por tema; [tablero de FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=10-455) para presentar los diagramas |
+| Proceso | Tareas | Cómo está | Expediente |
+|---|---|---|---|
+| [1. Recibos pendientes](procesos/1-recibos-pendientes.md) | T10, T7 | Modelo y diseño en borrador | [Cómo se hace hoy](tareas/T10-informe-sin-recibo/1-entendimiento.md) · [Modelo](tareas/T10-informe-sin-recibo/2-modelo.md) · [Diseño](tareas/T10-informe-sin-recibo/3-requisitos-y-diseno.md) |
+| [2. QuickBooks sin categorizar](procesos/2-quickbooks-sin-categorizar.md) | T17 | Modelo en borrador | [Cómo se hace hoy](tareas/T17-categorias-quickbooks/1-entendimiento.md) · [Modelo](tareas/T17-categorias-quickbooks/2-modelo.md) |
+| [3. Inventario](procesos/3-inventario.md) | T1 | Modelo en borrador | [Cómo se hace hoy](tareas/T1-inventario/1-entendimiento.md) · [Modelo](tareas/T1-inventario/2-modelo.md) |
+| [4. Puntos de fidelidad](procesos/4-puntos-de-fidelidad.md) | T6 | Modelo en borrador | [Cómo se hace hoy](tareas/T6-millas-y-puntos/1-entendimiento.md) · [Modelo](tareas/T6-millas-y-puntos/2-modelo.md) |
+| [5. Gastos de TI](procesos/5-gastos-de-ti.md) | T18 | Modelo local en borrador | Falta crearlo |
+| [6. Caja semanal](procesos/6-caja-semanal.md) | T2 | Modelo local en borrador | Falta crearlo |
 
-## Cuentas por segmento
+**En pausa:** la [categorización de extractos, T4](tareas/T4-categorizacion/1-entendimiento.md), queda como respaldo desde el 2026-12-21. Los [vuelos cancelados, T9](tareas/T9-vuelos-cancelados/1-entendimiento.md), no están en el orden actual.
 
-```base
-filters:
-  and:
-  - file.inFolder("docs/02-entendimiento/cuentas")
-  - note.tipo == "cuenta"
-properties:
-  file.name:
-    displayName: Cuenta
-  note.ola:
-    displayName: Ola
-  note.tareas:
-    displayName: Tareas
-  note.acceso_actual:
-    displayName: Acceso hoy
-  note.acceso_objetivo:
-    displayName: Acceso objetivo
-views:
-- type: table
-  name: Cuentas por segmento
-  groupBy:
-    property: note.segmento
-    direction: ASC
-  order:
-  - file.name
-  - note.tareas
-  - note.ola
-  - note.acceso_actual
-  - note.acceso_objetivo
-```
+## Qué leer según lo que busques
 
-## Agentes por ola
+| Si buscas… | Abre |
+|---|---|
+| Qué falta y a quién pedírselo | [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) |
+| Cómo observar y validar con Daniel | [Guía de observación](02-entendimiento/guia-observacion-daniel.md) |
+| Qué está sin responder | [Preguntas abiertas](01-contexto/preguntas-abiertas.md) |
+| Qué se decidió y cuándo | [Bitácora](00-bitacora.md) (lo último, al final) |
+| Qué tiene que decidir Natalia | [Alineación por proceso](04-propuesta-agentica/alineacion-por-proceso.md) |
+| Qué tan automatizable es cada proceso | [Aplicabilidad por proceso](04-propuesta-agentica/aplicabilidad-por-proceso.md) |
+| Qué dice la investigación externa | [Automatización por proceso](../investigacion/automatizacion-por-proceso/README.md) |
+| Las dieciocho tareas | [Inventario de tareas](02-entendimiento/inventario-de-tareas.md) |
+| Quién es quién y qué significa cada término | [Actores](01-contexto/actores.md) · [Glosario](01-contexto/glosario.md) |
+| Cuentas y accesos | [Mapa de flujos y accesos](02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) · [Tablero](00-tablero.base) |
+| Qué se probó en el laboratorio | [Prueba de concepto](05-prueba-de-concepto/README.md) |
 
-```base
-filters:
-  and:
-  - file.inFolder("docs/04-propuesta-agentica/agentes")
-  - note.tipo == "agente"
-properties:
-  file.name:
-    displayName: Agente
-  note.tareas:
-    displayName: Tareas
-  note.autonomia_inicial:
-    displayName: Autonomía inicial
-views:
-- type: table
-  name: Agentes por ola
-  groupBy:
-    property: note.ola
-    direction: ASC
-  order:
-  - file.name
-  - note.tareas
-  - note.autonomia_inicial
-```
+## Las sesiones
 
-## Expedientes por tarea
+- [2026-12-09, reunión de arranque](01-contexto/2026-12-09-reunion-arranque.md)
+- [2026-12-09, observación a Daniel](02-entendimiento/sesiones/2026-12-09-observacion.md)
+- [2026-12-16, avance del agente](02-entendimiento/sesiones/2026-12-16-avance-del-agente.md)
+- [2026-12-18, módulo de gastos y QuickBooks](02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md)
+- [2026-12-21, los reportes del Gerente](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md)
+
+## Cómo saber si una nota sigue valiendo
+
+Cada nota lleva la propiedad `vigencia`:
+
+- **vigente:** se usa hoy.
+- **respaldo:** en pausa; puede volver a hacer falta.
+- **historico:** se conserva como registro; no se usa para decidir.
+
+El [tablero](00-tablero.base) las agrupa por proceso y por vigencia.
+
+## Cómo se mantiene al día
+
+1. Lo que se decide o se aprende se escribe aquí primero: en el proceso, en su expediente y en la bitácora.
+2. Al cerrar cada bloque se actualizan esta página y la nota del proceso.
+3. Lo que está en una rama sin integrar no cuenta como vigente hasta traerlo a la bóveda. Hoy queda fuera, por decidir, el laboratorio del PR 24.
+
+## Tablero de los procesos
 
 ```base
 filters:
   and:
-  - file.inFolder("docs")
-  - or:
-    - note.tipo == "entendimiento"
-    - note.tipo == "modelo"
-    - note.tipo == "mapa"
+  - file.inFolder("docs/procesos")
+  - note.tipo == "proceso"
 properties:
   file.name:
-    displayName: Nota
-  note.tarea:
-    displayName: Tarea
-  note.tipo:
-    displayName: Tipo
+    displayName: Proceso
   note.estado:
     displayName: Estado
+  note.espera_a:
+    displayName: Espera a
+  note.siguiente:
+    displayName: Siguiente paso
 views:
 - type: table
-  name: Expedientes por tarea
-  groupBy:
-    property: note.tarea
-    direction: ASC
+  name: Los seis procesos
   order:
   - file.name
-  - note.tipo
   - note.estado
+  - note.espera_a
+  - note.siguiente
+  sort:
+  - property: note.proceso
+    direction: ASC
 ```
-
-Las vistas completas están en el [tablero de cuentas, agentes y expedientes](00-tablero.base).

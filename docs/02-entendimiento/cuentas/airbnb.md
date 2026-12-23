@@ -8,6 +8,7 @@ ola: ola-3
 acceso_actual: "A"
 acceso_objetivo: "D"
 estado: borrador
+vigencia: vigente
 ---
 
 # Airbnb
@@ -24,6 +25,7 @@ Recibos de alojamiento.
 
 - Hoy el recibo se envía desde la cuenta de cada persona [R 59:45]. — Explícito
 - Miki propuso abrir cuentas empresariales [R 58:16]. — Explícito
+- Fabián propuso revisar una a una qué plataformas permiten integración [R 59:16]. — Explícito; si esta lo permite, por confirmar
 
 ## Acceso
 

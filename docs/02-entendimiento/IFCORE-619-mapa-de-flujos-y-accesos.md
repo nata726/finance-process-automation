@@ -1,4 +1,14 @@
+---
+tipo: mapa-de-accesos
+estado: borrador
+fecha: 2026-12-10
+tarea: IFCORE-619
+vigencia: vigente
+---
+
 # IFCORE-619 — Mapa de flujos, contexto y accesos
+
+> **Vigencia (2026-12-23).** Las cuentas y sus niveles de acceso siguen sirviendo. No valen el MVP ni las olas, que parten de T4: hoy manda el [orden del correo del Gerente](../00-inicio.md). Todavía no incluye QuickBooks como cuenta.
 
 **Estado:** borrador · **Fecha:** 2026-12-10
 

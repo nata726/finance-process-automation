@@ -1,3 +1,10 @@
+---
+tipo: sesion
+estado: borrador
+fecha: 2026-12-09
+vigencia: vigente
+---
+
 # Reunión de arranque — 2026-12-09
 
 **Estado:** borrador

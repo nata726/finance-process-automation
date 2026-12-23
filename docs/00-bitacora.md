@@ -1,7 +1,14 @@
+---
+tipo: bitacora
+estado: documento vivo
+vigencia: vigente
+---
+
 # Bitácora
 
 Registro cronológico de sesiones de trabajo, decisiones y pendientes.
 Las entradas más recientes van al final.
+
 
 ---
 
@@ -496,6 +503,8 @@ por Fabián el 2026-12-10. Está dentro de la épica
       los CSV y el inventario de cuentas.
 - [ ] Revisar con Fabián el mapa de dependencias entre flujos e informes (E-13).
 
+---
+
 ## 2026-12-11 — Segmentación de cuentas, propuesta agéntica y navegación en Obsidian
 
 **Participantes:** Natalia
@@ -882,6 +891,69 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 ---
 
+## 2026-12-15 — Autonomía del agente, rutas de T4 y el inicio de sesión en las cuentas
+
+**Participantes:** Natalia
+
+**Pedido de Natalia:** un agente persistente muy autónomo que aplique las reglas de negocio de Daniel y actúe por su cuenta; Daniel recibiría el resultado de la actualización contable de su Excel. Además pidió:
+- analizar los procesos uno por uno, del más fácil al más completo, como pidió Fabián, con el estado del arte de cada uno;
+- decidir rápido la tecnología, incluida la opción del Hermes Agent;
+- detallar la ingeniería de cada acción: herramienta, objetivo y respuesta esperada;
+- tener claridad sobre el acceso del agente a las cuentas de administración de donde salen los gastos, los puntos y las millas.
+
+— Explícito (Natalia, 2026-12-15)
+
+**Decisiones de Natalia:**
+
+- **Autonomía.** La autonomía total es el destino. Se llega por los escalones de la [metodología](00-metodologia.md): modo sombra, sugerencia, aprobación previa y ejecución con revisión. Cada escalón se gana con evidencia y por tipo de caso, y los umbrales los fija Miki ([P-13 y P-19](01-contexto/preguntas-abiertas.md)).
+- **Rutas de T4.** Se unen la primera y la tercera de la [revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): el destino es el agente persistente, y su motor de reglas parte de lo que ya usa Daniel. Esto cambia la recomendación del 2026-12-14. La elección formal sigue siendo de Fabián y de Miki ([P-40](01-contexto/preguntas-abiertas.md)).
+- **Entregables para el 2026-12-18:**
+  - la aplicabilidad de los once procesos, ordenados del más fácil al más completo;
+  - la decisión de tecnología, con la reevaluación de Hermes, que se había dejado fuera del piloto el 2026-12-11;
+  - el acceso del agente, cuenta por cuenta;
+  - la ingeniería de T4.
+
+  No incluye prototipo: construir sigue sujeto a que Daniel valide el modelo (fase 2) y a que se apruebe el diseño (fase 3).
+
+**Qué se hizo:** se releyeron completas las dos transcripciones del 9 de diciembre en lo que toca al inicio de sesión y a las cuentas, y se corrigieron los documentos donde la cita no coincidía con lo dicho.
+
+**Hallazgos sobre el inicio de sesión:**
+
+- Daniel y Miki quieren que el agente entre solo — Explícito:
+  - Daniel, para que funcione en otros equipos y aunque él no esté [S 33:15–34:33];
+  - Miki, para conciliar el transporte y el alojamiento con cuentas empresariales [R 58:16] y para buscar las facturas en los buzones [R 57:32–58:14].
+- Lo único que se acordó con un asistente dentro de una cuenta fue Expedia: el asistente abre el navegador y una persona presente le indica qué hacer [R 01:00:07–01:00:29]. — Explícito. Sus condiciones de uso lo impiden ([P-31](01-contexto/preguntas-abiertas.md)).
+- En las reuniones no se autorizó ningún acceso concreto para el agente. — Explícito. Cada cuenta necesita su alcance y su responsable por escrito ([P-30 y P-32](01-contexto/preguntas-abiertas.md)).
+- Daniel prefiere seguir con su asistente y no abrir otra plataforma, porque lo ve más fácil de pasar después al ERP [S 49:47–50:10]. — Explícito
+- Fabián planteó que lo más fácil puede ser una habilidad, adaptar el MCP o una aplicación sencilla en el escritorio, según el tiempo y el beneficio de cada caso [R 01:04:14]. — Explícito
+- Daniel arma un Excel con los usuarios de los programas de puntos para revisarlo con Natalia [S 42:34], [S 54:17]. — Explícito. Ese archivo no se recibe ([RG-06](03-restricciones-y-riesgos/riesgos-iniciales.md)), y hay que decírselo.
+
+**Documentos corregidos:**
+
+- **Cuenta empresarial de American Airlines:** siempre pide un código que llega al correo de una persona [S 31:01–31:26]. En el levantamiento y en las cuentas personales se atribuía a estas últimas.
+- **Cuentas personales de aerolíneas:** autorización del titular y contraseñas guardadas [S 38:16–38:32], [S 42:11–43:23].
+- **Iberia:** Daniel dijo que va dentro del programa principal de la empresa [R 48:08].
+- **Uber y Booking:**
+  - Uber permite integración con la suscripción de empresa [R 59:16];
+  - Fabián dijo que Expedia y Booking «son las que tenemos» [R 59:52].
+- **Lyft y Airbnb:** se revisa una a una qué plataformas permiten integración [R 59:16].
+- **Proveedor de nómina:** el acceso para crear la API, y que el código sale de una app autenticadora [S 21:28–22:38].
+- **Subtarjetas:** para conectarlas, el desarrollador le pregunta a Miki [R 27:11].
+- **Módulo de gastos:** las entidades personales entrarían como organizaciones, con sus cuentas por Plaid [R 01:05:08–01:05:35].
+- **Expedia:** el titular, por confirmar [R 58:16].
+- **Excel financiero:** su ubicación según los archivos de Daniel.
+- **[RG-06](03-restricciones-y-riesgos/riesgos-iniciales.md):** lo acordado en [R 01:00:21] es una persona que le indica qué hacer al asistente, no que inicia la sesión.
+- **[Arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md):** Daniel pidió escribirle desde el teléfono, dentro de su asistente o por WhatsApp [S 35:42–36:00]; Slack es una propuesta.
+- **[Inventario de tareas](02-entendimiento/inventario-de-tareas.md):** la misma precisión sobre el código.
+
+**Pendientes:**
+
+- [ ] Escribir la aplicabilidad por proceso, la decisión de tecnología, el acceso del agente y la ingeniería de T4.
+- [ ] Pedirle a Daniel que no envíe el Excel de usuarios y que mande, sin contraseñas, el inventario de cuentas: titular, rol y a dónde llega el código. (Natalia)
+- [ ] Que Miki deje por escrito qué cuentas puede usar el agente, con qué identidad y en cuáles se permite el inicio automático ([P-30 y P-32](01-contexto/preguntas-abiertas.md)).
+
+---
+
 ## 2026-12-15 — Pruebas de viabilidad con datos ficticios
 
 **Participantes:** Natalia
@@ -921,6 +993,66 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Crear el libro ficticio en Excel, con las instrucciones de la [nota de la prueba](../laboratorio/viabilidad/escritura-excel/README.md) (Natalia).
 - [ ] Ejecutar la prueba de escritura sobre ese libro y abrir el resultado en Excel.
 - [ ] Anotar ese resultado en la revisión de viabilidad.
+
+---
+
+## 2026-12-16 — Modelos futuros de T4, T9 y T6, en borrador
+
+**Participantes:** Natalia
+
+**Pedido de Natalia:** centrar el trabajo en la propuesta que se va a modelar (2026-12-15) y dejar lista la modelación (2026-12-16). — Explícito
+
+**Decisiones de Natalia que recogen los modelos** — Explícito:
+
+- **Obtención:** lo ideal es traer el extracto del correo o de las páginas con inicio de sesión (2026-12-15). Confirma su decisión del 2026-12-11, recogida en la [arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md).
+- **Autonomía:** la autonomía total es el destino, por escalones (2026-12-15).
+- **Ruta de T4:** las rutas A y C se unen; [P-40](01-contexto/preguntas-abiertas.md) sigue siendo de Fabián y de Miki (2026-12-15).
+
+**Qué se hizo:**
+
+- El `2-modelo.md` de cada tarea tiene ahora su «Modelo futuro (propuesta)»: [T4](tareas/T4-categorizacion/2-modelo.md), sección 9; [T9](tareas/T9-vuelos-cancelados/2-modelo.md), sección 7; [T6](tareas/T6-millas-y-puntos/2-modelo.md), sección 7.
+- Los tres traen el proceso propuesto, los estados, la traza de cada paso actual, la cobertura de las reglas, el control, las excepciones, las alternativas, los cambios que requieren aprobación y el registro de aprobación, vacío. No nombran herramientas. T9 y T6 son más cortos, porque hay menos evidencia.
+
+**Qué propone cada uno** — Inferido; nada está aprobado:
+
+- **T4, categorización.** El cambio de fondo es el orden: hoy se escribe y después se revisa; la propuesta revisa y después escribe. El lote tiene estados, cierres y registros que hoy no existen. Solo cambian de persona la obtención del extracto y, en el destino, el inicio del lote. Necesita la aprobación de diecinueve cambios. Mientras una fuente nueva no traiga la categoría del banco, la tarjeta y el saldo, el CSV sigue siendo la fuente.
+- **T9, vuelos cancelados.** El sistema busca el abono en todos los movimientos, compara los importes y lleva la lista de casos pendientes; Daniel confirma. Se recomienda empezar por una lista con fechas, sin construir nada, hasta saber cuántos casos hay.
+- **T6, millas y puntos.** El sistema lista los vuelos pagados, propone dónde buscar, registra uno de cinco resultados y recuerda los pendientes; los puntos los sigue viendo Daniel. Un vuelo que todavía no sale espera a su fecha, y los cancelados se pasan entre T6 y T9. Se recomienda usar primero la columna de puntos que ya existe en el Excel y pedir en paralelo la integración.
+
+**Lo que conviene saber de T6 antes de aprobarlo:**
+
+- No usa la lectura de Expedia que hoy hace el asistente de Daniel, porque las condiciones de uso la prohíben ([P-31](01-contexto/preguntas-abiertas.md)). En esa parte Daniel puede tener más trabajo que hoy.
+- La rama que entra en el alcance, la cuenta de la empresa, no se ha visto funcionar con un caso positivo.
+- Con solo esa cuenta no se puede concluir que un vuelo no dio puntos.
+
+**Correcciones al modelo actual:**
+
+- T6: el solape entre R-T6-01 y R-T6-04 que declaraba H-T6-19 no existe; C-T6-06 contempla que un pasaje sin reserva puede ser una compra directa.
+- T9: R-T9-103 solo da «diferencia» si hay algún abono.
+- Los avisos iniciales de T6 y T9 ya no dicen que falta registrar la desviación del método.
+
+**Preguntas nuevas:**
+
+- para Daniel: P-T4-40 a P-T4-43, P-T9-18 y P-T6-18. Se envían después de su primera respuesta sobre el modelo actual;
+- para Miki: [P-43](01-contexto/preguntas-abiertas.md), dónde se guardan los registros de las tres tareas, quién los lee y cuánto tiempo se conservan; y P-T6-M04, si sigue la lectura de Expedia mientras no haya una vía permitida;
+- para Fabián: [P-44](01-contexto/preguntas-abiertas.md), si lo que llega al módulo de gastos trae la categoría del banco, la tarjeta y el saldo.
+
+**Desviación:** el método pide hacer el modelo futuro después de validar el actual. Se redacta antes, como borrador, para tener la propuesta lista. Si la validación de Daniel cambia el modelo actual, la sección que dependa de ese cambio se rehace.
+
+**Comprobaciones:**
+
+- Todas las reglas y todos los pasos actuales tienen destino en el modelo futuro, y cada identificador citado existe.
+- Una revisión independiente contrastó los tres modelos con sus fuentes y dejó 25 hallazgos, tres de ellos graves: un vuelo cancelado sin abono no se podía cerrar, un vuelo reciente caía en dos estados y el paso de un vuelo cancelado entre T6 y T9 no estaba cerrado. Cada hallazgo se comprobó contra el texto. Se corrigieron 23; los otros dos se resuelven con esta entrada y al integrar las pruebas. Las correcciones no pasaron por una segunda revisión independiente.
+- Todos los estados de los tres modelos se alcanzan y tienen una salida hasta un cierre.
+- El revisor de diagramas no da errores y el verificador de documentos corre sin fallos.
+
+**Validación:** pendiente. Los modelos futuros los aprueban Daniel y Miki.
+
+**Pendientes:**
+
+- [ ] Enviar a Daniel las preguntas nuevas después de su primera respuesta (Natalia).
+- [ ] Enlazar la nota de la prueba de pausa desde la sección 9 de T4, cuando esté en `dev`.
+- [ ] Enlazar el acceso por cuenta desde los tres modelos, cuando esté en `dev`.
 
 ---
 
@@ -972,6 +1104,7 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Natalia: depositar la transcripción del 18 en `fuentes/`.
 - [x] Continuación de las 14:00 del 18: no hubo; continuaron el lunes 21 (Natalia, 2026-12-21).
 
+---
 
 ## 2026-12-21 — T17: categorías al día en QuickBooks
 
@@ -993,6 +1126,8 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Natalia: enviar a Tecnología el pedido de accesos (P-05, P-20, P-49).
 - [ ] Natalia: llevarle al Project Manager las preguntas de T17.
 - [ ] Gerente: autorizar la escritura en la contabilidad real, después de las semanas de comparación.
+
+---
 
 ## 2026-12-21 — Sesión con el Project Manager: la lista de reportes del Gerente
 
@@ -1021,6 +1156,8 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Natalia: confirmar con el Líder técnico quién retoma los tableros de costos (P-53).
 - [ ] Gerente y Tecnología: el camino para el reporte de QuickBooks (P-51).
 - [ ] Project Manager: compartir las tres skills y validar la nota.
+
+---
 
 ## 2026-12-21 — Transcripción completa de la sesión del 18: primera parte de los microprocesos
 
@@ -1053,6 +1190,8 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Natalia: escuchar los cinco puntos donde las dos transcripciones no coinciden.
 - [ ] Daniel: validar los microprocesos.
 - [ ] Fabián: responder P-56 y P-57.
+
+---
 
 ## 2026-12-21 — Transcripción de la sesión del 21: los reportes del Gerente
 
@@ -1094,6 +1233,8 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Natalia: confirmar si LifeMiles sigue siendo prioridad.
 - [ ] Project Manager: compartir las skills y validar la nota.
 
+---
+
 ## 2026-12-21 — Lectura de todas las reuniones: la del 16, lo que se repite y QuickBooks
 
 **Tipo:** registro y contraste. **Fuente:** transcripciones de la reunión de arranque y de la observación del 9, de la reunión del 16 y de las sesiones del 18 y del 21; documentación del proveedor de QuickBooks, consultada el 2026-12-21.
@@ -1130,6 +1271,8 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Project Manager: corregir el anexo y confirmar qué conexión de QuickBooks tiene su asistente (P-51).
 - [ ] Líder técnico: responder P-61, P-62 y P-63.
 
+---
+
 ## 2026-12-22 — Contraste de los expedientes T10 y T17 con las transcripciones
 
 **Tipo:** revisión de fidelidad. **Fuente:** transcripciones del 9, del 18 y del 21, y blueprint de Inflight LLC. Lo pidió Natalia antes de integrar los expedientes.
@@ -1148,3 +1291,166 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - Daniel pidió partir hoy del Excel y mañana del módulo [01:10:59]. El modelo propuesto solo parte del módulo: queda anotado como diferencia. — Explícito
 
 **Validación:** pendiente. El contraste comprueba que los documentos digan lo que dicen las fuentes; no reemplaza la validación de Daniel.
+
+---
+
+## 2026-12-22 — Orden de trabajo: el correo del Gerente, un proceso a la vez
+
+**Participantes:** Natalia.
+
+**Contexto:** Natalia mostró el correo del Gerente con sus cinco preguntas y pidió que ese sea el orden de trabajo, proceso por proceso. El correo ya figuraba como origen de la lista en la [sesión del 21](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md) [15:39–15:40]. — Explícito
+
+**Qué se decidió** (Natalia, 2026-12-22):
+
+- El orden es el del correo: recibos pendientes por titular (T10 y T7), transacciones sin categorizar en QuickBooks (T17), inventario (T1), puntos de fidelidad (T6) y gastos de TI (T18). El análisis de caja (T2) va después: el Gerente lo pidió aparte [16:59]. — Explícito
+- Se trabaja un proceso a la vez, con los mismos cinco pasos: qué pide el Gerente, cómo se hace hoy, qué hace falta y de quién, qué se construye con lo que ya hay y cómo se comprueba contra el reporte del Project Manager. — Explícito
+- Se pasa al siguiente cuando el proceso queda en manos del Project Manager para revisarlo, o cuando espera a otra persona. La espera se anota con quién y desde cuándo. — Explícito
+- El proceso 1 se empieza a construir en el laboratorio, con datos inventados, antes de que el Project Manager valide el [modelo de T10](tareas/T10-informe-sin-recibo/2-modelo.md). Cambia en ese punto la decisión del 2026-12-21, que ponía la validación antes de construir. Nada pasa a operación sin esa validación. — Explícito
+
+**Qué se registró:**
+
+- [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) y la tabla de la lista del Gerente en el [inventario de tareas](02-entendimiento/inventario-de-tareas.md), en el orden nuevo. Las marcas [R1] a [R6] de la nota de la sesión no cambian: son citas.
+- En el reporte de recibos se pide además el archivo que el Project Manager exporta del módulo de gastos.
+
+**Límite conocido del proceso 1:** el recuento por titular sale de la exportación del módulo, y el módulo todavía marca como pendientes recibos que el libro del Project Manager ya tiene (T10, tabla D). El recuento dice lo que dice el módulo; las diferencias con el reporte del Project Manager son esperables y hay que explicarlas una por una. — Inferido
+
+**Por confirmar con el Project Manager:**
+
+- Si el reporte de puntos es solo si cada viaje acumuló, que fue lo revisado en la sesión [R4], o también el saldo de cada programa.
+- Si en gastos de TI entran, además de licencias y suscripciones, la nube y los servicios de IA por departamento, como se vio en la sesión [R5].
+
+**Pendientes:**
+
+- [ ] Natalia: enviar la lista, ya en el orden del correo.
+- [ ] Project Manager: compartir el archivo que exporta del módulo de gastos.
+- [ ] Comparar el recuento por titular con el reporte del Project Manager del mismo día y anotar solo si coincide.
+
+---
+
+## 2026-12-22 — Proceso 1: recuento de recibos pendientes por titular, en el laboratorio
+
+**Tipo:** construcción y prueba con datos inventados, con Natalia. **Fuente:** decisión de Natalia de la entrada anterior; [sesión del 21](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md) [15:39–15:40], [16:14], [16:21].
+
+**Qué se construyó,** en la rama del laboratorio:
+
+- El recuento, por titular y por mes, de los cargos que el módulo de gastos tiene sin recibo. Sale del archivo que una persona exporta del módulo. — Explícito (código y pruebas)
+- Cuántos de esos pendientes ya tienen su recibo bajado de la cuenta del proveedor, con el cruce que ya existía. — Explícito (código y pruebas)
+- Un archivo de trabajo con el resumen por titular, los recibos listos para subir y el detalle de cada pendiente. Queda en una carpeta del equipo, fuera del repositorio. — Explícito
+- La consulta desde el chat del agente, y su paso en la skill de recibos y PO. — Explícito
+
+**Reserva:** el agente recibe solo recuentos y cada titular va por su número de fila. Los nombres, los comercios y los importes quedan en el archivo de trabajo, que no pasa por el modelo. — Explícito (pruebas)
+
+**Reglas aplicadas, todas propuestas:**
+
+- Una persona con varias tarjetas cuenta una sola vez [16:21].
+- Lo que espera su cargo se cuenta aparte y no suma a los pendientes [16:14].
+- Un cargo sin titular va aparte; no se le adjudica a nadie.
+- Lo descartado y lo que ya tiene recibo no cuentan.
+
+Las valida el Project Manager. — Por confirmar
+
+**Cambio frente al plan:** el archivo de trabajo tiene una tercera hoja, con el detalle de cada pendiente. Sirve para explicar una por una las diferencias con el reporte del Project Manager. — Explícito
+
+**Prueba de punta a punta, con un archivo inventado:**
+
+- El servicio devolvió el recuento y generó el archivo de trabajo. — Explícito (prueba del 2026-12-22)
+- El agente respondió la pregunta del Gerente sin nombres ni importes. Dijo de qué archivo y de qué fecha era el dato, y advirtió que el recuento es el del módulo. — Explícito
+- Sin exportación en la carpeta, el agente responde que falta y cómo dejarla. Así quedó el servicio de prueba. — Explícito
+- No se usó ningún dato real. — Explícito
+
+**Lo que no hace:**
+
+- No pasa por el libro del Project Manager, así que no descarta los falsos pendientes.
+- No distingue los reembolsos ni los pagos de la tarjeta, que la guía ignora [LLC L244] ([P-64](01-contexto/preguntas-abiertas.md)).
+- No lee el módulo: depende de que una persona exporte el archivo.
+- No sube el recibo al módulo ([P-62](01-contexto/preguntas-abiertas.md)).
+
+**Registro:** [T10, requisitos y diseño](tareas/T10-informe-sin-recibo/3-requisitos-y-diseno.md), en borrador. Cada requisito cita su parte del modelo y su prueba.
+
+**Validación:** pendiente. El Project Manager no ha visto el resultado, el modelo no está validado y el diseño no está aprobado.
+
+**Pendientes:**
+
+- [ ] Project Manager: compartir la exportación del módulo y validar las reglas.
+- [ ] Gerente: autorizar el uso de datos reales ([P-03](01-contexto/preguntas-abiertas.md)).
+- [ ] Natalia: con la exportación real, correr el recuento en su equipo y compararlo con el reporte del mismo día.
+- [ ] Tecnología: decir para cuándo sale el reporte directo del módulo. Si sale pronto, este incremento no pasa del laboratorio.
+
+---
+
+## 2026-12-22 — Modelo de los cuatro primeros procesos y entrega al Project Manager
+
+**Tipo:** entendimiento (fase 1, cómo se hace hoy), con Natalia. **Fuente:** sesión del 2026-12-21 con el Project Manager. Se usaron la grabación, el documento de capturas comentadas de cada proceso y los documentos de trabajo del Project Manager. Las marcas de minuto de esta entrada son del video, no la hora del reloj.
+
+**Qué se hizo:**
+
+- Se modelaron los procesos 1 a 4 del correo del Gerente, tal como se hacen hoy. Cada modelo tiene:
+  - un carril por rol, con pasos numerados;
+  - las decisiones y los ciclos que se repiten;
+  - los puntos de dolor;
+  - una ficha de proveedores, entradas, proceso, salidas y clientes;
+  - al pie de cada carril, lo que se necesita de ese rol.
+
+  — Explícito
+- Cada proceso se leyó punto por punto contra la grabación y las capturas, y una segunda revisión independiente intentó refutar lo encontrado. Lo que esa revisión corrigió es lo que vale. — Explícito
+
+| Proceso | Tarea | Tramo del video | Capturas | Puntos revisados |
+|---|---|---|---|---|
+| 1. Recibos pendientes por titular | T10 y T7 | 23:46 a 44:21 | hojas 1 a 15 | 18 |
+| 2. Transacciones sin categorizar en QuickBooks | T17 | 02:23 a 23:46 | hojas 2 a 22 | 38 |
+| 3. Inventario de activos | T1 | 44:22 a 1:02:50 | hojas 1 a 16 | 46 |
+| 4. Puntos de fidelidad | T6 | 1:00:45 a 1:13:25 | hojas 17 y 18 | 8 |
+
+- Los cuatro lienzos están en Excalidraw, con un enlace público de solo lectura que se creó con el sí de Natalia. Los enlaces no se versionan: van en la entrega. — Explícito
+- Natalia decidió que la entrega sea corta: seis páginas en horizontal, con una página por proceso, el lienzo a la vista y una línea de fuente. El documento de detalle, de veinte páginas, queda de respaldo. Los dos se guardan fuera del repositorio. — Explícito (Natalia, 2026-12-22)
+
+**Correcciones de Natalia (2026-12-22):**
+
+- El lienzo del proceso 2 es el patrón para los demás. Sus dos conectores sueltos se cambiaron por un paso que dice a qué pregunta vuelve el ciclo. — Explícito
+- En el lienzo del proceso 1 quitó las hojas y los minutos de las franjas de etapa y el recuadro de lectura, y pidió dejarlo así para revisarlo con detalle. — Explícito
+- La revisión de los importes en naranja es un ciclo que se repite por cada uno. El naranja significa que se revisa con el equipo de TI. — Explícito
+
+**Lo principal de cada proceso:**
+
+- **Recibos.** El ERP da por faltantes recibos que sí están: toma la fecha de subida, el nombre del comercio no coincide y solo empareja dentro de dos días. El reporte sale del libro y se arma antes de revisar los naranjas. La conciliación no está escrita como skill. — Explícito. Si un naranja que no se resuelve queda fuera del reporte. — Por confirmar
+- **QuickBooks.** El recuento es manual, cuenta por cuenta, en seis compañías. Los avisos de conexión (errores 324 y 105) lo invalidan, y ese día los tenían cinco de las seis compañías. La categoría corregida en el módulo de gastos no llega a QuickBooks. — Explícito
+- **Inventario.** Amazon es una entrada manual por cada cargo. Sin serial no se sabe qué unidad física tiene garantía. Subcategoría, estado y ubicación se corrigen a mano, y el inventario vive en copias de Excel con fecha. — Explícito
+- **Puntos.** El captcha exige a una persona. El asistente del navegador usa el código de segundo factor y la cuenta de empresa de la aerolínea, lo que hay que revisar con TI. El resultado de cada tiquete es solo «No», y el reporte todavía no se ha enviado. — Explícito. Que se estén perdiendo millas. — Por confirmar
+
+**Pedidos.** Salen 35 pedidos con código: PM-n.n para el Project Manager, TI-n.n para el equipo de TI y G-n.n para el Gerente. Están en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22). — Explícito
+
+**Validación:** pendiente. Natalia aprobó la forma de los modelos, pero el contenido lo valida el Project Manager. Mientras tanto no se propone ninguna solución: la propuesta de cada proceso viene después de esa validación. — Explícito
+
+**Pendientes:**
+
+- [ ] Natalia: enviar al Project Manager la entrega de seis páginas. El mensaje ya está redactado y aprobado por ella.
+- [ ] Project Manager: validar los cuatro modelos y responder sus pedidos (PM-1.1 a PM-4.5).
+- [ ] Equipo de TI: responder TI-1.1 a TI-4.3.
+- [ ] Gerente: responder G-1.1 a G-4.2.
+- [x] Abrir el expediente del proceso 3 (T1). Hecho el 2026-12-23: [entendimiento](tareas/T1-inventario/1-entendimiento.md).
+- [ ] Después de la validación: la propuesta de cada proceso, en el orden del correo.
+
+---
+
+## 2026-12-23 — La bóveda como fuente principal
+
+**Participantes:** Natalia
+
+**Pedido de Natalia:** que Obsidian funcione bien para leer, que esté sincronizado con lo que se está haciendo y que sea la fuente principal. — Explícito
+
+**Qué se encontró:** la carpeta que abre Obsidian mostraba una copia del 15 de diciembre con cambios sueltos. Lo nuevo estaba repartido entre la rama de integración y varias ramas de trabajo. — Explícito
+
+**Qué se hizo:**
+
+- Se reunieron en la bóveda los documentos de esas ramas: los accesos según las reuniones, los modelos futuros del 16, la tecnología y el acceso del agente, el orden y el diseño de recibos, los expedientes del paso a paso, la investigación por proceso, la alineación y la aplicabilidad. Se conservaron las entradas de bitácora y las preguntas que solo estaban en una rama. — Explícito
+- Se creó una nota guía por proceso en [docs/procesos](procesos/1-recibos-pendientes.md) y se rehízo el [inicio](00-inicio.md). — Explícito
+- Cada nota lleva la propiedad `vigencia`, y las que quedaron viejas, un aviso que dice qué las reemplaza. — Explícito
+
+**Qué queda fuera:** el laboratorio y los documentos del PR 24, que siguen por decidir ([alineación](04-propuesta-agentica/alineacion-por-proceso.md)). — Explícito
+
+**Validación:** esto ordena la documentación. No valida ningún proceso: eso lo hace Daniel.
+
+**Pendientes:**
+
+- [ ] Crear los expedientes de T18 y T2.
+- [ ] Decidir cómo se integran en la rama de integración estos cambios y los PR abiertos.

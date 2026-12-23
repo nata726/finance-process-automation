@@ -10,6 +10,7 @@ ola: mvp
 acceso_actual: "A"
 acceso_objetivo: "C"
 estado: borrador
+vigencia: vigente
 ---
 
 # Tarjetas de crédito de Inflight LLC

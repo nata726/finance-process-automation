@@ -1,3 +1,10 @@
+---
+tipo: guia
+estado: borrador
+fecha: 2026-12-09
+vigencia: vigente
+---
+
 # Guía para la sesión de observación con Daniel
 
 **Estado:** borrador (revisada el 2026-12-09 con la investigación de métodos; ver [Fundamentos](../00-metodologia.md#fundamentos))
