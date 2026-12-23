@@ -4,9 +4,12 @@ estado: borrador
 fecha: 2026-12-11
 actualizado: 2026-12-14
 tarea: T4
+vigencia: respaldo
 ---
 
 # T4 — Categorización de los movimientos bancarios de Inflight LLC: entendimiento
+
+> **Vigencia (2026-12-23).** T4 está en pausa como respaldo desde el 2026-12-21. El orden de trabajo actual está en el [inicio](../../00-inicio.md).
 
 **Estado:** borrador, propuesta para validar con Daniel · **Fecha:** 2026-12-11 · **Revisión:** 2026-12-14
 
