@@ -13,7 +13,7 @@ Son los seis reportes de la lista del Gerente, revisados en la [sesión del 2026
 
 Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripción (Explícito). Las marcas [hh:mm] son la hora del reloj. Lo que se pide es una propuesta: lo ajusta cada responsable.
 
-**Orden.** Los cinco primeros van en el orden del correo del Gerente, que es el orden en que se trabajan, un proceso a la vez (decisión de Natalia, 2026-12-22). El análisis de caja no está en ese correo: el Gerente lo pidió aparte [16:59] y queda al final. Las marcas [R1] a [R6] son las de la nota de la sesión y no siguen este orden. — Explícito
+**Orden.** Los cinco primeros van en el orden del correo del Gerente, que es el orden en que se trabajan, un proceso a la vez (decisión de Natalia, 2026-12-22). El análisis de caja no está en ese correo: el Gerente lo pidió aparte [16:59] y queda al final. Corrección (2026-12-23): a las 16:59 el Project Manager recuerda un pedido anterior; el pedido del Gerente está en la reunión de arranque del 9, minuto 01:01:00: «cada semana, el martes», «hasta marzo». Las marcas [R1] a [R6] son las de la nota de la sesión y no siguen este orden. — Explícito
 
 ## En una página
 
@@ -107,7 +107,9 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 | Tecnología | Lectura de los costos y el nombre de negocio de cada llave o agente | Clasificar sin renombrar en origen |
 | Gerente | Formato y frecuencia | No están definidos |
 
-**Ya hay.** Nada como proceso. Relacionado: las facturas descargadas de un proveedor de licencias.
+**Ya hay.** Nada como proceso.
+
+**Corrección (2026-12-23).** Sí hay piezas armadas, aunque no el reporte: dos tableros de costos en Grafana, el de AWS y el de la API de modelos, que se actualizan solos; la pestaña D&S del libro maestro, con fórmulas por proveedor y mes; y la hoja de licencias de edición [16:51], [16:53] y hojas 1 a 7 del documento de capturas. Lo que faltaba el 21 era armar el reporte. Detalle en [T18](../tareas/T18-gastos-de-ti/1-entendimiento.md). — Explícito Relacionado: las facturas descargadas de un proveedor de licencias.
 
 ## 6. Análisis de caja semanal
 
@@ -119,7 +121,9 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 | Project Manager | Qué parte quiere automatizar: copiar e imprimir, o también las notas | Las notas son su análisis |
 | Gerente | Qué decide con el reporte | Saber qué no puede fallar |
 
-**Ya hay.** Nada. Depende de que la categorización esté al día: por eso va después del reporte 2 [R6]. En el orden del 2026-12-22 va al final, porque el Gerente lo pidió aparte.
+**Corrección (2026-12-23).** La pestaña `Weekly Cash Analysis v3` del libro maestro ya calcula la caja con fórmulas, y la tarea está escrita en la guía del Project Manager [LLC L407]. A mano quedan los criterios, la copia del resumen al informe y las notas. Detalle en [T2](../tareas/T2-flujo-de-caja/1-entendimiento.md). — Explícito
+
+**Ya hay (texto del 2026-12-21).** Nada. Depende de que la categorización esté al día: por eso va después del reporte 2 [R6]. En el orden del 2026-12-22 va al final, porque el Gerente lo pidió aparte.
 
 ## Pedidos del modelo de cada proceso (2026-12-22)
 
@@ -179,3 +183,41 @@ Salen del modelo de cómo se hace hoy cada proceso, construido con la sesión de
 | TI-4.3 | Equipo de TI | Un campo de programa de puntos en el ERP. |
 | G-4.1 | Gerente | Confirmar vuelo por vuelo o un informe de saldos por programa. |
 | G-4.2 | Gerente | Si quiere un plan para recuperar millas. |
+
+### 5. Gastos de TI (2026-12-23)
+
+Salen del modelo v2, que solo recoge lo que dijo el Project Manager o mostró en pantalla en la sesión del 2026-12-21. El pedido TI-5.1 es el prioritario: lo pidió el Project Manager con insistencia [16:55]–[16:56], y la prioridad la marca Natalia. Expediente: [T18](../tareas/T18-gastos-de-ti/1-entendimiento.md). — Explícito
+
+| Código | De quién | Qué necesitamos |
+|---|---|---|
+| TI-5.1 | Equipo de TI | **Prioritario.** Por cada API key del tablero de costos de la API de modelos, qué agente es, qué hace y a qué área pertenece, sin renombrar la llave, como se hizo con los servicios de AWS. |
+| TI-5.2 | Equipo de TI | «Costo AWS del periodo» y «Mes anterior completo» con la cifra completa en dólares, sin «K». |
+| TI-5.3 | Equipo de TI | La categoría de Transfer Family, CloudWatch y Lightsail, que hoy caen en «Otros». |
+| TI-5.4 | Equipo de TI | Quién se hace cargo de los tableros de costos. |
+| TI-5.5 | Equipo de TI | Los tableros dentro del módulo de Expenses del ERP. |
+| PM-5.1 | Project Manager | Validar el modelo y los tres datos por llave: agente, función y área. |
+| PM-5.2 | Project Manager | Si la cifra en dólares lleva centavos. |
+| PM-5.3 | Project Manager | La lista de departamentos del desglose. |
+| PM-5.4 | Project Manager | Las suscripciones que faltan en «1 · 2026 Subscriptions – Master List». |
+| PM-5.5 | Project Manager | El periodo del reporte: noviembre se tomó como ejemplo. |
+| G-5.1 | Gerente | Confirmar el alcance: «todo lo que es relacionado a IT». |
+| G-5.2 | Gerente | Si el «contrato con IT» que mencionó en la reunión de arranque del 9, minuto 42:50, entra en este reporte. |
+
+### 6. Análisis de caja semanal (2026-12-23)
+
+Salen del modelo v2 y de lo que se dijo sobre la proyección en el arranque y la observación del 9 y en las sesiones del 16, del 18 y del 21. Expediente: [T2](../tareas/T2-flujo-de-caja/1-entendimiento.md). — Explícito
+
+| Código | De quién | Qué necesitamos |
+|---|---|---|
+| PM-6.1 | Project Manager | Validar el modelo. |
+| PM-6.2 | Project Manager | La regla de enero a marzo de 2027: promedio por categoría, como lo dijo, o el valor de diciembre, como se ve en pantalla. |
+| PM-6.3 | Project Manager | La lógica del cash flow por escrito: reglas por categoría y supuestos. |
+| PM-6.4 | Project Manager | Qué celdas teclea cada semana: criterios, fechas de cobro y filas «your amounts». |
+| PM-6.5 | Project Manager | El mínimo de caja mensual vigente, en dólares, y dónde se compara. |
+| PM-6.6 | Project Manager | Cómo guarda cada actualización del informe y qué bloque es el «summary». |
+| PM-6.7 | Project Manager | Si el business plan anual alimenta el budget de P&L Dashboard. |
+| TI-6.1 | Equipo de TI | Que el módulo de Expenses del ERP exporte a Excel `ChK - Bank Transactions` y `CC - Bank T` ya categorizadas. |
+| TI-6.2 | Equipo de TI | Conectar el libro con la base de datos de finanzas, con una lectura de datos independiente de la fuente. |
+| G-6.1 | Gerente | Confirmar «cada semana, el martes» y «hasta marzo» de 2027. |
+| G-6.2 | Gerente | Qué espera de «con un clic». |
+| G-6.3 | Gerente | Quién decide el giro de la credit line y la presión a los clientes. |

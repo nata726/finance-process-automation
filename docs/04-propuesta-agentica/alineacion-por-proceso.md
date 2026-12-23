@@ -7,7 +7,7 @@ vigencia: vigente
 
 # Alineación por proceso: lo que existe, medido contra un mismo objetivo
 
-> **Vigencia (2026-12-23).** El proceso 5 figura abajo como «sin modelar». Desde el mismo 23 tiene un modelo local en borrador, igual que el proceso 6; ninguno está validado ([inventario](../02-entendimiento/inventario-de-tareas.md)).
+> **Vigencia (2026-12-23, tarde).** Los procesos 5 y 6 ya tienen modelo y expediente, en borrador y sin validar: [T18](../tareas/T18-gastos-de-ti/1-entendimiento.md) y [T2](../tareas/T2-flujo-de-caja/1-entendimiento.md). Abajo están sus mapas y las respuestas del equipo de TI del 23.
 
 **Estado:** borrador. Nada de lo que sigue está decidido. Natalia fija el objetivo y resuelve cada contradicción; los modelos los valida el Project Manager. **Fecha:** 2026-12-23.
 
@@ -90,7 +90,30 @@ Las columnas «Se mantiene», «Se ajusta», «Archivo» y «Decidir» son una p
 
 ### Proceso 5 · Gastos de TI (T18)
 
-Sin modelar y sin nada construido. La investigación solo listó de dónde salen los datos: las exportaciones de costos de las nubes, las API de uso y costo de los proveedores de modelos y las licencias. — Explícito ([transversal](../../investigacion/automatizacion-por-proceso/transversal.md))
+| Pieza | Dónde | Qué paso cubre | Propuesta |
+|---|---|---|---|
+| Expediente T18 | [T18](../tareas/T18-gastos-de-ti/1-entendimiento.md) | Todo el proceso de hoy | **Se mantiene** |
+| Tableros de costos de AWS y de la API de modelos, en Grafana | del equipo de TI | Pasos 1 a 4 del expediente | **Se ajusta:** cifra en dólares sin «K» (TI-5.2) y qué agente es cada API key (TI-5.1, prioritario) |
+| Pestaña D&S del libro maestro | del Project Manager | Suscripciones por proveedor y mes | **Se mantiene,** como fuente de las suscripciones |
+
+**Lo que dice la investigación:** solo listó de dónde salen los datos, sin recomendación: las exportaciones de costos de las nubes, las API de uso y costo de los proveedores de modelos y las licencias. — Explícito ([transversal](../../investigacion/automatizacion-por-proceso/transversal.md))
+
+### Proceso 6 · Análisis de caja semanal (T2)
+
+| Pieza | Dónde | Qué paso cubre | Propuesta |
+|---|---|---|---|
+| Expediente T2 | [T2](../tareas/T2-flujo-de-caja/1-entendimiento.md) | Todo el proceso de hoy | **Se mantiene** |
+| Pestaña `Weekly Cash Analysis v3` y su tarea escrita en la guía del Project Manager | libro maestro del Project Manager | Cálculo y proyección | **Se mantiene.** Lo que se puede automatizar es lo de alrededor: traer lo real ya categorizado (TI-6.1) y armar el informe |
+| Comprobación de saldos de extractos | PR #24 | Ninguno: no es este análisis | **Archivo de referencia** |
+
+### Respuesta del equipo de TI a los pedidos (2026-12-23)
+
+El Líder técnico comentó en el grupo de Finanzas los pedidos al equipo de TI, y Natalia respondió el mismo día. El detalle está en la [bitácora](../00-bitacora.md), entrada «Comentarios del equipo de TI a los pedidos y respuesta de Natalia». — Explícito
+
+- **QuickBooks:** una aplicación propia para cada integración, para que no choquen los tokens ni el límite de llamadas. Falta que el Project Manager responda. Esto afecta a la contradicción 8.
+- **ERP:** solo lectura. El registro ya lo sincroniza el equipo de TI, y las lecturas alimentan las hojas de Excel. Cumple el principio 2 del objetivo.
+- **Amazon Business:** se evalúan la API y el login de los extractos. El login choca con los términos de Amazon, según la [investigación del proceso 3](../../investigacion/automatizacion-por-proceso/proceso-3.md). Se decide con Natalia.
+- **Aerolínea:** baja prioridad para el equipo de TI, pero se mantiene en la trazabilidad que pidió el Project Manager.
 
 ## 3. Contradicciones entre piezas
 

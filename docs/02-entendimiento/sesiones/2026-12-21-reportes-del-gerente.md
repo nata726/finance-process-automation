@@ -48,6 +48,7 @@ flowchart LR
 ## De dónde sale la lista
 
 Es un correo del Gerente con cinco preguntas: recibos pendientes por titular, transacciones sin categorizar en QuickBooks, inventario, puntos y gastos de TI [15:39–15:40], [16:08]. — Explícito (pantalla). El análisis de caja lo pidió aparte [16:59]. — Explícito
+  - **Corrección (2026-12-23).** A las 16:59 el Project Manager recuerda un pedido anterior: el Gerente lo hizo en la reunión de arranque del 9, «cada semana, el martes», «hasta marzo». Los procesos 5 y 6 ya tienen expediente: [T18](../../tareas/T18-gastos-de-ti/1-entendimiento.md) y [T2](../../tareas/T2-flujo-de-caja/1-entendimiento.md). — Explícito
 
 **De dónde salen los datos del módulo.** Los movimientos de las cuentas llegan al módulo por Plaid [Notta 00:26–00:51]. — Explícito; Notta escribe «Play»
 

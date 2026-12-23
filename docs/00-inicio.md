@@ -24,8 +24,8 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 | [2. QuickBooks sin categorizar](procesos/2-quickbooks-sin-categorizar.md) | T17 | Modelo en borrador | [Cómo se hace hoy](tareas/T17-categorias-quickbooks/1-entendimiento.md) · [Modelo](tareas/T17-categorias-quickbooks/2-modelo.md) |
 | [3. Inventario](procesos/3-inventario.md) | T1 | Modelo en borrador | [Cómo se hace hoy](tareas/T1-inventario/1-entendimiento.md) · [Modelo](tareas/T1-inventario/2-modelo.md) |
 | [4. Puntos de fidelidad](procesos/4-puntos-de-fidelidad.md) | T6 | Modelo en borrador | [Cómo se hace hoy](tareas/T6-millas-y-puntos/1-entendimiento.md) · [Modelo](tareas/T6-millas-y-puntos/2-modelo.md) |
-| [5. Gastos de TI](procesos/5-gastos-de-ti.md) | T18 | Modelo local en borrador | Falta crearlo |
-| [6. Caja semanal](procesos/6-caja-semanal.md) | T2 | Modelo local en borrador | Falta crearlo |
+| [5. Gastos de TI](procesos/5-gastos-de-ti.md) | T18 | Modelo en borrador | [Cómo se hace hoy](tareas/T18-gastos-de-ti/1-entendimiento.md) · [Modelo](tareas/T18-gastos-de-ti/2-modelo.md) |
+| [6. Caja semanal](procesos/6-caja-semanal.md) | T2 | Modelo en borrador | [Cómo se hace hoy](tareas/T2-flujo-de-caja/1-entendimiento.md) · [Modelo](tareas/T2-flujo-de-caja/2-modelo.md) |
 
 **En pausa:** la [categorización de extractos, T4](tareas/T4-categorizacion/1-entendimiento.md), queda como respaldo desde el 2026-12-21. Los [vuelos cancelados, T9](tareas/T9-vuelos-cancelados/1-entendimiento.md), no están en el orden actual.
 

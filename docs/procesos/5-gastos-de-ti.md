@@ -5,7 +5,7 @@ reporte: Gastos de TI
 tareas:
   - T18
 fase: "1. Entendimiento"
-estado: Modelo en borrador en la carpeta local, sin validar
+estado: Modelo v2 en borrador, con expediente; sin validar
 espera_a: el Gerente, Daniel y Tecnología
 siguiente: el Gerente define qué entra, el periodo y el formato
 fecha: 2026-12-23
@@ -18,37 +18,37 @@ vigencia: vigente
 
 ## En dos minutos
 
-- Reúne lo que se paga en nube, servicios de IA, licencias y suscripciones. — Explícito
+- Reúne lo que se paga en nube, servicios de IA, licencias y suscripciones. El alcance «todo lo relacionado a IT» es la lectura del Project Manager; el correo solo dice «IT Expenses?». — Explícito
 - El 2026-12-21 el reporte no estaba armado. Daniel mostró de dónde saldría y dijo que lo enviaría el 22. Si se envió: Por confirmar.
-- Lo más difícil no es técnico: faltan el formato, la lista de departamentos y la regla de reparto. — Inferido
 - La hoja de licencias tiene claves vigentes. Solo se debe compartir una copia sin esas columnas (P-58).
+
+## Lo que pide el Project Manager
+
+1. **La cifra completa en dólares, sin «K».** «No quiero ese K… Quiero [importe] dólares» (sesión del 21, 16:51). — Explícito
+2. **Prioritario: el consumo identificable por agente.** Por cada API key, qué agente es, qué hace y de qué área es, sin renombrar la llave, como se hizo con los servicios de AWS (16:55–16:56). Ya se lo había pedido al desarrollador de los tableros. — Explícito. La prioridad la marca Natalia.
 
 ## Cómo se hace hoy
 
-Los pasos 1 a 6 son lo que Daniel mostró el 2026-12-21; el 7 y el 8, lo que falta para cerrar el reporte. — Explícito
+Solo lo que Daniel dijo o mostró el 2026-12-21 (modelo v2). Lo inferido quedó como pregunta en el [expediente](../tareas/T18-gastos-de-ti/1-entendimiento.md). — Explícito
 
-1. Abre el tablero de costos de la nube y pone el mes a mano.
-2. Lee el total y el reparto en desarrollo, almacenamiento, soporte y otros. Varios servicios siguen sin grupo.
-3. Abre el tablero de la API de modelos, pone el mismo mes y lee el gasto por llave. Daniel sabe a qué agente corresponde cada una.
-4. Abre la hoja de licencias de edición y ve las cuentas y a quién están asignadas.
-5. Abre la pestaña de suscripciones del libro maestro, que suma por proveedor y mes, y arrastra las fórmulas.
-6. Agrega las suscripciones que faltan en la lista.
-7. Falta: separar por departamento.
-8. Falta: juntar las cuatro fuentes y enviar el reporte al Gerente.
+1. Abre Dashboards › Inflight › «AWS costs» y cambia el periodo de «Last 3 months» (UTC) al mes.
+2. Lee «Costo AWS del periodo», que el tablero abrevia con «K».
+3. Lee «Costo por categoría» (Desarrollo, Almacenamiento, Soporte y Otros) y el detalle por servicio. Transfer Family, CloudWatch y Lightsail siguen en «Otros».
+4. Abre el tablero de costos de la API de modelos y lee «Gasto por automatización»: el gasto del mes por API key, con su nombre técnico.
+5. Abre «EDITION LOGINS» › «IMAGE EDITING AND LICENCES»: las cuentas de Adobe y a quién están asignadas.
+6. En la pestaña D&S del libro maestro, que suma la cuenta 6140 por proveedor y mes, arrastra las fórmulas y agrega lo que falta en la Master List.
+7. Dijo que desglosaría por departamento y enviaría «el reporte de IT» al Gerente.
 
 ## Qué falta y de quién
 
-Los códigos PM-5.x, TI-5.x y G-5.x solo están en la carpeta local; todavía no están en `docs/`.
+Los códigos completos están en [Qué necesitamos de cada reporte](../02-entendimiento/requisitos-por-reporte.md#5-gastos-de-ti-2026-12-23).
 
 | De quién | Qué falta | Código |
 |---|---|---|
-| Gerente | Qué entra, periodo, formato y frecuencia; por departamento o por servicio | G-5.1 a G-5.3 |
-| Daniel | Validar el modelo | PM-5.1 |
-| Daniel | Lista de departamentos y regla de reparto | PM-5.2 |
-| Daniel | Copia de la hoja de licencias sin claves | PM-5.4, P-58 |
-| Daniel | Si se reporta el consumo de los tableros o lo cobrado en la tarjeta | PM-5.6 |
-| Tecnología | Quién retoma los tableros y en qué va llevarlos al módulo de gastos | TI-5.1, P-53 |
-| Tecnología | El grupo de cada servicio y el nombre de negocio de cada llave | TI-5.2, TI-5.3 |
+| Equipo de TI | **Prioritario:** qué agente es cada API key, qué hace y su área, sin renombrarla | TI-5.1 |
+| Equipo de TI | La cifra en dólares sin «K»; el grupo de los servicios de «Otros»; quién se hace cargo de los tableros; los tableros dentro del módulo de Expenses | TI-5.2 a TI-5.5, P-53 |
+| Daniel | Validar el modelo; centavos; departamentos; suscripciones que faltan; periodo | PM-5.1 a PM-5.5 |
+| Gerente | El alcance y si el «contrato con IT» entra en el reporte | G-5.1, G-5.2 |
 
 ## Qué encontró la investigación
 
@@ -59,7 +59,7 @@ No hay investigación propia de este proceso. La [investigación transversal](..
 
 ## Qué hay construido
 
-Nada. Tampoco hay expediente en `docs/tareas/` todavía.
+Nada de nuestro lado. Los dos tableros de costos y la pestaña D&S ya existen y son del equipo de TI y del Project Manager. Expediente: [T18](../tareas/T18-gastos-de-ti/1-entendimiento.md).
 
 ## Siguiente paso
 

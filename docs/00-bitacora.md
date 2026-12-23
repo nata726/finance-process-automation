@@ -1454,3 +1454,96 @@ Las valida el Project Manager. — Por confirmar
 
 - [ ] Crear los expedientes de T18 y T2.
 - [ ] Decidir cómo se integran en la rama de integración estos cambios y los PR abiertos.
+
+---
+
+## 2026-12-23 — Los cuatro procesos en sus expedientes, la investigación por proceso y la alineación
+
+**Participantes:** Natalia.
+
+**Qué se hizo:**
+
+- **El paso a paso de los procesos 1 a 4 pasó a sus expedientes:** [T10](tareas/T10-informe-sin-recibo/1-entendimiento.md), [T17](tareas/T17-categorias-quickbooks/1-entendimiento.md), con un `2-modelo.md` nuevo, [T1](tareas/T1-inventario/1-entendimiento.md), que es nuevo, y [T6](tareas/T6-millas-y-puntos/1-entendimiento.md). Cada uno lleva:
+  - la tabla de pasos con su fuente;
+  - el diagrama por carriles;
+  - las decisiones, los dolores y la ficha SIPOC;
+  - los pedidos con código;
+  - la trazabilidad de todas sus fichas: 18, 38, 46 y 8.
+
+  — Explícito
+- **Se investigó cómo automatizar cada proceso** con fuentes oficiales. Una segunda revisión independiente comprobó 273 afirmaciones contra su fuente; lo que no tuvo respaldo quedó como «Por confirmar». Está en [investigación por proceso](../investigacion/automatizacion-por-proceso/README.md). — Explícito
+- **Se escribió la [alineación por proceso](04-propuesta-agentica/alineacion-por-proceso.md):** el objetivo común propuesto, el mapa de lo que existe y las 11 contradicciones entre piezas. Las decide Natalia. — Explícito
+
+**Hallazgos de la investigación** (preliminares):
+- QuickBooks no tiene API para la bandeja de pendientes del banco.
+- Amazon Business tiene API y reporte de conciliación, y sus términos prohíben los robots.
+- Los términos de las aerolíneas prohíben los agentes de IA, y el número de empresa tiene que ir en la reserva antes del vuelo.
+
+— Explícito (fuentes oficiales, verificadas)
+
+**Validación:** pendiente. Los modelos los valida el Project Manager.
+
+---
+
+## 2026-12-23 — Procesos 5 y 6: gastos de TI y análisis de caja
+
+**Participantes:** Natalia.
+
+**Fuente:**
+- la sesión del 2026-12-21, minuto 1:13:25 hasta el final, en sus tres transcripciones, citada como [V mm:ss] o [V h:mm:ss], el minuto del video (la hora del reloj es unos 15 h 37 min más);
+- el documento de capturas comentadas que preparó Natalia para los procesos 5 y 6;
+- las reuniones del 9 (arranque y observación), del 16 y del 18.
+
+**Qué se hizo:**
+
+- **Los dos procesos se leyeron punto por punto, dos veces.**
+  - La segunda vez fue a pedido de Natalia: el modelo tenía que ser técnico, seguir al pie de la letra lo que dijo el Project Manager y no dar nada por hecho.
+  - Una segunda revisión independiente comprobó 92 citas: 74 confirmadas, 13 corregidas y 5 sin respaldo.
+  - Lo que nadie dijo salió de los flujos y quedó como pregunta. — Explícito
+- **Expedientes nuevos:** [T18](tareas/T18-gastos-de-ti/1-entendimiento.md) para gastos de TI y [T2](tareas/T2-flujo-de-caja/1-entendimiento.md) para el flujo de caja. Los pedidos con código están en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md#5-gastos-de-ti-2026-12-23). — Explícito
+- **Entrega:** un documento de cinco páginas para el Project Manager, el equipo de TI y el Gerente, guardado fuera del repositorio. Los flujos tienen enlace público de solo lectura, que no se versiona. — Explícito
+
+**Gastos de TI, lo que pide el Project Manager:**
+- la cifra completa en dólares, sin «K» [V 01:13:36];
+- saber qué agente es cada API key, qué hace y de qué área es, sin renombrar la llave, como se hizo con AWS [V 01:17:52]–[V 01:19:26].
+
+— Explícito. Natalia marca el segundo pedido como prioritario (TI-5.1). El Project Manager no usó la palabra «prioridad».
+
+**Análisis de caja:**
+- **El pedido.** Lo hizo el Gerente en la reunión de arranque, no en el correo de las cinco preguntas: «cada semana, el martes» [R 01:01:00], «hasta marzo» [R 54:50]. — Explícito
+- **La proyección.** Usa los «assumptions» y criterios, el forecast y el budget. El budget lo armaron el Gerente y el Project Manager en P&L Dashboard, mes a mes desde mayo y categoría por categoría [V 01:22:36], [V 01:26:18]. — Explícito
+- **Por confirmar.** Para enero a marzo de 2027, el Project Manager dijo «promedio por categoría», pero en pantalla se repite el valor de diciembre.
+
+**Lo que corrige frente a lo que había:**
+- en los dos procesos, «Ya hay: nada» no era exacto;
+- en caja, «lo pidió aparte [16:59]» no es el origen del pedido;
+- la tarea de caja sí está escrita en la guía del Project Manager [LLC L407].
+
+Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) y en las guías de los procesos [5](procesos/5-gastos-de-ti.md) y [6](procesos/6-caja-semanal.md). — Explícito
+
+**Validación:** pendiente. Lo valida el Project Manager.
+
+---
+
+## 2026-12-23 — Comentarios del equipo de TI a los pedidos y respuesta de Natalia
+
+**Fuente:**
+- mensaje del Líder técnico en el grupo de Finanzas, 2026-12-23, a las 9:57, sobre los pedidos al equipo de TI del documento de los cuatro procesos;
+- la respuesta que redactó Natalia el mismo día. Si se envió: Por confirmar.
+
+| Pedido | Comentario del Líder técnico | Respuesta de Natalia |
+|---|---|---|
+| API de QuickBooks con OAuth, seis autorizaciones y solo lectura (TI-2.1) | Pregunta al Project Manager si se reutiliza la aplicación de la integración actual con QuickBooks o se crea otra | Que cada integración tenga su propia aplicación: compartir una puede generar conflicto con los tokens y con el límite de llamadas por compañía |
+| Lectura del ERP, reporte por titular, emparejamiento de recibos, activo, serial y garantía, módulo de inventario (TI-2.2, TI-1.1 a TI-1.4, TI-3.1, TI-3.2) | De acuerdo. Pregunta si la sincronización de gastos a QuickBooks entra en estos desarrollos | Solo se harían lecturas, porque el registro ya lo tiene sincronizado el equipo de TI. Esas lecturas sirven para automatizar las hojas de Excel |
+| Exportación de pedidos y facturas de Amazon Business (TI-3.3) | El equipo de TI no controla esa cuenta; propone revisarlo con la API de Amazon | Revisar las dos opciones: la API y el acceso por login que se ha trabajado para los extractos |
+| Decisión sobre la cuenta de la aerolínea (TI-4.1 a TI-4.3) | El modelo de datos no está listo; debería tener menos prioridad | Tiene menos prioridad, pero es parte de la trazabilidad que pidió el Project Manager |
+
+— Explícito (mensajes)
+
+**Para tener en cuenta:** al revisar el acceso por login a Amazon Business, recordar que sus términos prohíben robots y herramientas de extracción y que la cuenta pide segundo factor ([investigación del proceso 3](../investigacion/automatizacion-por-proceso/proceso-3.md)). — Explícito
+
+**Pendientes:**
+
+- [ ] Project Manager: responder si se reutiliza la aplicación de QuickBooks y si la sincronización de gastos entra en estos desarrollos.
+- [ ] Natalia y el Líder técnico: evaluar las dos vías de Amazon Business.
+- [ ] Project Manager: validar los modelos de los procesos 1 a 6.

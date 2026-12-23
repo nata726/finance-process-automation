@@ -20,7 +20,7 @@ Los archivos de Daniel (2026-12-11) describen nueve procesos. El [mapa de proces
 | ID | Tarea | Frecuencia | Prioridad tentativa | Cruce con el equipo técnico | Fase |
 |----|-------|-----------|---------------------|-----------------------------|------|
 | T1 | Informe de inventario — [expediente](../tareas/T1-inventario/1-entendimiento.md) y [modelo](../tareas/T1-inventario/2-modelo.md) | semanal (lunes) | Alta | Sí: conexión del inventario al ERP | 1; modelo en borrador |
-| T2 | Informe de flujo de caja | semanal (martes) y pedidos puntuales | Alta | Bajo | 1; modelo local en borrador, sin expediente |
+| T2 | Informe de flujo de caja — [expediente](../tareas/T2-flujo-de-caja/1-entendimiento.md) | semanal (martes) y pedidos puntuales | Alta | Medio: exportación de las pestañas del banco ya categorizadas (TI-6.1) | 1, expediente en borrador |
 | T3 | Plan de negocio | anual | Media (comparte lógicas con T2) | Bajo | 1 |
 | T4 | Registro manual de movimientos bancarios en Excel | cada pocos días, según los archivos de Daniel; por confirmar | Por definir (depende de [P-04](../01-contexto/preguntas-abiertas.md)) | Alto: módulo de gastos | 1 |
 | T5 | Revisión de gastos y detección de anomalías | diaria | Media (depende de P-04 y P-13) | Alto: agentes del módulo de gastos | 1 |
@@ -36,13 +36,13 @@ Los archivos de Daniel (2026-12-11) describen nueve procesos. El [mapa de proces
 | T15 | Libro mayor de 36PP (candidata) | mensual | Por definir | Por confirmar | 1, por confirmar |
 | T16 | Resumen semanal de ventas (candidata) | semanal | Por definir; ya está automatizado | Por confirmar | 1, por confirmar |
 | T17 | Categorías al día en QuickBooks (candidata; número provisional) — [expediente](../tareas/T17-categorias-quickbooks/1-entendimiento.md) y [modelo](../tareas/T17-categorias-quickbooks/2-modelo.md) | semanal (lunes) | Alta según el Gerente; por confirmar ([P-39](../01-contexto/preguntas-abiertas.md)) | Sí: accesos al módulo y a QuickBooks | 1; modelo en borrador |
-| T18 | Reporte de gastos de TI (candidata; número provisional) | por confirmar | Por definir; está en la lista del Gerente | Sí: tableros de costos y módulo de gastos | 1; modelo local en borrador, sin expediente |
+| T18 | Reporte de gastos de TI (candidata; número provisional) — [expediente](../tareas/T18-gastos-de-ti/1-entendimiento.md) | por confirmar | Por definir; está en la lista del Gerente | Sí: tableros de costos, qué agente es cada API key (TI-5.1) y módulo de gastos | 1, expediente en borrador |
 
 ### La lista de reportes del Gerente (2026-12-21)
 
 El Gerente recibe seis reportes del Project Manager. La [sesión del 2026-12-21](sesiones/2026-12-21-reportes-del-gerente.md) los revisó uno por uno, y [Qué necesitamos de cada reporte](requisitos-por-reporte.md) dice qué hace falta para cada uno y de quién.
 
-**Orden de trabajo (decisión de Natalia, 2026-12-22).** Los cinco primeros van en el orden del correo del Gerente [15:39–15:40] y se trabajan uno a la vez, de arriba abajo. El análisis de caja no está en ese correo: lo pidió aparte [16:59] y va al final. — Explícito
+**Orden de trabajo (decisión de Natalia, 2026-12-22).** Los cinco primeros van en el orden del correo del Gerente [15:39–15:40] y se trabajan uno a la vez, de arriba abajo. El análisis de caja no está en ese correo: lo pidió aparte y va al final. — Explícito. Corrección (2026-12-23): el pedido está en la reunión de arranque del 9 [R 01:01:00]; a las 16:59 del 21 el Project Manager lo recuerda ([T2](../tareas/T2-flujo-de-caja/1-entendimiento.md)).
 
 | Reporte | Tarea | Qué cambia en la tarea |
 |---|---|---|

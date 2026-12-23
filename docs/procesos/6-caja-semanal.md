@@ -5,7 +5,7 @@ reporte: Análisis de caja semanal
 tareas:
   - T2
 fase: "1. Entendimiento"
-estado: Modelo en borrador en la carpeta local, sin validar
+estado: Modelo v2 en borrador, con expediente; sin validar
 espera_a: Daniel, el Gerente y Tecnología
 siguiente: Daniel comparte el informe de una semana, por canal privado
 fecha: 2026-12-23
@@ -14,7 +14,7 @@ vigencia: vigente
 
 # Proceso 6 · Análisis de caja semanal
 
-**La pregunta del Gerente:** no está en su correo de los cinco reportes. Daniel contó el 2026-12-21 que el Gerente lo pidió aparte, sin una pregunta escrita que se haya visto. De qué mensaje salió: Por confirmar.
+**La pregunta del Gerente:** no está en su correo de los cinco reportes. La pidió en la [reunión de arranque](../01-contexto/2026-12-09-reunion-arranque.md) del 9: un reporte de cash flow «cada semana, el martes» [R 01:01:00], «hasta marzo» [R 54:50]. — Explícito
 
 ## En dos minutos
 
@@ -23,32 +23,34 @@ vigencia: vigente
 - El cálculo ya va con fórmulas. A mano quedan los criterios, la copia del resumen y las notas del análisis. — Explícito
 - Depende de que la categorización esté al día. Va al final del orden porque se pidió aparte. — Explícito
 
+## La proyección, en palabras de Daniel
+
+- La pestaña toma «las "assumptions", los criterios que nosotros le pongamos y hace una proyección ya del "forecast", del "budget"» (sesión del 21, 17:00). — Explícito
+- El budget lo armaron el Gerente y Daniel en P&L Dashboard, «mes a mes, desde mayo», «categoría por categoría». Lo proyectado es «lo que dijimos que posiblemente nos íbamos a gastar», y al lado va lo real (17:02–17:06). — Explícito
+- Para enero a marzo de 2027, «un cálculo por las categorías del promedio». En pantalla se repite el valor de diciembre: Por confirmar.
+- Debe quedar un mínimo de caja mensual, en dólares (17:06). — Explícito
+
 ## Cómo se hace hoy
 
-Según la sesión del 2026-12-21 y la guía de Daniel. No se ha visto una semana completa. — Explícito, salvo lo marcado
+Solo lo que Daniel dijo o mostró el 2026-12-21 (modelo v2). — Explícito
 
-1. Antes, en otra tarea, los movimientos del banco y de la tarjeta se categorizan y se copian al libro maestro.
-2. La pestaña de caja calcula cada semana: lo real sale de esos movimientos y lo futuro, del presupuesto.
-3. Daniel escribe los criterios: supuestos de cobro, fechas de pago de los clientes y decisiones manuales.
-4. Lee el cierre de cada semana, del mes y de los meses siguientes.
-5. Si una semana cerraría en negativo, anota el uso de la línea de crédito. Si no, sigue. La salida «no»: Inferido.
-6. Copia el resumen a otro libro, el informe de caja.
-7. Escribe las notas: posición de caja, cuentas por cobrar y, si hace falta, meta de cobro. Quién las redacta: Por confirmar.
-8. Imprime el informe para el Gerente, que solo ve ese resumen. Se repite cada semana.
+1. Antes, las pestañas `ChK - Bank Transactions` y `CC - Bank T`, ya categorizadas, se pegan en el libro maestro.
+2. Teclea los criterios («lo que asumo que pueda pasar») y la fecha de pago proyectada por cliente.
+3. `Weekly Cash Analysis v3` recalcula semana a semana lo real frente al forecast y el budget, hasta marzo de 2027.
+4. Mira si habrá «caja suficiente para responder a los gastos». Si no, escribe el giro de la credit line.
+5. Copia el «summary» y lo pega en el informe «Inflight dec 26 - march 27 cashflow».
+6. Escribe las NOTES: posición de caja, cuentas por cobrar y meta de cobro.
+7. Imprime el reporte y lo manda al Gerente, que ve solo el resumen. Se repite cada semana.
 
 ## Qué falta y de quién
 
-Los códigos PM-6.x, TI-6.x y G-6.x solo están en la carpeta local; todavía no están en `docs/`.
+Los códigos completos están en [Qué necesitamos de cada reporte](../02-entendimiento/requisitos-por-reporte.md#6-análisis-de-caja-semanal-2026-12-23), y lo que se necesita para la proyección, con su reunión y minuto, en el [expediente](../tareas/T2-flujo-de-caja/1-entendimiento.md).
 
 | De quién | Qué falta | Código |
 |---|---|---|
-| Daniel | Validar el modelo | PM-6.1 |
-| Daniel | Un informe de una semana, por canal privado y fuera del repositorio | PM-6.2 |
-| Daniel | Qué escribe cada semana, en qué orden carga los datos y la regla de enero a marzo | PM-6.4, PM-6.6 |
-| Daniel | Si lo sigue entregando los martes y por qué canal; qué parte quiere dejar de hacer a mano | PM-6.7, PM-6.8 |
-| Daniel | Cuándo copia los datos al libro maestro y qué comprueba después | P-38 |
-| Tecnología | Si el módulo de gastos puede entregar los movimientos ya categorizados | TI-6.1 |
-| Gerente | Qué decide con el informe, qué día lo quiere y quién llama a los clientes | G-6.1, G-6.2 |
+| Daniel | Validar el modelo; la regla de enero a marzo; la lógica por escrito; qué teclea; el mínimo de caja; cómo guarda el informe; el business plan | PM-6.1 a PM-6.7 |
+| Equipo de TI | Exportar ChK y CC ya categorizadas; conectar el libro con la base de finanzas | TI-6.1, TI-6.2 |
+| Gerente | Confirmar el martes y el horizonte; qué espera de «con un clic»; quién decide la credit line y los cobros | G-6.1 a G-6.3 |
 
 ## Qué encontró la investigación
 
@@ -59,7 +61,7 @@ No hay investigación propia de este proceso. Lo que hay es una valoración inte
 
 ## Qué hay construido
 
-Nada. Tampoco hay expediente en `docs/tareas/` todavía. El PR #24, sin integrar, comprueba saldos de extractos: no es este análisis.
+Nada de nuestro lado. La pestaña de caja ya existe con fórmulas, en el libro del Project Manager. Expediente: [T2](../tareas/T2-flujo-de-caja/1-entendimiento.md). El PR #24, sin integrar, comprueba saldos de extractos: no es este análisis.
 
 ## Siguiente paso
 
