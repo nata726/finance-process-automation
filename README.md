@@ -8,6 +8,10 @@ En este proyecto, **«funciones de PM» se refiere a ese trabajo**. No se refier
 
 El objetivo no es la solución más rápida, sino un proceso serio de automatización con productos sólidos y explicables. Por eso el orden es siempre el mismo: entender a fondo, modelar y, solo entonces, construir. La rapidez se consigue avanzando tarea por tarea, sin saltarse fases. El método completo está en [docs/00-metodologia.md](docs/00-metodologia.md).
 
+## Para revisar el proyecto
+
+Si vienes a revisar, empieza por la **[guía de revisión](docs/00-guia-de-revision.md)** y por **[qué tenemos hoy](docs/00-que-tenemos-hoy.md)**.
+
 ## Alcance actual
 
 - **Dentro:**

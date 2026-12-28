@@ -1,0 +1,57 @@
+---
+vigencia: vigente
+estado: borrador
+fecha: 2026-12-28
+---
+
+# Guía para quien revisa el repositorio
+
+Para entrar al proyecto desde cero y revisarlo con criterio. Dice cómo está organizado, por dónde empezar y qué esperar en cada parte.
+
+## Por dónde empezar
+
+1. [Inicio](00-inicio.md) — dónde estamos y los seis procesos.
+2. [Qué tenemos hoy](00-que-tenemos-hoy.md) — qué existe, qué funciona, qué es prototipo y qué falta, en una página.
+3. [Metodología](00-metodologia.md) — cómo se trabaja: fases por tarea, los cuatro modelos y la validación.
+4. Las notas de proceso, una por reporte, empezando por [recibos pendientes](procesos/1-recibos-pendientes.md).
+5. La [bitácora](00-bitacora.md) para ver qué se decidió y cuándo (lo último, al final).
+
+## Cómo está organizado
+
+Tres partes, con niveles de madurez distintos:
+
+| Carpeta | Qué es | Madurez |
+|---|---|---|
+| [`docs/`](README.md) | La documentación: el entendimiento, los modelos, las decisiones y la bitácora. Es la fuente principal del proyecto. | Vigente |
+| [`investigacion/`](../investigacion/README.md) | Material de trabajo que sostiene el modelado: opciones técnicas, plataformas y fuentes. Es insumo, no decisiones. | De apoyo |
+| [`laboratorio/`](../laboratorio/README.md) | Pruebas técnicas con datos ficticios, para ver si algo es viable. No son implementaciones aprobadas. | Respaldo |
+
+Lo confidencial (transcripciones, extractos) queda fuera del repositorio: no se versiona y se cita por fecha. Eso significa que las fuentes primarias no se ven desde el repositorio; cada afirmación remite a su fecha.
+
+## El estado, en claro
+
+- Los seis procesos están en la primera fase (entender), con el modelo en borrador. **Ninguno está validado todavía** por el Project Manager.
+- Existe un prototipo técnico que funciona con datos ficticios; su versión más completa está en el pull request #24, aún sin integrar. El detalle está en [Qué tenemos hoy](00-que-tenemos-hoy.md).
+- Nada toca cuentas ni datos reales sin la autorización de la Gerencia.
+
+## Qué está probado
+
+El laboratorio trae un conjunto amplio de pruebas automáticas —sobre las reglas, el servicio y el comportamiento del asistente—, siempre con datos ficticios y sin red. Son la evidencia de que las piezas funcionan como se describe. Las reglas de cada proceso, en cambio, son una propuesta: las valida el Project Manager, no las pruebas.
+
+## Convenciones para leer
+
+- Cada documento dice su **vigencia**: vigente (se usa hoy), respaldo (en pausa) o histórico (registro).
+- Cada afirmación lleva una etiqueta: **Explícito**, **Inferido** o **Por confirmar**.
+- Las cifras de la empresa son confidenciales: no aparecen en la documentación; los ejemplos usan datos inventados.
+- Fechas en formato `AAAA-MM-DD`.
+
+## Mapa rápido de `docs/`
+
+- `00-*` — entrada y método: [inicio](00-inicio.md), [qué tenemos hoy](00-que-tenemos-hoy.md), esta guía, [metodología](00-metodologia.md), [bitácora](00-bitacora.md).
+- [`01-contexto/`](01-contexto/preguntas-abiertas.md) — reunión de arranque, actores, glosario y preguntas abiertas.
+- [`02-entendimiento/`](02-entendimiento/inventario-de-tareas.md) — inventario de tareas, mapa de procesos, requisitos por reporte, notas de sesiones y una ficha por cuenta.
+- [`03-restricciones-y-riesgos/`](03-restricciones-y-riesgos/restricciones-y-criterios.md) — restricciones, criterios y riesgos.
+- [`04-propuesta-agentica/`](04-propuesta-agentica/alineacion-por-proceso.md) — la propuesta del asistente y sus revisiones de viabilidad (en su mayoría, de respaldo).
+- [`05-prueba-de-concepto/`](05-prueba-de-concepto/README.md) — el prototipo del 16 de diciembre con datos ficticios (respaldo).
+- `procesos/` — una nota guía por cada uno de los seis procesos.
+- `tareas/` — un expediente por tarea, con sus fases.
