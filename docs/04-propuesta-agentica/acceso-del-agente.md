@@ -194,6 +194,17 @@ Las filas siguen los segmentos del MAC, sección 3. Las cuentas marcadas «sin n
 | Canal para avisar a Daniel | Aprobaciones y excepciones. Lleva solo la referencia al lote, sin cifras | Un usuario del agente en el canal, no la cuenta de una persona | Miki; Daniel elige el canal: pidió escribirle desde el teléfono, en su asistente o por WhatsApp [S 35:42–36:00] | Por decidir (HPP, «Qué falta decidir y quién») |
 | Gestor de secretos | Guardar las credenciales de servicio y las de los portales que Miki autorice | Lo administra el equipo técnico | Miki autoriza su uso; Fabián lo provee (P-30, P-32) | Pedida (P-30, P-32): no se sabe si existe |
 
+## Dónde se guardan las credenciales
+
+El proyecto contempla dos mecanismos, según la etapa:
+
+| Dónde | Para qué |
+|---|---|
+| El Llavero de macOS | Guarda las credenciales durante las pruebas locales del laboratorio. El código las lee en el momento de usarlas y nunca las escribe en archivos, notas, mensajes ni en el repositorio. |
+| Un gestor de secretos de la empresa | Guarda de forma centralizada las credenciales de servicio y las de los portales que la Gerencia autorice, para el agente persistente en producción. Lo provee el equipo técnico; está por confirmar si existe ([P-30](../01-contexto/preguntas-abiertas.md), [P-32](../01-contexto/preguntas-abiertas.md)). |
+
+En los dos casos, la automatización usa la credencial para entrar **sin que pase por el modelo de lenguaje**: la lee el navegador controlado por Playwright, no el modelo. Que el modelo nunca la reciba se comprueba con una prueba específica antes de usar cualquier credencial real (abajo, «El modelo no recibe la credencial»).
+
 ## Pruebas antes de usar una credencial real
 
 Se hacen con datos y portales ficticios, en local, sin modelo externo ni trazas. Una credencial real se usa solo después de que pasen todas y de que Miki autorice esa cuenta (P-30, P-32). — Inferido, a partir de AM, «Prueba mínima propuesta»
