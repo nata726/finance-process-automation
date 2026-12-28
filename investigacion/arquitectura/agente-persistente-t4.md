@@ -5,6 +5,7 @@ tema: arquitectura
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Exploración de un agente persistente para T4

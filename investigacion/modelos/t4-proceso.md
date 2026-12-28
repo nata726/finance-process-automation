@@ -5,6 +5,7 @@ estado: borrador
 tarea: T4
 validacion: pendiente
 modelo: proceso
+vigencia: respaldo
 ---
 
 # T4 borrador del proceso actual

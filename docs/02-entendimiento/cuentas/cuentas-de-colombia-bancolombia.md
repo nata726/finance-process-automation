@@ -8,6 +8,7 @@ ola: fuera
 acceso_actual: "A"
 acceso_objetivo: "?"
 estado: borrador
+vigencia: vigente
 ---
 
 # Cuentas de Colombia en Bancolombia

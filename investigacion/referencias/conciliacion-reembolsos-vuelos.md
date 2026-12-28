@@ -6,6 +6,7 @@ tarea: T9
 estado: borrador
 pedido: ../pedidos/2026-12-10-conciliacion-reembolsos-vuelos.md
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Conciliación de vuelos cancelados y reembolsos

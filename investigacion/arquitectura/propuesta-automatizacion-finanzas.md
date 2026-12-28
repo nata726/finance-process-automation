@@ -1,18 +1,35 @@
 ---
-fecha: '2026-12-14'
+fecha: '2026-12-15'
 tipo: investigacion
 tema: arquitectura
 estado: borrador
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Automatización de Finanzas por proceso
 
+> **Vigencia (2026-12-23).** Respaldo. El orden que propone (T4, T9 y T6) ya no vale: T4 está en pausa y T9 no está en el orden. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22. Lo actual está en [automatización por proceso](../automatizacion-por-proceso/README.md).
+
 [Informe para Fabián](../../docs/02-entendimiento/IFCORE-619-informe-de-procesos.md) · [Propuesta en FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=43-1867) · [Cómo funciona hoy](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=18-710) · [Mapa de la bóveda](../../docs/02-entendimiento/mapa-de-procesos.md) · [Validación y responsables](../../docs/01-contexto/preguntas-abiertas.md)
 
-**Inferido · recomendación para Fabián.** Un solo asistente conserva el avance y aplica reglas distintas por tarea. Ensayar primero T4 con movimientos ficticios. Daniel aprueba la versión del lote antes de escribir en una copia del Excel y conserva el control del libro principal. En una segunda etapa, el asistente ayudaría a verificar puntos por vuelo (T6) y a buscar abonos por cancelación (T9). Cada resultado requiere su propia evidencia. [Propuesta agéntica, §7](../../docs/04-propuesta-agentica/propuesta-agentica.md) · [Herramientas por proceso](../../docs/04-propuesta-agentica/herramientas-por-proceso.md) · [Primer ensayo](../diseno/2026-12-11-agente-finanzas/primer-ensayo.md).
+**Inferido · recomendación para Fabián.** Un solo asistente conserva el avance y aplica reglas distintas por tarea. Ensayar primero T4 con movimientos ficticios. Daniel aprueba la versión del lote antes de escribir en una copia del Excel y conserva el control del libro principal. A continuación, ensayar la búsqueda de abonos por cancelación (T9) si el archivo lo permite y preparar la verificación de puntos por vuelo (T6) con TI. Cada resultado requiere su propia evidencia. [Propuesta agéntica, §7](../../docs/04-propuesta-agentica/propuesta-agentica.md) · [Herramientas por proceso](../../docs/04-propuesta-agentica/herramientas-por-proceso.md) · [Primer ensayo](../diseno/2026-12-11-agente-finanzas/primer-ensayo.md).
 
 **Explícito · estado de la revisión.** El informe cubre nueve procesos descritos en las guías y dos observados. T4, T6 y T9 ya tienen entendimiento y modelo. Los modelos de T6 y T9 se prepararon durante la fase de entendimiento para revisarlos con Daniel en la misma ronda. Sus registros de validación siguen vacíos. [Informe, §§ 2 y 4 y anexo C](../../docs/02-entendimiento/IFCORE-619-informe-de-procesos.md) · [Bitácora del 14 de diciembre](../../docs/00-bitacora.md) · [Entendimiento T6](../../docs/tareas/T6-millas-y-puntos/1-entendimiento.md) y [Entendimiento T9](../../docs/tareas/T9-vuelos-cancelados/1-entendimiento.md), §11. **Por confirmar.** Reglas, accesos y autonomía por tarea. [Preguntas y responsables](../../docs/01-contexto/preguntas-abiertas.md) · [Contraste de versiones](../pendientes-para-documentacion.md).
+
+## Prioridades y dependencias de TI
+
+**Explícito · orientación de Fabián.** Para los procesos que solo requieren CSV locales, se puede trabajar en el escritorio con Python y SQLite sin desplegar un servidor. Muchos movimientos e informes se elaboran en Excel. El ERP tiene flujos de gastos, ingresos e inventario. Falta exponer los cargos de tarjeta por MCP. Las millas y el inventario también requieren esa vía. El alcance de cada operación sigue abierto. Fuente directa de esta revisión, mensajes de Fabián compartidos por Natalia el 15 de diciembre de 2026. [Síntesis para la reunión](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=53-1921).
+
+**Inferido · orden de ensayo.** La secuencia combina disponibilidad de datos y complejidad técnica. Los números de las fichas en FigJam identifican cada proceso. La prioridad se indica en el [índice actualizado](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=43-1867) y en la [comparación de los once procesos](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=56-1906). El orden definitivo queda por confirmar con Miki.
+
+| Orden propuesto | Qué se ensaya | Qué debe demostrar Fabián · Por confirmar | Referencia |
+|---|---|---|---|
+| 1 · T4 local | Iniciar con archivos ficticios y clasificar sin conexión al ERP. Probar la escritura autorizada en copia por separado. | Acordar equipo, carpeta y recuperación. Demostrar que interrumpir y retomar el lote no duplica escrituras. El acceso directo a cargos por MCP queda para después. | [T4](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=44-1867) · [Modelo T4](../../docs/tareas/T4-categorizacion/2-modelo.md) · P-04, P-05, P-29 y E-14 |
+| 2 · T9 condicionado | Buscar abonos en un archivo de prueba con un aviso aportado. Daniel debe confirmar la fuente real. | Comprobar si el CSV cubre abonos, moneda, fechas y referencias. Si falta evidencia, identificar la fuente que debe facilitar TI. | [T9](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=44-1895) · [Modelo T9](../../docs/tareas/T9-vuelos-cancelados/2-modelo.md) · E-10 y E-11 |
+| 3 · T6 con TI | Simular reservas y actividad de puntos. Daniel valida el programa y la evidencia de acreditación. | Delimitar qué se envía o consulta por MCP, quién lo habilita, los permisos y una respuesta de ejemplo. Verificar por separado la vía de acceso a reservas. | [T6](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=44-1881) · [Modelo T6](../../docs/tareas/T6-millas-y-puntos/2-modelo.md) · P-28, P-31 y P-35 |
+
+**Inferido · continuidad.** En el escritorio, guardar el estado permite reanudar el lote. Si el equipo se apaga, la ejecución se detiene. Ante una escritura incierta, releer la copia antes de reintentar. **Por confirmar** con Fabián cómo se inicia y recupera el proceso al volver y quién lo opera. [Memoria y continuidad](../diseno/2026-12-11-agente-finanzas/memoria-y-continuidad.md) · [Preguntas y responsables](../../docs/01-contexto/preguntas-abiertas.md).
 
 ## Qué se conecta y qué funciona por separado
 
@@ -76,7 +93,7 @@ validacion: pendiente
 
 ## Revisión conjunta antes de construir
 
-**Inferido · secuencia de pruebas.** Preparar la referencia esperada antes de medir. Ensayar T4 primero sin efectos y después en copia con aprobación. Evaluar T6 y T9 con evidencia aportada una vez validado cada flujo. Recibos y recuperación de facturas vendrían después. El orden lo confirma Miki. [Etapas en FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=30-1271) · [Plan de validación](../diseno/2026-12-11-agente-finanzas/plan-de-validacion.md) · [Propuesta agéntica, §7](../../docs/04-propuesta-agentica/propuesta-agentica.md).
+**Inferido · secuencia de pruebas.** Preparar la referencia esperada antes de medir. Ensayar T4 primero sin efectos y después en copia con aprobación. Probar T9 con evidencia aportada si el archivo cubre los abonos. Simular T6 mientras se define el intercambio de millas por MCP. Recibos y recuperación de facturas vendrían después. El orden lo confirma Miki. [Etapas en FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=30-1271) · [Plan de validación](../diseno/2026-12-11-agente-finanzas/plan-de-validacion.md) · [Propuesta agéntica, §7](../../docs/04-propuesta-agentica/propuesta-agentica.md).
 
 **Explícito · evidencia solicitada a Daniel.** La validación se plantea por mensajes y con dos casos grabados por tarea, con consentimiento escrito y por canal privado. En las notas solo se registran la referencia y el aprendizaje sin datos sensibles. [Bitácora del 14 de diciembre](../../docs/00-bitacora.md) · [Entendimiento T6](../../docs/tareas/T6-millas-y-puntos/1-entendimiento.md) y [Entendimiento T9](../../docs/tareas/T9-vuelos-cancelados/1-entendimiento.md), §10.
 
@@ -87,9 +104,9 @@ validacion: pendiente
 
 **Por confirmar · condiciones de avance.** Los acuerdos se registran en los expedientes y en [preguntas y responsables](../../docs/01-contexto/preguntas-abiertas.md). El [informe, §9](../../docs/02-entendimiento/IFCORE-619-informe-de-procesos.md) y las [herramientas por proceso](../../docs/04-propuesta-agentica/herramientas-por-proceso.md) identifican a los responsables.
 
-- **Daniel** valida el [proceso T4](../../docs/tareas/T4-categorizacion/1-entendimiento.md), explica cómo trata los casos de viaje y confirma si T9 se inicia por aviso o si existe una rutina. Describe el plazo y las diferencias que encuentra. P-T6-01 a P-T6-07 y P-T9-01 a P-T9-07.
-- **Fabián** verifica si la lectura del módulo de gastos mediante MCP cubre los movimientos necesarios. Contrasta fechas, estados, identificadores, cargos y abonos con una exportación del mismo periodo. Confirma el entorno y las vías de acceso permitidas. P-04, P-05, P-29, P-31, P-33 y E-14.
-- **Miki** decide prioridades, alcance, datos autorizados, autonomía y umbrales antes de medir. Define el margen de espera para puntos y aprueba el plazo y la tolerancia para devoluciones a partir de la práctica descrita por Daniel. P-03, P-13, P-19, P-T6-M01 a P-T6-M03 y U-T9-01 a U-T9-03.
+- **Daniel** valida el [proceso T4](../../docs/tareas/T4-categorizacion/1-entendimiento.md), explica cómo trata los casos de viaje y confirma si T9 se inicia por aviso o si existe una rutina. Describe el plazo, la moneda y las diferencias que encuentra. Con Miki decide si se exige el extracto oficial (P-33). P-T6-01 a P-T6-07 y P-T9-01 a P-T9-07.
+- **Fabián** delimita el entorno local, los permisos y las funciones disponibles o pendientes por MCP. Cuando TI habilite los cargos, contrasta identificadores, fechas, estados e importes con una exportación del mismo periodo. Verifica por separado la cobertura de abonos. P-04, P-05, P-20, P-29, P-31 y E-14.
+- **Miki** decide prioridades, alcance, datos autorizados, autonomía y umbrales antes de medir. Define el margen de espera para puntos y aprueba el plazo y la tolerancia para devoluciones a partir de la práctica descrita por Daniel. P-03, P-13, P-19, P-T6-M01 a P-T6-M03 y U-T9-01 a U-T9-02.
 
 **Inferido · medición.** Medir omisiones, duplicados, tiempo activo, espera e intervenciones por movimiento en T4, por vuelo en T6 y por cancelación en T9. Registrar también confirmaciones incorrectas y avisos repetidos. Detener la prueba ante una escritura sin permiso, un daño al libro o una mezcla de entidades. [Metodología](../../docs/00-metodologia.md) · [Pruebas T4](contrato-y-pruebas-t4.md) · [Modelo T6](../../docs/tareas/T6-millas-y-puntos/2-modelo.md) y [Modelo T9](../../docs/tareas/T9-vuelos-cancelados/2-modelo.md), §6.
 

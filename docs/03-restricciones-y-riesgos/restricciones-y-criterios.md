@@ -1,3 +1,9 @@
+---
+tipo: criterio
+estado: borrador
+vigencia: vigente
+---
+
 # Restricciones y criterios
 
 **Estado:** borrador

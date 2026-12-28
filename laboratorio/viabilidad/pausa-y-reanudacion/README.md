@@ -1,3 +1,10 @@
+---
+tipo: laboratorio
+estado: ejecutada
+fecha: 2026-12-15
+vigencia: respaldo
+---
+
 # Prueba: pausa y reanudación
 
 **Estado:** ejecutada · **Fecha:** 2026-12-15 · **Resultado:** pasa, con los límites que se indican

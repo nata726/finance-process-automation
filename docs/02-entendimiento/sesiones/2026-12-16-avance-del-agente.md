@@ -1,3 +1,10 @@
+---
+tipo: sesion
+estado: borrador
+fecha: 2026-12-16
+vigencia: vigente
+---
+
 # Reunión de avance del agente de Finanzas — 2026-12-16
 
 **Estado:** borrador. Registrado el 2026-12-21 a partir de la transcripción. Falta que el Project Manager y el Líder técnico lo validen.

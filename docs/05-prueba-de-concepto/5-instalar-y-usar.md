@@ -1,3 +1,10 @@
+---
+tipo: prueba-de-concepto
+estado: borrador
+fecha: 2026-12-16
+vigencia: respaldo
+---
+
 # Instalar y usar el agente en un computador
 
 **Estado:** borrador, sin validar por Finanzas · **Fecha:** 2026-12-16 · **Datos:** ficticios · **Equipo:** Mac

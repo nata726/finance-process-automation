@@ -4,6 +4,7 @@ tipo: indice
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Borradores de T4

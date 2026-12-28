@@ -1,4 +1,13 @@
+---
+tipo: prueba-de-concepto
+estado: borrador
+fecha: 2026-12-16
+vigencia: respaldo
+---
+
 # Los procesos
+
+> **Vigencia (2026-12-23).** Queda de respaldo. Cubre T4, T9 y T6; hoy manda el [orden del correo del Gerente](../00-inicio.md), que empieza por los recibos. Cómo se hacen hoy está en los expedientes de [T10](../tareas/T10-informe-sin-recibo/1-entendimiento.md) y [T6](../tareas/T6-millas-y-puntos/1-entendimiento.md).
 
 **Estado:** borrador, sin validar por Daniel · **Fecha:** 2026-12-16 · **Datos:** ficticios
 

@@ -1,21 +1,26 @@
 ---
 tipo: entendimiento
 estado: borrador
-fecha: 2026-12-14
+fecha: 2026-12-23
 tarea: T6
+vigencia: vigente
 ---
 
 # T6 — Revisión de millas y puntos de los vuelos: entendimiento
 
-**Estado:** borrador · **Fecha:** 2026-12-14 (primera versión: 2026-12-11)
+**Estado:** borrador · **Fecha:** 2026-12-23 (versiones anteriores: 2026-12-11 y 2026-12-14)
 
 ## Para validar
 
 - **Qué es:** comprobar, vuelo por vuelo, que cada vuelo pagado generó puntos en el programa de fidelidad que corresponde, entrando en Expedia y en la cuenta de puntos de cada aerolínea [S 25:58], [S 44:35]. — Explícito
+  - **Desde la sesión del 21:** es el reporte de puntos de fidelidad que pide el Gerente. De una pestaña con todos los cargos de viaje, Daniel elige los tiquetes de la aerolínea con gasto de empresa, y su asistente del navegador los busca en la cuenta de empresa de esa aerolínea [V 1:00:45–1:09:59], [H 17], [H 18]. — Explícito. El detalle está en el [paso a paso de la sesión del 21](#paso-a-paso-de-la-sesión-del-21).
 - **Disparador:** en la sesión fue una tarea del correo del día que Daniel reservó para mostrarla [S 24:58–25:34]. — Inferido. El disparador habitual y la frecuencia: Por confirmar (P-T6-02).
-- **Salida:** el vuelo queda «chequeado», con el canal de compra y los puntos generados [S 40:37]. No se anota en ningún sitio: el registro no se ha empezado a implementar [S 39:26]. — Explícito. Dónde debería quedar: Por confirmar (P-T6-04).
-- **Qué debe confirmar Daniel:** (1) que la sección 3 describe lo que hace hoy; (2) qué hace cuando un vuelo no tiene puntos; (3) cómo se ve un vuelo con puntos en la cuenta de la empresa, que no se observó; (4) si RC-9 y RC-10 son criterios que ya aplica o los que le pondría a un agente; (5) los supuestos del [modelo](2-modelo.md).
-- **Cómo:** por mensajes, en tres tandas cortas, y con una grabación de pantalla de dos casos (sección 10).
+  - **El 21:** el correo del Gerente trae la pregunta por el reporte de puntos [V ≈ 48:00, pantalla]. — Explícito (pantalla). La frecuencia sigue Por confirmar.
+- **Salida:**
+  - **Versión del 14:** el vuelo queda «chequeado», con el canal de compra y los puntos generados [S 40:37]. No se anota en ningún sitio: el registro no se ha empezado a implementar [S 39:26]. — Explícito
+  - **El 21:** el resultado se anota a mano en la pestaña `Loyalty Programs` del libro de categorización (hoy solo «No»), y esa pestaña impresa sería el reporte para el Gerente, que todavía no se ha enviado [V 1:09:59], [H 18]. — Explícito. Corrige la versión del 14 (discrepancia 1 de [Lo que cambió con el paso a paso del 21](#lo-que-cambió-con-el-paso-a-paso-del-21)). Qué debe quedar además del «No»: Por confirmar (PM-4.3, P-T6-04).
+- **Qué debe confirmar Daniel:** (1) que el [paso a paso de la sesión del 21](#paso-a-paso-de-la-sesión-del-21) describe lo que hace hoy, con sus decisiones; (2) las diferencias de [Lo que cambió con el paso a paso del 21](#lo-que-cambió-con-el-paso-a-paso-del-21), sobre todo si las cuentas personales y la agencia de viajes en línea siguen en la revisión; (3) los pedidos PM-4.1 a PM-4.5; (4) que los apartados 3.1 a 3.7 describen lo que hacía el 2026-12-09; (5) qué hace cuando un vuelo no tiene puntos; (6) cómo se ve un vuelo con puntos en la cuenta de la empresa, que no se ha observado ni el 09 ni el 21; (7) si RC-9 y RC-10 son criterios que ya aplica o los que le pondría a un agente; (8) los supuestos del [modelo](2-modelo.md).
+- **Cómo:** por mensajes, en tres tandas cortas, y con una grabación de pantalla de dos casos (sección 10). Los pedidos del 21 van con su código en [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22).
 
 Expediente de la fase 1 de la [metodología](../../00-metodologia.md) para la tarea T6 del [inventario](../../02-entendimiento/inventario-de-tareas.md), dentro del ticket [IFCORE-619](../../02-entendimiento/IFCORE-619-levantamiento.md). Lo valida Daniel. El modelo propuesto, sin validar, está en [2-modelo.md](2-modelo.md).
 
@@ -24,24 +29,31 @@ Expediente de la fase 1 de la [metodología](../../00-metodologia.md) para la ta
 - **Fuentes:**
   - `[S mm:ss]`: [sesión de observación del 2026-12-09](../../02-entendimiento/sesiones/2026-12-09-observacion.md);
   - `[R mm:ss]`: [reunión de arranque del 2026-12-09](../../01-contexto/2026-12-09-reunion-arranque.md);
-  - `[LLC Lnn]`: línea de la guía de la LLC que envió Daniel, que no se versiona.
+  - `[LLC Lnn]`: línea de la guía de la LLC que envió Daniel, que no se versiona;
+  - `[V mm:ss]` o `[V h:mm:ss]`: minuto de la grabación de la [sesión del 2026-12-21](../../02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md). La nota de esa sesión usa la hora del reloj; para pasar de una a otra se suman unas 15 h 37 min ([V 1:00:45] ≈ 16:38). `[V ≈ …, pantalla]` marca lo que solo trae la descripción de pantalla de la transcripción con hora del reloj, con el minuto equivalente aproximado;
+  - `[H n]`: hoja n del documento de capturas comentadas de los procesos 3 y 4 (inventario, hojas 1 a 16; puntos, hojas 17 y 18), que preparó Natalia con la pantalla que Daniel compartió el 21. No se versiona. Una captura como la 17.2 se cita [H 17];
+  - F01 a F08: fichas de la lectura guiada del 2026-12-22, que contrastó cada punto de las hojas 17 y 18 con la grabación y con la guía de la LLC. No se versionan; la [trazabilidad](#trazabilidad-de-las-fichas) dice dónde quedó cada una.
 - **Códigos:**
   - P-xx: [preguntas abiertas](../../01-contexto/preguntas-abiertas.md); P-T6-xx y P-T6-Mxx: preguntas de esta tarea para Daniel y para Miki (sección 10);
   - E-xx: [levantamiento](../../02-entendimiento/IFCORE-619-levantamiento.md); RG-xx: [riesgos](../../03-restricciones-y-riesgos/riesgos-iniciales.md);
   - D1 a D7 y A5: decisiones y encargos de la reunión; AS-1: acuerdos de la sesión;
-  - R-T6-xx, H-T6-xx, C-T6-xx y S-T6-xx: reglas, huecos, controles y supuestos del [modelo](2-modelo.md).
+  - R-T6-xx, H-T6-xx, C-T6-xx y S-T6-xx: reglas, huecos, controles y supuestos del [modelo](2-modelo.md);
+  - PM-4.n, TI-4.n y G-4.n: pedidos del modelo del proceso 4 al Project Manager, al equipo de TI y al Gerente, en [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22);
+  - Dolor 1 a Dolor 7: los dolores del lienzo del proceso 4, que allí se llaman D1 a D7. Aquí se renombran porque D1 a D7 ya son las decisiones de la reunión.
 - **Etiquetas:**
   - **Explícito:** se dijo o se vio.
   - **Inferido:** se deduce de lo dicho.
   - **Por confirmar:** no hay fuente suficiente; lleva la pregunta que lo resuelve.
 - **Tres capas, siempre separadas:**
-  - **Capa A, sección 3:** lo que Daniel hizo en la sesión o describió como su práctica actual.
+  - **Capa A, sección 3:** lo que Daniel hizo en la sesión o describió como su práctica actual. Desde el 2026-12-23 empieza por el paso a paso de la sesión del 21; los apartados 3.1 a 3.7 son la versión del 14.
   - **Capa B, sección 4:** lo que Daniel, Miki o Fabián le pedirían a un agente. No es práctica observada.
   - **Capa C, sección 5:** hipótesis de la investigación externa. Es insumo para preguntar; no describe el proceso de Daniel.
 - **Datos:**
   - no hay cifras, importes ni números de cuenta, de tarjeta, de ticket, de itinerario o de reserva, ni direcciones de correo;
   - las personas que no son Daniel, Miki, Fabián o Natalia se nombran por su rol;
-  - «el socio» es el socio titular de la tarjeta que aparece en RC-9.
+  - «el socio» es el socio titular de la tarjeta que aparece en RC-9;
+  - en lo añadido el 2026-12-23, la aerolínea de la cuenta de empresa va como «la aerolínea»; la agencia de viajes en línea, como «comercio B»; las demás aerolíneas, como «otra aerolínea». Los dos asistentes de Daniel se nombran por su función: «el asistente de escritorio» y «el asistente del navegador». El archivo donde están las pestañas de tarjetas y de puntos es «el libro de categorización». Los viajeros y el titular de la cuenta de aerolínea van sin nombre.
+- **Cargos:** en los diagramas y en la columna «Quién (cargo)» se usan cargos: Gerente, Project Manager y equipo de TI. En la prosa, el Project Manager es Daniel.
 
 ## 1. Propósito y alcance
 
@@ -80,18 +92,243 @@ Expediente de la fase 1 de la [metodología](../../00-metodologia.md) para la ta
 | Las otras tres guías de Daniel | Recibidas | No tratan T6 | Lectura de las guías, 2026-12-14 | Explícito |
 | Investigación sobre el acceso a programas de fidelidad y a Expedia | Borrador | Hipótesis (capa C) | [Acceso a programas](../../../investigacion/plataformas/acceso-programas-fidelidad.md), [acceso a Expedia](../../../investigacion/plataformas/acceso-reservas-expedia.md) | Por confirmar |
 | Validación con Daniel | Por mensajes, sin reunión, con una grabación corta de dos casos | Cierra los huecos de las secciones 3 y 9 | Plan de validación, decisión de Natalia del 2026-12-11 | Explícito |
+| Sesión del 2026-12-21, tramo del reporte de puntos | Disponible; contrastada con su transcripción | El paso a paso de hoy, que empieza la capa A | [V 1:00:45–1:13:25], [V 1:30:56] | Explícito |
+| Hojas 17 y 18 del documento de capturas comentadas | Recibidas; no se versionan | La pestaña `Loyalty Programs`, el pedido al asistente del navegador, su respuesta y el registro del resultado | [H 17], [H 18] | Explícito |
+| Lectura guiada del 2026-12-22 (fichas F01 a F08) | Borrador local, no se versiona | Contraste punto por punto entre las hojas, la grabación y la guía de la LLC | [Trazabilidad](#trazabilidad-de-las-fichas) | Explícito |
 
 **Qué significa para este documento**
 
 - Todo lo descrito sale de ver a Daniel una sola vez, mientras explicaba. Él mismo aclaró que el recorrido buscaba mostrar cómo revisaría el agente los puntos en cada plataforma [S 44:10]. — Explícito. Por eso es más una demostración que una ejecución real. — Inferido
 - **La rama de la cuenta de empresa no se observó con un caso positivo.** Daniel recorrió esa cuenta sabiendo que el vuelo no estaría ahí [S 31:35]. Es la única rama que D4 deja dentro del alcance [R 51:19]. — Explícito
-- **Anotar los puntos no se ha implementado.** Daniel dijo que registrar los puntos de cada vuelo no se ha empezado a implementar [S 39:26]. — Explícito. Si se confirma, no hay historial de verificaciones pasadas con el que armar el conjunto de referencia de la fase 2 ([metodología](../../00-metodologia.md), «Qué significa reproduce casos reales»). — Inferido; Por confirmar (P-T6-04)
+- **Anotar los puntos no se ha implementado.** Daniel dijo que registrar los puntos de cada vuelo no se ha empezado a implementar [S 39:26]. — Explícito. Si se confirma, no hay historial de verificaciones pasadas con el que armar el conjunto de referencia de la fase 2 ([metodología](../../00-metodologia.md), «Qué significa reproduce casos reales»). — Inferido; Por confirmar (P-T6-04). **El 21 esto cambió:** ya hay una pestaña donde se anota el resultado, aunque solo con «No» (discrepancia 1).
 - RC-9, RC-10 y los «dos chequeos» salen del tramo en que Daniel describe lo que le pediría a un agente [S 40:37–44:35]. Van en la capa B, no como reglas observadas. — Explícito
 - Las horas de la sesión no son línea base. No se ha medido el tiempo que lleva T6 (P-09; sección 8). — Explícito
 
+## Lo que cambió con el paso a paso del 21
+
+El 2026-12-21 Daniel mostró el reporte de puntos con otra entrada, otra herramienta y otro resultado que los que se vieron el 2026-12-09. La tabla dice qué corrige o contradice el 21 de lo que decía la versión del 14 de este expediente. Lo anterior no se borra: los apartados 3.1 a 3.7 y la versión del 14 del [modelo](2-modelo.md) quedan como estaban, y cada fila dice dónde está lo que se corrige. Lo valida Daniel (PM-4.1).
+
+| # | El expediente decía (versión del 14) | El 21 se vio | Fuente del 21 | Etiqueta |
+|---|---|---|---|---|
+| 1 | El resultado no se anota; registrar los puntos no se ha empezado a implementar (sección 2; [modelo](2-modelo.md), sección 1) | Existe la pestaña `Loyalty Programs`, y su columna `Points & Rewards (CC tab)` tiene valores: «No», «N/A - Personal» y «Exp» | [H 17], [H 18] | Explícito |
+| 2 | El asistente solo cubre la agencia de viajes en línea; las cuentas de las aerolíneas se revisan a mano (3.4, notas; modelo, 4.5) | El asistente del navegador entra a la cuenta de empresa de la aerolínea y busca los tiquetes; Daniel solo resuelve el captcha | [V 1:08:30–1:09:59], [H 18] | Explícito |
+| 3 | Daniel inicia la sesión y el asistente no recibe credenciales: es el control C-T6-01, que existe como práctica. Además, el control propuesto C-T6-04 dice que el código lo usa solo quien lo recibe (3.6; modelo, 4.2) | Daniel escribe la clave, pero en el formulario del navegador que maneja el asistente, y según él el asistente lee del correo el código de verificación. No coincide del todo con C-T6-01 ni con la propuesta C-T6-04 | [V 1:07:08], [V 1:07:08, pantalla], [V 1:09:59] | Explícito. Lo decide Tecnología (TI-4.1) |
+| 4 | El código llega «al correo de una persona»; de quién: Por confirmar (3.3) | Llega a una dirección del dominio de la empresa, a un buzón que lee Daniel: él dice que le llegó el correo, y el asistente lo busca en «tu correo» | [V 1:00:45–1:02:50, pantalla], [V 1:09:59], [H 18] | Explícito que es del dominio de la empresa. Que el buzón sea el de Daniel: Inferido (PM-4.5) |
+| 5 | La pestaña del Excel de donde salen los cargos: Por confirmar (3.3) | Salen de la pestaña de tarjetas `CC - Bank T`, según la fila de descripción de `Loyalty Programs`. La hoja 17 nombra también la cuenta corriente | [H 17] | Explícito para la pestaña de tarjetas. La cuenta corriente: Por confirmar (PM-4.2) |
+| 6 | Hoteles: Miki los incluyó en el informe que pidió, y queda Por confirmar (sección 1, alcance). El modelo los deja fuera por ahora (S-T6-10) | La pestaña trae hoteles y alquileres de carro con sus programas, pero Daniel descarta los hoteles en la revisión | [H 17], [V 1:03:14] | Explícito |
+| 7 | Los vuelos cancelados salen de T6 y pasan a T9 (modelo, R-T6-01) | La pestaña conserva vuelos cancelados y reprogramados, con la marca de interno en la columna `PO#`, y los importes van netos de reembolsos | [H 17], [V ≈ 1:06:00, pantalla] | Explícito |
+| 8 | Se revisan también las cuentas personales; el 09 se revisó la del socio (sección 1, alcance; 3.5, pasos 11 a 13) | Las filas personales se marcan «N/A - Personal» y solo se busca en la cuenta de empresa. De una fila personal, Daniel dice que la revisa «por otro lado» | [V 1:03:14] | Explícito. Si la revisión personal sigue, y cómo: Por confirmar (PM-4.3) |
+| 9 | RC-9 (capa B): si paga otro miembro del equipo, los puntos deberían ir a la cuenta de empresa (4.1; modelo, R-T6-15) | Los dos tiquetes pagados con la tarjeta de otro titular no están en la cuenta de empresa, cuya última reserva es de octubre. Además, dos tiquetes que parecen pagados con la tarjeta del propio titular de la cuenta de aerolínea se buscaron en la de empresa, y no en la personal que indicaría RC-9 | [H 17], [H 18] | Explícito lo primero; la causa: Por confirmar (G-4.2). Lo segundo: Inferido de las iniciales visibles; no se habló en la sesión |
+| 10 | La revisión pasaba por la agencia de viajes en línea con el asistente, y un vuelo con reserva ahí entraba en la revisión (3.3, 3.5; modelo, R-T6-04) | Es al revés: de lo comprado por el comercio B, «lo más seguro» es que no tenga puntos de empresa, y se descarta | [V 1:03:14], [H 18] | Explícito |
+| 11 | Lo que se entrega: confirmar vuelo por vuelo o un informe de millas por programa; lo decide Miki (4.3) | Hoy sería la pestaña impresa. Daniel piensa en un reporte más visual, con los vuelos con puntos y sin puntos. Todavía no se ha enviado | [V 1:09:59] | Explícito. La decisión sigue abierta (G-4.1) |
+| 12 | Hay un registro de usuarios de los programas, en construcción (3.3) | El resumen por proveedor de la pestaña lista los programas personales y de empresa, pero las columnas de inscripción y de número de socio siguen vacías | [H 17] | Explícito. Si es el mismo registro: Por confirmar (PM-4.4) |
+| 13 | Disparador habitual: Por confirmar (3.1) | El correo del Gerente trae la pregunta por el reporte de puntos | [V ≈ 48:00, pantalla] | Explícito para este reporte. La frecuencia: Por confirmar |
+| 14 | Un asistente, el del proyecto de la agencia de viajes en línea, con la sesión de Daniel (3.2) | Intervienen dos asistentes: uno de escritorio, que arma la pestaña, y uno del navegador, que busca en el correo y en la cuenta de la aerolínea | [V 1:00:45], [H 18] | Explícito lo que hace cada uno. Que la pestaña la arme el de escritorio: Inferido |
+
+**Lo que el 21 confirma de la versión del 14**
+
+- La única cuenta de empresa que se revisa es la de la aerolínea (S-T6-03) [V 1:00:45], [V 1:03:14]. — Explícito
+- La cuenta de empresa pide un código que llega por correo (3.3) [V 1:09:59]. — Explícito
+- Los hoteles no se revisan por ahora (S-T6-10), aunque estén en la pestaña [V 1:03:14]. — Explícito
+- Lo que importa es saber si cada tiquete generó puntos para la empresa; la cantidad no aparece en el resultado [H 18]. — Explícito
+- Un cargo pequeño de la aerolínea puede no ser un pasaje (R-T6-02): el cuarto «tiquete» del 21 era un cargo por servicio [H 18], [LLC L101]. — Inferido
+
 ## 3. Capa A — Lo que Daniel hace hoy
 
+### Paso a paso de la sesión del 21
+
+Es lo que Daniel mostró el 2026-12-21 al preparar el reporte de puntos de la lista del Gerente [V 1:00:45–1:13:25], con las hojas 17 y 18 del documento de capturas [H 17], [H 18]. Cada punto se contrastó en la lectura guiada del 2026-12-22 (fichas F01 a F08; ver la [trazabilidad](#trazabilidad-de-las-fichas)). Es la versión que se valida. Los apartados 3.1 a 3.7 describen la sesión del 2026-12-09 y se conservan; lo que el 21 cambia de ellos está en [Lo que cambió con el paso a paso del 21](#lo-que-cambió-con-el-paso-a-paso-del-21).
+
+**En corto:** un asistente de escritorio arma una pestaña con todos los cargos de viaje; Daniel descarta lo que no se busca; por cada tiquete de la aerolínea, el asistente del navegador lo busca en la cuenta de empresa, con Daniel en el captcha; el resultado se anota a mano, y la pestaña impresa sería el reporte, que todavía no se ha enviado. — Explícito
+
+#### Pasos
+
+Siguen el orden del lienzo del proceso 4. Los pasos 4 y 7 están en el carril de un sistema (la aerolínea y el libro), aunque los haga una persona o un asistente.
+
+| N.º | Quién (cargo) | Qué hace | Con qué | Fuente | Etiqueta |
+|---|---|---|---|---|---|
+| Inicio | Gerente | Pide, en su correo, el reporte de puntos de fidelidad | Correo del Gerente | [V ≈ 48:00, pantalla] | Explícito (pantalla). La frecuencia: Por confirmar |
+| Antes | Asistente de escritorio, con la skill de categorización (tarea T4) | Categoriza los cargos de las tarjetas y deja los de viaje en la pestaña de tarjetas, con la columna `Points & Rewards` en blanco | Libro de categorización, pestaña `CC - Bank T` | [LLC L62], [LLC L76], [LLC L126] | Explícito (guía) |
+| 1 | Asistente de escritorio, a pedido del Project Manager | Arma la pestaña `Loyalty Programs`: trae de `CC - Bank T` los vuelos, hoteles y alquileres de carro del periodo, marca cada cargo como de empresa o personal y los resume por proveedor, con su programa personal y su programa de empresa | Libro de categorización, pestaña `Loyalty Programs` | [V 1:00:45], [H 17] | Explícito lo que contiene la pestaña. Que la arme el asistente de escritorio: Inferido, porque el asistente del navegador dijo que no edita el libro [V ≈ 1:04:00, pantalla]. La instrucción: Por confirmar (PM-4.2) |
+| 1 (resultado) | — (estado del libro) | Queda una fila por cargo de viaje. Las columnas amarillas de inscripción, número de socio y notas están vacías para todos los proveedores | `Loyalty Programs`: resumen por proveedor y detalle | [H 17] | Explícito (Dolor 5) |
+| 2 | Project Manager | Repasa la pestaña fila por fila. Lo personal lo marca «N/A - Personal»; lo comprado por el comercio B, las otras aerolíneas y los hoteles los descarta; los tiquetes de la aerolínea con gasto de empresa los deja para buscar. Algunas filas ya tenían «Exp» antes del repaso | `Loyalty Programs`, columna `Points & Rewards (CC tab)` | [V 1:03:14], [H 17] | Explícito. El criterio no está escrito (Dolor 6). Qué significa «Exp»: Por confirmar (PM-4.3) |
+| Decisión | Project Manager | ¿Queda un tiquete de la aerolínea sin revisar? Sí: paso 3. No: paso 8 | — | [V 1:03:14] | Explícito |
+| 3 | Asistente del navegador | Recibe los tiquetes que el Project Manager le pega en el chat, con la descripción bancaria de cada uno, y los busca primero en el correo y en los reportes de gastos, para saber de quién es cada uno y a qué cuenta del programa va | Chat del asistente; correo del Project Manager | [H 17], [H 18] | Explícito |
+| 4 | Asistente del navegador (carril de la aerolínea y el correo) | Abre el sitio de la aerolínea. Como la sesión había cerrado, deja listo el formulario de ingreso y ofrece que la persona tome el control | Sitio de la aerolínea, en el navegador que maneja el asistente | [V 1:06:54], [H 18] | Explícito. Si ese navegador es aparte o el de Daniel con una extensión: Por confirmar |
+| 5 | Project Manager | Llena la clave en ese formulario con el gestor de contraseñas del navegador. El asistente pide permiso para resolver el captcha; Daniel toma el control, el sitio da un error y vacía los campos, y él lo resuelve a mano en un segundo intento | Formulario del sitio; gestor de contraseñas | [V 1:07:08–1:09:55], [V 1:07:08, pantalla], [V 1:08:49, pantalla] | Explícito. Que copie la clave del gestor: Inferido (Dolor 1) |
+| 6 | Asistente del navegador | Recibe otra vez el control, lee del correo el código de verificación que envía la aerolínea, entra y busca cada tiquete en la cuenta de empresa. Responde tiquete por tiquete, con la hora de la consulta y la fecha de la última reserva de la cuenta | Correo; sitio de la aerolínea, cuenta de empresa | [V 1:09:59], [H 18] | Explícito como lo cuenta Daniel. Que esta vez leyera el código el asistente, y no él: Por confirmar. El uso del código y de la cuenta lo decide Tecnología (TI-4.1; Dolor 2) |
+| 7 | Project Manager (carril del libro) | Filtra las filas consultadas y escribe a mano el resultado; el 21, «No» en las cuatro. Después quita el filtro | `Loyalty Programs`, columna `Points & Rewards (CC tab)` | [V 1:09:59], [H 18] | Explícito (Dolores 3 y 4) |
+| Vuelve | — | Vuelve a la pregunta por el siguiente tiquete | — | [H 18] | Explícito |
+| 8 | Project Manager | Cuando todas las filas «de noviembre para acá» estén identificadas, imprime la pestaña como reporte para el Gerente. Todavía no la ha terminado ni enviado | `Loyalty Programs`, impresa | [V 1:00:45], [V 1:09:59] | Explícito: lo dice en condicional. El medio de envío: Por confirmar (Dolor 7) |
+| Fin | Gerente | Recibe el reporte de puntos | — | [V 1:09:59] | Explícito como intención |
+
+#### Diagrama por carriles
+
+Nivel descriptivo, para validar con Daniel. Los carriles son los del lienzo del proceso 4. El carril del equipo de TI no actúa hoy: la flecha punteada marca lo que queda pendiente de su revisión. El nivel analítico, con el ingreso desglosado y sus caminos de error, está en el [modelo](2-modelo.md), sección 1.1.
+
+```mermaid
+flowchart TB
+    subgraph carrilGerente ["Gerente"]
+        inicio(["Pedir el reporte de puntos"])
+        fin(["Recibir el reporte de puntos"])
+    end
+    subgraph carrilEscritorio ["Asistente de escritorio"]
+        categorizar["Dejar los cargos de viaje en CC - Bank T (otra tarea)"]
+        armarPestana["Armar la pestaña Loyalty Programs"]
+    end
+    subgraph carrilLibro ["Libro de categorización"]
+        pestana[("Loyalty Programs: una fila por cargo de viaje")]
+        anotar["Anotar el resultado del tiquete (hoy solo No)"]
+    end
+    subgraph carrilPM ["Project Manager"]
+        repasar["Repasar las filas y descartar lo que no se busca"]
+        decQueda{"¿Queda un tiquete de la aerolínea sin revisar?"}
+        llenarClave["Llenar la clave y resolver el captcha"]
+        decPaso{"¿El sitio dejó pasar?"}
+        imprimir["Imprimir la pestaña (aún no se ha enviado)"]
+    end
+    subgraph carrilNavegador ["Asistente del navegador"]
+        buscarCorreo["Buscar el tiquete en el correo y en los reportes de gastos"]
+        leerCodigo["Leer el código del correo y buscar el tiquete en la cuenta de empresa"]
+    end
+    subgraph carrilAerolinea ["Aerolínea y correo"]
+        abrirSitio["Abrir el sitio y dejar el formulario si la sesión cerró"]
+    end
+    subgraph carrilTI ["Equipo de TI"]
+        revisarTI["Revisar el uso del código y de la cuenta (TI-4.1)"]
+    end
+    inicio --> categorizar
+    categorizar --> armarPestana
+    armarPestana --> pestana
+    pestana --> repasar
+    repasar --> decQueda
+    decQueda -->|"Sí"| buscarCorreo
+    buscarCorreo --> abrirSitio
+    abrirSitio --> llenarClave
+    llenarClave --> decPaso
+    decPaso -->|"No: error del sitio"| llenarClave
+    decPaso -->|"Sí"| leerCodigo
+    leerCodigo -.->|"Pendiente de revisar"| revisarTI
+    leerCodigo --> anotar
+    anotar -->|"Siguiente tiquete"| decQueda
+    decQueda -->|"No"| imprimir
+    imprimir --> fin
+```
+
+El diagrama tiene 15 nodos, un inicio y un fin, y pasa el revisor de Mermaid del proyecto con 0 errores.
+
+**Notas de lectura**
+
+- El bucle se dibuja por tiquete porque la búsqueda y la anotación van tiquete por tiquete. El 21, los cuatro tiquetes se pasaron en un solo mensaje y el ingreso se hizo una vez [H 17], [V 1:06:54–1:09:59]. — Explícito. Si hay que volver a entrar entre un tiquete y otro: Por confirmar.
+- La rama «sí aparece» no se vio: ninguno de los cuatro tiquetes estaba en la cuenta de empresa [H 18]. — Explícito. Qué se anotaría: Por confirmar (PM-4.3)
+- El ingreso cambió de manos frente al 2026-12-09: entonces Daniel entraba él mismo a la cuenta de empresa [S 31:01–31:46]; el 21 entra el asistente del navegador, con Daniel en la clave y el captcha. — Explícito (discrepancias 2 y 3)
+
+#### Decisiones y ciclos
+
+Es la versión descriptiva, en el orden en que Daniel repasó las filas: primero lo personal, después el proveedor y al final lo que ya tenía valor. El orden de aplicación es Inferido de ese repaso. La tabla de decisión formal, con su política de resolución y sus ejemplos, está en el [modelo](2-modelo.md), tabla 3.5.
+
+| N.º | Tipo | Condición | Qué pasa | Fuente | Etiqueta |
+|---|---|---|---|---|---|
+| 1 | Decisión | El cargo es personal | Se marca «N/A - Personal» en `Points & Rewards (CC tab)` y no se busca. Excepción: de una fila personal, Daniel dice que la revisa «por otro lado» | [V 1:03:14] | Explícito. Qué es «por otro lado»: Por confirmar (PM-4.3) |
+| 2 | Decisión | Lo compró el comercio B | Se descarta: «lo más seguro» es que no dé puntos a la empresa | [V 1:03:14], [H 18] | Explícito |
+| 3 | Decisión | Es de otra aerolínea | Se descarta: no es lo que se busca | [V 1:03:14] | Explícito |
+| 4 | Decisión | Es un hotel | Se descarta para esta revisión. Del alquiler de carro no se dijo nada | [V 1:03:14] | Explícito. El alquiler de carro: Por confirmar (PM-4.3) |
+| 5 | Decisión | La celda ya tiene «Exp» | No se busca | [H 17] | Inferido de que esas filas no entraron al pedido. Qué significa «Exp»: Por confirmar (PM-4.3) |
+| 6 | Decisión | Es un tiquete de la aerolínea, con gasto de empresa y la celda vacía | Se busca en la cuenta de empresa, aunque Daniel ya cree que no está. También se busca un cargo que no sabe qué es | [V 1:03:14] | Explícito |
+| 7 | Decisión | ¿Queda un tiquete sin revisar? | Sí: pasos 3 a 7. No: paso 8 | [V 1:03:14], [V 1:09:59] | Explícito |
+| 8 | Decisión | La sesión del sitio cerró | El asistente deja el formulario y Daniel llena la clave (paso 5). Si la sesión sigue abierta, el asistente busca sin pedir nada | [V 1:06:54] | Explícito que el 21 había cerrado. La rama abierta: Inferido |
+| 9 | Ciclo | El sitio no deja pasar el captcha o da error | Daniel recarga y lo intenta otra vez, a mano, hasta entrar | [V 1:08:49], [V 1:08:49, pantalla] | Explícito |
+| 10 | Decisión | Llega el código de verificación al correo | El asistente lo lee y entra | [V 1:09:59] | Explícito como lo cuenta Daniel. Lo decide Tecnología (TI-4.1) |
+| 11 | Decisión | El tiquete no aparece en la cuenta de empresa | Se anota «No». Qué se anota si aparece no se vio | [H 18] | Explícito el «No». La rama positiva: Por confirmar (PM-4.3) |
+| 12 | Ciclo | Por cada tiquete | Se busca y se anota uno por uno, y se vuelve a la decisión 7 | [H 18] | Explícito |
+| 13 | Ciclo | Hasta tener identificadas todas las filas del periodo | Se completa la pestaña antes de imprimirla. La pestaña llega a mediados de diciembre y no se ve que se refresque | [V 1:09:59], [H 17] | Explícito el propósito. Que sea una foto fija: Inferido (PM-4.2) |
+
+#### Otras observaciones del tramo
+
+- **Resultado.** Ninguno de los cuatro tiquetes está en la cuenta de empresa, y su última reserva es de octubre [H 18]. — Explícito
+- **El cuarto «tiquete».** Era un cargo por servicio de la aerolínea, con la marca de interno; el asistente no supo de qué viaje era [H 18]. — Explícito. Que sea un servicio y no un pasaje: Inferido de [LLC L101]
+- **Fechas.** El asistente da dos fechas distintas a dos tiquetes que la pestaña pone el mismo día [H 17], [H 18]. — Explícito. Si es la diferencia entre la fecha de la transacción y la de asiento, que son columnas distintas en `CC - Bank T` [LLC L126]: Por confirmar
+- **Tiquetes sin uso.** El asistente encontró dos tiquetes sin usar de otro viajero, que asocia sin confirmarlo a dos cargos de mediados de diciembre [H 18]. — Explícito. Qué se hace con ellos: Por confirmar. La relación con [T9](../T9-vuelos-cancelados/1-entendimiento.md): Inferido
+- **Tareas ajenas en medio.** En plena consulta, el asistente del navegador preguntó si reactivaba sus tareas programadas, detenidas por un control automático, y Daniel dijo que sí [H 18], [V ≈ 1:07:00–1:08:00, pantalla]. Al final seguían en pausa, según la [nota de la sesión](../../02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md). — Explícito (pantalla). Se anota en el modelo de control ([modelo](2-modelo.md), 4.2).
+- **Lo que pidió Daniel al cerrar la sesión.** Entrar a la cuenta de empresa es fácil, pero el «antibot» lo complica; pidió que se diga qué se puede hacer y qué no, con su porqué [V 1:30:56]. — Explícito
+- **Diferencias entre las hojas y la grabación.** — Explícito
+  - La hoja 17 da como origen la cuenta corriente y la cuenta contable de viaje (`6250`). La pestaña dice que los cargos salen solo de la pestaña de tarjetas, y en el video se habla de vuelos, hoteles y alquiler de carros, no de la cuenta contable [H 17], [V 1:00:45].
+  - La hoja 17 habla de «extraer el extracto». En el video nadie descarga un extracto: el asistente consulta la actividad de la cuenta [H 17], [H 18].
+  - La hoja 18 dice que el proceso «siempre» será manual. En el video, Daniel dice que «por ahora» se manejará en el libro, y el asistente hace parte del trabajo [H 18], [V 1:09:59].
+
+#### Dónde duele
+
+| Dolor | Qué pasa | Fuente | Etiqueta |
+|---|---|---|---|
+| Dolor 1 | El captcha necesita a una persona. El asistente no lo pasó, el sitio dio un error y Daniel lo resolvió a mano; él mismo dice que es la única parte que puede cortar el proceso. En la sesión se recordó que, según Tecnología, el sitio bloquea si detecta que el acceso viene de un servidor ([P-61](../../01-contexto/preguntas-abiertas.md)) | [V 1:08:02–1:09:59], [V 1:08:33] | Explícito |
+| Dolor 2 | El asistente del navegador lee del correo el código de segundo factor y entra a la cuenta de empresa. En el lienzo va en naranja, el color que en el código de Daniel significa revisar con el equipo de TI | [V 1:09:59], [H 18], [V 34:09] | Explícito el hecho, como lo cuenta Daniel, y el código de colores. La decisión: TI-4.1 |
+| Dolor 3 | El resultado es pobre: solo «No», sin programa, cuenta ni fecha de la consulta | [H 18] | Explícito |
+| Dolor 4 | Puede haber millas perdidas: según el asistente, la última reserva de la cuenta de empresa es de octubre, y ningún tiquete de noviembre o diciembre está ahí. Para el tiquete comprado por el comercio B, el asistente cree que no se puso el número de la empresa al reservar | [H 18] | Explícito lo que respondió el asistente. La causa: Inferido |
+| Dolor 5 | Las columnas de inscripción y de número de socio están vacías: no se sabe en qué programas hay inscripción | [H 17] | Explícito |
+| Dolor 6 | El criterio para elegir los tiquetes que se buscan no está escrito, y algunas filas personales se revisan «por otro lado» | [V 1:03:14] | Explícito. Qué es «por otro lado»: Por confirmar |
+| Dolor 7 | Nada está escrito en una guía ni en el ERP: la pestaña no está en la lista de pestañas de la guía, el reporte se arma a mano y todavía no se ha enviado | [LLC L74], [V 1:09:59] | Explícito |
+
+#### Ficha SIPOC
+
+| Elemento | Contenido | Fuente | Etiqueta |
+|---|---|---|---|
+| Proveedores | El libro de categorización (pestaña `CC - Bank T`), los dos asistentes de Daniel, el correo y el sitio de la aerolínea | [H 17], [H 18] | Explícito |
+| Entradas | Los cargos de viaje del periodo (vuelos, hoteles y alquileres de carro) y sus tiquetes | [H 17] | Explícito |
+| Proceso | Los pasos 1 a 8, con un bucle por cada tiquete de la aerolínea | Tabla de pasos | Explícito |
+| Salidas | La pestaña `Loyalty Programs`, con el resultado de cada tiquete, impresa para el Gerente | [V 1:09:59], [H 18] | Explícito como intención: aún no se ha enviado |
+| Clientes | El Gerente | [V ≈ 48:00, pantalla] | Explícito (pantalla) |
+| Frecuencia | No se dijo | — | Por confirmar (P-T6-02) |
+| Responsable hoy | Daniel | [V 1:00:45–1:13:25] | Explícito |
+
+#### Lo que se necesita de cada rol
+
+Los pedidos del modelo del proceso 4, con su código, están en [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22). La última columna dice qué duda o pregunta de este expediente ya apuntaba a lo mismo.
+
+| Código | Para | Qué se pide | Por qué | Ya abierto aquí |
+|---|---|---|---|---|
+| PM-4.1 | Project Manager | Validar este modelo: el paso a paso, las decisiones y las diferencias con la versión del 14 | Nada está validado | Sección 10 |
+| PM-4.2 | Project Manager | Cómo se arma `Loyalty Programs` y si se refresca sola | Paso 1; decisión 13 | P-T6-11 |
+| PM-4.3 | Project Manager | El criterio para elegir los tiquetes y qué significan «Exp» y los colores de la pestaña | Dolor 6; decisiones 1, 4, 5 y 11 | P-T6-04, P-T6-05 |
+| PM-4.4 | Project Manager | Llenar el programa y el número de socio de cada viaje en la pestaña, sin traerlos al repositorio | Dolor 5 | P-T6-09, P-T6-13 |
+| PM-4.5 | Project Manager | La autorización del titular de la cuenta de aerolínea, y a qué buzón llega el código | Discrepancia 4; Dolor 2 | P-T6-08, [P-28](../../01-contexto/preguntas-abiertas.md) |
+| TI-4.1 | Equipo de TI | Si es aceptable que un asistente use el código de segundo factor y la cuenta de empresa | Paso 6; Dolor 2 | RG-06, P-28 |
+| TI-4.2 | Equipo de TI | Si aplica el bloqueo desde servidores y si hay una vía oficial para leer la cuenta | Dolor 1 | [P-61](../../01-contexto/preguntas-abiertas.md) |
+| TI-4.3 | Equipo de TI | Un campo de programa de puntos en el ERP | Dolor 7 | D-T6-04, [P-29](../../01-contexto/preguntas-abiertas.md) |
+| G-4.1 | Gerente | Confirmar vuelo por vuelo o un informe de saldos por programa | Paso 8; discrepancia 11 | D-T6-12, P-T6-M01 |
+| G-4.2 | Gerente | Si quiere un plan para recuperar millas | Dolor 4 | P-T6-M03 |
+
+#### Preguntas que deja el 21
+
+Sin número, para no duplicar las de la sección 10. Cada una lleva el pedido que la cubre.
+
+- ¿El titular de la cuenta de aerolínea y la cuenta de empresa son una misma cuenta o dos? La hoja 17 admite las dos lecturas (PM-4.5).
+- ¿Entran los cargos de la cuenta corriente, y qué subcuentas de viaje filtra el asistente de escritorio (PM-4.2)?
+- ¿Qué significa «Exp», quién lo puso y qué valores admite la columna de puntos (PM-4.3)?
+- ¿Qué es revisar «por otro lado» una fila personal (PM-4.3)?
+- ¿El «No» de la pestaña se copia a la columna `Points & Rewards` de `CC - Bank T` (PM-4.3)?
+- ¿Aparece siempre el captcha? ¿Puede resolverlo otra persona cuando Daniel no esté (PM-4.1, TI-4.2)?
+- ¿Qué se hace con los tiquetes sin uso (PM-4.1)?
+- ¿Por qué los vuelos de noviembre y diciembre no quedaron en la cuenta de empresa (G-4.2)?
+- ¿Cómo será el reporte «más visual» que Daniel tiene en mente, y por qué medio y cada cuánto se enviará (G-4.1)?
+
+#### Trazabilidad de las fichas
+
+Todas las fichas de la lectura guiada del 2026-12-22, y dónde quedó cada una.
+
+| Ficha | Tema | Paso o sección donde quedó |
+|---|---|---|
+| F01 | Punto 6, hoja 17: la pestaña de programas de fidelidad | Pasos Inicio, 1 y 1 (resultado); Dolores 5 y 7; discrepancias 1, 12 y 13 |
+| F02 | Punto 6.1, hoja 17: la cuenta y las transacciones que se revisan | Paso 2 y decisiones 1 a 4; discrepancias 5 y 6; preguntas de la cuenta corriente y de una cuenta o dos; diferencias entre las hojas y la grabación |
+| F03 | Punto 6.2, hoja 17: el pedido al asistente del navegador | Pasos 2 y 3; decisiones 5 y 6; Dolor 6; discrepancias 8 y 10 |
+| F04 | Sin número: el ingreso con el asistente, el captcha y el código | Pasos 4, 5 y 6; decisiones 8, 9 y 10; Dolores 1 y 2; discrepancias 2, 3 y 4 |
+| F05 | Sin número, hoja 18: la respuesta del asistente | Paso 6; Dolor 4; discrepancia 9; observaciones del resultado, el cuarto tiquete, las fechas, los tiquetes sin uso y las tareas ajenas |
+| F06 | Sin número, hoja 18: el registro del resultado en la pestaña | Paso 7 y «Vuelve»; decisiones 11 y 12; Dolor 3; discrepancia 1 |
+| F07 | Sin número, hoja 18: la pestaña impresa como reporte, fuera del ERP | Pasos 8 y Fin; decisión 13; Dolor 7; discrepancia 11; diferencias entre las hojas y la grabación |
+| F08 | Hoja 18: leer la transcripción de la reunión | «Cómo leer» (tramo [V 1:00:45–1:13:25]); observación del cierre de la sesión [V 1:30:56] |
+
 ### 3.1 Disparador, frecuencia y volumen
+
+Los apartados 3.1 a 3.7 son la versión del 14, con lo observado el 2026-12-09. Se conservan; lo que el 21 corrige está en [Lo que cambió con el paso a paso del 21](#lo-que-cambió-con-el-paso-a-paso-del-21).
 
 | Aspecto | Lo que se sabe | Fuente | Etiqueta |
 |---|---|---|---|
@@ -204,7 +441,7 @@ El diagrama tiene 25 nodos y pasa el revisor de Mermaid del proyecto con 0 error
 - La decisión por la tarjeta con que se pagó (RC-9) no se dibuja: es el criterio que Daniel le pondría a un agente (sección 4). En los dos vuelos revisados, viajero y titular eran la misma persona. — Explícito
 - La decisión «¿Es de American Airlines?» sale de que la empresa solo tiene cuenta en esa aerolínea [S 41:46–42:11]. — Explícito
 - No se observaron: un vuelo encontrado en la cuenta de empresa, la salida «No» de la decisión de puntos, el registro del resultado ni qué pasa después con un cargo descartado. Van marcados como faltantes. — Explícito
-- El carril del asistente solo cubre Expedia. Las cuentas de las aerolíneas son manuales [S 53:58–54:17]. — Explícito
+- El carril del asistente solo cubre Expedia. Las cuentas de las aerolíneas son manuales [S 53:58–54:17]. — Explícito. **El 21 esto cambió:** el asistente del navegador entra a la cuenta de empresa de la aerolínea (discrepancia 2).
 
 ### 3.5 Paso a paso observado
 
@@ -447,7 +684,7 @@ La última columna dice si la duda puede quedar como incidencia abierta, aceptad
 ### 10.1 Cómo se valida
 
 - Daniel valida por mensajes, sin reunión (plan de validación, decisión de Natalia del 2026-12-11). — Explícito
-- Las preguntas van en tres tandas cortas, de mayor a menor impacto. Cada respuesta se anota con su fecha en la [bitácora](../../00-bitacora.md) y en la sección 11. — Explícito (plan)
+- Las preguntas sobre el proceso actual van en tres tandas cortas, de mayor a menor impacto. La tanda 4 es sobre el modelo propuesto y se envía después de su primera respuesta. Cada respuesta se anota con su fecha en la [bitácora](../../00-bitacora.md) y en la sección 11. — Explícito (plan)
 - Casos: los tres que se vieron en la sesión (vuelo con puntos en la cuenta personal, intento en Avianca y cargo descartado) y los dos de la grabación, uno de ellos excepcional. Con eso se llega a los 3 a 5 casos reales que pide la metodología. — Inferido
 - Nunca se piden contraseñas, códigos ni números de socio, de ticket o de reserva (RG-06). — Explícito
 
@@ -485,6 +722,12 @@ La última columna dice si la duda puede quedar como incidencia abierta, aceptad
 | P-T6-16 | ¿Qué pasa si la sesión de Expedia caduca mientras el asistente revisa? | D-T6-16 |
 | P-T6-17 | En tus próximas revisiones, ¿puedes anotar inicio, fin, esperas, vuelos revisados y hallazgos, como en la sección 8? | Línea base |
 
+**Tanda 4 — Sobre el modelo propuesto** (se envía después de su primera respuesta)
+
+| ID | Pregunta | Cierra |
+|---|---|---|
+| P-T6-18 | Si recibieras la lista de los vuelos por revisar, ¿te serviría anotar por vuelo el viajero, el recorrido, la fecha y si tiene puntos, o te daría más trabajo que hoy? ¿Dónde te resultaría más fácil anotarlo? | CP-T6-01 y CP-T6-03 del [modelo](2-modelo.md); P-42 |
+
 ### 10.3 Pedido de una grabación corta de pantalla
 
 Se le pide a Daniel una grabación corta de pantalla, de unos minutos, con dos casos reales, hecha mientras trabaja y sin pensar en voz alta.
@@ -508,6 +751,7 @@ Se le pide a Daniel una grabación corta de pantalla, de unos minutos, con dos c
 | P-T6-M01 | ¿Qué espera recibir de T6: una confirmación por vuelo de que generó puntos en la cuenta correcta, un informe con las millas de cada programa o los dos? ¿Con qué frecuencia y para quién? | D-T6-12 |
 | P-T6-M02 | ¿Entran en IFCORE-619 las cuentas personales, que hoy también se revisan, o esperan al módulo de gastos personal (D4)? ¿Y los hoteles? | D-T6-08, D-T6-09 |
 | P-T6-M03 | ¿Cuántos días se espera desde el vuelo antes de dar por faltantes los puntos? ¿Quién aprueba crear un programa o reclamar millas a una aerolínea? | RC-10, P-13, P-19 |
+| P-T6-M04 | Mientras no haya una vía permitida a Expedia (P-31), ¿Daniel sigue leyéndola con su asistente o se detiene esa lectura? Se decide con Fabián | CP-T6-04 del [modelo](2-modelo.md); D-T6-11 |
 
 Quedan para Fabián la vía de consulta de Expedia (D-T6-11, P-31) y si el ERP tendrá un campo de puntos (D-T6-04, P-29).
 
@@ -518,6 +762,8 @@ Quedan para Fabián la vía de consulta de Expedia (D-T6-11, P-31) y si el ERP t
 - Si una respuesta contradice el modelo, la tarea vuelve a la fase que corresponde y el cambio queda anotado ([metodología](../../00-metodologia.md)).
 
 ## 11. Registro de validación
+
+Pendiente. Lo valida Daniel, incluido el paso a paso de la sesión del 21 (PM-4.1).
 
 | Fecha | Quién valida | Qué se validó (sección, regla o paso) | Casos recorridos | Resultado | Correcciones | Incidencias abiertas aceptadas por escrito |
 |---|---|---|---|---|---|---|

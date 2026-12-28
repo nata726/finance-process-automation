@@ -1,4 +1,13 @@
+---
+tipo: laboratorio
+estado: borrador
+fecha: 2026-12-16
+vigencia: respaldo
+---
+
 # Finanzas en código
+
+> **Vigencia (2026-12-23).** Respaldo. Describe el paquete tal como quedó el 2026-12-16, con T4, T9 y T6. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22: T4 está en pausa, T9 no está en el orden y los puntos (T6) son el proceso 4. Lo que se construyó después está en el PR 24, sin integrar y por decidir.
 
 **Estado:** borrador · **Fecha:** 2026-12-16 · **Ticket:** IFCORE-619 · **Datos:** ficticios
 

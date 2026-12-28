@@ -2,9 +2,12 @@
 tipo: investigacion
 tema: operaciones
 estado: borrador
+vigencia: respaldo
 ---
 
 # Cómo llega el trabajo de Daniel y cómo se comprueba el resultado
+
+> **Vigencia (2026-12-23).** Respaldo. Propone empezar por el caso bancario (T4), que está en pausa desde el 2026-12-21. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22. Cómo se hace hoy cada proceso está en su expediente, enlazado desde el [inicio](../../docs/00-inicio.md).
 
 ## Qué problema se intenta resolver
 

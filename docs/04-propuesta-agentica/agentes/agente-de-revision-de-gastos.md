@@ -5,6 +5,7 @@ tareas:
 ola: por-definir
 autonomia_inicial: sugerencia
 estado: hipótesis
+vigencia: respaldo
 ---
 
 # Agente de revisión de gastos

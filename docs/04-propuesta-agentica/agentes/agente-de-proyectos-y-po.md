@@ -5,6 +5,7 @@ tareas:
 ola: futuro
 autonomia_inicial: sugerencia
 estado: hipótesis
+vigencia: respaldo
 ---
 
 # Agente de proyectos y PO

@@ -21,7 +21,42 @@ properties:
     displayName: Fecha
   formula.tema:
     displayName: Tema
+  note.vigencia:
+    displayName: Vigencia
+  note.proceso:
+    displayName: Proceso
+  note.tipo:
+    displayName: Tipo
+  file.folder:
+    displayName: Carpeta
 views:
+- type: table
+  name: Investigación por proceso
+  filters:
+    and:
+    - file.inFolder("investigacion/automatizacion-por-proceso")
+  order:
+  - file.name
+  - note.proceso
+  - note.tipo
+  - note.estado
+  - note.vigencia
+  - note.fecha
+  sort:
+  - property: file.name
+    direction: ASC
+- type: table
+  name: Por vigencia
+  groupBy:
+    property: note.vigencia
+    direction: DESC
+  order:
+  - file.name
+  - note.tipo
+  - formula.tema
+  - note.tarea
+  - note.estado
+  - file.folder
 - type: table
   name: Pedidos pendientes
   filters:
@@ -32,6 +67,7 @@ views:
   - file.name
   - note.tarea
   - note.estado
+  - note.vigencia
   - note.fecha
 - type: table
   name: Modelos por tarea
@@ -46,12 +82,15 @@ views:
   - note.modelo
   - note.estado
   - note.validacion
+  - note.vigencia
 - type: table
   name: Investigación por tema
   filters:
     or:
     - note.tipo == "investigacion"
     - note.tipo == "plataforma"
+    - note.tipo == "referencia"
+    - note.tipo == "verificacion"
     - and:
       - file.inFolder("investigacion/arquitectura")
       - note.tipo == "nota"
@@ -63,7 +102,9 @@ views:
   - formula.tema
   - note.tarea
   - note.estado
+  - note.vigencia
   - note.fecha
 formulas:
-  tema: if(note.tema, note.tema, if(file.inFolder("investigacion/plataformas"), "plataformas",
-    if(file.inFolder("investigacion/arquitectura"), "arquitectura", "referencias")))
+  tema: if(note.tema, note.tema, if(file.inFolder("investigacion/automatizacion-por-proceso"),
+    "automatización por proceso", if(file.inFolder("investigacion/plataformas"), "plataformas",
+    if(file.inFolder("investigacion/arquitectura"), "arquitectura", "referencias"))))

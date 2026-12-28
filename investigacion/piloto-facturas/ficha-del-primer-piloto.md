@@ -3,9 +3,12 @@ tipo: piloto
 estado: levantamiento
 actualizado: 2026-12-10
 proyecto: Inflight
+vigencia: historico
 ---
 
 # Ficha del primer piloto
+
+> **Vigencia (2026-12-23).** Histórico. Ya no es el primer piloto ni Expedia la candidata. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22: el proceso 1 es recibos pendientes por titular ([investigación](../automatizacion-por-proceso/proceso-1.md)).
 
 ## Resumen
 

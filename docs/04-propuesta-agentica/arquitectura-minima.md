@@ -2,9 +2,12 @@
 tipo: propuesta
 estado: hipótesis
 fecha: 2026-12-11
+vigencia: respaldo
 ---
 
 # Arquitectura mínima del asistente de Daniel
+
+> **Vigencia (2026-12-23).** Queda de respaldo. Propone empezar por T4, que está en pausa; hoy manda el [orden del correo del Gerente](../00-inicio.md). El marco, dónde corre y cómo se aprueba siguen sin decidir: ver la [alineación por proceso](alineacion-por-proceso.md).
 
 **Estado:** hipótesis · **Fecha:** 2026-12-11
 
@@ -26,7 +29,7 @@ Menos piezas son más fáciles de explicar y de mantener (RG-12), y de llevar de
 | 2 | **Herramientas de código** | Leer la exportación o el CSV, categorizar con la tabla de decisión, registrar en el Excel y consultar el estado de los accesos | El código calcula; escribir siempre requiere aprobación |
 | 3 | **Registro de accesos** | El catálogo de cuentas habilitadas, con su nivel y su identidad | Credenciales fuera del modelo; solo lectura en el origen |
 | 4 | **Runtime 24/7** | Guarda el estado, despierta al asistente por horario o por evento, y lo deja esperando sin gastar hasta que llega una aprobación | Una persona aprueba (R4) |
-| 5 | **Canal** | Slack, que el equipo ya usa, para que Daniel apruebe desde el teléfono. WhatsApp después, si hace falta, por webhook | Lo pidió Daniel [S 35:42–36:00] |
+| 5 | **Canal** | Slack, que el equipo ya usa, para que Daniel apruebe desde el teléfono. WhatsApp después, si hace falta, por webhook | Daniel pidió escribirle desde el teléfono, dentro de su asistente o por un chat de WhatsApp [S 35:42–36:00]; Natalia había propuesto Telegram [S 35:20]. Slack es una propuesta (Inferido) |
 | 6 | **Navegador supervisado** | Un subagente que entra a las páginas de los bancos y plataformas, busca el extracto y lo descarga. Cómo inicia sesión se explica más abajo | Nivel E del mapa de accesos; nunca se elude un control |
 
 **La separación que no se negocia:** leer correo y navegar lo hacen subagentes aparte, sin herramientas de escritura. El asistente recibe de él solo datos estructurados. Así se cumple que un agente que lee correo no escriba en el ERP.

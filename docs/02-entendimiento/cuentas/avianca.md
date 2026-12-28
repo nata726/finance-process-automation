@@ -8,6 +8,7 @@ ola: ola-3
 acceso_actual: "A"
 acceso_objetivo: "D"
 estado: borrador
+vigencia: vigente
 ---
 
 # Avianca

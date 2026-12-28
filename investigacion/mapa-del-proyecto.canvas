@@ -1,5 +1,6 @@
 {
 	"nodes":[
+		{"id":"vigencia","type":"text","x":0,"y":-680,"width":3760,"height":160,"text":"## Vigencia (2026-12-23): histórico\n\nEste mapa es de la exploración de facturas del 10 de diciembre. Expedia ya no es la primera candidata. El orden de trabajo actual son seis procesos, uno a la vez: [inicio](../docs/00-inicio.md). La investigación que vale hoy: [automatización por proceso](automatizacion-por-proceso/README.md).","color":"1"},
 		{"id":"gFuentes","type":"group","x":0,"y":0,"width":640,"height":1160,"label":"1 Fuentes por categoría","color":"5"},
 		{"id":"gAcceso","type":"group","x":780,"y":0,"width":640,"height":1160,"label":"2 Cuentas, correo asociado y sesión","color":"3"},
 		{"id":"gEjecucion","type":"group","x":1560,"y":0,"width":640,"height":1160,"label":"3 Ejecución del agente","color":"5"},

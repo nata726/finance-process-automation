@@ -3,9 +3,12 @@ tipo: plataforma
 estado: por_confirmar
 actualizado: 2026-12-10
 proyecto: Inflight
+vigencia: respaldo
 ---
 
 # Expedia
+
+> **Vigencia (2026-12-23).** Respaldo. Ya no es la primera candidata: el [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22. Qué vía se puede usar sigue abierto (P-31, [preguntas abiertas](../../docs/01-contexto/preguntas-abiertas.md)).
 
 ## Resumen
 

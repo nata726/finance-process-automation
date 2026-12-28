@@ -1,3 +1,10 @@
+---
+tipo: metodologia
+estado: borrador
+fecha: 2026-12-09
+vigencia: vigente
+---
+
 # Metodología de trabajo
 
 **Estado:** borrador (2026-12-09). Revisada el mismo día con la investigación de métodos; ver [Fundamentos](#fundamentos).

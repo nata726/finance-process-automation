@@ -5,6 +5,7 @@ tareas:
 ola: mvp
 autonomia_inicial: sombra
 estado: hipótesis
+vigencia: respaldo
 ---
 
 # Agente categorizador

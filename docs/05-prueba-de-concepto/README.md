@@ -1,4 +1,13 @@
+---
+tipo: prueba-de-concepto
+estado: borrador
+fecha: 2026-12-16
+vigencia: respaldo
+---
+
 # Prueba de concepto: un agente persistente para Finanzas
+
+> **Vigencia (2026-12-23).** Queda de respaldo. Prueba categorización (T4), vuelos (T9) y millas (T6) con datos ficticios; hoy manda el [orden del correo del Gerente](../00-inicio.md), con T4 en pausa y T9 sin puesto. El conductor sigue sin decidir ([alineación por proceso](../04-propuesta-agentica/alineacion-por-proceso.md)).
 
 **Estado:** borrador, sin validar por Finanzas · **Fecha:** 2026-12-16 · **Ticket:** IFCORE-619 · **Datos:** ficticios
 

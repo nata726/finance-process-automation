@@ -3,9 +3,12 @@ tipo: nota
 estado: propuesta
 actualizado: 2026-12-10
 proyecto: Inflight
+vigencia: historico
 ---
 
 # Arquitectura propuesta
+
+> **Vigencia (2026-12-23).** Histórico. Es la arquitectura de la exploración de facturas del 10 de diciembre. La comparación actual está en [piezas transversales](../automatizacion-por-proceso/transversal.md), y lo que falta decidir, en la [alineación por proceso](../../docs/04-propuesta-agentica/alineacion-por-proceso.md).
 
 ## Resumen
 

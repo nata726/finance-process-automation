@@ -3,9 +3,12 @@ tipo: investigacion
 tema: arquitectura
 tarea: T4
 estado: borrador
+vigencia: respaldo
 ---
 
 # Decisión técnica propuesta para investigar T4
+
+> **Vigencia (2026-12-23).** Respaldo. Recomienda financiar primero T4, que está en pausa desde el 2026-12-21. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22.
 
 **Inferido · recomendación.** Financiar primero la reproducción del flujo de la LLC en un lote ficticio con una salida de referencia revisada por Daniel. Esto distingue cuánto trabajo consiste en reutilizar el motor, cuánto en adaptarlo y cuánto en añadir persistencia y controles alrededor. **Por confirmar.** La carpeta contiene las guías; el motor, la configuración y el libro representativo se mencionan en ellas. [Inventario de la entrega](../referencias/lectura-finanzas-daniel.md) · S04 L60–76, L113–118.
 

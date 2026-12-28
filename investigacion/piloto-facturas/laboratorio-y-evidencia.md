@@ -3,6 +3,7 @@ tipo: evidencia
 estado: validado_ficticio
 actualizado: 2026-12-10
 proyecto: Inflight
+vigencia: respaldo
 ---
 
 # Laboratorio y evidencia

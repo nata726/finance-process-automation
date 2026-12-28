@@ -8,6 +8,7 @@ ola: por-confirmar
 acceso_actual: "?"
 acceso_objetivo: "B"
 estado: borrador
+vigencia: vigente
 ---
 
 # Correo donde llegan los extractos

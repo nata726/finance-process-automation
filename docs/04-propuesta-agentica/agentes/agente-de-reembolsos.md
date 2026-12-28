@@ -5,6 +5,7 @@ tareas:
 ola: ola-2
 autonomia_inicial: sombra
 estado: hipótesis
+vigencia: respaldo
 ---
 
 # Agente de reembolsos de vuelos cancelados

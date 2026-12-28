@@ -5,6 +5,7 @@ tema: referencias
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Mapa de documentación LangChain para el agente persistente

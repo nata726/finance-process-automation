@@ -1,3 +1,10 @@
+---
+tipo: sesion
+estado: borrador
+fecha: 2026-12-21
+vigencia: vigente
+---
+
 # Sesión con el Project Manager: los reportes de la lista del Gerente — 2026-12-21
 
 **Estado:** borrador. Contrastado con la transcripción el 2026-12-21. Falta que el Project Manager lo valide.
@@ -41,6 +48,7 @@ flowchart LR
 ## De dónde sale la lista
 
 Es un correo del Gerente con cinco preguntas: recibos pendientes por titular, transacciones sin categorizar en QuickBooks, inventario, puntos y gastos de TI [15:39–15:40], [16:08]. — Explícito (pantalla). El análisis de caja lo pidió aparte [16:59]. — Explícito
+  - **Corrección (2026-12-23).** A las 16:59 el Project Manager recuerda un pedido anterior: el Gerente lo hizo en la reunión de arranque del 9, «cada semana, el martes», «hasta marzo». Los procesos 5 y 6 ya tienen expediente: [T18](../../tareas/T18-gastos-de-ti/1-entendimiento.md) y [T2](../../tareas/T2-flujo-de-caja/1-entendimiento.md). — Explícito
 
 **De dónde salen los datos del módulo.** Los movimientos de las cuentas llegan al módulo por Plaid [Notta 00:26–00:51]. — Explícito; Notta escribe «Play»
 
@@ -68,6 +76,7 @@ Es un correo del Gerente con cinco preguntas: recibos pendientes por titular, tr
 - Un cargo figuraba en una tarjeta que ya no se usa y correspondía a otra; lo dejó anotado [15:46–15:49]. — Explícito
 - El módulo tenía mal la categoría de un gasto y la corrigió antes de anotarla [15:50–15:51]. **La categoría del módulo no siempre es la buena:** solo sirve la ya revisada. — Explícito el caso; la regla, Inferido
 - Dos compañías tenían el banco desconectado, así que no se sabe qué les falta [15:54], [15:57]. Es una falla de QuickBooks que no han podido resolver; reconecta el Gerente, que tiene la cuenta principal del banco [15:57]. — Explícito
+  - **Discrepancia (2026-12-23).** Las capturas muestran un aviso de conexión en cinco de las seis compañías, no en dos. Lo recoge la [bitácora](../../00-bitacora.md), entrada del 2026-12-22 «Modelo de los cuatro primeros procesos y entrega al Project Manager». Daniel lo confirma. — Explícito (pantalla)
 - Otra cuenta daba un error repetido al traer sus movimientos [15:43], [15:47]. — Explícito (pantalla)
 
 **Frecuencia:** todos los lunes [16:01]. — Explícito. Una transcripción dice «Slack todos los lunes» y la otra solo «Todos los lunes» [Notta 23:43]: lo más probable es que «Slack» sea un error de reconocimiento. — Inferido. El canal queda **Por confirmar**.
