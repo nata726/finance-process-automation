@@ -33,6 +33,7 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 
 | Si buscas… | Abre |
 |---|---|
+| Qué existe hoy y qué falta | [Qué tenemos hoy](00-que-tenemos-hoy.md) |
 | Qué falta y a quién pedírselo | [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) |
 | Cómo observar y validar con Daniel | [Guía de observación](02-entendimiento/guia-observacion-daniel.md) |
 | Qué está sin responder | [Preguntas abiertas](01-contexto/preguntas-abiertas.md) |

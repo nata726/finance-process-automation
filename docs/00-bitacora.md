@@ -1547,3 +1547,27 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 - [ ] Project Manager: responder si se reutiliza la aplicación de QuickBooks y si la sincronización de gastos entra en estos desarrollos.
 - [ ] Natalia y el Líder técnico: evaluar las dos vías de Amazon Business.
 - [ ] Project Manager: validar los modelos de los procesos 1 a 6.
+
+
+---
+
+## 2026-12-28 — Auditoría del proyecto, Hermes descartado y resumen para la revisión
+
+**Decisiones de Natalia (2026-12-28):**
+- **Hermes queda descartado** como motor del asistente: no se recomienda para el camino de escritura financiera y su aislamiento usa un mecanismo que el sistema operativo marca como obsoleto. El camino vigente no lo usa. — Explícito
+- **Se sigue con la interfaz de chat que ya se probó**, conectada al asistente, al servicio de reglas y al acceso a las cuentas. — Explícito
+
+**Auditoría de todo el proyecto, en solo lectura, para la revisión.** Resultado depurado en [Qué tenemos hoy](00-que-tenemos-hoy.md). Lo principal:
+- Los seis procesos están en la fase 1, con el modelo en borrador y ninguno validado por el Project Manager.
+- Existe un prototipo técnico con datos ficticios —interfaz de chat, asistente, servicio de reglas, acceso a una plataforma con permiso humano, y conexión con correo y Drive— respaldado por un conjunto amplio de pruebas.
+- La interfaz de chat y el asistente son piezas separadas que se conectan por configuración; cuando el asistente no está encendido, el chat no responde.
+- Se corrigió el `README.md`, que decía «procesos 1 a 4» y traía una lista de expedientes vieja; ahora refleja los seis procesos y los expedientes al día.
+
+**Pendientes:**
+
+- [ ] Project Manager: validar los modelos de los procesos 1 a 6.
+- [ ] Gerente: definir qué cuenta como «sin categorizar» (proc. 2), el formato del reporte de puntos (proc. 4) y el alcance de los gastos de TI (proc. 5).
+- [ ] Gerencia: autorización para trabajar con datos reales y para leer los códigos del correo de cada cuenta.
+- [ ] Tecnología: un servidor, para que el prototipo no dependa de un equipo encendido.
+
+— Explícito (decisiones); la auditoría es insumo de trabajo
