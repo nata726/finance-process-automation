@@ -1,7 +1,7 @@
 ---
 tipo: guia
 estado: borrador
-fecha: 2026-12-23
+fecha: 2026-12-29
 tarea: T10
 vigencia: vigente
 ---
@@ -31,9 +31,9 @@ Empezar por el reporte y preguntar por cada columna hasta llegar a un origen que
 |---|---|---|---|
 | | | | |
 
-## 2. Un caso a mano (20 min)
+## 2. Validar con casos reales (20 min) ★ Imprescindible
 
-Tomar un cargo con recibo, uno sin recibo y uno dudoso. Daniel los resuelve solo con la lista de cargos del banco y los recibos.
+Tomar de tres a cinco casos del reporte que Daniel tenga a la vista, uno que haya sido excepcional (un naranja, un celeste, un caso para el equipo de TI). Daniel los resuelve paso a paso.
 
 1. Si empezaras de cero, ¿qué abrirías primero? ¿Y después?
 2. ¿Cómo sabes que este recibo es de este cargo? ¿Qué miras: importe, fecha, comercio, tarjeta?
@@ -41,17 +41,51 @@ Tomar un cargo con recibo, uno sin recibo y uno dudoso. Daniel los resuelve solo
 4. ¿Cuándo dices «falta» y cuándo «no estoy seguro»? ¿El Gerente debe ver los dudosos?
 5. ¿Cómo compruebas que el total está bien antes de enviarlo?
 
-## 3. Lo que se espera y no se ha dicho (5 min)
+**Para cada caso, anotar** (sin importes ni nombres):
+- Qué regla de la tabla D se aplicó y si el resultado que predice el modelo coincide.
+- Qué color de la tabla G quedó y si es el esperado.
+- Si la fecha del banco y la del módulo coinciden.
+
+## 3. Completar la tabla D ★ Imprescindible
+
+Repasar las filas de la tabla D con Daniel: cada una es un caso posible de «¿el pendiente es real?». Solo él sabe qué hace con cada uno.
+
+1. ¿Falta algún caso? (El modelo tiene ocho, más «Otros».)
+2. Las filas 5 y 6 (falso emparejado y recibo de otro importe) se las pasan al equipo de TI: ¿es así?
+3. La fila 7 (ni recibo ni cargo): ¿cómo lo resuelve?
+
+## 4. Confirmar la tabla G y los colores ★ Imprescindible
+
+Repasar los colores de la tabla G. Tres preguntas concretas:
+
+1. El naranja de la celda del importe: ¿es siempre «revisar con Tecnología», o tiene otros significados? (pedido PM-1.3)
+2. El celeste: ¿es un amarillo que fue sobrescrito por la categorización? (hipótesis de la tabla G)
+3. Los «moraditos»: ¿qué significan y cuándo aparecen? (pedido PM-1.3)
+
+## 5. Dos preguntas de reglas ★ Imprescindible
+
+1. Los naranjas, ¿cuentan como pendientes en el reporte o se quedan aparte? (D8)
+2. El reporte, ¿se rehace después de la revisión de los naranjas, o se envía antes? (D6)
+
+## 6. Lo que se espera y no se ha dicho (5 min) — puede ir después por mensaje
 
 1. Si mañana llegara solo, ¿qué más te gustaría que hiciera?
 2. ¿Qué te haría desconfiar de él?
 3. Si estás de vacaciones, ¿qué tendría que saber quien lo haga?
 
-## 4. Cierre (5 min)
+## 7. Cierre (5 min)
 
 Natalia dibuja el flujo con cajas y flechas, Daniel lo corrige y dice si así es. Se anota la fecha y qué quedó sin resolver.
 
-**La sesión sirvió si** hay un dibujo corregido por Daniel, cada columna tiene su origen y la regla para decir «falta» está escrita con sus palabras.
+**La sesión sirvió si:**
+- Hay un dibujo corregido por Daniel.
+- Cada columna tiene su origen.
+- La regla para decir «falta» está escrita con sus palabras.
+- La tabla D tiene al menos una fila nueva o una confirmación por cada fila existente.
+- Los tres colores de la tabla G (naranja, celeste, moraditos) tienen explicación.
+- D6 y D8 están resueltas.
+
+**Lo que puede ir después por mensaje** (marcado arriba): el bloque 6 completo, y cualquier pregunta del [entendimiento](1-entendimiento.md#7-preguntas-abiertas-de-esta-tarea) que quede sin resolver en la sesión.
 
 ## El dibujo de partida
 

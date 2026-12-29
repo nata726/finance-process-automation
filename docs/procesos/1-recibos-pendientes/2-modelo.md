@@ -8,7 +8,7 @@ vigencia: vigente
 
 # T10 — Informe de transacciones sin recibo: modelo
 
-**Estado:** borrador · **Creado:** 2026-12-21 · **Contrastado con las transcripciones:** 2026-12-22 · **Actualizado con el paso a paso:** 2026-12-23
+**Estado:** borrador · **Creado:** 2026-12-21 · **Contrastado con las transcripciones:** 2026-12-22 · **Actualizado con el paso a paso:** 2026-12-23 · **Contrastado con las fichas y el modelo local:** 2026-12-29
 
 Propuesta de los cuatro modelos del **proceso actual** para la fase 2 de la [metodología](../../00-metodologia.md). No es un diseño ni propone una solución. Se apoya en el [entendimiento](1-entendimiento.md), que Daniel todavía no ha validado: hasta entonces todo es provisional. Las fuentes y las etiquetas se leen igual que allí, incluidas `[V mm:ss]` y `[H n]`.
 
@@ -105,6 +105,8 @@ flowchart TB
 
 Además faltaba la categorización previa, que es otra tarea [H 4–6]. — Explícito
 
+**Detalle de la categorización previa (etapa A).** Es la skill `bank-transaction-categorization`, con un motor (`engine/engine.py`, `engine/build_rows.py`) y reglas por compañía (`rules/inflight.json`) en la carpeta `Categorization Engine/` del proyecto [LLC L65]. Categoriza primero por historial (la categoría más usada para la misma descripción), luego por mapa de palabras clave del comercio y, al final, por la categoría del CSV; lo que no tiene base se marca [LLC L137]. El 21 trajo 31 filas nuevas y el asistente hizo tres preguntas antes de escribir [H 5.1]. — Explícito. La conciliación, en cambio, no es una skill: su lógica vive en las instrucciones o la memoria de la tarea [H 7], y el Project Manager no está seguro de dónde [V 28:56]. — Explícito; dónde vive, Por confirmar (pedido PM-1.2)
+
 **Esperas y excepciones**
 - Si el libro está abierto, no se guarda y se pide cerrarlo [LLC L256]. — Explícito. Por eso Daniel cierra los Excel antes de pedir la corrida [V 25:06]. — Inferido
 - Los cargos que el banco tiene como pendientes pueden no estar todavía en el libro: se listan aparte [LLC L246]. — Explícito. En las capturas del 21 no se ve esa parte de la nota [H 8].
@@ -185,7 +187,7 @@ Todo lo anterior es Explícito.
 | Sin recibo | Ya tiene recibo | Pasa a «recibo recibido» y se copia el PO si falta | [LLC L238], [LLC L250] |
 | Recibo recibido | Vuelve a faltar | La celda del importe pasa a naranja, «revisar con Tecnología» (el equipo de TI). La pone el asistente | [16:07], [16:13], [H 8], [H 9] |
 | Recibo recibido | El cargo ya no está en el módulo | Vuelve a «sin recibo» o se informa | [LLC L239] |
-| Marca propia de Daniel | Sin recibo | No se toca; se lista | [LLC L240], [LLC L254] |
+| Marca propia de Daniel | Sin recibo | No se toca. En el blueprint se listaba [LLC L254]; el reporte del 21 ya no las incluye, porque cuenta solo lo rosado [H 14] | [LLC L240], [LLC L254], [H 14] |
 | Verde que Daniel puso a mano | Sigue sin emparejar | Puede volver a naranja en la siguiente corrida | [LLC L239], [H 12], [V 43:00] — Inferido |
 
 **Regla que cambió:** el blueprint, con reglas del 2026-12-07, dice que una fila verde que vuelve a faltar pasa a rosado [LLC L239]. El 21 el asistente la pasó a naranja y Daniel lo explicó así. — Explícito que son distintas; cuál queda escrita, Por confirmar
@@ -237,7 +239,7 @@ Para las tarjetas de dos titulares, con «Internal» en el libro y un PO en el m
 | Otros casos | Por confirmar | P-T10-04 |
 
 **Cambio (2026-12-23).**
-- **Fila 2:** el caso se ve paso a paso en el módulo. Hay un recibo «Waiting for the charge» y un cargo publicado y «Waiting for the receipt», con el mismo importe y la misma tarjeta [H 10–13], [V 36:00–38:00]. Lo que vuelve a verde es la celda del importe.
+- **Fila 2:** el caso se ve paso a paso en el módulo. Hay un recibo «Waiting for the charge» y un cargo publicado y «Waiting for the receipt», con el mismo importe y la misma tarjeta [H 10–13], [V 36:00–38:00]. Lo que vuelve a verde es la celda del importe. Además, la fecha del cargo difiere entre el CSV del banco (20 de diciembre) y el ERP (19 de diciembre) [H 5.1], [H 12]; esa discrepancia de fechas entre las fuentes contribuye al desacierto. — Explícito (capturas)
 - **Filas 5 a 7:** se agregan.
 
 **Solapes y huecos:** la tabla D está incompleta a propósito. Es la regla que falta escribir, y solo Daniel puede completarla. Las filas 5 y 6 no las decide él: las resuelve el equipo de TI.
@@ -278,7 +280,11 @@ El módulo de gastos reúne los cargos del banco y lo que registra cada persona 
 
 En la columna del banco, el módulo muestra además «Pending», «Posted» y «No charge» [H 2], [H 10], [H 12]. — Explícito
 
+La ficha de cada gasto en el módulo muestra además el paso del agente y la regla de emparejamiento. En el caso del 21: «No expense within 2 days of 2026-12-21 scored 0.87 or more», «No bank charge yet», «Sent via Agent» y «Agent step: Enriched» [H 11]. El agente del módulo usa un puntaje mínimo de 0.87 y un margen de dos días para proponer pareja, y la fecha que toma es la de subida del recibo, no la del documento. — Explícito. La ficha también tiene un botón «Fix a match» y un desplegable MATCH STATUS [H 12]; no se usaron. — Explícito; si permiten enlazar a mano, Por confirmar
+
 **Cambio (2026-12-23):** se agregan los nombres que se ven en pantalla, la columna del banco y la posible equivalencia con los estados del blueprint [LLC L244]. La equivalencia la confirma el equipo de TI.
+
+**Cambio (2026-12-29):** se agregan los datos del agente del módulo (paso, puntaje mínimo de 0.87, margen de dos días) que se leen en la ficha del gasto [H 11], y el botón «Fix a match» [H 12].
 
 **Solapes y huecos:** el reporte solo cuenta qué falta; no asigna ni propone el PO, porque la regla para elegirlo no está escrita y la base de ventas no está conectada. El estado «sin recibo» del módulo no es del todo fiable (tabla D). Los nombres de las columnas de la exportación se confirman con el primer archivo real.
 
@@ -298,7 +304,7 @@ En la columna del banco, el módulo muestra además «Pending», «Posted» y «
 | Verde | Celda del importe (H) | Antes rosado; ahora con recibo y PO en el módulo | Asistente, conciliación; también Daniel a mano, al cerrar un naranja | Nada | [LLC L250], [H 8], [H 13], [V 38:00] | Explícito |
 | Rosado | Celda del PO (S) | PO copiado del módulo a una celda vacía | Asistente, conciliación | Lo verifica | [LLC L251], [LLC L253], [H 8] | Explícito |
 | Morado claro | Celda del PO (S) | PO reemplazado por el del módulo, con su aprobación | Asistente, conciliación | Aprueba antes | [LLC L253], [H 4], [H 8] | Explícito |
-| Celeste | Filas de vuelos | Sin explicar. En el blueprint marca un proveedor nuevo de suscripciones [LLC L133] | No se sabe | No se sabe | [H 13] | Por confirmar |
+| Celeste | Filas de vuelos | Sin explicar. En el blueprint marca un proveedor nuevo de suscripciones [LLC L133]. El cargo del comercio B (fila 13) se pidió como amarillo en la categorización [H 5.1], pero aparece celeste en el libro [H 12.2], [H 13]. O el amarillo se cambió después, o el celeste es una marca de vuelos que pisa al amarillo | No se sabe | No se sabe | [H 5.1], [H 12.2], [H 13] | Por confirmar |
 
 **Política:** para el reporte manda la celda del importe (H); el color de la fila no cuenta. Un color que no está en la tabla va a revisión de Daniel.
 
@@ -341,13 +347,13 @@ En la columna del banco, el módulo muestra además «Pending», «Posted» y «
 
 | # | Supuesto | Cómo se confirma |
 |---|---|---|
-| 1 | El blueprint describe lo que el asistente hace hoy. Ya hay dos diferencias: la descarga en CSV y el naranja de la tabla A | Daniel recorre casos reales (P-T10-07) y pasa la versión vigente |
+| 1 | El blueprint describe lo que el asistente hace hoy, con al menos seis diferencias conocidas: la descarga en CSV, el naranja de la tabla A, el reporte en cada corrida, las columnas del reporte, las carpetas `ERP CSV` y `Missing Receipts`, y el renombre del CSV del módulo como procesado | Daniel recorre casos reales (P-T10-07) y pasa la versión vigente |
 | 2 | Las columnas del informe actual sirven para la exportación | P-T10-01 |
 | 3 | La mayoría de los falsos pendientes se explican con una sola regla | P-T10-03 y P-T10-04 |
 | 4 | La lógica de la conciliación vive en las instrucciones o la memoria de su tarea, porque no es una skill | Pedido PM-1.2 |
 | 5 | Los estados de pantalla equivalen a los del blueprint (tabla F) | El equipo de TI da el catálogo de estados (P-47) |
 
-**Cambio (2026-12-23).** El supuesto 1 ya no se sostiene como estaba. Hay al menos cuatro diferencias más:
+**Cambio (2026-12-23).** El supuesto 1 ya no se sostiene como estaba. Las dos diferencias originales (CSV y naranja) se suman a al menos cuatro más:
 - el reporte se arma en cada corrida;
 - el reporte trae más columnas;
 - se usan las carpetas `ERP CSV` y `Missing Receipts`;
@@ -383,7 +389,159 @@ Los ocho dolores del modelo de carriles, en palabras propias. **Cambio (2026-12-
 
 Fuente de la ficha: el modelo de carriles y las fichas 1 a 2.6. — Explícito lo que se vio; la frecuencia, Por confirmar
 
-## 8. Qué falta para validar este modelo
+## 8. Integraciones del proceso actual
+
+Seis puntos donde un sistema entrega datos a otro. Cada ficha describe lo que se sabe hoy, no un diseño. Lo que falta va como «Por confirmar» con responsable.
+
+### I-1 · Banco → módulo de gastos
+
+| Campo | Valor |
+|---|---|
+| Origen | Banco (conexión bancaria) |
+| Destino | Módulo de gastos (ERP) |
+| Dueño | El módulo; la conexión la administra Tecnología |
+| Disparador y frecuencia | Automático: el módulo importa los cargos cuando el banco los reporta. Los cargos llegan uno o dos días después de la compra [H 11]. — Explícito (pantalla) |
+| Medio | Conexión bancaria directa del módulo. No es un archivo |
+| Campos y clave | Fecha del cargo, importe, tarjeta enmascarada y titular. El cargo llega como «Posted» o «Pending» [H 2], [H 12] |
+| Estados | «Waiting for the receipt» una vez publicado [H 12]; «Pending» mientras el banco no lo confirma |
+| Repetido | El módulo no duplica cargos ya importados. — Inferido |
+| Tarde o incompleto | Un cargo «Pending» puede no estar todavía en el libro [LLC L246]. Si el banco tarda, el módulo no lo tiene. — Explícito |
+| Falla | Por confirmar con Tecnología |
+| Permisos | La conexión funciona sin intervención del Project Manager. — Inferido |
+| Comprobación | El estado «Posted» en la columna BANK del módulo [H 2]. — Explícito |
+| Fuente | [LLC L244], [H 2], [H 11], [H 12] |
+| Qué falta | Cómo se configura la conexión; si tiene reintentos; si se puede consultar su estado. — Por confirmar (Tecnología) |
+
+### I-2 · Banco → libro de categorización (CSV)
+
+| Campo | Valor |
+|---|---|
+| Origen | Banco (descarga manual de CSV) |
+| Destino | Libro de categorización, pestañas CC y ChK |
+| Dueño | Project Manager |
+| Disparador y frecuencia | Manual: el Project Manager descarga los CSV del banco y pide la categorización. El 21 se corrió una vez; la frecuencia del blueprint es semanal o diaria [LLC L118]. — Explícito |
+| Medio | Archivos CSV que el Project Manager deja en `CSV Files/CC transactions/` y `CSV Files/ChK Transactions/` [LLC L115] |
+| Campos y clave | Los CSV del banco son acumulados: traen desde cerca del inicio del mes [LLC L109]. Deduplicación por fecha de posteo y firma (fecha, importe, descripción) [LLC L80]. Se excluyen las filas del día [LLC L80] |
+| Estados | La fila nueva queda con toda la franja en naranja [LLC L82]. Los CSV usados se renombran «Processed - …» [LLC L117] |
+| Repetido | El asistente deduplica por firma y no importa lo que ya está en el libro [LLC L80]. — Explícito |
+| Tarde o incompleto | Si la descarga no incluye un día, ese día no entra al libro hasta la siguiente descarga. — Inferido |
+| Falla | Si el libro está abierto (bloqueo `~$`), no se guarda y se pide cerrarlo [LLC L256]. — Explícito |
+| Permisos | El Project Manager descarga del banco y sube a la carpeta del Drive. — Explícito |
+| Comprobación | El saldo de la cuenta corriente cuadra con el banco [H 5.1]. — Explícito |
+| Fuente | [LLC L78–L80], [LLC L105], [LLC L115–L118], [H 5.1] |
+| Qué falta | Desde qué fecha trae cada CSV; si Tecnología puede proveer los movimientos de la conexión bancaria del módulo en lugar de la descarga manual. — Por confirmar (Tecnología, Project Manager) |
+
+### I-3 · Módulo de gastos → libro de categorización (exportación CSV)
+
+| Campo | Valor |
+|---|---|
+| Origen | Módulo de gastos (ERP), exportación CSV |
+| Destino | Libro de categorización, pestaña CC |
+| Dueño | Project Manager (exporta) y asistente (cruza) |
+| Disparador y frecuencia | Manual: el Project Manager exporta el CSV, lo deja en `ERP CSV/` y pide la corrida. El 21 se hizo dos veces [H 3], [H 6]. — Explícito |
+| Medio | Archivo `expenses-YYYY-MM-DD.csv` en `Categorization Comparison/ERP CSV/` [H 3.2] |
+| Campos y clave | El cruce usa importe exacto, tarjeta y fecha con ±3 días, uno a uno, fecha más cercana primero [LLC L246]. Las columnas de pantalla: EXPENSE, DATE, ACCOUNT, PO / CATEGORY, AMOUNT, BANK, STATUS [H 2]. Que el CSV traiga las mismas: Por confirmar |
+| Estados | Después de procesarlo, se renombra «Processed - …» [H 3.2]. — Explícito (pantalla); el blueprint no lo menciona para este CSV |
+| Repetido | Si hay dos CSV sin procesar en la carpeta: Por confirmar |
+| Tarde o incompleto | La exportación trae todo lo de Inflight LLC sin filtrar [H 1], [H 2]. Si se exporta antes de que un cargo aparezca, no estará. — Inferido |
+| Falla | El módulo avisa que la exportación es grande y sugiere filtrar [H 2.2]. Si el CSV no llega a la carpeta, la corrida no tiene qué cruzar. — Explícito |
+| Permisos | Hoy lo exporta el Project Manager con su cuenta de administrador [H 1.1]. Para automatizar se necesita una cuenta de servicio de solo lectura o la API. — Por confirmar (Tecnología, P-47) |
+| Comprobación | El asistente informa cuántos gastos están emparejados, sin recibo o descartados [H 6.1]. — Explícito |
+| Fuente | [LLC L244], [LLC L246], [H 1–3], [H 6.1] |
+| Qué falta | Las columnas del CSV; si la exportación se puede programar o pedir por API; si se puede filtrar por fecha y estado. — Por confirmar (Tecnología) |
+
+### I-4 · Recibo → módulo de gastos
+
+| Campo | Valor |
+|---|---|
+| Origen | La persona que sube el recibo, o el Project Manager que lo busca en la cuenta del proveedor |
+| Destino | Módulo de gastos (ERP) |
+| Dueño | El módulo; el agente del módulo empareja |
+| Disparador y frecuencia | Cuando la persona sube el recibo o cuando el agente del módulo lo procesa. — Inferido |
+| Medio | Subida al módulo (interfaz web). — Explícito [15:20], [14:14] |
+| Campos y clave | El agente del módulo une recibo y cargo por puntaje mínimo (0.87) y fecha dentro de dos días [H 11]. Toma la fecha en que se subió el recibo, no la del documento, y el nombre del comercio puede no coincidir con el del banco [V 39:53–41:15]. — Explícito |
+| Estados | «Waiting for the charge» (recibo sin cargo); «Matched» (emparejado); «Waiting for the receipt» (cargo sin recibo). La ficha del recibo muestra «Sent via Agent» y «Agent step: Enriched» [H 11]. — Explícito |
+| Repetido | Por confirmar: no se vio qué pasa si se sube el mismo recibo dos veces |
+| Tarde o incompleto | Si el recibo llega con una fecha distinta a la del cargo, el agente puede no emparejarlo (dolor D1). — Explícito [H 11] |
+| Falla | El agente no emparejó el caso del 21 y el módulo lo dejó como «Waiting for the charge» a pesar de que el cargo ya estaba publicado [H 11], [H 12]. — Explícito |
+| Permisos | La persona sube; el Project Manager busca en las cuentas de proveedores. — Explícito |
+| Comprobación | El estado del gasto en el módulo cambia a «Matched». — Inferido. El módulo tiene un botón «Fix a match» para enlazar a mano [H 12]. — Explícito; si se usa, Por confirmar |
+| Fuente | [H 10–12], [V 36:00–41:15], [LLC L244] |
+| Qué falta | Cómo distingue el agente un recibo de otro para el mismo comercio; si «Fix a match» lo usan los de Tecnología o el Project Manager. — Por confirmar (Tecnología) |
+
+### I-5 · Libro → reporte → Gerente
+
+| Campo | Valor |
+|---|---|
+| Origen | Libro de categorización, pestaña CC (solo los cargos en rosado) |
+| Destino | El Gerente, como reporte de Excel |
+| Dueño | Project Manager |
+| Disparador y frecuencia | El asistente lo arma en cada corrida, sin que se lo pidan [H 8], [V 41:15]. El blueprint dice «on request» [LLC L256]. — Explícito la discrepancia. La frecuencia de entrega al Gerente: Por confirmar (P-T10-05) |
+| Medio | Archivo Excel en `Excel Files/Missing Receipts/`, con la fecha de la corrida en el nombre [H 14.1]. El Project Manager lo envía al Gerente; el medio no se ve, pero al final se ve el hilo del correo del Gerente [V 43:00]. — Explícito; el medio, Por confirmar (P-55) |
+| Campos y clave | Resumen: Cardholder, Cards, #Receipts, Total, Nov, Dec. Bloque por titular: Date, Merchant, Amount, PO#, Card, Notes [H 14]. Fila de fuente: la exportación CSV del módulo; solo los cargos en rosado de la pestaña CC; el PO sale del libro [H 14]. — Explícito |
+| Estados | El reporte se genera antes de la revisión de los naranjas. Si algo cambia en la revisión (paso 9a), se actualiza conservando las notas [H 14]. — Por confirmar (D6) |
+| Repetido | El día del 21 quedaron dos archivos del reporte: uno con fecha, del asistente, y otro sin fecha, editado a mano [H 14]. Cuál se envía: Por confirmar (D6) |
+| Tarde o incompleto | Si la categorización no corrió antes, el libro no tiene los cargos nuevos y el reporte estará incompleto. — Inferido |
+| Falla | Si el libro está abierto, no se guarda [LLC L256]. — Explícito |
+| Permisos | El asistente escribe en el Drive del Project Manager. Para compartirlo se necesita una unidad compartida (pedido PM-1.4). — Explícito |
+| Comprobación | El Project Manager lee el reporte antes de enviarlo [V 41:15–43:00]. — Explícito |
+| Fuente | [H 8], [H 14], [V 41:15–43:00], [LLC L256] |
+| Qué falta | Si el reporte se rehace después de la revisión de los naranjas (D6); si los naranjas deben contar (D8); el medio de entrega (P-55). — Por confirmar (Project Manager, Gerente) |
+
+### I-6 · Avisos de casos → equipo de TI
+
+| Campo | Valor |
+|---|---|
+| Origen | La corrida del asistente (lista «For IT») y el Project Manager (mensaje por caso naranja) |
+| Destino | Equipo de TI |
+| Dueño | El Project Manager para el mensaje; el asistente para la lista |
+| Disparador y frecuencia | Dos avisos, ninguno continúa el flujo: (a) la lista «For IT» en cada corrida; (b) el mensaje del Project Manager cuando devuelve un naranja a verde [H 9], [V 38:00]. — Explícito |
+| Medio | (a) La lista sale en el chat de la tarea; quién la envía a Tecnología y por qué canal, Por confirmar. (b) Mensaje del Project Manager; el canal no se ve [V 38:00]. — Por confirmar (P-55) |
+| Campos y clave | (a) La lista trae: filas con un ID interno en la columna PO, cargos enlazados a recibos de otro importe y partidas «matched» sin recibo [H 9], [V 31:00–32:00]. (b) El mensaje dice qué transacción subió y que el módulo la da como faltante [V 38:00–39:00]. — Explícito |
+| Estados | No hay un registro visible de «está con TI». Solo las notas a mano del reporte: «Under Review», «No in IT», «IT reviewing» [H 9], [H 14]. — Explícito |
+| Repetido | Si la siguiente corrida detecta los mismos problemas, la lista los vuelve a incluir. — Inferido |
+| Tarde o incompleto | Si la lista no se envía, el equipo de TI no sabe qué corregir. — Inferido |
+| Falla | No hay mecanismo de confirmación de recepción. — Inferido |
+| Permisos | El Project Manager tiene acceso directo al equipo de TI. — Inferido |
+| Comprobación | No hay comprobación formal; el equipo de TI atiende lo que recibe. — Por confirmar |
+| Fuente | [H 9], [V 31:00–32:00], [V 38:00–39:00] |
+| Qué falta | Quién envía la lista «For IT» y por qué canal (paso 4b); si la corrección del módulo cierra el caso; si hay un ticket o registro. — Por confirmar (Project Manager, Tecnología) |
+
+## 9. Trazabilidad: paso → regla → requisito → prueba
+
+Cada fila conecta un paso del entendimiento con la regla del modelo que lo gobierna, el requisito del diseño que lo cubre y la prueba que lo verifica. Las celdas vacías son huecos: no se rellenan aquí, sino en la validación o en el diseño.
+
+| Paso | Qué hace | Regla (tabla) | Requisito | Prueba |
+|---|---|---|---|---|
+| Inicio | El Gerente pide el reporte | — | — | — |
+| Antes | Categorización previa | — (otra tarea) | — | — |
+| 1 | El Project Manager descarga CSV del banco | I-2 | — | — |
+| 2 | Deja el CSV en la carpeta y cierra los Excel | I-2 (falla: libro abierto) | — | — |
+| 3 | Conciliación: cruce libro ↔ módulo | Tabla C, tabla D, I-3 | R1, R2, R3, R4, R5 | `test_una_persona_con_dos_tarjetas…`, `test_cuenta_los_cargos…`, `test_lo_que_espera_su_cargo…`, `test_un_cargo_sin_titular…`, `test_los_descartados…` |
+| 3a | Fila sin recibo → rosado | Tabla A fila 1 | R2 | `test_cuenta_los_cargos…` |
+| 3b | Fila con PO distinto → preguntar a Daniel | Tabla C | — (decisión humana) | — |
+| 4 | Reporte de pendientes | Tabla A fila 5, I-5 | R7, R8, R9 | `test_los_pendientes_por_titular…`, `test_dice_cuantos…`, `test_el_excel_de_pendientes…` |
+| 4a | Colores del reporte | Tabla G | — | — |
+| 4b | Lista «For IT» | I-6 | — | — |
+| 5 | Revisión de naranjas: abrir módulo | Tabla D, I-4 | — (decisión humana) | — |
+| 5a | Verificar si el recibo existe | Tabla D fila 2, Tabla E | R3, R8 | `test_lo_que_espera_su_cargo…`, `test_dice_cuantos…` |
+| 6 | Buscar el cargo en el módulo | Tabla F, I-1 | — | — |
+| 6a | El agente del módulo no emparejó | Tabla F (puntaje 0.87, margen 2 días) | — | — |
+| 7 | Buscar recibo en la cuenta del proveedor | — (acción manual) | — | — |
+| 7n | Cargos que el módulo no tiene | Tabla D fila 7 | — | — |
+| 8 | Avisar al equipo de TI | I-6 | — | — |
+| 9a | Actualizar el libro: naranja → verde | Tabla A fila 6 | — | — |
+| 9 | Actualizar el libro: notas del reporte | Tabla A fila 3 | — | — |
+| 10 | El Project Manager envía el reporte | I-5 | — | — |
+| Fin | El Gerente recibe | — | R10 | **Pendiente** (necesita exportación real) |
+
+**Huecos.**
+- Los pasos 5 a 9a son decisiones humanas que el diseño actual no cubre (solo el incremento de R1 a R9).
+- R6 (avisar lo que no se entiende) no tiene un paso propio: es una regla transversal del programa.
+- R10 (coincidir con el reporte del Project Manager) necesita la exportación real para verificarse.
+- La tabla D está incompleta; hasta que el Project Manager la complete, los pasos 5 a 7 no tienen todas sus reglas.
+
+## 10. Qué falta para validar este modelo
 
 - [ ] Daniel valida el [entendimiento](1-entendimiento.md) con tres a cinco casos reales, uno excepcional.
 - [ ] Daniel completa la tabla D.
@@ -392,3 +550,17 @@ Fuente de la ficha: el modelo de carriles y las fichas 1 a 2.6. — Explícito l
 - [ ] Daniel comparte las instrucciones de la tarea de conciliación y la skill de categorización (pedido PM-1.2).
 - [ ] El equipo técnico da el significado de cada estado del módulo (P-47).
 - [ ] Se arma el conjunto de referencia, fuera del repositorio.
+
+## 11. Línea base y criterios de aceptación
+
+**Qué se mide.** Si el programa reproduce el recuento que hace el Project Manager, con la misma exportación y el mismo día.
+
+| Medida | Cómo se calcula | Umbral | Quién lo fija |
+|---|---|---|---|
+| Coincidencia por titular | Titulares cuyo recuento coincide / total de titulares del reporte del Project Manager | Por confirmar (P-19) | El Project Manager, con la primera exportación real |
+| Diferencias explicadas | De las que no coinciden, cuántas tienen una causa identificada (un falso pendiente descartado en el libro, un cargo pendiente del banco, una fila «para TI») | 100 % de las diferencias | El Project Manager, en la sesión de validación |
+| Sin datos sensibles | Ningún nombre, importe ni tarjeta aparece en el chat; solo en el archivo de trabajo | 100 % | Natalia, con R9 |
+
+**Conjunto de referencia.** Una exportación real del módulo y el reporte que el Project Manager hizo el mismo día. Se guarda fuera del repositorio. — Por confirmar (P-03, necesita la autorización del Gerente para datos reales)
+
+**Cuándo se acepta.** Cuando las tres medidas cumplan su umbral en al menos una corrida con la exportación real. — Propuesto; lo aprueba el Gerente
