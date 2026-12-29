@@ -1884,7 +1884,7 @@ No se abrieron cuentas ni buzones, no se modificó n8n o el servicio productivo 
 
 **Qué se hizo:**
 
-- **Contraste completo** del entendimiento y el modelo con las fuentes originales (documento de 15 hojas, 24 capturas, modelo local de 18 fichas, mecanismo del Project Manager, verificación del enjambre). Resultado: 13 hallazgos, 0 contradicciones, 2 fricciones menores.
+- **Contraste completo** del entendimiento y el modelo con las fuentes originales (documento de 15 hojas, 24 capturas, modelo local de 18 fichas, mecanismo del Project Manager, verificación de la lectura). Resultado: 13 hallazgos, 0 contradicciones, 2 fricciones menores.
 - **Correcciones al modelo** (`1-entendimiento.md` y `2-modelo.md`): se incorporaron los 13 hallazgos y las 2 fricciones, con fuente y etiqueta. Los principales: estados del agente del módulo (puntaje 0.87, margen de 2 días), discrepancia de fecha entre el CSV del banco y el ERP, el botón «Fix a match», seis skills publicadas, paquete de categorización, árbol de carpetas del Drive, y la actualización del supuesto 1 (de 2 a al menos 6 diferencias).
 - **Seis fichas de integración** en la nueva sección 8 de `2-modelo.md`: banco→módulo, banco→libro, módulo→libro, recibo→módulo, libro→reporte→Gerente, aviso→equipo de TI. Cada una con origen, destino, dueño, disparador, medio, campos, estados, falla, permisos, comprobación, fuente y qué falta.
 - **Tabla de trazabilidad** (sección 9): paso → regla → requisito R1–R10 → prueba. Huecos listados explícitamente (pasos 5–9a son decisiones humanas; R10 necesita exportación real; tabla D incompleta).
@@ -1893,3 +1893,19 @@ No se abrieron cuentas ni buzones, no se modificó n8n o el servicio productivo 
 - **README del proceso** actualizado con las nuevas secciones del modelo.
 
 **Lo que no cambió:** el diseño (`3-requisitos-y-diseno.md`) no se amplió ni aprobó. El lienzo y los PDF no se tocaron. Ningún archivo del laboratorio cambió.
+
+---
+
+## 2026-12-29 — Proceso 1: correcciones antes de la validación
+
+**Participantes:** Natalia
+
+Se revisó lo registrado en la entrada anterior y se corrigió lo siguiente:
+
+- **Trazabilidad** (`2-modelo.md`, sección 9): rehecha con la numeración del entendimiento; varios pasos tenían otra acción, regla o prueba. Queda escrito que el recuento del diseño sale de la exportación del módulo y no del libro.
+- **Causa del fallo de emparejamiento:** la diferencia de fechas entre el banco y el módulo es Explícita; que fuera la causa queda Por confirmar con Tecnología.
+- **Línea base** (sección 11): se añaden tiempo, frecuencia, revisiones a mano, falsos pendientes y correcciones. Los umbrales los fija el Gerente (P-19) antes de medir.
+- **Guía de la sesión:** ajustada a 45 minutos, con los casos reales al centro.
+- **Datos internos:** se quitaron dos direcciones web y un volumen de filas.
+
+El modelo sigue en borrador. **Siguiente paso:** la sesión con el Project Manager. — Explícito

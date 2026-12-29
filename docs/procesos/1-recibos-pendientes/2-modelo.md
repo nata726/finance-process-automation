@@ -105,7 +105,7 @@ flowchart TB
 
 Además faltaba la categorización previa, que es otra tarea [H 4–6]. — Explícito
 
-**Detalle de la categorización previa (etapa A).** Es la skill `bank-transaction-categorization`, con un motor (`engine/engine.py`, `engine/build_rows.py`) y reglas por compañía (`rules/inflight.json`) en la carpeta `Categorization Engine/` del proyecto [LLC L65]. Categoriza primero por historial (la categoría más usada para la misma descripción), luego por mapa de palabras clave del comercio y, al final, por la categoría del CSV; lo que no tiene base se marca [LLC L137]. El 21 trajo 31 filas nuevas y el asistente hizo tres preguntas antes de escribir [H 5.1]. — Explícito. La conciliación, en cambio, no es una skill: su lógica vive en las instrucciones o la memoria de la tarea [H 7], y el Project Manager no está seguro de dónde [V 28:56]. — Explícito; dónde vive, Por confirmar (pedido PM-1.2)
+**Detalle de la categorización previa (etapa A).** Es la skill `bank-transaction-categorization`, con un motor (`engine/engine.py`, `engine/build_rows.py`) y reglas por compañía (`rules/inflight.json`) en la carpeta `Categorization Engine/` del proyecto [LLC L65]. Categoriza primero por historial (la categoría más usada para la misma descripción), luego por mapa de palabras clave del comercio y, al final, por la categoría del CSV; lo que no tiene base se marca [LLC L137]. El 21 trajo filas nuevas y el asistente hizo tres preguntas antes de escribir [H 5.1]. — Explícito. La conciliación, en cambio, no es una skill: su lógica vive en las instrucciones o la memoria de la tarea [H 7], y el Project Manager no está seguro de dónde [V 28:56]. — Explícito; dónde vive, Por confirmar (pedido PM-1.2)
 
 **Esperas y excepciones**
 - Si el libro está abierto, no se guarda y se pide cerrarlo [LLC L256]. — Explícito. Por eso Daniel cierra los Excel antes de pedir la corrida [V 25:06]. — Inferido
@@ -239,7 +239,7 @@ Para las tarjetas de dos titulares, con «Internal» en el libro y un PO en el m
 | Otros casos | Por confirmar | P-T10-04 |
 
 **Cambio (2026-12-23).**
-- **Fila 2:** el caso se ve paso a paso en el módulo. Hay un recibo «Waiting for the charge» y un cargo publicado y «Waiting for the receipt», con el mismo importe y la misma tarjeta [H 10–13], [V 36:00–38:00]. Lo que vuelve a verde es la celda del importe. Además, la fecha del cargo difiere entre el CSV del banco (20 de diciembre) y el ERP (19 de diciembre) [H 5.1], [H 12]; esa discrepancia de fechas entre las fuentes contribuye al desacierto. — Explícito (capturas)
+- **Fila 2:** el caso se ve paso a paso en el módulo. Hay un recibo «Waiting for the charge» y un cargo publicado y «Waiting for the receipt», con el mismo importe y la misma tarjeta [H 10–13], [V 36:00–38:00]. Lo que vuelve a verde es la celda del importe. Además, la fecha del cargo difiere entre el CSV del banco (20 de diciembre) y el ERP (19 de diciembre) [H 5.1], [H 12]; la diferencia es Explícita (capturas). Si influyó en que el módulo no los uniera, Por confirmar con Tecnología: la causa pudo ser el nombre distinto del comercio — Inferido
 - **Filas 5 a 7:** se agregan.
 
 **Solapes y huecos:** la tabla D está incompleta a propósito. Es la regla que falta escribir, y solo Daniel puede completarla. Las filas 5 y 6 no las decide él: las resuelve el equipo de TI.
@@ -462,7 +462,7 @@ Seis puntos donde un sistema entrega datos a otro. Cada ficha describe lo que se
 | Campos y clave | El agente del módulo une recibo y cargo por puntaje mínimo (0.87) y fecha dentro de dos días [H 11]. Toma la fecha en que se subió el recibo, no la del documento, y el nombre del comercio puede no coincidir con el del banco [V 39:53–41:15]. — Explícito |
 | Estados | «Waiting for the charge» (recibo sin cargo); «Matched» (emparejado); «Waiting for the receipt» (cargo sin recibo). La ficha del recibo muestra «Sent via Agent» y «Agent step: Enriched» [H 11]. — Explícito |
 | Repetido | Por confirmar: no se vio qué pasa si se sube el mismo recibo dos veces |
-| Tarde o incompleto | Si el recibo llega con una fecha distinta a la del cargo, el agente puede no emparejarlo (dolor D1). — Explícito [H 11] |
+| Tarde o incompleto | Si el recibo llega con una fecha distinta a la del cargo, el agente puede no emparejarlo (dolor D1). — Explícito el margen de dos días [H 11]; que la fecha fuera la causa el 21, Por confirmar (Tecnología) |
 | Falla | El agente no emparejó el caso del 21 y el módulo lo dejó como «Waiting for the charge» a pesar de que el cargo ya estaba publicado [H 11], [H 12]. — Explícito |
 | Permisos | La persona sube; el Project Manager busca en las cuentas de proveedores. — Explícito |
 | Comprobación | El estado del gasto en el módulo cambia a «Matched». — Inferido. El módulo tiene un botón «Fix a match» para enlazar a mano [H 12]. — Explícito; si se usa, Por confirmar |
@@ -509,37 +509,35 @@ Seis puntos donde un sistema entrega datos a otro. Cada ficha describe lo que se
 
 ## 9. Trazabilidad: paso → regla → requisito → prueba
 
-Cada fila conecta un paso del entendimiento con la regla del modelo que lo gobierna, el requisito del diseño que lo cubre y la prueba que lo verifica. Las celdas vacías son huecos: no se rellenan aquí, sino en la validación o en el diseño.
+Cada fila conecta un paso del [entendimiento](1-entendimiento.md#2-el-proceso-de-hoy), con su misma numeración, con la regla que lo gobierna y el requisito del [diseño en borrador](3-requisitos-y-diseno.md#2-requisitos) que lo cubre. La prueba de cada requisito está en la tabla de ese documento. Una raya es un hueco: se completa en la validación o en el diseño, no aquí.
 
-| Paso | Qué hace | Regla (tabla) | Requisito | Prueba |
-|---|---|---|---|---|
-| Inicio | El Gerente pide el reporte | — | — | — |
-| Antes | Categorización previa | — (otra tarea) | — | — |
-| 1 | El Project Manager descarga CSV del banco | I-2 | — | — |
-| 2 | Deja el CSV en la carpeta y cierra los Excel | I-2 (falla: libro abierto) | — | — |
-| 3 | Conciliación: cruce libro ↔ módulo | Tabla C, tabla D, I-3 | R1, R2, R3, R4, R5 | `test_una_persona_con_dos_tarjetas…`, `test_cuenta_los_cargos…`, `test_lo_que_espera_su_cargo…`, `test_un_cargo_sin_titular…`, `test_los_descartados…` |
-| 3a | Fila sin recibo → rosado | Tabla A fila 1 | R2 | `test_cuenta_los_cargos…` |
-| 3b | Fila con PO distinto → preguntar a Daniel | Tabla C | — (decisión humana) | — |
-| 4 | Reporte de pendientes | Tabla A fila 5, I-5 | R7, R8, R9 | `test_los_pendientes_por_titular…`, `test_dice_cuantos…`, `test_el_excel_de_pendientes…` |
-| 4a | Colores del reporte | Tabla G | — | — |
-| 4b | Lista «For IT» | I-6 | — | — |
-| 5 | Revisión de naranjas: abrir módulo | Tabla D, I-4 | — (decisión humana) | — |
-| 5a | Verificar si el recibo existe | Tabla D fila 2, Tabla E | R3, R8 | `test_lo_que_espera_su_cargo…`, `test_dice_cuantos…` |
-| 6 | Buscar el cargo en el módulo | Tabla F, I-1 | — | — |
-| 6a | El agente del módulo no emparejó | Tabla F (puntaje 0.87, margen 2 días) | — | — |
-| 7 | Buscar recibo en la cuenta del proveedor | — (acción manual) | — | — |
-| 7n | Cargos que el módulo no tiene | Tabla D fila 7 | — | — |
-| 8 | Avisar al equipo de TI | I-6 | — | — |
-| 9a | Actualizar el libro: naranja → verde | Tabla A fila 6 | — | — |
-| 9 | Actualizar el libro: notas del reporte | Tabla A fila 3 | — | — |
-| 10 | El Project Manager envía el reporte | I-5 | — | — |
-| Fin | El Gerente recibe | — | R10 | **Pendiente** (necesita exportación real) |
+| Paso | Qué pasa | Regla o integración | Requisito |
+|---|---|---|---|
+| Antes | El asistente trae al libro los cargos del banco y los categoriza | I-2 | — (otra tarea) |
+| 1 | El Project Manager exporta en CSV los gastos del módulo | I-3 | R6, R7 |
+| 2 | Deja el CSV en `ERP CSV` y cierra los Excel | I-3 | — |
+| 3 | El asistente cruza el CSV con el libro | Clave de cruce (sección 2) | — |
+| 3a | Se detiene si el PO no coincide | Tabla C | — |
+| 3b | El Project Manager elige qué hacer con el PO | Tabla C | — (decide una persona) |
+| 4 | El asistente marca el libro y arma el reporte | Tablas A y B, I-5 | R1 a R5, R9 |
+| 4a | Resultado: colores del libro y contenido del reporte | Tabla G | — |
+| 4b | El equipo de TI recibe la lista «For IT» | Tabla D, filas 5 y 6; I-6 | — |
+| 5 | El Project Manager abre el libro y busca lo que cambió | Tabla G | — |
+| 5a | Mira si queda un importe en naranja | Tabla G | — |
+| 6 | Busca el recibo y el cargo en el módulo | Tabla F, I-1, I-4 | — |
+| 6a | Decide si son el mismo gasto | Tabla D, fila 2 | — (decide una persona) |
+| 7 | Devuelve el importe a verde | Tabla G; Tabla A, fila 6 | — |
+| 8 | Avisa al equipo de TI | I-6 | — |
+| 7n | Si no aparecen los dos, el importe queda en naranja | Tabla D, fila 7 (D8) | — |
+| 9a | Decide si algo cambió | Por confirmar (D6) | — |
+| 9 | El asistente actualiza el reporte y conserva las notas | I-5; por confirmar (D6) | — |
+| 10 | El Project Manager lee el reporte y lo envía | I-5 | R10, sin prueba todavía |
 
 **Huecos.**
-- Los pasos 5 a 9a son decisiones humanas que el diseño actual no cubre (solo el incremento de R1 a R9).
-- R6 (avisar lo que no se entiende) no tiene un paso propio: es una regla transversal del programa.
-- R10 (coincidir con el reporte del Project Manager) necesita la exportación real para verificarse.
-- La tabla D está incompleta; hasta que el Project Manager la complete, los pasos 5 a 7 no tienen todas sus reglas.
+- **El recuento del diseño no recorre los mismos pasos.** R1 a R5 cuentan sobre la exportación del módulo; el reporte de hoy sale del libro, después del cruce. Por eso los pasos 2 a 3b no tienen requisito y las diferencias hay que explicarlas (R10).
+- **R8** (pendientes con recibo ya bajado) se apoya en la tabla E y no corresponde a un paso del proceso de hoy.
+- **R10** necesita la exportación real y el reporte del Project Manager del mismo día.
+- **La revisión de los naranjas** (pasos 5 a 9) no tiene requisitos. Su regla, la tabla D, está incompleta hasta que la valide el Project Manager.
 
 ## 10. Qué falta para validar este modelo
 
@@ -553,14 +551,30 @@ Cada fila conecta un paso del entendimiento con la regla del modelo que lo gobie
 
 ## 11. Línea base y criterios de aceptación
 
-**Qué se mide.** Si el programa reproduce el recuento que hace el Project Manager, con la misma exportación y el mismo día.
+### Línea base: cómo está hoy
 
-| Medida | Cómo se calcula | Umbral | Quién lo fija |
-|---|---|---|---|
-| Coincidencia por titular | Titulares cuyo recuento coincide / total de titulares del reporte del Project Manager | Por confirmar (P-19) | El Project Manager, con la primera exportación real |
-| Diferencias explicadas | De las que no coinciden, cuántas tienen una causa identificada (un falso pendiente descartado en el libro, un cargo pendiente del banco, una fila «para TI») | 100 % de las diferencias | El Project Manager, en la sesión de validación |
-| Sin datos sensibles | Ningún nombre, importe ni tarjeta aparece en el chat; solo en el archivo de trabajo | 100 % | Natalia, con R9 |
+Se mide antes de automatizar y con las mismas definiciones se compara después. Los tiempos de la sesión de validación no sirven, porque el Project Manager explica mientras trabaja ([metodología](../../00-metodologia.md#línea-base)).
 
-**Conjunto de referencia.** Una exportación real del módulo y el reporte que el Project Manager hizo el mismo día. Se guarda fuera del repositorio. — Por confirmar (P-03, necesita la autorización del Gerente para datos reales)
+| Medida | Cómo se obtiene | Valor de hoy |
+|---|---|---|
+| Tiempo de trabajo por reporte, separado del de espera | Registro breve del Project Manager en ejecuciones normales | Por confirmar |
+| Frecuencia del reporte | Fechas de los reportes guardados | Por confirmar |
+| Importes en naranja revisados a mano, por corrida | Recuento en cada corrida | Por confirmar |
+| Falsos pendientes: el módulo dice que falta y el recibo está | Resultado de esa revisión | Por confirmar |
+| Correcciones después de enviar el reporte | Historial de reportes y correos | Por confirmar |
 
-**Cuándo se acepta.** Cuando las tres medidas cumplan su umbral en al menos una corrida con la exportación real. — Propuesto; lo aprueba el Gerente
+Se anotan la mediana, el rango, el número de ejecuciones y la procedencia. Los valores se guardan fuera del repositorio.
+
+### Aceptación del recuento
+
+| Medida | Cómo se calcula | Umbral |
+|---|---|---|
+| Coincidencia por titular | Titulares cuyo recuento coincide / titulares del reporte del Project Manager, con la misma exportación y el mismo día | Por confirmar (P-19) |
+| Diferencias explicadas | Diferencias con causa identificada / total de diferencias | Todas — Propuesto |
+| Reserva | Ningún nombre, importe ni tarjeta fuera del archivo de trabajo (R9) | Sin excepciones — Propuesto |
+
+**Quién fija los umbrales.** El Gerente ([P-19](../../01-contexto/preguntas-abiertas.md)). Quedan en la bitácora **antes** de medir.
+
+**Conjunto de referencia.** Exportaciones reales con el reporte que el Project Manager hizo el mismo día, separadas en un periodo de desarrollo y uno reservado. Se guardan fuera del repositorio. — Por confirmar (P-03, autorización del Gerente)
+
+**Qué se decide con esto.** Si el recuento es fiel al del Project Manager. Pasar a operación exige además la validación en paralelo de la fase 5.
