@@ -1571,3 +1571,29 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 - [ ] Tecnología: un servidor, para que el prototipo no dependa de un equipo encendido.
 
 — Explícito (decisiones); la auditoría es insumo de trabajo
+
+---
+
+## 2026-12-28 — Orquestación del asistente, prueba de acceso a cuentas y práctica local
+
+**Decisiones de Natalia (2026-12-28):** — Explícito
+- **Excel, por reporte y por etapas:** recibos, QuickBooks, inventario y puntos se entregan sin abrir Excel; gastos de TI, después; la caja sigue en Excel hasta demostrar equivalencia.
+- **Las facturas descargadas van al Drive compartido de Finanzas,** no a una carpeta personal. Falta conectarlo.
+- **Los informes al Project Manager van con copia a la contraparte técnica y a la Gerencia,** a pedido del Project Manager.
+- **La documentación de orquestación vive en la rama principal** ([orquestación](06-orquestacion/README.md)), sin esperar a que se integre el pull request 24.
+
+**Prueba de acceso a cuentas reales de un proveedor.** La hizo Natalia, cuenta por cuenta, desde la terminal: registró cada credencial en el llavero y estuvo en la ventana en cada ingreso. De diez cuentas distintas, siete entran y descargan las facturas; dos esperan la contraseña correcta, que se pidió al Project Manager; una no es viable porque inicia sesión con la cuenta de un tercero y pide un segundo factor en el teléfono del dueño. — Explícito (corrida del 2026-12-28)
+- La autorización de la Gerencia para este uso la declaró Natalia el mismo día; su registro formal queda pendiente ([P-32](01-contexto/preguntas-abiertas.md)). — Por confirmar
+- Recomendación: que todas las cuentas del proveedor usen contraseña propia. — Inferido
+
+**Revisión de la orquestación,** en solo lectura y con verificación independiente: resultado en [orquestación](06-orquestacion/README.md). Lo principal: hoy ningún reloj despierta al asistente; el modo de práctica no es global y el ciclo del supervisor puede actuar sobre cuentas y buzones reales; lo más completo sigue sin integrar.
+
+**Corrida de práctica local,** sin modelo, sin red externa y sin cuentas: la demostración completa termina bien y las pruebas automáticas pasan. Guía en [operación desde la terminal](06-orquestacion/operacion-desde-la-terminal.md). El ciclo del supervisor no se corrió.
+
+**Pendientes:**
+
+- [ ] Project Manager: las dos contraseñas que faltan y la contraseña propia de la cuenta que hoy entra con un tercero.
+- [ ] Gerencia: registrar la autorización para entrar a cuentas reales y para leer los códigos del buzón; definir qué datos puede recibir el modelo de lenguaje (P-03).
+- [ ] Tecnología: un servidor y un gestor de secretos.
+- [ ] Natalia: decidir sobre el pull request 24, con la lista de la sección 8 de la orquestación.
+

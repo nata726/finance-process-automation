@@ -36,7 +36,7 @@ Hay una prueba técnica armada, pensada para demostrar que el camino funciona, s
 - **La conexión con el correo y con Drive**, que lee lo que llega y guarda los recibos.
 - **Un conjunto amplio de pruebas automáticas** que respaldan las reglas y el comportamiento del asistente.
 
-Nada de esto está en operación, nada toca cuentas reales, y ningún proceso está validado por el Project Manager.
+Nada de esto está en operación y ningún proceso está validado por el Project Manager. El 2026-12-28 la responsable del proyecto probó el acceso con cuentas reales de un proveedor, una por una; el resultado y cómo se coordinan las piezas están en la [orquestación](06-orquestacion/README.md).
 
 ## Cómo encaja
 

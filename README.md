@@ -44,6 +44,7 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 |-----------|-----------|----------|
 | [Inicio](docs/00-inicio.md) | Punto de entrada: dónde estamos, los seis procesos y qué leer | vigente |
 | [Qué tenemos hoy](docs/00-que-tenemos-hoy.md) | Resumen para la revisión: qué existe, qué funciona, qué es prototipo y qué falta | vigente |
+| [Orquestación](docs/06-orquestacion/README.md) | Cómo se coordinan las piezas del asistente: proceso, datos, reglas y control; con la [guía de operación desde la terminal](docs/06-orquestacion/operacion-desde-la-terminal.md) | vigente |
 | Procesos | Una nota guía por proceso, en el orden de trabajo: [1. recibos pendientes](docs/procesos/1-recibos-pendientes.md), [2. QuickBooks sin categorizar](docs/procesos/2-quickbooks-sin-categorizar.md), [3. inventario](docs/procesos/3-inventario.md), [4. puntos de fidelidad](docs/procesos/4-puntos-de-fidelidad.md), [5. gastos de TI](docs/procesos/5-gastos-de-ti.md) y [6. caja semanal](docs/procesos/6-caja-semanal.md) | vigente |
 | Expedientes de los seis procesos | Fase 1, en borrador; los valida Daniel. [T10, recibos](docs/tareas/T10-informe-sin-recibo/1-entendimiento.md), [T17, QuickBooks](docs/tareas/T17-categorias-quickbooks/1-entendimiento.md), [T1, inventario](docs/tareas/T1-inventario/1-entendimiento.md), [T6, puntos](docs/tareas/T6-millas-y-puntos/1-entendimiento.md), [T18, gastos de TI](docs/tareas/T18-gastos-de-ti/1-entendimiento.md) y [T2, caja](docs/tareas/T2-flujo-de-caja/1-entendimiento.md) | vigente |
 | Expedientes fuera del orden actual | [T4, categorización](docs/tareas/T4-categorizacion/1-entendimiento.md), en pausa desde el 2026-12-21, y [T9, vuelos cancelados](docs/tareas/T9-vuelos-cancelados/1-entendimiento.md) | respaldo |
@@ -86,6 +87,7 @@ docs/
   03-restricciones-y-riesgos/   restricciones, criterios y riesgos generales
   04-propuesta-agentica/        alineación y aplicabilidad por proceso; de respaldo, la propuesta agéntica, sus agentes y sus revisiones
   05-prueba-de-concepto/        agente persistente con datos ficticios (respaldo)
+  06-orquestacion/              modelo de la orquestación del asistente y guía de operación desde la terminal
   plantillas/                   plantillas de nota de cuenta, de agente y de revisión de viabilidad
   procesos/                     una nota guía por cada uno de los seis procesos
   tareas/Tn-nombre/             expediente por tarea: los seis en orden (T10, T17, T1, T6, T18, T2) y, de respaldo, T4 y T9; en la fase 1 (borrador)
