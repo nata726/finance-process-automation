@@ -1,30 +1,90 @@
-# Automatización de funciones de PM — InflightLLC
+# Automatización de procesos de Finanzas — InflightLLC
 
-## Propósito
+Documentación y prototipo de la automatización del trabajo manual que hoy hace el **Project Manager de Finanzas** de InflightLLC: los reportes que pide la Gerencia y las tareas que los alimentan.
 
-Este proyecto documenta con rigor el entendimiento, el modelado, el diseño, la construcción y la validación de la automatización del trabajo manual que hoy hace **Daniel en Finanzas** de InflightLLC.
+> **Estado al 2026-12-28.** El proyecto está en la etapa de entender y modelar. Los seis procesos tienen su modelo en borrador y **ninguno está validado todavía**. Hay un prototipo técnico que funciona **con datos ficticios**. Nada está en operación.
 
-En este proyecto, **«funciones de PM» se refiere a ese trabajo**. No se refiere al desarrollo de *project management* que lleva el equipo técnico.
+## Empieza aquí
 
-El objetivo no es la solución más rápida, sino un proceso serio de automatización con productos sólidos y explicables. Por eso el orden es siempre el mismo: entender a fondo, modelar y, solo entonces, construir. La rapidez se consigue avanzando tarea por tarea, sin saltarse fases. El método completo está en [docs/00-metodologia.md](docs/00-metodologia.md).
+| Si quieres… | Abre |
+|---|---|
+| Una vista de conjunto en una página | [Qué tenemos hoy](docs/00-que-tenemos-hoy.md) |
+| Revisar el proyecto con orden | [Guía de revisión](docs/00-guia-de-revision.md) |
+| Leer la documentación completa | [Inicio](docs/00-inicio.md) |
+| Entender cómo se coordinan las piezas | [Orquestación](docs/06-orquestacion/README.md) |
+| Saber qué se decidió y cuándo | [Bitácora](docs/00-bitacora.md) |
 
-## Para revisar el proyecto
+El nombre interno del proyecto es «Automatización de funciones de PM». **«Funciones de PM» se refiere a ese trabajo de Finanzas,** no al desarrollo de *project management* que lleva el equipo técnico.
 
-Si vienes a revisar, empieza por la **[guía de revisión](docs/00-guia-de-revision.md)** y por **[qué tenemos hoy](docs/00-que-tenemos-hoy.md)**.
+## Los seis procesos
 
-## Alcance actual
+Son los reportes que pidió el Gerente, en el orden en que se trabajan. Todos están en la primera fase, con el modelo en borrador y a la espera de la validación del Project Manager.
 
-- **Dentro:**
-  - las tareas manuales de Daniel en Finanzas;
-  - los encargos de la reunión de arranque (2026-12-09) en los que participan Natalia o Daniel.
-  - Ver el [inventario de tareas](docs/02-entendimiento/inventario-de-tareas.md).
-- **Fuera:**
-  - los pendientes del módulo de gastos que lleva el equipo técnico;
-  - el desarrollo de *project management*;
-  - el resto de temas de esa reunión.
-  - Están listados en la [ficha de la reunión](docs/01-contexto/2026-12-09-reunion-arranque.md) solo para trazabilidad.
+| # | Proceso | Cómo está |
+|---|---------|-----------|
+| 1 | [Recibos pendientes](docs/procesos/1-recibos-pendientes.md) | El más avanzado: tiene un diseño preliminar y una guía para hacerlo a mano. Sin aprobar |
+| 2 | [QuickBooks sin categorizar](docs/procesos/2-quickbooks-sin-categorizar.md) | Falta que el Gerente defina qué cuenta como «sin categorizar» |
+| 3 | [Inventario de activos](docs/procesos/3-inventario.md) | Depende de recorrer compras reales; el proveedor pone límites de acceso |
+| 4 | [Puntos de fidelidad](docs/procesos/4-puntos-de-fidelidad.md) | Falta que el Gerente defina el formato del reporte |
+| 5 | [Gastos de TI](docs/procesos/5-gastos-de-ti.md) | Falta que el Gerente defina el alcance y el periodo |
+| 6 | [Caja semanal](docs/procesos/6-caja-semanal.md) | Va al final; depende de que la categorización esté al día |
 
-## Principios de trabajo
+En pausa, como respaldo: la [categorización de extractos](docs/tareas/T4-categorizacion/1-entendimiento.md) y los [vuelos cancelados](docs/tareas/T9-vuelos-cancelados/1-entendimiento.md).
+
+## Qué hay construido
+
+Un prototipo para comprobar que el camino es viable, siempre con datos inventados:
+
+- **Una interfaz de chat** para pedir el trabajo y aprobar cada paso.
+- **El asistente,** que planifica y coordina, y se detiene a pedir permiso antes de entrar a una cuenta.
+- **El servicio de reglas,** que calcula y escribe siempre de la misma forma. Las cifras y las decisiones no pasan por el modelo de lenguaje, y una persona aprueba antes de publicar.
+- **El acceso a las cuentas,** que entra a los portales con el navegador para bajar los recibos. Las contraseñas quedan en el llavero del equipo, nunca en el proyecto.
+- **La conexión con el correo y con Drive.**
+- **Pruebas automáticas** de las reglas y del comportamiento del asistente.
+
+```mermaid
+flowchart LR
+    pm["Project Manager"] -->|"Pide y aprueba"| chat["Interfaz de chat"]
+    chat -->|"Encarga el trabajo"| agente["Asistente"]
+    agente -->|"Aplica las reglas"| servicio["Servicio de reglas"]
+    agente -->|"Pide permiso y entra"| cuentas["Acceso a las cuentas"]
+    correo["Correo"] -->|"Códigos y avisos"| agente
+    servicio -->|"Escribe lo aprobado"| excel["Copia de Excel"]
+    cuentas -->|"Guarda los recibos"| drive["Drive de Finanzas"]
+    agente -->|"Deja constancia"| registro["Registro y memoria"]
+```
+
+El detalle está en [qué tenemos hoy](docs/00-que-tenemos-hoy.md) y en la [orquestación](docs/06-orquestacion/README.md); cómo encenderlo y probarlo, en la [operación desde la terminal](docs/06-orquestacion/operacion-desde-la-terminal.md).
+
+**Dónde está el código.** Las pruebas técnicas viven en [`laboratorio/`](laboratorio/README.md). La versión más completa del prototipo está en revisión en el pull request 24; en esta rama, `laboratorio/finanzas/` es la versión anterior. Ninguna es una implementación aprobada.
+
+## Qué falta y de quién depende
+
+| De quién | Qué |
+|---|---|
+| Project Manager de Finanzas | Validar los seis modelos con casos reales. Sin eso, ningún proceso sale de la primera fase |
+| Gerente | Definir qué cuenta como «sin categorizar», el formato del reporte de puntos y el alcance de los gastos de TI |
+| Gerencia | Autorizar el uso de datos reales y la lectura de los códigos que llegan al correo de cada cuenta; decidir qué datos puede recibir el modelo de lenguaje |
+| Tecnología | Un servidor, para no depender de un equipo encendido, y un gestor de secretos |
+
+La lista completa está en las [preguntas abiertas](docs/01-contexto/preguntas-abiertas.md).
+
+## Cómo se trabaja
+
+El objetivo no es la solución más rápida, sino un proceso serio de automatización con productos sólidos y explicables. El orden es siempre el mismo: entender a fondo, modelar y, solo entonces, construir. Cada tarea avanza por fases y no pasa a la siguiente sin cumplir su condición de salida:
+
+| Fase | Qué se hace | Qué la cierra |
+|---|---|---|
+| 1. Entendimiento | Observar cómo se hace hoy y medir la línea base | El Project Manager lo valida con casos reales |
+| 2. Modelado | Cuatro modelos por tarea: proceso, datos, reglas y control | El modelo reproduce casos reales y el modelo futuro está aprobado |
+| 3. Requisitos y diseño | Criterios de aceptación y alternativas; «no automatizar» es un resultado válido | El diseño está aprobado |
+| 4. Construcción | Incrementos pequeños, con pruebas | Lo acepta alguien distinto de quien lo construyó |
+| 5. Validación en paralelo | El producto corre junto al proceso manual, que sigue siendo el oficial | Se cumplen los criterios fijados antes |
+| 6. Operación | Uso normal, con responsable y ficha de producto | — |
+
+El método completo está en la [metodología](docs/00-metodologia.md).
+
+### Principios
 
 1. **Entender antes de automatizar.** Primero se observa y se documenta cómo se hace hoy cada tarea, con una línea base medida.
 2. **Modelar antes de construir.** Cada tarea se representa con cuatro modelos: proceso, datos, reglas y control. La solución sale de esos modelos, y el modelo de reglas tiene que reproducir casos reales.
@@ -36,6 +96,26 @@ Si vienes a revisar, empieza por la **[guía de revisión](docs/00-guia-de-revis
 8. **Medición.** Se mide la línea base antes de construir y se compara después.
 9. **Explicabilidad.** Todo producto en operación tiene una ficha de producto que explica qué hace, con qué datos y reglas, dónde decide una persona y cómo se comprobó que funciona.
 
+## Alcance
+
+- **Dentro:**
+  - las tareas manuales del Project Manager de Finanzas;
+  - los encargos de la reunión de arranque (2026-12-09) que corresponden a este proyecto.
+  - Ver el [inventario de tareas](docs/02-entendimiento/inventario-de-tareas.md).
+- **Fuera:**
+  - los pendientes del módulo de gastos que lleva el equipo técnico;
+  - el desarrollo de *project management*;
+  - el resto de temas de esa reunión.
+  - Están listados en la [ficha de la reunión](docs/01-contexto/2026-12-09-reunion-arranque.md) solo para trazabilidad.
+
+## Confidencialidad y datos
+
+- **Ninguna cifra financiera** aparece en la documentación, en los mensajes de commit ni en los pull requests. Los ejemplos usan datos sintéticos.
+- **Las pruebas con datos reales se hacen fuera del repositorio;** aquí solo se registra el resultado.
+- **`fuentes/` nunca se versiona:** guarda los originales (transcripciones, grabaciones, extractos) y se cita por marca de tiempo.
+- **Claves, contraseñas, cookies y tokens no se guardan** en notas ni en el repositorio. Dónde viven está en [dónde se guardan las credenciales](docs/04-propuesta-agentica/acceso-del-agente.md).
+- **Una persona decide** antes de que algo se envíe, se publique, se borre o se registre.
+
 ## Documentación
 
 La columna «Vigencia» dice si el documento se usa hoy (vigente), está en pausa (respaldo) o se guarda como registro (histórico). Cada nota lo repite en su propiedad `vigencia`.
@@ -46,10 +126,10 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 | [Qué tenemos hoy](docs/00-que-tenemos-hoy.md) | Resumen para la revisión: qué existe, qué funciona, qué es prototipo y qué falta | vigente |
 | [Orquestación](docs/06-orquestacion/README.md) | Cómo se coordinan las piezas del asistente: proceso, datos, reglas y control; con la [guía de operación desde la terminal](docs/06-orquestacion/operacion-desde-la-terminal.md) | vigente |
 | Procesos | Una nota guía por proceso, en el orden de trabajo: [1. recibos pendientes](docs/procesos/1-recibos-pendientes.md), [2. QuickBooks sin categorizar](docs/procesos/2-quickbooks-sin-categorizar.md), [3. inventario](docs/procesos/3-inventario.md), [4. puntos de fidelidad](docs/procesos/4-puntos-de-fidelidad.md), [5. gastos de TI](docs/procesos/5-gastos-de-ti.md) y [6. caja semanal](docs/procesos/6-caja-semanal.md) | vigente |
-| Expedientes de los seis procesos | Fase 1, en borrador; los valida Daniel. [T10, recibos](docs/tareas/T10-informe-sin-recibo/1-entendimiento.md), [T17, QuickBooks](docs/tareas/T17-categorias-quickbooks/1-entendimiento.md), [T1, inventario](docs/tareas/T1-inventario/1-entendimiento.md), [T6, puntos](docs/tareas/T6-millas-y-puntos/1-entendimiento.md), [T18, gastos de TI](docs/tareas/T18-gastos-de-ti/1-entendimiento.md) y [T2, caja](docs/tareas/T2-flujo-de-caja/1-entendimiento.md) | vigente |
+| Expedientes de los seis procesos | Fase 1, en borrador; los valida el Project Manager. [T10, recibos](docs/tareas/T10-informe-sin-recibo/1-entendimiento.md), [T17, QuickBooks](docs/tareas/T17-categorias-quickbooks/1-entendimiento.md), [T1, inventario](docs/tareas/T1-inventario/1-entendimiento.md), [T6, puntos](docs/tareas/T6-millas-y-puntos/1-entendimiento.md), [T18, gastos de TI](docs/tareas/T18-gastos-de-ti/1-entendimiento.md) y [T2, caja](docs/tareas/T2-flujo-de-caja/1-entendimiento.md) | vigente |
 | Expedientes fuera del orden actual | [T4, categorización](docs/tareas/T4-categorizacion/1-entendimiento.md), en pausa desde el 2026-12-21, y [T9, vuelos cancelados](docs/tareas/T9-vuelos-cancelados/1-entendimiento.md) | respaldo |
 | [Requisitos por reporte](docs/02-entendimiento/requisitos-por-reporte.md) | Qué hace falta para cada reporte y a quién se le pide | vigente |
-| [Alineación por proceso](docs/04-propuesta-agentica/alineacion-por-proceso.md) | Contradicciones entre documentos y lo que decide Natalia | vigente |
+| [Alineación por proceso](docs/04-propuesta-agentica/alineacion-por-proceso.md) | Contradicciones entre documentos y lo que decide la responsable del proyecto | vigente |
 | [Aplicabilidad por proceso](docs/04-propuesta-agentica/aplicabilidad-por-proceso.md) | Qué tan difícil es automatizar cada proceso y por dónde se puede empezar | vigente |
 | [Inventario de tareas](docs/02-entendimiento/inventario-de-tareas.md) | Tareas T1–T12 y candidatas T13–T18, lo que se sabe y lo que falta | vigente |
 | [Metodología](docs/00-metodologia.md) | Fases por tarea, condiciones para avanzar, modelos, explicabilidad, papeles | vigente |
@@ -57,8 +137,8 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 | [Preguntas abiertas](docs/01-contexto/preguntas-abiertas.md) | Lista viva de preguntas, a quién hacerlas y para qué sirven | vigente |
 | [Actores](docs/01-contexto/actores.md) y [glosario](docs/01-contexto/glosario.md) | Personas y su papel; términos y correcciones a la transcripción | vigente |
 | Sesiones | [Arranque, 9 de diciembre](docs/01-contexto/2026-12-09-reunion-arranque.md), [observación, 9](docs/02-entendimiento/sesiones/2026-12-09-observacion.md), [avance, 16](docs/02-entendimiento/sesiones/2026-12-16-avance-del-agente.md), [módulo de gastos y QuickBooks, 18](docs/02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md) y [reportes del Gerente, 21](docs/02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md) | vigente |
-| [Guía de observación](docs/02-entendimiento/guia-observacion-daniel.md) | Protocolo para observar el trabajo de Daniel y validar el entendimiento | vigente |
-| [Mapa de procesos de Finanzas](docs/02-entendimiento/mapa-de-procesos.md) | Los nueve procesos que describen los archivos de Daniel, con una ficha por proceso | vigente, salvo el orden por olas |
+| [Guía de observación](docs/02-entendimiento/guia-observacion-daniel.md) | Protocolo para observar el trabajo del Project Manager y validar el entendimiento | vigente |
+| [Mapa de procesos de Finanzas](docs/02-entendimiento/mapa-de-procesos.md) | Los nueve procesos que describen los archivos del Project Manager, con una ficha por proceso | vigente, salvo el orden por olas |
 | [Levantamiento de IFCORE-619](docs/02-entendimiento/IFCORE-619-levantamiento.md) | Criterios de aceptación del ticket: qué está documentado y qué falta | vigente, salvo el orden y el alcance |
 | [Mapa de flujos y accesos](docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Cuentas por tarea y su acceso; hay una nota por cuenta en `docs/02-entendimiento/cuentas/` | vigente, salvo el MVP y las olas |
 | [Restricciones y criterios](docs/03-restricciones-y-riesgos/restricciones-y-criterios.md) | Restricciones, criterios de priorización y de éxito | vigente |
