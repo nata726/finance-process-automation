@@ -2,12 +2,12 @@
 tipo: laboratorio
 estado: borrador
 fecha: 2026-12-18
-vigencia: respaldo
+vigencia: vigente
 ---
 
 # Finanzas en código
 
-> **Vigencia (2026-12-28).** Respaldo, mientras se decide el PR 24. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22: T4 está en pausa, T9 no está en el orden y los puntos (T6) son el proceso 4. Este documento describe el paquete con lo construido hasta ese PR; qué existe hoy y cómo se coordina está en [qué tenemos hoy](../../docs/00-que-tenemos-hoy.md) y en la [orquestación](../../docs/06-orquestacion/README.md).
+> **Vigencia (2026-12-28).** Integrado en la rama principal de trabajo. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22: T4 está en pausa, T9 no está en el orden y los puntos (T6) son el proceso 4. Este documento describe el paquete con lo construido hasta el 2026-12-18; qué existe hoy y cómo se coordina está en [qué tenemos hoy](../../docs/00-que-tenemos-hoy.md) y en la [orquestación](../../docs/06-orquestacion/README.md).
 
 **Estado:** borrador · **Fecha:** 2026-12-18 · **Ticket:** IFCORE-619 · **Datos:** de prueba, salvo LifeMiles con la cuenta personal autorizada
 

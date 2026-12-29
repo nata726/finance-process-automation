@@ -1790,3 +1790,23 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 
 - [ ] Natalia: decidir si el rediseño reemplaza al Flujo principal que hay en n8n.
 - [ ] Natalia: cambiar la clave del servicio.
+
+---
+
+## 2026-12-28 — El laboratorio de Finanzas entra a la rama de trabajo
+
+**Pedido de Natalia:** que todo lo que ya funciona esté en la carpeta principal, con el flujo principal y la lectura de los correos. — Explícito
+
+**Qué entra** con el pull request 24, integrado con la autorización de Natalia:
+- el asistente, el servicio y el acceso a cuentas;
+- el Flujo principal de n8n, que lee el correo y la carpeta Entrada, y los otros siete flujos, con su [índice](../laboratorio/finanzas/servicio/n8n/README.md);
+- la lectura del correo de solo lectura (`laboratorio/finanzas/conectores/gmail.py`);
+- el recuento de recibos por titular, corregido: lee bien el estado, no cambia al reordenar el archivo y no cuenta dos veces una fila repetida.
+
+**Qué significa.** El prototipo funciona en pruebas. Integrarlo no lo pone en operación ni enciende flujos en n8n. La validación de los modelos sigue pendiente.
+
+**Por confirmar:**
+
+- [ ] Natalia: si la exportación de millas se sube a Drive sin pedir permiso cada vez.
+- [ ] Natalia: si el lote se detiene cuando el extracto no llega hasta la fecha del corte. En ese caso, hoy el saldo no se compara con el libro. Un extracto en PDF cuyos saldos no cuadran ya no se escribe.
+- [ ] Natalia: si se usa el ingreso automático con una cuenta personal de millas (contradicción 6 de la [alineación](04-propuesta-agentica/alineacion-por-proceso.md)).

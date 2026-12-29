@@ -71,7 +71,7 @@ El [tablero](00-tablero.base) las agrupa por proceso y por vigencia.
 
 1. Lo que se decide o se aprende se escribe aquí primero: en el proceso, en su expediente y en la bitácora.
 2. Al cerrar cada bloque se actualizan esta página y la nota del proceso.
-3. Lo que está en una rama sin integrar no cuenta como vigente hasta traerlo a la bóveda. Hoy queda fuera, por decidir, el laboratorio del PR 24.
+3. Lo que está en una rama sin integrar no cuenta como vigente hasta traerlo a la bóveda. El laboratorio de Finanzas ya está dentro desde el 2026-12-28: es un prototipo que funciona en pruebas y espera la validación de Finanzas.
 
 ## Tablero de los procesos
 

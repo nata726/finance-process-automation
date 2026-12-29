@@ -61,7 +61,7 @@ No hay investigación propia de este proceso. Lo que hay es una valoración inte
 
 ## Qué hay construido
 
-Nada de nuestro lado. La pestaña de caja ya existe con fórmulas, en el libro del Project Manager. Expediente: [T2](../tareas/T2-flujo-de-caja/1-entendimiento.md). El PR #24, sin integrar, comprueba saldos de extractos: no es este análisis.
+Nada de nuestro lado. La pestaña de caja ya existe con fórmulas, en el libro del Project Manager. Expediente: [T2](../tareas/T2-flujo-de-caja/1-entendimiento.md). El laboratorio de Finanzas comprueba saldos de extractos: no es este análisis.
 
 ## Siguiente paso
 
