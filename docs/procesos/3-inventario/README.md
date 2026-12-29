@@ -8,13 +8,15 @@ fase: "1. Entendimiento"
 estado: Modelo en borrador; nada construido
 espera_a: Daniel
 siguiente: Recorrer de 3 a 5 compras reales con Daniel
-fecha: 2026-12-23
+fecha: 2026-12-29
 vigencia: vigente
 ---
 
 # Proceso 3 · Inventario de activos
 
 **La pregunta del Gerente:** «Inventory report?». Qué equipos tiene el grupo, cuánto costaron, dónde están y quién los usa.
+
+**Fase:** 1 · Entendimiento. Modelo en borrador; nada construido. Espera a: Daniel.
 
 ## En dos minutos
 

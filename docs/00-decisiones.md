@@ -1,0 +1,67 @@
+---
+tipo: decisiones
+estado: documento vivo
+fecha: 2026-12-29
+vigencia: vigente
+---
+
+# Decisiones
+
+Decisiones vigentes del proyecto y decisiones abiertas que esperan resolución. Las vigentes ya están en la [bitácora](00-bitacora.md) con su contexto; aquí se juntan para consulta rápida.
+
+## Vigentes
+
+| Decisión | Fecha | Quién | Referencia |
+|---|---|---|---|
+| Un solo repositorio; la investigación la hace otro asistente, la ejecución técnica la hace otro | 2026-12-10 | Responsable del proyecto | [Bitácora, 10 de dic.](00-bitacora.md) |
+| El agente entra a las páginas para sacar los extractos | 2026-12-11 | Responsable del proyecto | [Bitácora, 11 de dic.](00-bitacora.md) |
+| Método de ingeniería de procesos: entender → modelar → construir, con cuatro modelos por tarea | 2026-12-11 | Responsable del proyecto | [Bitácora, 11 de dic.](00-bitacora.md) y [metodología](00-metodologia.md) |
+| Una sola responsable maneja el repositorio | 2026-12-11 | Responsable del proyecto | [Bitácora, 11 de dic.](00-bitacora.md) |
+| Los extractos se obtienen del correo o de las páginas con login; la exportación manual no es el destino | 2026-12-15 | Responsable del proyecto | [Bitácora, 15 de dic.](00-bitacora.md) |
+| Las secciones 14-25 del tablero se quedan como hipótesis | 2026-12-14 | Responsable del proyecto | [Bitácora, 14 de dic.](00-bitacora.md) |
+| Comprobador de puntos como demostración con datos ficticios | 2026-12-16 | Responsable del proyecto | [Bitácora, 16 de dic.](00-bitacora.md) |
+| El reporte de QuickBooks = transacciones del módulo de gastos, exportación manual | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
+| Skills para el agente persistente, empezando por tres | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
+| Categorías al día: lote aprobado por una persona | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
+| Exportación real de gastos del ERP: no por ahora | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
+| El proceso 1 se construye antes de que el Project Manager valide; nada pasa a operación sin validar | 2026-12-22 | Responsable del proyecto | [Bitácora, 22 de dic.](00-bitacora.md) |
+| Orden de trabajo: los reportes del correo del Gerente, uno a la vez; la caja al final | 2026-12-22 | Responsable del proyecto | [Bitácora, 22 de dic.](00-bitacora.md) |
+| Hermes descartado como motor del asistente | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
+| Se sigue con la interfaz de chat probada, conectada al asistente, al servicio de reglas y al acceso a cuentas | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
+| Excel, por reporte y por etapas: recibos, QuickBooks, inventario y puntos sin abrir Excel; gastos de TI después; la caja sigue en Excel hasta demostrar equivalencia | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
+| Las facturas descargadas van al Drive compartido de Finanzas | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
+| Los informes al Project Manager van con copia a la contraparte técnica y a la Gerencia | 2026-12-28 | Project Manager | [Bitácora, 28 de dic.](00-bitacora.md) |
+| La documentación de orquestación vive en la rama principal | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
+| Una carpeta por proceso, archivo sin borrar nada | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
+
+## Abiertas
+
+Cada una la resuelve la responsable del proyecto, salvo donde se indica otro responsable. La recomendación es una propuesta, no una decisión.
+
+### De la alineación por proceso
+
+Vienen de las [contradicciones](04-automatizacion/alineacion-por-proceso.md) entre piezas construidas en momentos distintos. Ninguna de las tres decisiones del 28 (siguiente sección) las resuelve directamente: las del 28 tratan sobre millas y lotes, y estas contradicciones cubren el conductor, n8n, dónde corre, los accesos y el proceso 2.
+
+| # | Contradicción | Recomendación |
+|---|---|---|
+| ~~1~~ | ~~**Conductor:** Hermes recomendado en `dev` y excluido en el diseño; el PR #24 (ya integrado) usa LangGraph~~ | **Resuelta:** Hermes descartado el 2026-12-28; LangGraph integrado con el PR #24 |
+| 3 | **n8n:** «condicionado» en documentos pero entrada central ya construida | Mantenerlo como disparador y aviso; la aprobación no va por su enlace de correo |
+| 4 | **Dónde corre:** nube, servidor propio, ERP, equipo local o AWS | Depende de P-03 y P-61. Descartar el equipo del Project Manager como lugar fijo |
+| 6 | **Accesos:** «nunca cuentas personales» frente a entrada automática con cuenta personal y código del correo | Alinear con la regla: la persona entra y el programa lee. Lo revisa Tecnología (TI-4.1) |
+| 8 | **Proceso 2:** el Gerente pide recuento de pendientes; lo construido corrige categorías ya registradas | Separar dos productos: el reporte del Gerente y el lote de categorías (otra tarea). Lo decide el Gerente (G-2.1) |
+
+### Del 28 de diciembre
+
+Registradas en la [bitácora, entrada del laboratorio de Finanzas](00-bitacora.md).
+
+| Decisión pendiente | Recomendación |
+|---|---|
+| ¿La exportación de millas se sube a Drive sin pedir permiso cada vez? | Pedir permiso al menos la primera vez por periodo; después, automático si el Project Manager lo aprueba |
+| ¿El lote se detiene cuando el extracto no llega hasta la fecha del corte? | Sí: sin el extracto completo, el saldo no se puede comparar con el libro |
+| ¿Se usa el ingreso automático con una cuenta personal de millas? | No, por coherencia con la contradicción 6: la persona entra y el programa lee |
+
+### Flujos de n8n
+
+| Decisión pendiente | Recomendación |
+|---|---|
+| ¿El rediseño reemplaza al Flujo principal que hay en n8n? | Evaluar después de que el proceso 1 esté validado; hoy los dos se conservan rotulados |

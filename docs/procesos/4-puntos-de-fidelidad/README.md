@@ -8,13 +8,15 @@ fase: "1. Entendimiento"
 estado: Modelo en borrador, sin validar
 espera_a: Daniel, Tecnología y el Gerente
 siguiente: Daniel recorre de 3 a 5 casos reales y valida
-fecha: 2026-12-23
+fecha: 2026-12-29
 vigencia: vigente
 ---
 
 # Proceso 4 · Puntos de fidelidad
 
 **La pregunta del Gerente:** «Loyalty points report?». Falta saber si quiere una confirmación vuelo por vuelo o un informe de saldos por programa (G-4.1).
+
+**Fase:** 1 · Entendimiento. Modelo en borrador, sin validar. Espera a: Daniel, Tecnología y el Gerente.
 
 ## En dos minutos
 

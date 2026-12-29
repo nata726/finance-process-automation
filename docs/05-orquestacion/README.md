@@ -64,7 +64,7 @@ flowchart LR
     asistente -.->|"Redacta y explica"| modelo
 ```
 
-Todo lo de adentro corre hoy en un solo equipo. La versión con servidor es *Propuesta* (sección 8).
+Todo lo de adentro corre hoy en un solo equipo. La versión con servidor es *Propuesta* (sección 9).
 
 ## 3. Modelo de proceso
 
@@ -213,7 +213,22 @@ Hallazgos de la revisión, todos verificados salvo donde se indica.
 | El catálogo del laboratorio sigue con el orden de procesos anterior | Desactualizado frente al [orden vigente](../00-inicio.md) |
 | La documentación de orquestación previa, la del laboratorio, no recoge el chat, el acceso por cuenta, ni las decisiones sobre Excel y Drive | Esta nota la reemplaza como vigente |
 
-## 8. Organización del proyecto
+## 8. Puerta de entrada: cuándo entra un proceso al agente
+
+Un proceso pasa de la documentación a la orquestación del agente cuando cumple todos estos criterios. Ninguno es negociable y el orden importa: los de arriba alimentan a los de abajo. — Propuesto
+
+| Criterio | Quién lo cierra | Cómo se comprueba |
+|---|---|---|
+| Modelo validado con casos reales (fase 1 cerrada) | Project Manager | Registro en la bitácora con los casos y la firma |
+| Línea base medida | Responsable del proyecto | Tiempos, frecuencia y errores antes de automatizar |
+| Diseño aprobado (fase 3 cerrada) | Responsable del proyecto y Gerencia | El diseño dice qué se automatiza, qué queda manual y dónde aprueba una persona |
+| Datos y accesos autorizados | Gerencia | Qué cuentas, qué datos y con qué permisos |
+| Criterios de aceptación fijados antes de construir | Responsable del proyecto | Escritos y aceptados antes de la primera línea de código |
+| Una persona que aprueba cada lote | Gerencia | Nombre y suplente registrados |
+
+Hoy ningún proceso cumple todos los criterios. El más cercano es el proceso 1, que tiene modelo y diseño en borrador pero sin validar. Cuando se valide, se le aplicarán estos criterios antes de conectarlo al agente.
+
+## 9. Organización del proyecto
 
 | Lugar | Qué contiene | Estado |
 |---|---|---|
@@ -232,7 +247,7 @@ Hallazgos de la revisión, todos verificados salvo donde se indica.
 
 Integrar el código no lo pone en operación: eso lo decide la responsable del proyecto, con la validación de Finanzas.
 
-## 9. Cómo se comprobó
+## 10. Cómo se comprobó
 
 - **Lectura con verificación independiente**, 2026-12-28: cinco frentes (documentación previa, asistente, servicio, n8n, terminal y chat) y una verificación que contrastó 21 afirmaciones contra el código.
 - **Corrida de práctica local**, 2026-12-28, sin modelo, sin red externa y sin cuentas: el catálogo responde; la demostración completa termina bien y deja su informe; las pruebas automáticas pasan (528 del laboratorio y 101 del asistente; 105 se saltan porque necesitan navegador).

@@ -1,24 +1,24 @@
 ---
 tipo: propuesta
 estado: borrador — para que Natalia decida
-fecha: 2026-12-23
+fecha: 2026-12-29
 vigencia: vigente
 ---
 
 # Alineación por proceso: lo que existe, medido contra un mismo objetivo
 
-> **Vigencia (2026-12-23, tarde).** Los procesos 5 y 6 ya tienen modelo y expediente, en borrador y sin validar: [T18](../procesos/5-gastos-de-ti/1-entendimiento.md) y [T2](../procesos/6-caja-semanal/1-entendimiento.md). Abajo están sus mapas y las respuestas del equipo de TI del 23.
+> **Vigencia (2026-12-29).** Los PR #19 y #25 se cerraron sin integrar. Los PR #24 (código del laboratorio) y #26 (prueba de concepto de los seis procesos) están integrados en `dev`. Los PR #28 (reorganización de carpetas), #29 (carpeta por proceso) y #30 (Adobe) también están integrados. Las referencias a «PR #24» de abajo apuntan ahora a código que está en `dev`. Las contradicciones 1, 3, 4, 6 y 8 siguen abiertas; las demás están resueltas por decisiones anteriores. Las [decisiones](../00-decisiones.md) juntan las vigentes y las abiertas.
 
 **Estado:** borrador. Nada de lo que sigue está decidido. Natalia fija el objetivo y resuelve cada contradicción; los modelos los valida el Project Manager. **Fecha:** 2026-12-23.
 
 Entre el 10 y el 22 de diciembre se escribieron propuestas, pruebas y código en momentos distintos, con prioridades distintas: primero T4 y luego T6, hasta el orden del correo del Gerente. Hoy conviven cuatro conductores, tres lugares donde correr y dos maneras de aprobar. Este documento junta en un mapa lo que existe, lo mide contra el paso a paso de los cuatro primeros procesos (sesión del 2026-12-21) y contra la investigación del 23, y deja anotado lo que hay que decidir.
 
 **Fuentes:**
-- el inventario de lo que existe en `dev` y en los PR abiertos #19, #24 y #25, hecho el 2026-12-23;
+- el inventario de lo que existe en `dev` (incluido lo integrado de los PR #24 y #26), hecho el 2026-12-23 y actualizado el 2026-12-29;
 - los expedientes [T10](../procesos/1-recibos-pendientes/1-entendimiento.md), [T17](../procesos/2-quickbooks-sin-categorizar/1-entendimiento.md), [T1](../procesos/3-inventario/1-entendimiento.md) y [T6](../procesos/4-puntos-de-fidelidad/1-entendimiento.md);
 - la investigación de [automatización por proceso](../../investigacion/automatizacion-por-proceso/README.md).
 
-Lo que está en el PR #24 o en notas sin commit se nombra, pero no se enlaza, porque todavía no está en `dev`.
+El PR #24 ya está integrado en `dev` (2026-12-28). Lo que antes solo se nombraba ahora se puede consultar en el código.
 
 ## 1. El objetivo común (propuesta)
 
@@ -153,5 +153,5 @@ El PR #24 se revisa contra los pasos de cada expediente, no al revés. — Infer
 
 1. El objetivo común, tal como está o con cambios.
 2. Las contradicciones 1, 3, 4, 6 y 8. Las demás ya están resueltas por decisiones anteriores o las decide otra persona.
-3. Si el PR #24 se integra como está, se ajusta antes o se divide.
+3. ~~Si el PR #24 se integra como está, se ajusta antes o se divide.~~ Integrado el 2026-12-28.
 4. Cuándo empieza el modelo futuro de cada proceso. Según la metodología, se aprueba después de que el Project Manager valide cómo se hace hoy.

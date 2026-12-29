@@ -8,13 +8,15 @@ fase: "1. Entendimiento"
 estado: Modelo v2 en borrador, con expediente; sin validar
 espera_a: el Gerente, Daniel y Tecnología
 siguiente: el Gerente define qué entra, el periodo y el formato
-fecha: 2026-12-23
+fecha: 2026-12-29
 vigencia: vigente
 ---
 
 # Proceso 5 · Gastos de TI
 
 **La pregunta del Gerente:** «IT Expenses?». El correo no dice alcance, periodo, formato ni frecuencia.
+
+**Fase:** 1 · Entendimiento. Modelo en borrador, con expediente; sin validar. Espera a: el Gerente, Daniel y Tecnología.
 
 ## En dos minutos
 

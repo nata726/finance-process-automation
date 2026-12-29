@@ -173,11 +173,11 @@ Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje. El pro
 
 | Hueco | Por qué importa |
 |---|---|
-| Un comando único para encender, comprobar y apagar | Hoy son tres terminales y comandos deducidos |
+| ~~Un comando único para encender, comprobar y apagar~~ | Resuelto: `make practica` enciende y comprueba; `make apagar` apaga |
 | Un interruptor de práctica global | Hoy «prueba» puede tocar cuentas y buzones reales. El modo en seco del supervisor ya existe |
 | Una comprobación previa | Para detectar servicio apagado, variables olvidadas o puertos ocupados antes de correr |
 | Un registro único de corridas | Hoy hay varios registros que no se cruzan |
-| Un apagado limpio | Quedan ventanas de navegador y procesos abiertos |
+| ~~Un apagado limpio~~ | Resuelto: `make apagar` detiene los procesos y cierra las ventanas del navegador |
 | Un servidor | Para no depender de un equipo encendido ni de direcciones temporales |
 
 Construir cualquiera de estos es código nuevo y sigue el [método](../00-metodologia.md): primero el modelo validado y el diseño aprobado.

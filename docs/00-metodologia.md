@@ -106,7 +106,7 @@ flowchart LR
     F1[1. Entendimiento] --> C1{Daniel valida<br/>con casos reales}
     C1 -->|sí| F2[2. Modelado]
     C1 -->|no| F1
-    F2 --> C2{Fidelidad en el periodo reservado<br/>y modelo futuro aprobado}
+    F2 --> C2{Fidelidad en umbrales fijados<br/>y modelo futuro aprobado}
     C2 -->|sí| F3[3. Requisitos y diseño]
     C2 -->|no| F2
     F3 --> C3{Diseño aprobado<br/>y sin duplicar al equipo técnico}

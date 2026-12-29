@@ -9,13 +9,15 @@ fase: "1. Entendimiento"
 estado: Modelo en borrador, sin validar
 espera_a: Daniel
 siguiente: Recorrer de 3 a 5 casos reales con Daniel
-fecha: 2026-12-23
+fecha: 2026-12-29
 vigencia: vigente
 ---
 
 # Proceso 1 · Recibos pendientes por titular
 
 **La pregunta del Gerente:** «How many receipts pending by cardholder as of today». Cuántos recibos faltan, por titular de tarjeta, a hoy.
+
+**Fase:** 1 · Entendimiento. Modelo en borrador, sin validar. Espera a: Daniel.
 
 ## En dos minutos
 
