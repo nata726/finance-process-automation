@@ -1810,3 +1810,7 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 - [ ] Natalia: si la exportación de millas se sube a Drive sin pedir permiso cada vez.
 - [ ] Natalia: si el lote se detiene cuando el extracto no llega hasta la fecha del corte. En ese caso, hoy el saldo no se compara con el libro. Un extracto en PDF cuyos saldos no cuadran ya no se escribe.
 - [ ] Natalia: si se usa el ingreso automático con una cuenta personal de millas (contradicción 6 de la [alineación](04-propuesta-agentica/alineacion-por-proceso.md)).
+
+## Adobe · corte de descargas del 28 de diciembre de 2026
+
+[Adobe · verificación de facturas y conciliación pendiente](05-prueba-de-concepto/Adobe-conciliacion.md). Se verificaron 180 PDF de siete cuentas. Pendiente contrastar con Expenses y comprobar Drive.
