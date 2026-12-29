@@ -59,12 +59,14 @@ class Cruce:
 
     def ver(self, proveedor):
         try:
-            _, filas = self._calcular(proveedor)
+            registro, filas = self._calcular(proveedor)
         except Exception as error:  # noqa: BLE001 - si el módulo de gastos no responde, se dice; no se inventa
             return {"proveedor": proveedor, "estado": "sin_erp", "resumen": {}, "filas": [],
                     "mensaje": f"No se pudieron leer los cargos del módulo de gastos ({type(error).__name__})."}
         visibles = [{k: (f"••{f[k]}" if k == "tarjeta" and f.get(k) else f.get(k)) for k in VISIBLES} for f in filas]
-        return {"proveedor": proveedor, "estado": "listo", "margen_dias": self._margen,
+        # Las huellas «fila-…» dependían del orden del archivo: ya no coinciden con ningún cargo. Se avisan, no se borran.
+        antiguos = sum(1 for f in registro.para_cruce(proveedor) if str(f.get("cargo") or "").startswith("fila-"))
+        return {"proveedor": proveedor, "estado": "listo", "margen_dias": self._margen, "vinculos_antiguos": antiguos,
                 "resumen": dict(sorted(Counter(f["estado"] for f in filas).items())), "filas": visibles}
 
     def confirmar(self, proveedor):

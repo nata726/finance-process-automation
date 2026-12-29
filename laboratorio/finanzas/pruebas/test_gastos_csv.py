@@ -9,7 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from gastos_csv import leer, mas_reciente
-from reporte_gastos import reportar
+from reporte_gastos import pendientes_por_titular, reportar
 
 FICTICIO = Path(__file__).resolve().parents[1] / "datos" / "gastos-ficticios.csv"
 
@@ -56,6 +56,63 @@ def test_toma_la_exportacion_mas_reciente_de_la_carpeta(tmp_path):
     import os
     os.utime(tmp_path / "a.csv", (1, 1))
     assert mas_reciente(tmp_path) == nuevo and mas_reciente(nuevo) == nuevo
+
+
+# --- Cada cargo una sola vez, aunque el archivo cambie de orden --------------------------------------------------------
+
+CON_ID = ["ID", "Date", "Expense", "Account", "Person", "Amount", "Status"]
+FALTA = "Waiting for the receipt"
+
+
+def _escribir(ruta, filas, encabezado=CON_ID):
+    with open(ruta, "w", encoding="utf-8-sig", newline="") as f:
+        csv.writer(f).writerows([encabezado, *filas])
+    return leer(ruta)
+
+
+def _fila(ident, estado=FALTA, importe="-1.00", comercio="COMERCIO"):
+    return [ident, "2026-12-01", comercio, "Banco ••1111", "Persona Uno", importe, estado]
+
+
+def test_un_estado_que_solo_se_parece_a_matched_no_cuenta_como_recibo(tmp_path):
+    estados = ["Matched", " matched ", "Unmatched", "Not matched", "Refund matched", "Estado nuevo", FALTA]
+    leido = _escribir(tmp_path / "e.csv", [_fila(f"x-{i}", e) for i, e in enumerate(estados)])
+    assert [g["recibo"] for g in leido["gastos"]] == ["tiene", "tiene", "otro", "otro", "otro", "otro", "falta"]
+
+
+def test_sin_identificador_reordenar_el_archivo_no_cambia_de_quien_es_cada_huella(tmp_path):
+    filas = [_fila("", comercio="A")[1:], _fila("", comercio="B")[1:], _fila("", "Matched")[1:], _fila("")[1:]]
+    ida = _escribir(tmp_path / "ida.csv", filas, CON_ID[1:])
+    vuelta = _escribir(tmp_path / "vuelta.csv", filas[::-1], CON_ID[1:])
+
+    def por_id(leido):
+        return {g["id"]: g for g in leido["gastos"]}
+    assert len(por_id(ida)) == 4 and por_id(ida) == por_id(vuelta)
+    assert pendientes_por_titular(ida["gastos"]) == pendientes_por_titular(vuelta["gastos"])
+
+
+def test_dos_cargos_iguales_sin_identificador_se_conservan_y_se_avisan(tmp_path):
+    leido = _escribir(tmp_path / "i.csv", [_fila("")[1:]] * 2, CON_ID[1:])
+    assert len({g["id"] for g in leido["gastos"]}) == 2 and leido["iguales_sin_id"] == 1 and leido["repetidos"] == 0
+
+
+def test_el_mismo_cargo_repetido_cuenta_una_vez_y_se_avisa(tmp_path):
+    leido = _escribir(tmp_path / "r.csv", [_fila("x-1"), _fila("x-1"), _fila("x-2")])
+    assert [g["id"] for g in leido["gastos"]] == ["x-1", "x-2"] and leido["repetidos"] == 1
+    assert pendientes_por_titular(leido["gastos"])["total"]["sin_recibo"] == 2
+
+
+def test_si_el_mismo_cargo_llega_con_dos_estados_queda_como_pendiente(tmp_path):
+    for i, estados in enumerate((("Matched", FALTA), (FALTA, "Matched"))):
+        leido = _escribir(tmp_path / f"{i}.csv", [_fila("x-1", e) for e in estados])
+        assert [g["recibo"] for g in leido["gastos"]] == ["falta"] and leido["repetidos"] == 1
+
+
+def test_un_identificador_en_dos_cargos_distintos_no_esconde_ninguno(tmp_path):
+    filas = [_fila("x-1"), _fila("x-1", importe="-2.00")]
+    ida, vuelta = _escribir(tmp_path / "a.csv", filas), _escribir(tmp_path / "b.csv", filas[::-1])
+    assert len({g["id"] for g in ida["gastos"]}) == 2 and ida["ids_en_conflicto"] == 1 and ida["repetidos"] == 0
+    assert {g["id"]: g["importe"] for g in ida["gastos"]} == {g["id"]: g["importe"] for g in vuelta["gastos"]}
 
 
 # --- El reporte ------------------------------------------------------------------------------------------------------

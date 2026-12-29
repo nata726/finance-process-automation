@@ -125,3 +125,19 @@ def test_los_pendientes_piden_la_clave_y_sin_exportacion_lo_dicen(tmp_path):
     vacio = abrir(tmp_path / "otra", con_exportacion=False)
     assert vacio.get("/gastos/pendientes", headers=CON_CLAVE).json()["estado"] == "sin_exportacion"
     assert vacio.post("/gastos/pendientes/exportar", headers=CON_CLAVE).json()["estado"] == "sin_exportacion"
+
+
+def test_lo_repetido_y_los_estados_que_no_se_entienden_se_avisan_en_la_respuesta_y_en_el_excel(tmp_path):
+    cliente = abrir(tmp_path, con_exportacion=False)
+    fila = ["2026-12-01", "COMERCIO", "Banco ••1111", "Persona Uno", "-1.00"]
+    with open(tmp_path / "gastos" / "repetidos.csv", "w", encoding="utf-8-sig", newline="") as f:
+        csv.writer(f).writerows([["ID", "Date", "Expense", "Account", "Person", "Amount", "Status"],
+                                 *[["x-1", *fila, "Waiting for the receipt"]] * 2, ["x-2", *fila, "Unmatched"]])
+    esperado = {"repetidos": 1, "iguales_sin_id": 0, "ids_en_conflicto": 0, "otros_estados": 1}
+    cuerpo = cliente.get("/gastos/pendientes", headers=CON_CLAVE).json()
+    assert cuerpo["total"]["sin_recibo"] == 1 and {k: cuerpo[k] for k in esperado} == esperado
+    reporte = cliente.get("/gastos/reporte", headers=CON_CLAVE, params=RANGO).json()
+    assert {k: reporte[k] for k in esperado} == esperado
+    archivo = cliente.post("/gastos/pendientes/exportar", headers=CON_CLAVE).json()
+    avisos = [list(f) for f in load_workbook(archivo["excel"])["Avisos"].iter_rows(values_only=True)]
+    assert [f[1] for f in avisos[1:]] == [1, 1]

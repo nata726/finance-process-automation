@@ -434,7 +434,8 @@ def ver_cruce_facturas(proveedor: str = "adobe", exportar: bool = False) -> str:
     cruce = _pedir("GET", "/cruce", params={"proveedor": proveedor})
     if "filas" not in cruce:
         return json.dumps(cruce, ensure_ascii=False)
-    salida = {k: cruce.get(k) for k in ("proveedor", "estado", "mensaje", "margen_dias", "resumen") if cruce.get(k) is not None}
+    salida = {k: cruce.get(k) for k in ("proveedor", "estado", "mensaje", "margen_dias", "resumen",
+                                       "vinculos_antiguos") if cruce.get(k) is not None}
     salida["filas"] = [{k: f.get(k) for k in VISIBLES_CRUCE if f.get(k) not in (None, [], "")} for f in cruce["filas"]]
     if exportar and cruce.get("estado") == "listo":
         archivos = _pedir("POST", "/cruce/exportar", json={"proveedor": proveedor})
@@ -454,6 +455,9 @@ def confirmar_cruce_facturas(proveedor: str = "adobe") -> str:
     return json.dumps(_pedir("POST", "/cruce/confirmar", json={"proveedor": proveedor}), ensure_ascii=False)
 
 
+AVISOS_DE_LECTURA = ("repetidos", "iguales_sin_id", "ids_en_conflicto")  # filas que alguien debería revisar
+
+
 @tool
 def ver_reporte_gastos(desde: str, hasta: str, exportar: bool = False) -> str:
     """El reporte de los gastos del módulo entre dos fechas (AAAA-MM-DD): por tarjeta y por mes, cuántos gastos hay,
@@ -465,7 +469,8 @@ def ver_reporte_gastos(desde: str, hasta: str, exportar: bool = False) -> str:
         return json.dumps({k: reporte.get(k) for k in ("estado", "mensaje", "archivo", "faltan", "error") if reporte.get(k)},
                           ensure_ascii=False)
     salida = {k: reporte.get(k) for k in ("estado", "archivo", "exportado", "desde", "hasta", "ilegibles",
-                                          "columnas_que_faltan", "total", "descartados", "otros_estados", "cruce")}
+                                          "columnas_que_faltan", "total", "descartados", "otros_estados", "cruce", *AVISOS_DE_LECTURA)
+              if k not in AVISOS_DE_LECTURA or reporte.get(k)}
     salida["por_tarjeta_y_mes"] = [{**c, "tarjeta": f"••{c.get('tarjeta')}" if c.get("tarjeta") else "sin tarjeta"}
                                    for c in reporte.get("por_tarjeta_y_mes") or []]
     salida["comercios_distintos_sin_recibo"] = len(reporte.get("comercios_sin_recibo") or [])
@@ -495,7 +500,7 @@ def ver_recibos_pendientes(exportar: bool = False) -> str:
         return json.dumps({k: pendientes.get(k) for k in ("estado", "mensaje", "archivo", "faltan", "error")
                            if pendientes.get(k)}, ensure_ascii=False)
     salida = {k: pendientes.get(k) for k in ("estado", "archivo", "exportado", "ilegibles", "columnas_que_faltan", "aviso",
-                                             "total", "por_mes", "titulares", "sin_titular", "otros_estados")
+                                             "total", "por_mes", "titulares", "sin_titular", "otros_estados", *AVISOS_DE_LECTURA)
               if pendientes.get(k) is not None}
     salida["segun_el_modulo"] = SEGUN_EL_MODULO
     if exportar:

@@ -7,11 +7,17 @@ PO. Todavía no es la fuente que manda: hoy manda el libro del Project Manager. 
 Las columnas se reconocen por su nombre (`COLUMNAS`). Lo que no se reconoce se informa en `sin_reconocer`; lo que
 falta, en `faltan`. Sin fecha o sin valor no se lee nada: no se adivina. La forma exacta del archivo real se
 confirma con la primera exportación.
+
+Cada cargo queda una sola vez. Si se repite, cuenta el estado más pendiente (`repetidos`). Sin identificador, la huella
+sale del contenido y no del número de fila; dos cargos iguales se conservan, porque pueden ser dos compras
+(`iguales_sin_id`). Un identificador en dos cargos distintos tampoco esconde ninguno (`ids_en_conflicto`).
 """
 
 import csv
 import hashlib
+import json
 import re
+from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -37,8 +43,9 @@ FECHAS = ("%Y-%m-%d", "%b %d, %Y", "%B %d, %Y", "%m/%d/%Y", "%d/%m/%Y")
 RECIBO = (("falta", ("waiting for the receipt", "waiting for receipt", "missing receipt", "pending_receipt",
                      "pending receipt")),
           ("espera_cargo", ("waiting for charge", "waiting for the charge", "pending_charge")),
-          ("descartado", ("dismissed",)),
-          ("tiene", ("matched",)))
+          ("descartado", ("dismissed",)))
+CON_RECIBO = "matched"  # se compara entero: «Unmatched» o «Refund matched» no dicen que el recibo esté
+PRIORIDAD = ("falta", "espera_cargo", "otro", "tiene", "descartado")  # si un cargo llega dos veces, gana lo pendiente
 
 
 def _fecha(texto):
@@ -53,12 +60,40 @@ def _fecha(texto):
 
 def _recibo(estado):
     texto = str(estado or "").strip().lower()
+    if texto == CON_RECIBO:
+        return "tiene"
     return next((nombre for nombre, formas in RECIBO if any(f in texto for f in formas)), "otro")
 
 
 def _ultimos4(cuenta):
     digitos = re.findall(r"\d{4}", str(cuenta or ""))
     return digitos[-1] if digitos else ""
+
+
+def _huella(gasto, vez=1):
+    contenido = json.dumps([gasto["fecha"], gasto["comercio"], gasto["tarjeta"], gasto["importe"], vez])
+    return hashlib.sha256(contenido.encode()).hexdigest()[:12]
+
+
+def _una_vez(gastos):
+    """Los gastos sin repetir, cada uno con un identificador que no depende del orden del archivo, y los avisos."""
+    grupos, huellas_del_id = defaultdict(list), defaultdict(set)
+    for gasto in gastos:
+        huella = _huella(gasto)
+        grupos[gasto["id"], huella].append(gasto)
+        huellas_del_id[gasto["id"]].add(huella)
+    unicos, avisos = [], Counter(repetidos=0, iguales_sin_id=0)
+    avisos["ids_en_conflicto"] = sum(1 for i, huellas in huellas_del_id.items() if i and len(huellas) > 1)
+    for (ident, huella), grupo in grupos.items():
+        # El orden dentro del grupo sale del contenido, no de la posición en el archivo.
+        grupo.sort(key=lambda g: (PRIORIDAD.index(g["recibo"]), json.dumps(g, sort_keys=True)))
+        if ident:
+            avisos["repetidos"] += len(grupo) - 1
+            unicos.append({**grupo[0], "id": ident if len(huellas_del_id[ident]) == 1 else f"{ident}-{huella}"})
+        else:
+            avisos["iguales_sin_id"] += len(grupo) - 1
+            unicos += [{**g, "id": f"huella-{_huella(g, vez)}"} for vez, g in enumerate(grupo, 1)]
+    return unicos, dict(avisos)
 
 
 def leer(ruta):
@@ -71,25 +106,25 @@ def leer(ruta):
         if columna is not None:
             mapa[campo] = columna
             usados.add(columna)
-    resultado = {"gastos": [], "ilegibles": 0, "columnas": encabezados,
+    resultado = {"gastos": [], "ilegibles": 0, "repetidos": 0, "iguales_sin_id": 0, "ids_en_conflicto": 0, "columnas": encabezados,
                  "sin_reconocer": [e for e in encabezados if e not in usados],
                  "faltan": [c for c in COLUMNAS if c not in mapa and c not in OPCIONALES]}
     if "fecha" not in mapa or "importe" not in mapa:
         return resultado
-    for i, fila in enumerate(filas):
+    for fila in filas:
         def de(campo, fila=fila):
             return str(fila.get(mapa[campo]) or "").strip() if campo in mapa else ""
         fecha, importe = _fecha(de("fecha")), numero(de("importe"))
         if fecha is None or importe is None:
             resultado["ilegibles"] += 1
             continue
-        huella = hashlib.sha256("|".join([str(i), fecha, de("comercio"), de("tarjeta"), str(importe)]).encode()).hexdigest()[:12]
         resultado["gastos"].append({
-            "id": de("id") or f"fila-{huella}", "fecha": fecha, "comercio": de("comercio"),
+            "id": de("id"), "fecha": fecha, "comercio": de("comercio"),
             "tarjeta": _ultimos4(de("tarjeta")), "persona": de("persona"), "categoria": de("categoria"), "po": de("po"),
             "importe": str(importe), "moneda": de("moneda"), "estado": de("estado"), "recibo": _recibo(de("estado")),
             "origen": de("origen")})
-    return resultado
+    gastos, avisos = _una_vez(resultado["gastos"])
+    return {**resultado, **avisos, "gastos": gastos}
 
 
 def mas_reciente(ruta):

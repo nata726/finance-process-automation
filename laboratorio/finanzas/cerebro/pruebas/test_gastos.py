@@ -108,3 +108,13 @@ def test_el_agente_tiene_la_herramienta_de_pendientes_y_no_pide_permiso_para_lee
     assert herramientas.ver_recibos_pendientes in herramientas.GENERALES
     assert "ver_recibos_pendientes" not in agente.PERMISOS
 
+
+def test_los_avisos_de_lectura_llegan_al_chat(monkeypatch):
+    avisos = {"repetidos": 1, "iguales_sin_id": 2, "ids_en_conflicto": 3}
+    monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: {**(PENDIENTES if "pendientes" in r else REPORTE), **avisos})
+    for salida in (herramientas.ver_recibos_pendientes.invoke({}),
+                   herramientas.ver_reporte_gastos.invoke({"desde": "2026-11-01", "hasta": "2026-12-31"})):
+        assert {k: json.loads(salida).get(k) for k in avisos} == avisos
+    cruce = {"proveedor": "adobe", "estado": "listo", "filas": [], "vinculos_antiguos": 1}
+    monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: cruce)
+    assert json.loads(herramientas.ver_cruce_facturas.invoke({}))["vinculos_antiguos"] == 1

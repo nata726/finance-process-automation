@@ -30,6 +30,10 @@ LISTOS = ("Titular", "Fecha del cargo", "Comercio", "Tarjeta", "Importe", "Moned
 PENDIENTES = ("Titular", "Fecha", "Comercio", "Tarjeta", "Importe", "Moneda", "PO", "Categoría", "Estado en el módulo",
               "Qué falta", "Recibo bajado", "Factura")
 SIN_TITULAR = "El archivo no trae la columna del titular: los pendientes no se pueden repartir por persona."
+AVISOS = {"repetidos": "Filas repetidas del mismo cargo: se contó una vez, con el estado más pendiente.",
+          "iguales_sin_id": "Cargos iguales sin identificador: se contaron todos; revisar si alguno está duplicado.",
+          "ids_en_conflicto": "Identificadores que el módulo usa en cargos distintos: se contaron todos.",
+          "otros_estados": "Cargos con un estado que no se reconoce: no se contaron como pendientes; revisarlos."}
 SIN_EXPORTACION = ("No hay una exportación del módulo de gastos. En el módulo, con las fechas que se quieren y sin "
                    "filtros, usar «Export CSV» y dejar el archivo en la carpeta de gastos del equipo.")
 
@@ -42,6 +46,10 @@ def _sin_leer(archivo, leido):
         return {"estado": "archivo_no_reconocido", "archivo": archivo.name, "columnas": leido["columnas"],
                 "faltan": leido["faltan"], "mensaje": "El archivo no trae las columnas de fecha y valor que se esperan."}
     return None
+
+
+def _avisos(leido):
+    return {k: leido[k] for k in ("repetidos", "iguales_sin_id", "ids_en_conflicto")}
 
 
 class Gastos:
@@ -82,7 +90,7 @@ class Gastos:
         return {"estado": "listo", "archivo": archivo.name,
                 "exportado": datetime.fromtimestamp(archivo.stat().st_mtime).isoformat(timespec="minutes"),
                 "ilegibles": leido["ilegibles"], "columnas_sin_reconocer": leido["sin_reconocer"],
-                "columnas_que_faltan": leido["faltan"], **reportar(leido["gastos"], desde, hasta), "cruce": cruce}
+                "columnas_que_faltan": leido["faltan"], **_avisos(leido), **reportar(leido["gastos"], desde, hasta), "cruce": cruce}
 
     def exportar(self, desde, hasta, ahora=None):
         archivo, leido = self._leidos()
@@ -137,7 +145,7 @@ class Gastos:
                                  **{k: t[k] for k in ("sin_recibo", "con_recibo_bajado", "espera_cargo", "por_mes")}}
                                 for i, t in enumerate(con_nombre, 1)],
                   "por_mes": cuenta["por_mes"], "sin_titular": cuenta["sin_titular"],
-                  "otros_estados": cuenta["otros_estados"]}
+                  "otros_estados": cuenta["otros_estados"], **_avisos(leido)}
         if "persona" in leido["faltan"]:
             salida["aviso"] = SIN_TITULAR
         return salida
@@ -176,8 +184,11 @@ class Gastos:
                                      str(factura.get("fecha_factura") or "")[:10], factura.get("enlace")])
 
         libro = Workbook()
-        for i, (titulo, tabla) in enumerate((("Por titular", resumen), ("Listos para subir", tabla_listos),
-                                             ("Detalle", detalle))):
+        hojas = [("Por titular", resumen), ("Listos para subir", tabla_listos), ("Detalle", detalle)]
+        avisos = {**_avisos(leido), "otros_estados": cuenta["otros_estados"]}
+        if any(avisos.values()):
+            hojas.append(("Avisos", [["Qué revisar", "Cuántos"], *[[AVISOS[k], n] for k, n in avisos.items() if n]]))
+        for i, (titulo, tabla) in enumerate(hojas):
             hoja = libro.active if i == 0 else libro.create_sheet()
             hoja.title = titulo
             for fila in tabla:

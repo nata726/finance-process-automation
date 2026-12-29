@@ -89,3 +89,11 @@ def test_los_cargos_ficticios_llegan_por_el_cliente_de_solo_lectura_y_solo_los_q
     todos = json.loads(ruta.read_text(encoding="utf-8"))["gastos"]
     assert {c["id"] for c in cargos} == {c["id"] for c in todos if c["recibo"] == "falta"}
     assert not ruta.with_suffix(".escrito").exists()
+
+
+def test_un_vinculo_con_la_huella_antigua_se_avisa_y_no_se_borra(tmp_path):
+    cliente, registro = abrir(tmp_path)
+    registro.anotar_cruce("adobe", "c-901", "fila-0123456789ab", "1111", 24)  # dependía del número de fila
+    cuerpo = cliente.get("/cruce", headers=CON_CLAVE, params={"proveedor": "adobe"}).json()
+    assert cuerpo["vinculos_antiguos"] == 1 and {f["cargo"]: f["estado"] for f in cuerpo["filas"]}["g1"] != "emparejado"
+    assert {f["clave"]: f["cargo"] for f in registro.para_cruce("adobe")}["c-901"] == "fila-0123456789ab"
