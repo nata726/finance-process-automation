@@ -9,6 +9,12 @@ vigencia: vigente
 
 Estas notas estuvieron activas en algún momento del proyecto y se conservan como referencia. Cada una indica qué la reemplaza.
 
+## Raíz de docs/
+
+| Nota | Qué es | Qué la reemplaza |
+|---|---|---|
+| [00-guia-de-revision](00-guia-de-revision.md) | Guía para revisar la documentación del proyecto: por dónde empezar, convenciones y mapa de archivos | [docs/README.md](../README.md) |
+
 ## 02-entendimiento
 
 | Nota | Qué es | Por qué salió | Qué la reemplaza |

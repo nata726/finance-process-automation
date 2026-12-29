@@ -1,7 +1,7 @@
 ---
 tipo: indice
 estado: documento vivo
-fecha: 2026-12-23
+fecha: 2026-12-29
 vigencia: vigente
 ---
 
@@ -9,12 +9,13 @@ vigencia: vigente
 
 Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: si otro documento, un PDF o un mensaje dice algo distinto, vale lo que diga aquí, con su fecha.
 
-## Dónde estamos (2026-12-23)
+## Dónde estamos (2026-12-29)
 
 - **Orden de trabajo:** los reportes del correo del Gerente, uno a la vez. La caja semanal va al final, porque se pidió aparte ([decisión del 2026-12-22](00-bitacora.md)).
-- **Fase:** los seis están en la fase 1, entendimiento. Para salir de ella, Daniel recorre de 3 a 5 casos reales, uno excepcional, y valida; también hacen falta la línea base y las incidencias abiertas aceptadas por escrito ([metodología](00-metodologia.md)).
-- **Lo que frena:** ninguna validación está registrada todavía.
-- **Lo que sigue:** validar el proceso 1 con Daniel. Los modelos de los procesos 1 a 4 se compartieron en el grupo el 2026-12-22; no consta respuesta.
+- **Fase:** los seis están en la fase 1, entendimiento. Para salir de ella, el Project Manager recorre de 3 a 5 casos reales, uno excepcional, y valida; también hacen falta la línea base y las incidencias abiertas aceptadas por escrito ([metodología](00-metodologia.md)).
+- **Lo logrado:** los seis modelos están en borrador; existe un prototipo técnico que funciona con datos ficticios, y el acceso a las cuentas de un proveedor se probó con cuentas reales (siete de diez entran y descargan). Las decisiones vigentes y las abiertas están en [decisiones](00-decisiones.md).
+- **Lo que frena:** ninguna validación del Project Manager está registrada todavía. Los modelos de los procesos 1 a 4 se compartieron en el grupo el 2026-12-22; no consta respuesta.
+- **Lo que sigue:** validar el proceso 1 con el Project Manager.
 
 ## Los seis procesos
 
@@ -40,8 +41,8 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 | Qué falta y a quién pedírselo | [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) |
 | Cómo observar y validar con Daniel | [Guía de observación](02-entendimiento/guia-observacion-daniel.md) |
 | Qué está sin responder | [Preguntas abiertas](01-contexto/preguntas-abiertas.md) |
-| Qué se decidió y cuándo | [Bitácora](00-bitacora.md) (lo último, al final) |
-| Qué tiene que decidir Natalia | [Alineación por proceso](04-automatizacion/alineacion-por-proceso.md) |
+| Qué se decidió y cuándo | [Decisiones](00-decisiones.md) (vigentes y abiertas) · [Bitácora](00-bitacora.md) (lo último, al final) |
+| Qué tiene que decidir la responsable | [Decisiones, sección «Abiertas»](00-decisiones.md#abiertas) · [Alineación por proceso](04-automatizacion/alineacion-por-proceso.md) |
 | Qué tan automatizable es cada proceso | [Aplicabilidad por proceso](04-automatizacion/aplicabilidad-por-proceso.md) |
 | Qué dice la investigación externa | [Automatización por proceso](../investigacion/automatizacion-por-proceso/README.md) |
 | Las dieciocho tareas | [Inventario de tareas](02-entendimiento/inventario-de-tareas.md) |

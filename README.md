@@ -2,17 +2,17 @@
 
 Documentación y prototipo de la automatización del trabajo manual que hoy hace el **Project Manager de Finanzas** de InflightLLC: los reportes que pide la Gerencia y las tareas que los alimentan.
 
-> **Estado al 2026-12-28.** Los seis procesos tienen su modelo en borrador, a la espera de la validación del Project Manager. El prototipo técnico ya funciona de punta a punta con datos ficticios, y el acceso a las cuentas de un proveedor se probó con cuentas reales: de diez, siete entran y descargan sus facturas. **Lo que falta para pasar a operación** es esa validación y la autorización de la Gerencia.
+> **Estado al 2026-12-29.** Los seis procesos tienen su modelo en borrador, a la espera de la validación del Project Manager. El prototipo técnico ya funciona de punta a punta con datos ficticios, y el acceso a las cuentas de un proveedor se probó con cuentas reales: de diez, siete entran y descargan sus facturas. **Lo que falta para pasar a operación** es esa validación y la autorización de la Gerencia.
 
 ## Empieza aquí
 
 | Si quieres… | Abre |
 |---|---|
 | Una vista de conjunto en una página | [Qué tenemos hoy](docs/00-que-tenemos-hoy.md) |
-| Revisar el proyecto con orden | [Guía de revisión](docs/00-guia-de-revision.md) |
+| Revisar el proyecto con orden | [Documentación](docs/README.md) |
 | Leer la documentación completa | [Inicio](docs/00-inicio.md) |
 | Entender cómo se coordinan las piezas | [Orquestación](docs/05-orquestacion/README.md) |
-| Saber qué se decidió y cuándo | [Bitácora](docs/00-bitacora.md) |
+| Saber qué se decidió y cuándo | [Decisiones](docs/00-decisiones.md) · [Bitácora](docs/00-bitacora.md) |
 
 El nombre interno del proyecto es «Automatización de funciones de PM». **«Funciones de PM» se refiere a ese trabajo de Finanzas,** no al desarrollo de *project management* que lleva el equipo técnico.
 
@@ -33,7 +33,7 @@ En pausa, como respaldo: la [categorización de extractos](docs/procesos/tareas-
 
 ## Qué hay construido
 
-Un prototipo para comprobar que el camino es viable, siempre con datos inventados:
+Un prototipo para comprobar que el camino es viable. Las reglas y la interfaz se prueban con datos inventados; el acceso a las cuentas de un proveedor se probó con cuentas reales el 2026-12-28 (siete de diez entran y descargan). — Probado
 
 - **Una interfaz de chat** para pedir el trabajo y aprobar cada paso.
 - **El asistente,** que planifica y coordina, y se detiene a pedir permiso antes de entrar a una cuenta.
@@ -124,6 +124,8 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 |-----------|-----------|----------|
 | [Inicio](docs/00-inicio.md) | Punto de entrada: dónde estamos, los seis procesos y qué leer | vigente |
 | [Qué tenemos hoy](docs/00-que-tenemos-hoy.md) | Resumen para la revisión: qué existe, qué funciona, qué es prototipo y qué falta | vigente |
+| [Decisiones](docs/00-decisiones.md) | Decisiones vigentes y abiertas, con fecha, responsable y referencia a la bitácora | vigente |
+| [Documentación](docs/README.md) | Por dónde empezar, cómo está organizado y mapa rápido de `docs/` | vigente |
 | [Orquestación](docs/05-orquestacion/README.md) | Cómo se coordinan las piezas del asistente: proceso, datos, reglas y control; con la [guía de operación desde la terminal](docs/05-orquestacion/operacion-desde-la-terminal.md) | vigente |
 | Procesos | Una nota guía por proceso, en el orden de trabajo: [1. recibos pendientes](docs/procesos/1-recibos-pendientes/README.md), [2. QuickBooks sin categorizar](docs/procesos/2-quickbooks-sin-categorizar/README.md), [3. inventario](docs/procesos/3-inventario/README.md), [4. puntos de fidelidad](docs/procesos/4-puntos-de-fidelidad/README.md), [5. gastos de TI](docs/procesos/5-gastos-de-ti/README.md) y [6. caja semanal](docs/procesos/6-caja-semanal/README.md) | vigente |
 | Expedientes de los seis procesos | Fase 1, en borrador; los valida el Project Manager. [T10, recibos](docs/procesos/1-recibos-pendientes/1-entendimiento.md), [T17, QuickBooks](docs/procesos/2-quickbooks-sin-categorizar/1-entendimiento.md), [T1, inventario](docs/procesos/3-inventario/1-entendimiento.md), [T6, puntos](docs/procesos/4-puntos-de-fidelidad/1-entendimiento.md), [T18, gastos de TI](docs/procesos/5-gastos-de-ti/1-entendimiento.md) y [T2, caja](docs/procesos/6-caja-semanal/1-entendimiento.md) | vigente |

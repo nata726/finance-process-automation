@@ -8,13 +8,15 @@ fase: "1. Entendimiento"
 estado: Modelo en borrador; falta definir qué se cuenta
 espera_a: Gerente y Daniel
 siguiente: Que el Gerente defina qué cuenta como «sin categorizar»
-fecha: 2026-12-23
+fecha: 2026-12-29
 vigencia: vigente
 ---
 
 # Proceso 2 · QuickBooks sin categorizar por compañía
 
 **La pregunta del Gerente:** «How many uncategorized QB transactions by company as of today». Cuántas transacciones sin categorizar hay en QuickBooks, por compañía, a hoy.
+
+**Fase:** 1 · Entendimiento. Modelo en borrador; falta definir qué se cuenta. Espera a: Gerente y Daniel.
 
 ## En dos minutos
 

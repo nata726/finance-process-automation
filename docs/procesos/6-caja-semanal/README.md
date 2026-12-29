@@ -8,13 +8,15 @@ fase: "1. Entendimiento"
 estado: Modelo v2 en borrador, con expediente; sin validar
 espera_a: Daniel, el Gerente y Tecnología
 siguiente: Daniel comparte el informe de una semana, por canal privado
-fecha: 2026-12-23
+fecha: 2026-12-29
 vigencia: vigente
 ---
 
 # Proceso 6 · Análisis de caja semanal
 
 **La pregunta del Gerente:** no está en su correo de los cinco reportes. La pidió en la [reunión de arranque](../../01-contexto/2026-12-09-reunion-arranque.md) del 9: un reporte de cash flow «cada semana, el martes» [R 01:01:00], «hasta marzo» [R 54:50]. — Explícito
+
+**Fase:** 1 · Entendimiento. Modelo en borrador, con expediente; sin validar. Espera a: Daniel, el Gerente y Tecnología.
 
 ## En dos minutos
 

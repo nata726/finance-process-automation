@@ -1,7 +1,7 @@
 ---
 vigencia: vigente
 estado: borrador
-fecha: 2026-12-28
+fecha: 2026-12-29
 ---
 
 # Qué tenemos hoy
@@ -10,7 +10,7 @@ Resumen para quien revisa el proyecto completo. Dice, en una página, qué exist
 
 ## En una frase
 
-El proyecto automatiza el trabajo manual que hoy hace el Project Manager en Finanzas. Estamos en la etapa de entender y modelar: los seis procesos tienen su modelo en borrador y **ninguno está validado todavía**. En paralelo, existe un **prototipo técnico que funciona con datos ficticios**, que sirve para probar la viabilidad. Nada está en operación y nada toca cuentas ni datos reales sin la autorización de la Gerencia.
+El proyecto automatiza el trabajo manual que hoy hace el Project Manager en Finanzas. Estamos en la etapa de entender y modelar: los seis procesos tienen su modelo en borrador y **ninguno está validado todavía** por el Project Manager. En paralelo, existe un **prototipo técnico que funciona con datos ficticios** y un acceso probado con cuentas reales de un proveedor. Lo que falta para pasar a operación es la validación del Project Manager y la autorización de la Gerencia.
 
 ## Los seis procesos y su estado
 
@@ -36,7 +36,7 @@ Hay una prueba técnica armada, pensada para demostrar que el camino funciona, s
 - **La conexión con el correo y con Drive**, que lee lo que llega y guarda los recibos.
 - **Un conjunto amplio de pruebas automáticas** que respaldan las reglas y el comportamiento del asistente.
 
-Nada de esto está en operación y ningún proceso está validado por el Project Manager. El 2026-12-28 la responsable del proyecto probó el acceso con cuentas reales de un proveedor, una por una; el resultado y cómo se coordinan las piezas están en la [orquestación](05-orquestacion/README.md).
+El 2026-12-28 la responsable del proyecto probó el acceso con cuentas reales de un proveedor, una por una: de diez cuentas, siete entran y descargan las facturas. El resultado completo y cómo se coordinan las piezas están en la [orquestación](05-orquestacion/README.md). Ningún proceso está validado todavía por el Project Manager; esa validación es el paso que separa las pruebas de la operación.
 
 ## Cómo encaja
 
@@ -54,9 +54,9 @@ flowchart LR
 
 ## Qué funciona, qué es prototipo, qué falta
 
-- **Funciona (con datos ficticios):** la interfaz de chat, el servicio de reglas y sus pruebas, el acceso a una plataforma con permiso humano, y la conexión con correo y Drive.
+- **Funciona (con datos ficticios):** la interfaz de chat, el servicio de reglas y sus pruebas, el acceso a una plataforma con permiso humano, y la conexión con correo y Drive. Con cuentas reales de un proveedor, siete de diez entran y descargan facturas (prueba del 2026-12-28). — Probado
 - **Es prototipo:** todo el conjunto corre en un equipo del proyecto, no en un servidor. La interfaz de chat y el asistente son dos piezas que hay que conectar cada vez.
-- **Falta:** la validación de los seis modelos por el Project Manager; las definiciones del Gerente para los procesos 2, 4 y 5; un servidor para que no dependa de un equipo encendido; y la autorización de la Gerencia para trabajar con datos reales.
+- **Falta:** la validación de los seis modelos por el Project Manager; las definiciones del Gerente para los procesos 2, 4 y 5; un servidor para que no dependa de un equipo encendido; la autorización de la Gerencia para trabajar con datos reales; y las [decisiones abiertas](00-decisiones.md#abiertas) sobre accesos, conductor y n8n.
 
 ## Lo que decide la Gerencia
 
@@ -66,4 +66,4 @@ flowchart LR
 
 ## Nota sobre el motor del asistente
 
-Se evaluó una herramienta externa (Hermes) como motor del asistente y **se descartó**: no se recomienda para el camino de escritura financiera y su aislamiento usa un mecanismo que el sistema operativo marca como obsoleto. El camino vigente, el de arriba, no la usa. Las notas que todavía la mencionan quedan como registro histórico.
+Se evaluó una herramienta externa (Hermes) como motor del asistente y **se descartó**: no se recomienda para el camino de escritura financiera y su aislamiento usa un mecanismo que el sistema operativo marca como obsoleto. El coordinador del agente es **LangGraph** (decisión del 2026-12-29). Las notas que todavía mencionan Hermes quedan como registro histórico.
