@@ -2,7 +2,7 @@
 
 Documentación y prototipo de la automatización del trabajo manual que hoy hace el **Project Manager de Finanzas** de InflightLLC: los reportes que pide la Gerencia y las tareas que los alimentan.
 
-> **Estado al 2026-12-28.** El proyecto está en la etapa de entender y modelar. Los seis procesos tienen su modelo en borrador y **ninguno está validado todavía**. Hay un prototipo técnico que funciona **con datos ficticios**. Nada está en operación.
+> **Estado al 2026-12-28.** Los seis procesos tienen su modelo en borrador, a la espera de la validación del Project Manager. El prototipo técnico ya funciona de punta a punta con datos ficticios, y el acceso a las cuentas de un proveedor se probó con cuentas reales: de diez, siete entran y descargan sus facturas. **Lo que falta para pasar a operación** es esa validación y la autorización de la Gerencia.
 
 ## Empieza aquí
 
@@ -56,7 +56,7 @@ flowchart LR
 
 El detalle está en [qué tenemos hoy](docs/00-que-tenemos-hoy.md) y en la [orquestación](docs/06-orquestacion/README.md); cómo encenderlo y probarlo, en la [operación desde la terminal](docs/06-orquestacion/operacion-desde-la-terminal.md).
 
-**Dónde está el código.** Las pruebas técnicas viven en [`laboratorio/`](laboratorio/README.md). La versión más completa del prototipo está en revisión en el pull request 24; en esta rama, `laboratorio/finanzas/` es la versión anterior. Ninguna es una implementación aprobada.
+**Dónde está el código.** Las pruebas técnicas viven en [`laboratorio/`](laboratorio/README.md). La versión más completa del prototipo está en revisión en el pull request 24; en esta rama, `laboratorio/finanzas/` es la versión anterior. Cada pieza pasa a ser producto cuando su proceso esté validado y su diseño aprobado.
 
 ## Qué falta y de quién depende
 
