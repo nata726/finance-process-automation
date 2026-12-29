@@ -155,7 +155,7 @@ Es la ruta de millas. **Corre en el equipo, no en Docker,** porque usa una venta
    - Compara vuelo por vuelo con todo lo que recuerda, no solo con lo que se ve ese día. Avisa a n8n con un resumen (vuelos, registrados, movimientos conocidos y nuevos) y una fila por vuelo.
 
 **El acceso de LifeMiles:**
-- Se guarda en el Llavero del Mac, cifrado, con el nombre `finanzas-lifemiles`: es un elemento «Contraseña genérica» del Llavero de macOS (`kSecClassGenericPassword`), que se crea con `security add-generic-password`. No es una passkey. Detalle y opciones en [credenciales](../../../docs/06-propuesta-final/credenciales.md). Lo escribe la persona en una ventana de Terminal donde la clave no se ve: `security add-generic-password -U -s finanzas-lifemiles -a <correo o número> -w` (con `-w` al final, la clave se pide aparte y no queda en el historial).
+- Se guarda en el Llavero del Mac, cifrado, con el nombre `finanzas-lifemiles`: es un elemento «Contraseña genérica» del Llavero de macOS (`kSecClassGenericPassword`), que se crea con `security add-generic-password`. No es una passkey. Detalle y opciones en [credenciales](../../../docs/archivo/06-propuesta-final/credenciales.md). Lo escribe la persona en una ventana de Terminal donde la clave no se ve: `security add-generic-password -U -s finanzas-lifemiles -a <correo o número> -w` (con `-w` al final, la clave se pide aparte y no queda en el historial).
 - No va en `.env`, en n8n, en el repositorio ni en los mensajes del agente. Cuando el agente pase a un servidor, el equivalente es el gestor de secretos de ese servidor.
 - La memoria (`memoria-millas.sqlite`) vive en la carpeta de datos del agente, fuera del repositorio, y solo la lee el usuario del equipo.
 

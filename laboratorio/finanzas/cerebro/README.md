@@ -50,7 +50,7 @@ flowchart LR
     nucleo -.->|"Piensa sin calcular cifras"| modeloLenguaje
 ```
 
-El circuito completo con n8n está en [Cómo se sostiene la lógica](../../../docs/06-propuesta-final/README.md#cómo-se-sostiene-la-lógica). Cuando un trabajo de millas termina, el servicio le pide al núcleo que lo explique (`POST /agente/explicar`), y n8n manda esa explicación en el correo.
+El circuito completo con n8n está en [Cómo se sostiene la lógica](../../../docs/archivo/06-propuesta-final/README.md#cómo-se-sostiene-la-lógica). Cuando un trabajo de millas termina, el servicio le pide al núcleo que lo explique (`POST /agente/explicar`), y n8n manda esa explicación en el correo.
 
 ## Módulos
 
@@ -151,7 +151,7 @@ uv run python supervisor.py autorizar-gmail CREDENCIAL.json    # permiso de solo
 
 El archivo `prueba/.env.prueba` **no es un modo aislado**: define la agenda de facturas, la etiqueta de Gmail y la dirección de n8n. Un ciclo de verdad con ese archivo puede pedir descargas reales y enviar avisos; por eso `make` solo ofrece el ciclo en seco.
 
-La política de recuperación y el ciclo están en la [orquestación](../../../docs/06-propuesta-final/orquestacion.md#10-el-núcleo-como-orquestador-con-un-supervisor-que-no-depende-de-n8n).
+La política de recuperación y el ciclo están en la [orquestación](../../../docs/archivo/06-propuesta-final/orquestacion.md#10-el-núcleo-como-orquestador-con-un-supervisor-que-no-depende-de-n8n).
 
 ## Decisiones de diseño
 
@@ -174,4 +174,4 @@ En el servidor de Tecnología:
 - n8n pide un latido cada 15 minutos (`revisar_salud`);
 - el Project Manager conversa por el chat con registro y recibe avisos en Slack.
 
-LifeMiles sigue en un equipo de Finanzas con navegador. Ver la [propuesta](../../../docs/06-propuesta-final/README.md#en-el-servidor-propuesta).
+LifeMiles sigue en un equipo de Finanzas con navegador. Ver la [propuesta](../../../docs/archivo/06-propuesta-final/README.md#en-el-servidor-propuesta).

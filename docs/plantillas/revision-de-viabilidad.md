@@ -8,13 +8,14 @@ agentes:
 veredicto: pendiente
 fecha: "{{date}}"
 estado: borrador
+vigencia: vigente
 ---
 
 # Viabilidad: {{title}}
 
 **Diseño revisado:** `investigacion/diseno/…` · **Veredicto:** pendiente · **Estado:** borrador
 
-Se revisa con los [criterios de viabilidad](../04-propuesta-agentica/criterios-de-viabilidad.md). Un diseño viable sigue siendo una hipótesis hasta que el modelo de su tarea esté validado.
+Se revisa con los [criterios de viabilidad](../04-automatizacion/criterios-de-viabilidad.md). Un diseño viable sigue siendo una hipótesis hasta que el modelo de su tarea esté validado.
 
 ## Resumen
 

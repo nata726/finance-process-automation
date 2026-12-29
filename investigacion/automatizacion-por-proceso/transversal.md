@@ -745,11 +745,11 @@ Solo se inventaría qué existe y con qué permiso. No es un diseño.
 
 **Internas.** Leídas en modo de solo lectura desde el repositorio.
 
-- **[I1]** `docs/04-propuesta-agentica/arquitectura-minima.md` (rama `dev`)
-- **[I2]** `docs/04-propuesta-agentica/criterios-de-viabilidad.md` (rama `dev`)
+- **[I1]** `docs/archivo/04-propuesta-agentica/arquitectura-minima.md` (rama `dev`)
+- **[I2]** `docs/04-automatizacion/criterios-de-viabilidad.md` (rama `dev`)
 - **[I3]** `docs/00-bitacora.md`, entrada «2026-12-15: Pruebas de viabilidad con datos ficticios» (rama `dev`)
 - **[I4]** `laboratorio/viabilidad/pausa-y-reanudacion/README.md` (rama del agente)
 - **[I5]** `laboratorio/finanzas/servicio/README.md` (rama del agente)
 - **[I6]** `laboratorio/finanzas/cerebro/README.md` (rama del agente)
 - **[I7]** `laboratorio/finanzas/puntos/README.md` (rama del agente)
-- **[I8]** `docs/06-propuesta-final/README.md` y `docs/06-propuesta-final/agentcore.md` (rama del agente)
+- **[I8]** `docs/archivo/06-propuesta-final/README.md` y `docs/archivo/06-propuesta-final/agentcore.md` (rama del agente)

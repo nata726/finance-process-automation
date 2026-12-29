@@ -6,7 +6,7 @@ fecha: 2026-12-28
 
 # Qué tenemos hoy
 
-Resumen para quien revisa el proyecto completo. Dice, en una página, qué existe hoy, qué funciona, qué es todavía un prototipo y qué falta. El detalle de cada proceso está en las [notas de proceso](procesos/1-recibos-pendientes.md) y el método en la [metodología](00-metodologia.md).
+Resumen para quien revisa el proyecto completo. Dice, en una página, qué existe hoy, qué funciona, qué es todavía un prototipo y qué falta. El detalle de cada proceso está en las [notas de proceso](procesos/1-recibos-pendientes/README.md) y el método en la [metodología](00-metodologia.md).
 
 ## En una frase
 
@@ -18,12 +18,12 @@ Todos en la primera fase (entender), con el modelo en borrador y pendientes de l
 
 | # | Proceso | Estado |
 |---|---------|--------|
-| 1 | [Recibos pendientes](procesos/1-recibos-pendientes.md) | El más avanzado: tiene un diseño preliminar y una guía para hacerlo a mano. Sin aprobar. |
-| 2 | [QuickBooks sin categorizar](procesos/2-quickbooks-sin-categorizar.md) | Modelo en borrador. Falta que el Gerente defina qué cuenta como «sin categorizar». |
-| 3 | [Inventario de activos](procesos/3-inventario.md) | Modelo en borrador. Depende de recorrer compras reales; el proveedor pone límites de acceso. |
-| 4 | [Puntos de fidelidad](procesos/4-puntos-de-fidelidad.md) | Modelo en borrador. Falta que el Gerente defina el formato del reporte. |
-| 5 | [Gastos de TI](procesos/5-gastos-de-ti.md) | Modelo en borrador. Falta que el Gerente defina el alcance y el periodo. |
-| 6 | [Caja semanal](procesos/6-caja-semanal.md) | Modelo en borrador. Va al final; depende de que la categorización esté al día. |
+| 1 | [Recibos pendientes](procesos/1-recibos-pendientes/README.md) | El más avanzado: tiene un diseño preliminar y una guía para hacerlo a mano. Sin aprobar. |
+| 2 | [QuickBooks sin categorizar](procesos/2-quickbooks-sin-categorizar/README.md) | Modelo en borrador. Falta que el Gerente defina qué cuenta como «sin categorizar». |
+| 3 | [Inventario de activos](procesos/3-inventario/README.md) | Modelo en borrador. Depende de recorrer compras reales; el proveedor pone límites de acceso. |
+| 4 | [Puntos de fidelidad](procesos/4-puntos-de-fidelidad/README.md) | Modelo en borrador. Falta que el Gerente defina el formato del reporte. |
+| 5 | [Gastos de TI](procesos/5-gastos-de-ti/README.md) | Modelo en borrador. Falta que el Gerente defina el alcance y el periodo. |
+| 6 | [Caja semanal](procesos/6-caja-semanal/README.md) | Modelo en borrador. Va al final; depende de que la categorización esté al día. |
 
 ## Qué está construido (prototipo, con datos ficticios)
 
@@ -36,7 +36,7 @@ Hay una prueba técnica armada, pensada para demostrar que el camino funciona, s
 - **La conexión con el correo y con Drive**, que lee lo que llega y guarda los recibos.
 - **Un conjunto amplio de pruebas automáticas** que respaldan las reglas y el comportamiento del asistente.
 
-Nada de esto está en operación y ningún proceso está validado por el Project Manager. El 2026-12-28 la responsable del proyecto probó el acceso con cuentas reales de un proveedor, una por una; el resultado y cómo se coordinan las piezas están en la [orquestación](06-orquestacion/README.md).
+Nada de esto está en operación y ningún proceso está validado por el Project Manager. El 2026-12-28 la responsable del proyecto probó el acceso con cuentas reales de un proveedor, una por una; el resultado y cómo se coordinan las piezas están en la [orquestación](05-orquestacion/README.md).
 
 ## Cómo encaja
 

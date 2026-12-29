@@ -7,7 +7,7 @@ vigencia: vigente
 
 # Mapa de procesos de Finanzas
 
-> **Vigencia (2026-12-23).** Sigue valiendo como mapa de los procesos PR-01 a PR-09. No valen su orden por olas ni su recuento de tareas sin material: hoy manda el [orden del correo del Gerente](../00-inicio.md), T4 está en pausa y T1 ya tiene [expediente](../tareas/T1-inventario/1-entendimiento.md). QuickBooks (T17) y gastos de TI (T18) son posteriores y no figuran aquí.
+> **Vigencia (2026-12-23).** Sigue valiendo como mapa de los procesos PR-01 a PR-09. No valen su orden por olas ni su recuento de tareas sin material: hoy manda el [orden del correo del Gerente](../00-inicio.md), T4 está en pausa y T1 ya tiene [expediente](../procesos/3-inventario/1-entendimiento.md). QuickBooks (T17) y gastos de TI (T18) son posteriores y no figuran aquí.
 
 **Estado:** borrador · **Fecha:** 2026-12-11 · **Panorama agregado:** 2026-12-14
 
@@ -29,7 +29,7 @@ El [inventario](inventario-de-tareas.md) tiene 16 tareas: de T1 a T12, más las 
 
 | Id | Proceso | Qué entra → qué sale | Quién lo hace | Estado del conocimiento |
 |---|---|---|---|---|
-| PR-01 · T4 | Categorizar los movimientos bancarios de Inflight LLC | CSV de la tarjeta y de la cuenta corriente → filas categorizadas en el archivo de trabajo; después, copia manual al archivo principal | El asistente ejecuta; Daniel descarga, revisa y decide | Documentado y observado; [listo para validar](../tareas/T4-categorizacion/1-entendimiento.md) |
+| PR-01 · T4 | Categorizar los movimientos bancarios de Inflight LLC | CSV de la tarjeta y de la cuenta corriente → filas categorizadas en el archivo de trabajo; después, copia manual al archivo principal | El asistente ejecuta; Daniel descarga, revisa y decide | Documentado y observado; [listo para validar](../procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md) |
 | PR-02 · T10 y T11 | Conciliar recibos y PO con el ERP | Cargos de tarjeta y partidas del ERP → lista de recibos que faltan, por titular (T10), y gastos de viaje asignados a cada proyecto (T11) | El asistente; Daniel asigna PO a mano | Documentado y observado |
 | PR-03 · T13 | Comparar con la categorización del LLM de TI | Hoja del LLM y archivo de trabajo → diferencias para TI | El asistente; decide Daniel | Documentado |
 | PR-04 · T2 | Flujo de caja semanal | Pestañas de banco y de tarjetas, cobros y nómina → plan de caja y PDF semanal | Daniel, con la pestaña que construyó el asistente | La construcción, documentada; la rutina, sin observar |
@@ -38,14 +38,14 @@ El [inventario](inventario-de-tareas.md) tiene 16 tareas: de T1 a T12, más las 
 | PR-07 | Categorizar los movimientos de 36PP | CSV de varias cuentas → libro consolidado, P&L y NOI por entidad | El asistente; Daniel aprueba | Documentado |
 | PR-08 · T15 | Libro mayor de 36PP | Exportación mensual del libro mayor → pestañas del mayor, P&L y NOI | El asistente; Daniel reclasifica | Documentado |
 | PR-09 · T16 | Resumen semanal de ventas | PDF semanal de la Finance DB → comparación y alertas | El asistente; Daniel aclara | Documentado y ya automatizado |
-| T6 | Revisión de millas y puntos de los vuelos | Reservas de Expedia y cuentas de las aerolíneas → vuelo «chequeado», que hoy no se anota | Daniel, con su asistente en Expedia | Observado; [listo para validar](../tareas/T6-millas-y-puntos/1-entendimiento.md) |
-| T9 | Vuelos cancelados y reembolsos | Aviso del socio o de Expedia → abono emparejado o caso pendiente | Daniel | Observado; parece un control ocasional; [listo para validar](../tareas/T9-vuelos-cancelados/1-entendimiento.md) |
+| T6 | Revisión de millas y puntos de los vuelos | Reservas de Expedia y cuentas de las aerolíneas → vuelo «chequeado», que hoy no se anota | Daniel, con su asistente en Expedia | Observado; [listo para validar](../procesos/4-puntos-de-fidelidad/1-entendimiento.md) |
+| T9 | Vuelos cancelados y reembolsos | Aviso del socio o de Expedia → abono emparejado o caso pendiente | Daniel | Observado; parece un control ocasional; [listo para validar](../procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md) |
 
 Fuentes: la [tabla general](#3-tabla-general-de-procesos) y los expedientes de cada tarea. — Explícito. La lectura de T9 como control ocasional es Inferida y la confirma Daniel.
 
-**Cómo se unen.** Casi todo gira alrededor de dos archivos de Excel. T4 es la puerta de entrada: agrega cada movimiento al archivo de trabajo. Ahí escriben también PR-02 y PR-03. Daniel copia a mano al archivo principal, y de él sale el flujo de caja (PR-04). T6 y T9 usan los movimientos ya categorizados: los cargos de vuelo y los abonos. Van aparte, con su propio archivo o entidad, PR-05, PR-06, PR-07, PR-08 y PR-09 (este último, desde la Finance DB). El detalle está en la [sección 4](#4-cadena-entre-procesos). — Explícito; que T6 y T9 lean del archivo de trabajo es Inferido ([T6](../tareas/T6-millas-y-puntos/1-entendimiento.md), [T9](../tareas/T9-vuelos-cancelados/1-entendimiento.md)).
+**Cómo se unen.** Casi todo gira alrededor de dos archivos de Excel. T4 es la puerta de entrada: agrega cada movimiento al archivo de trabajo. Ahí escriben también PR-02 y PR-03. Daniel copia a mano al archivo principal, y de él sale el flujo de caja (PR-04). T6 y T9 usan los movimientos ya categorizados: los cargos de vuelo y los abonos. Van aparte, con su propio archivo o entidad, PR-05, PR-06, PR-07, PR-08 y PR-09 (este último, desde la Finance DB). El detalle está en la [sección 4](#4-cadena-entre-procesos). — Explícito; que T6 y T9 lean del archivo de trabajo es Inferido ([T6](../procesos/4-puntos-de-fidelidad/1-entendimiento.md), [T9](../procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md)).
 
-**Cómo se incorporarían.** Es una propuesta de olas, que se apoya en lo que deja T4. Está en la [propuesta agéntica](../04-propuesta-agentica/propuesta-agentica.md), sección 7. — Inferido; el orden lo confirma Miki.
+**Cómo se incorporarían.** Es una propuesta de olas, que se apoya en lo que deja T4. Está en la [propuesta agéntica](../archivo/04-propuesta-agentica/propuesta-agentica.md), sección 7. — Inferido; el orden lo confirma Miki.
 
 **Correspondencia con las fichas del tablero de la investigación.** Ese tablero tiene 12 fichas que cubren los mismos 11 procesos, agrupados de otra manera ([índice de la investigación](../../investigacion/README.md)):
 
@@ -314,7 +314,7 @@ Cada ficha tiene una tabla SIPOC (proveedores, entradas, pasos, salidas y client
 
 ### PR-01 — Categorizar los movimientos bancarios de Inflight LLC (T4)
 
-Esta ficha es un resumen. El detalle está en [T4: entendimiento](../tareas/T4-categorizacion/1-entendimiento.md).
+Esta ficha es un resumen. El detalle está en [T4: entendimiento](../procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md).
 
 | Elemento | Contenido | Fuente | Etiqueta |
 |---|---|---|---|
@@ -323,7 +323,7 @@ Esta ficha es un resumen. El detalle está en [T4: entendimiento](../tareas/T4-c
 | Paso 1 | Daniel deja los CSV en la carpeta y pide ejecutar la tarea en una conversación nueva | [LLC L62], [LLC L109], [S 09:49–11:02] | Explícito |
 | Paso 2 | El asistente vuelve a leer la estructura del archivo de trabajo, porque las pestañas, las columnas y los estilos cambian de una ejecución a otra | [LLC L74], [LLC L76], [LLC L105] | Explícito |
 | Paso 3 | Toma lo nuevo: movimientos con fecha de contabilización posterior a la de la primera fila de cada pestaña, que no estén ya en el archivo. Deja fuera el día en curso y los movimientos sin importe. Importa todo movimiento real | [LLC L78], [LLC L80] | Explícito |
-| Paso 4 | Categoriza en este orden: reglas fijas, historial, palabras clave, categoría del banco y, si nada aplica, revisión. Asigna la unidad de negocio y las marcas internas | [LLC L137], [LLC L153], [LLC L157] | Explícito la cascada; el orden entre reglas fijas e historial es Inferido (P-T4-17 del [modelo de T4](../tareas/T4-categorizacion/2-modelo.md)) |
+| Paso 4 | Categoriza en este orden: reglas fijas, historial, palabras clave, categoría del banco y, si nada aplica, revisión. Asigna la unidad de negocio y las marcas internas | [LLC L137], [LLC L153], [LLC L157] | Explícito la cascada; el orden entre reglas fijas e historial es Inferido (P-T4-17 del [modelo de T4](../procesos/tareas-de-apoyo/T4-categorizacion/2-modelo.md)) |
 | Paso 5 | Inserta las filas arriba en naranja, conserva las marcas de Daniel y le pregunta por los casos ambiguos antes de cerrar | [LLC L82–L87], [LLC L99] | Explícito |
 | Paso 6 | Escribe en Drive sin pisar cambios hechos entre tanto y marca los CSV como procesados | [LLC L105], [LLC L117] | Explícito |
 | Paso 7 | Daniel revisa, corrige, quita el naranja y copia los datos al libro maestro | [LLC L82], [LLC L309], [S 13:43], [S 16:17–16:46] | Explícito. Cómo hace la copia: Por confirmar |
@@ -639,7 +639,7 @@ Esta ficha es un resumen. El detalle está en [T4: entendimiento](../tareas/T4-c
 
 ### T6 — Verificación de millas y puntos (solo observada)
 
-El detalle está en [T6: entendimiento](../tareas/T6-millas-y-puntos/1-entendimiento.md).
+El detalle está en [T6: entendimiento](../procesos/4-puntos-de-fidelidad/1-entendimiento.md).
 
 - **Lo que se vio en la sesión** [S 27:15–44:35], [S 53:58–54:17]. — Explícito
   - Un proyecto del asistente revisa las reservas de Expedia.
@@ -661,7 +661,7 @@ El detalle está en [T6: entendimiento](../tareas/T6-millas-y-puntos/1-entendimi
 
 ### T9 — Vuelos cancelados y reembolsos (solo observada)
 
-El detalle está en [T9: entendimiento](../tareas/T9-vuelos-cancelados/1-entendimiento.md).
+El detalle está en [T9: entendimiento](../procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md).
 
 - **Lo que se vio en la sesión** [S 45:01–47:31]. — Explícito
   - Las cancelaciones se detectan en los itinerarios de Expedia, en los correos de un socio y en los avisos de Expedia.

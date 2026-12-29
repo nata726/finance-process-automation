@@ -9,7 +9,7 @@ vigencia: respaldo
 
 **Estado:** borrador · **Fecha:** 2026-12-15 · **Ticket:** IFCORE-619
 
-Dos pruebas con datos ficticios para el criterio 8, «prueba mínima», de los [criterios de viabilidad](../../docs/04-propuesta-agentica/criterios-de-viabilidad.md). Comprueban dos riesgos técnicos que señala el [dictamen de viabilidad de la propuesta por proceso](../../docs/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md). No construyen ningún producto: nada de esta carpeta está pensado para operar.
+Dos pruebas con datos ficticios para el criterio 8, «prueba mínima», de los [criterios de viabilidad](../../docs/04-automatizacion/criterios-de-viabilidad.md). Comprueban dos riesgos técnicos que señala el [dictamen de viabilidad de la propuesta por proceso](../../docs/archivo/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md). No construyen ningún producto: nada de esta carpeta está pensado para operar.
 
 ## Resultado
 

@@ -11,7 +11,7 @@ Documentación y prototipo de la automatización del trabajo manual que hoy hace
 | Una vista de conjunto en una página | [Qué tenemos hoy](docs/00-que-tenemos-hoy.md) |
 | Revisar el proyecto con orden | [Guía de revisión](docs/00-guia-de-revision.md) |
 | Leer la documentación completa | [Inicio](docs/00-inicio.md) |
-| Entender cómo se coordinan las piezas | [Orquestación](docs/06-orquestacion/README.md) |
+| Entender cómo se coordinan las piezas | [Orquestación](docs/05-orquestacion/README.md) |
 | Saber qué se decidió y cuándo | [Bitácora](docs/00-bitacora.md) |
 
 El nombre interno del proyecto es «Automatización de funciones de PM». **«Funciones de PM» se refiere a ese trabajo de Finanzas,** no al desarrollo de *project management* que lleva el equipo técnico.
@@ -22,14 +22,14 @@ Son los reportes que pidió el Gerente, en el orden en que se trabajan. Todos es
 
 | # | Proceso | Cómo está |
 |---|---------|-----------|
-| 1 | [Recibos pendientes](docs/procesos/1-recibos-pendientes.md) | El más avanzado: tiene un diseño preliminar y una guía para hacerlo a mano. Sin aprobar |
-| 2 | [QuickBooks sin categorizar](docs/procesos/2-quickbooks-sin-categorizar.md) | Falta que el Gerente defina qué cuenta como «sin categorizar» |
-| 3 | [Inventario de activos](docs/procesos/3-inventario.md) | Depende de recorrer compras reales; el proveedor pone límites de acceso |
-| 4 | [Puntos de fidelidad](docs/procesos/4-puntos-de-fidelidad.md) | Falta que el Gerente defina el formato del reporte |
-| 5 | [Gastos de TI](docs/procesos/5-gastos-de-ti.md) | Falta que el Gerente defina el alcance y el periodo |
-| 6 | [Caja semanal](docs/procesos/6-caja-semanal.md) | Va al final; depende de que la categorización esté al día |
+| 1 | [Recibos pendientes](docs/procesos/1-recibos-pendientes/README.md) | El más avanzado: tiene un diseño preliminar y una guía para hacerlo a mano. Sin aprobar |
+| 2 | [QuickBooks sin categorizar](docs/procesos/2-quickbooks-sin-categorizar/README.md) | Falta que el Gerente defina qué cuenta como «sin categorizar» |
+| 3 | [Inventario de activos](docs/procesos/3-inventario/README.md) | Depende de recorrer compras reales; el proveedor pone límites de acceso |
+| 4 | [Puntos de fidelidad](docs/procesos/4-puntos-de-fidelidad/README.md) | Falta que el Gerente defina el formato del reporte |
+| 5 | [Gastos de TI](docs/procesos/5-gastos-de-ti/README.md) | Falta que el Gerente defina el alcance y el periodo |
+| 6 | [Caja semanal](docs/procesos/6-caja-semanal/README.md) | Va al final; depende de que la categorización esté al día |
 
-En pausa, como respaldo: la [categorización de extractos](docs/tareas/T4-categorizacion/1-entendimiento.md) y los [vuelos cancelados](docs/tareas/T9-vuelos-cancelados/1-entendimiento.md).
+En pausa, como respaldo: la [categorización de extractos](docs/procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md) y los [vuelos cancelados](docs/procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md).
 
 ## Qué hay construido
 
@@ -54,7 +54,7 @@ flowchart LR
     agente -->|"Deja constancia"| registro["Registro y memoria"]
 ```
 
-El detalle está en [qué tenemos hoy](docs/00-que-tenemos-hoy.md) y en la [orquestación](docs/06-orquestacion/README.md); cómo encenderlo y probarlo, en la [operación desde la terminal](docs/06-orquestacion/operacion-desde-la-terminal.md).
+El detalle está en [qué tenemos hoy](docs/00-que-tenemos-hoy.md) y en la [orquestación](docs/05-orquestacion/README.md); cómo encenderlo y probarlo, en la [operación desde la terminal](docs/05-orquestacion/operacion-desde-la-terminal.md).
 
 **Dónde está el código.** Las pruebas técnicas viven en [`laboratorio/`](laboratorio/README.md). La versión más completa del prototipo está en `laboratorio/finanzas/`. Cada pieza pasa a ser producto cuando su proceso esté validado y su diseño aprobado.
 
@@ -113,7 +113,7 @@ El método completo está en la [metodología](docs/00-metodologia.md).
 - **Ninguna cifra financiera** aparece en la documentación, en los mensajes de commit ni en los pull requests. Los ejemplos usan datos sintéticos.
 - **Las pruebas con datos reales se hacen fuera del repositorio;** aquí solo se registra el resultado.
 - **`fuentes/` nunca se versiona:** guarda los originales (transcripciones, grabaciones, extractos) y se cita por marca de tiempo.
-- **Claves, contraseñas, cookies y tokens no se guardan** en notas ni en el repositorio. Dónde viven está en [dónde se guardan las credenciales](docs/04-propuesta-agentica/acceso-del-agente.md).
+- **Claves, contraseñas, cookies y tokens no se guardan** en notas ni en el repositorio. Dónde viven está en [dónde se guardan las credenciales](docs/05-orquestacion/acceso-del-agente.md).
 - **Una persona decide** antes de que algo se envíe, se publique, se borre o se registre.
 
 ## Documentación
@@ -124,13 +124,13 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 |-----------|-----------|----------|
 | [Inicio](docs/00-inicio.md) | Punto de entrada: dónde estamos, los seis procesos y qué leer | vigente |
 | [Qué tenemos hoy](docs/00-que-tenemos-hoy.md) | Resumen para la revisión: qué existe, qué funciona, qué es prototipo y qué falta | vigente |
-| [Orquestación](docs/06-orquestacion/README.md) | Cómo se coordinan las piezas del asistente: proceso, datos, reglas y control; con la [guía de operación desde la terminal](docs/06-orquestacion/operacion-desde-la-terminal.md) | vigente |
-| Procesos | Una nota guía por proceso, en el orden de trabajo: [1. recibos pendientes](docs/procesos/1-recibos-pendientes.md), [2. QuickBooks sin categorizar](docs/procesos/2-quickbooks-sin-categorizar.md), [3. inventario](docs/procesos/3-inventario.md), [4. puntos de fidelidad](docs/procesos/4-puntos-de-fidelidad.md), [5. gastos de TI](docs/procesos/5-gastos-de-ti.md) y [6. caja semanal](docs/procesos/6-caja-semanal.md) | vigente |
-| Expedientes de los seis procesos | Fase 1, en borrador; los valida el Project Manager. [T10, recibos](docs/tareas/T10-informe-sin-recibo/1-entendimiento.md), [T17, QuickBooks](docs/tareas/T17-categorias-quickbooks/1-entendimiento.md), [T1, inventario](docs/tareas/T1-inventario/1-entendimiento.md), [T6, puntos](docs/tareas/T6-millas-y-puntos/1-entendimiento.md), [T18, gastos de TI](docs/tareas/T18-gastos-de-ti/1-entendimiento.md) y [T2, caja](docs/tareas/T2-flujo-de-caja/1-entendimiento.md) | vigente |
-| Expedientes fuera del orden actual | [T4, categorización](docs/tareas/T4-categorizacion/1-entendimiento.md), en pausa desde el 2026-12-21, y [T9, vuelos cancelados](docs/tareas/T9-vuelos-cancelados/1-entendimiento.md) | respaldo |
+| [Orquestación](docs/05-orquestacion/README.md) | Cómo se coordinan las piezas del asistente: proceso, datos, reglas y control; con la [guía de operación desde la terminal](docs/05-orquestacion/operacion-desde-la-terminal.md) | vigente |
+| Procesos | Una nota guía por proceso, en el orden de trabajo: [1. recibos pendientes](docs/procesos/1-recibos-pendientes/README.md), [2. QuickBooks sin categorizar](docs/procesos/2-quickbooks-sin-categorizar/README.md), [3. inventario](docs/procesos/3-inventario/README.md), [4. puntos de fidelidad](docs/procesos/4-puntos-de-fidelidad/README.md), [5. gastos de TI](docs/procesos/5-gastos-de-ti/README.md) y [6. caja semanal](docs/procesos/6-caja-semanal/README.md) | vigente |
+| Expedientes de los seis procesos | Fase 1, en borrador; los valida el Project Manager. [T10, recibos](docs/procesos/1-recibos-pendientes/1-entendimiento.md), [T17, QuickBooks](docs/procesos/2-quickbooks-sin-categorizar/1-entendimiento.md), [T1, inventario](docs/procesos/3-inventario/1-entendimiento.md), [T6, puntos](docs/procesos/4-puntos-de-fidelidad/1-entendimiento.md), [T18, gastos de TI](docs/procesos/5-gastos-de-ti/1-entendimiento.md) y [T2, caja](docs/procesos/6-caja-semanal/1-entendimiento.md) | vigente |
+| Expedientes fuera del orden actual | [T4, categorización](docs/procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md), en pausa desde el 2026-12-21, y [T9, vuelos cancelados](docs/procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md) | respaldo |
 | [Requisitos por reporte](docs/02-entendimiento/requisitos-por-reporte.md) | Qué hace falta para cada reporte y a quién se le pide | vigente |
-| [Alineación por proceso](docs/04-propuesta-agentica/alineacion-por-proceso.md) | Contradicciones entre documentos y lo que decide la responsable del proyecto | vigente |
-| [Aplicabilidad por proceso](docs/04-propuesta-agentica/aplicabilidad-por-proceso.md) | Qué tan difícil es automatizar cada proceso y por dónde se puede empezar | vigente |
+| [Alineación por proceso](docs/04-automatizacion/alineacion-por-proceso.md) | Contradicciones entre documentos y lo que decide la responsable del proyecto | vigente |
+| [Aplicabilidad por proceso](docs/04-automatizacion/aplicabilidad-por-proceso.md) | Qué tan difícil es automatizar cada proceso y por dónde se puede empezar | vigente |
 | [Inventario de tareas](docs/02-entendimiento/inventario-de-tareas.md) | Tareas T1–T12 y candidatas T13–T18, lo que se sabe y lo que falta | vigente |
 | [Metodología](docs/00-metodologia.md) | Fases por tarea, condiciones para avanzar, modelos, explicabilidad, papeles | vigente |
 | [Bitácora](docs/00-bitacora.md) | Registro cronológico de sesiones, decisiones, validaciones y pendientes | vigente |
@@ -143,11 +143,11 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 | [Mapa de flujos y accesos](docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Cuentas por tarea y su acceso; hay una nota por cuenta en `docs/02-entendimiento/cuentas/` | vigente, salvo el MVP y las olas |
 | [Restricciones y criterios](docs/03-restricciones-y-riesgos/restricciones-y-criterios.md) | Restricciones, criterios de priorización y de éxito | vigente |
 | [Riesgos iniciales](docs/03-restricciones-y-riesgos/riesgos-iniciales.md) | Riesgos generales y sus controles | vigente |
-| [Criterios de viabilidad](docs/04-propuesta-agentica/criterios-de-viabilidad.md) y [conceptos](docs/04-propuesta-agentica/conceptos-de-la-arquitectura.md) | Cómo se revisa un diseño y qué significa cada término técnico | vigente |
-| [Propuesta agéntica](docs/04-propuesta-agentica/propuesta-agentica.md) | Hipótesis del 11 de diciembre, con T4 primero. La acompañan la [arquitectura mínima](docs/04-propuesta-agentica/arquitectura-minima.md), las [herramientas por proceso](docs/04-propuesta-agentica/herramientas-por-proceso.md), el [acceso del agente](docs/04-propuesta-agentica/acceso-del-agente.md), la [tecnología del agente](docs/04-propuesta-agentica/viabilidad/2026-12-17-tecnologia-agente-persistente.md) y la [viabilidad por proceso](docs/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md) | respaldo |
-| [Prueba de concepto](docs/05-prueba-de-concepto/README.md) | Agente persistente con datos ficticios, del 16 de diciembre, y [comparativa de alternativas](docs/05-prueba-de-concepto/6-comparativa.md) | respaldo |
-| [Propuesta final](docs/06-propuesta-final/README.md) | Propuesta del 17 de diciembre con lo que ya funcionaba: estado de los procesos, arquitectura, controles y su [orquestación](docs/06-propuesta-final/orquestacion.md). La visión actual está en «Qué tenemos hoy» y en «Orquestación» | respaldo |
-| [Informe de procesos](docs/02-entendimiento/IFCORE-619-informe-de-procesos.md) | Lo que se sabía el 14 de diciembre, con el orden anterior | histórico |
+| [Criterios de viabilidad](docs/04-automatizacion/criterios-de-viabilidad.md) y [conceptos](docs/04-automatizacion/conceptos-de-la-arquitectura.md) | Cómo se revisa un diseño y qué significa cada término técnico | vigente |
+| [Propuesta agéntica](docs/archivo/04-propuesta-agentica/propuesta-agentica.md) | Hipótesis del 11 de diciembre, con T4 primero. La acompañan la [arquitectura mínima](docs/archivo/04-propuesta-agentica/arquitectura-minima.md), las [herramientas por proceso](docs/archivo/04-propuesta-agentica/herramientas-por-proceso.md), el [acceso del agente](docs/05-orquestacion/acceso-del-agente.md), la [tecnología del agente](docs/archivo/04-propuesta-agentica/viabilidad/2026-12-17-tecnologia-agente-persistente.md) y la [viabilidad por proceso](docs/archivo/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md) | respaldo |
+| [Prueba de concepto](docs/archivo/05-prueba-de-concepto/README.md) | Agente persistente con datos ficticios, del 16 de diciembre, y [comparativa de alternativas](docs/archivo/05-prueba-de-concepto/6-comparativa.md) | respaldo |
+| [Propuesta final](docs/archivo/06-propuesta-final/README.md) | Propuesta del 17 de diciembre con lo que ya funcionaba: estado de los procesos, arquitectura, controles y su [orquestación](docs/archivo/06-propuesta-final/orquestacion.md). La visión actual está en «Qué tenemos hoy» y en «Orquestación» | respaldo |
+| [Informe de procesos](docs/archivo/02-entendimiento/IFCORE-619-informe-de-procesos.md) | Lo que se sabía el 14 de diciembre, con el orden anterior | histórico |
 | [Cómo contribuir](CONTRIBUTING.md) | Flujo de git: ramas, commits, pull requests, revisores y confidencialidad, y el modo actual de una sola responsable | vigente |
 
 ## Estructura
@@ -172,13 +172,11 @@ docs/
   02-entendimiento/             visión de conjunto: inventario de tareas, mapa de procesos, guía de observación, notas de sesiones
     cuentas/                    una nota por cuenta de donde sale la información
   03-restricciones-y-riesgos/   restricciones, criterios y riesgos generales
-  04-propuesta-agentica/        alineación y aplicabilidad por proceso; de respaldo, la propuesta agéntica, sus agentes y sus revisiones
-  05-prueba-de-concepto/        agente persistente con datos ficticios (respaldo)
-  06-orquestacion/              modelo de la orquestación del asistente y guía de operación desde la terminal
-  06-propuesta-final/           propuesta del 17 de diciembre y su orquestación (respaldo)
+  04-automatizacion/             alineación, aplicabilidad, conceptos y criterios de viabilidad
+  05-orquestacion/              modelo de la orquestación, acceso del agente, credenciales y guía de operación
+  archivo/                      notas de respaldo: propuesta agéntica, prueba de concepto, propuesta final e informe de procesos
   plantillas/                   plantillas de nota de cuenta, de agente y de revisión de viabilidad
-  procesos/                     una nota guía por cada uno de los seis procesos
-  tareas/Tn-nombre/             expediente por tarea: los seis en orden (T10, T17, T1, T6, T18, T2) y, de respaldo, T4 y T9; en la fase 1 (borrador)
+  procesos/N-nombre/            expediente por proceso (README, entendimiento, modelo); tareas de apoyo T4 y T9
 investigacion/                  investigación de apoyo: plataformas, hipótesis técnicas, diseño del agente, fuentes externas, borradores de modelos
 laboratorio/                    pruebas técnicas con datos ficticios: facturas (T7), finanzas y viabilidad
 ```
@@ -188,7 +186,7 @@ laboratorio/                    pruebas técnicas con datos ficticios: facturas 
 - [Investigación](investigacion/README.md): material de trabajo que sostiene el modelado. Lo que se valida pasa a `docs/` por pull request. Lo más reciente es la [automatización por proceso](investigacion/automatizacion-por-proceso/README.md).
 - [Laboratorio de Finanzas](laboratorio/finanzas/README.md): el producto en prueba, con su núcleo.
 - [Laboratorio de facturas](laboratorio/facturas/README.md): prueba técnica con cuentas y documentos ficticios. No es una implementación aprobada ni valida los procesos de Finanzas.
-- La carpeta del proyecto es también una bóveda de Obsidian. Se entra por el [inicio](docs/00-inicio.md); el [mapa del proyecto](investigacion/mapa-del-proyecto.canvas) recorre la investigación, el [tablero de la investigación](investigacion/tablero.base) agrupa pedidos, modelos y temas, y el [canvas de la propuesta](docs/04-propuesta-agentica/propuesta-agentica.canvas) une cuentas y agentes.
+- La carpeta del proyecto es también una bóveda de Obsidian. Se entra por el [inicio](docs/00-inicio.md); el [mapa del proyecto](investigacion/archivo/mapa-del-proyecto.canvas) recorre la investigación, el [tablero de la investigación](investigacion/tablero.base) agrupa pedidos, modelos y temas, y el [canvas de la propuesta](docs/archivo/04-propuesta-agentica/propuesta-agentica.canvas) une cuentas y agentes.
 
 ## Convenciones
 

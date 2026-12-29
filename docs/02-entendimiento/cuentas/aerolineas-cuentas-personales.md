@@ -43,6 +43,6 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 
 ## Agentes que la usarían
 
-- [Agente de millas y puntos](../../04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md)
+- [Agente de millas y puntos](../../archivo/04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md)
 
-Son parte de la [propuesta agéntica](../../04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.
+Son parte de la [propuesta agéntica](../../archivo/04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.

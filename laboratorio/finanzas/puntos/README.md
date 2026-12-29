@@ -41,7 +41,7 @@ Comprobado el 2026-12-17 con la cuenta de práctica: las cinco órdenes funciona
 
 ## Cómo decide
 
-| Resultado | Cuándo | Regla del [modelo](../../../docs/tareas/T6-millas-y-puntos/2-modelo.md) |
+| Resultado | Cuándo | Regla del [modelo](../../../docs/procesos/4-puntos-de-fidelidad/2-modelo.md) |
 |---|---|---|
 | Registrado | Coincide el tiquete, o la fecha y la ruta con una sola opción, y hay puntos | R-T6-21 |
 | Todavía es pronto | No ha volado, o no aparece y sigue dentro de la espera | R-T6-22 |

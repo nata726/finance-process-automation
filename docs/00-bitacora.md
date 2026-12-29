@@ -519,7 +519,7 @@ por Fabián el 2026-12-10. Está dentro de la épica
 **Qué se hizo:**
 
 - 19 notas de cuenta en `02-entendimiento/cuentas/`, con segmento, ola, nivel de acceso y fuentes. La tabla de la sección 3 del [mapa de flujos y accesos](02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) enlaza a cada una.
-- La [propuesta agéntica](04-propuesta-agentica/propuesta-agentica.md), con 10 notas de agente y un canvas. Cada idea lleva la marca de la reunión o de la sesión donde se propuso.
+- La [propuesta agéntica](archivo/04-propuesta-agentica/propuesta-agentica.md), con 10 notas de agente y un canvas. Cada idea lleva la marca de la reunión o de la sesión donde se propuso.
 - El [inicio](00-inicio.md), el [tablero](00-tablero.base) de cuentas y agentes, y las plantillas de cuenta y de agente.
 - Pregunta nueva: P-31, la vía para Expedia.
 
@@ -531,9 +531,9 @@ por Fabián el 2026-12-10. Está dentro de la épica
 **Revisión de la plantilla Persistent-Agent:**
 
 - Natalia pidió evaluar si un «agente persistente», siempre activo y con memoria y programaciones, sirve para el asistente de Daniel. Pidió apertura y una mirada crítica.
-- Se revisó la plantilla [Persistent-Agent](https://github.com/langchain-samples/Persistent-Agent) con los [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md).
-  - Veredicto: viable con condiciones, como catálogo de patrones y no como base de código. Su pieza central es un SDK cerrado, en beta y en la nube ([revisión](04-propuesta-agentica/viabilidad/2026-12-11-plantilla-persistent-agent.md)).
-- Se propuso una [arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md): un asistente, herramientas de código, un registro de accesos, un runtime 24/7 y un canal. Es una hipótesis; la elección del lugar donde corre depende de P-03.
+- Se revisó la plantilla [Persistent-Agent](https://github.com/langchain-samples/Persistent-Agent) con los [criterios de viabilidad](04-automatizacion/criterios-de-viabilidad.md).
+  - Veredicto: viable con condiciones, como catálogo de patrones y no como base de código. Su pieza central es un SDK cerrado, en beta y en la nube ([revisión](archivo/04-propuesta-agentica/viabilidad/2026-12-11-plantilla-persistent-agent.md)).
+- Se propuso una [arquitectura mínima](archivo/04-propuesta-agentica/arquitectura-minima.md): un asistente, herramientas de código, un registro de accesos, un runtime 24/7 y un canal. Es una hipótesis; la elección del lugar donde corre depende de P-03.
 
 **Decisión de Natalia: el agente entra a las páginas para sacar los extractos.**
 
@@ -547,9 +547,9 @@ por Fabián el 2026-12-10. Está dentro de la épica
   - nunca se eluden CAPTCHA ni se reenvían códigos.
 - Pregunta nueva: P-32, sobre las condiciones de uso de cada banco y el inicio de sesión automático.
 - La revisión de la plantilla pasa el navegador de «no se adopta» a «se adopta con condiciones».
-- **Análisis de posibilidades del navegador** ([viabilidad](04-propuesta-agentica/viabilidad/2026-12-11-navegador-posibilidades.md)): se evaluaron cuatro escenarios (gestionado, propio, tercero y sin navegador). La recomendación es combinar la vía sin navegador donde exista con un navegador propio que repite recorridos grabados, con el titular iniciando sesión. Pregunta nueva: P-33, sobre si hace falta el extracto oficial en archivo.
+- **Análisis de posibilidades del navegador** ([viabilidad](archivo/04-propuesta-agentica/viabilidad/2026-12-11-navegador-posibilidades.md)): se evaluaron cuatro escenarios (gestionado, propio, tercero y sin navegador). La recomendación es combinar la vía sin navegador donde exista con un navegador propio que repite recorridos grabados, con el titular iniciando sesión. Pregunta nueva: P-33, sobre si hace falta el extracto oficial en archivo.
 - **Hallazgo al releer la reunión de arranque:** para Inflight LLC en EE. UU., la información ya está en el módulo de gastos. La cuenta corriente y las tarjetas llegan por Plaid [R 40:24] y el ERP ya tiene un MCP para conectar un agente [R 01:00:40]. El bloqueo del MVP no es entrar a los bancos: es el acceso de Natalia al módulo y al MCP ([P-05](01-contexto/preguntas-abiertas.md)). El navegador se mantiene para Colombia y para las plataformas. Se le pide a Fabián ese acceso, y a Daniel los correos diarios de Miki [R 01:01:00] y las hojas de 2025 y 2026 [R 32:15].
-- **Revisión del diseño del agente persistente de Finanzas** ([viabilidad](04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md)): viable con condiciones. Refina la arquitectura mínima con un harness acotado, un control de publicación que revalida antes de escribir y la conciliación de efectos inciertos. Se pidieron cinco ajustes: usar el módulo y el MCP como entrada del MVP, una vista corta del primer ensayo, sacar de `investigacion/` el ZIP que copia toda la investigación, reemplazar una fuente local y usar el SVG en lugar del PNG.
+- **Revisión del diseño del agente persistente de Finanzas** ([viabilidad](archivo/04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md)): viable con condiciones. Refina la arquitectura mínima con un harness acotado, un control de publicación que revalida antes de escribir y la conciliación de efectos inciertos. Se pidieron cinco ajustes: usar el módulo y el MCP como entrada del MVP, una vista corta del primer ensayo, sacar de `investigacion/` el ZIP que copia toda la investigación, reemplazar una fuente local y usar el SVG en lugar del PNG.
 
 ---
 
@@ -589,16 +589,16 @@ por Fabián el 2026-12-10. Está dentro de la épica
 
 **Qué se hizo:**
 
-- Expedientes de la fase 1 de [T6](tareas/T6-millas-y-puntos/1-entendimiento.md) y de [T9](tareas/T9-vuelos-cancelados/1-entendimiento.md), en borrador: paso a paso observado, reglas RC-9 a RC-11, huecos marcados «sin material de Daniel», dudas y el guion de la sesión corta. Sin cifras, con los diagramas revisados y las citas contrastadas con la transcripción.
-- [Mapa de procesos de Finanzas](02-entendimiento/mapa-de-procesos.md) y expediente de T4 ([entendimiento](tareas/T4-categorizacion/1-entendimiento.md) y [modelo](tareas/T4-categorizacion/2-modelo.md)), en borrador. Revisión antes de integrarlos:
+- Expedientes de la fase 1 de [T6](procesos/4-puntos-de-fidelidad/1-entendimiento.md) y de [T9](procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md), en borrador: paso a paso observado, reglas RC-9 a RC-11, huecos marcados «sin material de Daniel», dudas y el guion de la sesión corta. Sin cifras, con los diagramas revisados y las citas contrastadas con la transcripción.
+- [Mapa de procesos de Finanzas](02-entendimiento/mapa-de-procesos.md) y expediente de T4 ([entendimiento](procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md) y [modelo](procesos/tareas-de-apoyo/T4-categorizacion/2-modelo.md)), en borrador. Revisión antes de integrarlos:
   - sin cifras, correos ni menciones a herramientas de IA; las personas que no son Daniel, Miki, Fabián o Natalia van por su rol, y los titulares de las tarjetas, como «titular A», «titular B»;
   - todas las líneas citadas existen en su archivo, y las marcas de tiempo, en la sesión o en la reunión;
   - contrastadas con el texto: las 20 citas que los borradores marcaron para verificar, 8 filas al azar del paso a paso y 4 marcas de la reunión. Se sostienen todas. Un matiz corregido: en la reunión se propuso, no se acordó, que el agente pregunte si un gasto es personal [R 08:42–10:53];
   - diagramas revisados, sin errores; enlaces comprobados.
 - Mensaje para Daniel, listo para que lo envíe Natalia: la carpeta del motor de categorización con el archivo de reglas, la guía de categorización, el X-Ray, `ds_vendors.json` y el material de T6 y T9, o la sesión corta.
-- La entrega de diseño del agente de Finanzas vuelve a `investigacion/diseno/2026-12-11-agente-finanzas/`; había quedado solo dentro de una copia comprimida, fuera de lo versionado. Trae aplicados los cinco ajustes de la [revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md).
+- La entrega de diseño del agente de Finanzas vuelve a `investigacion/diseno/2026-12-11-agente-finanzas/`; había quedado solo dentro de una copia comprimida, fuera de lo versionado. Trae aplicados los cinco ajustes de la [revisión de viabilidad](archivo/04-propuesta-agentica/viabilidad/2026-12-11-diseno-agente-finanzas.md).
 - El verificador de documentos revisa ahora solo lo versionable: lo ignorado por git (`fuentes/` y las cachés) queda fuera. Las copias de la caché daban falsos positivos de cifras y enlaces rotos que bloqueaban los commits. Se comprobó que sigue detectando una cifra y un enlace roto en un archivo de prueba.
-- La investigación entregó una lectura de los cuatro archivos y borradores de los modelos de T4 ([lectura](../investigacion/referencias/lectura-finanzas-daniel.md)). Las huellas que registra coinciden con las copias de `fuentes/`. Se contrastan con los archivos antes de integrarlos.
+- La investigación entregó una lectura de los cuatro archivos y borradores de los modelos de T4 ([lectura](../investigacion/archivo/referencias/lectura-finanzas-daniel.md)). Las huellas que registra coinciden con las copias de `fuentes/`. Se contrastan con los archivos antes de integrarlos.
 - Se actualizaron, con lo que traen los archivos, el mapa y los expedientes:
   - el [levantamiento](02-entendimiento/IFCORE-619-levantamiento.md): fuentes, alcance, tabla del criterio 1, cuentas y accesos, contexto del asistente corregido (decisión 1), dudas E-1 a E-13, registro de aprendizajes, preparación de la validación y plan hasta el 2026-12-18, que se adelanta;
   - las [preguntas abiertas](01-contexto/preguntas-abiertas.md): P-03, P-05, P-10, P-25, P-26 y P-27, y seis nuevas, P-34 a P-39;
@@ -674,7 +674,7 @@ por Fabián el 2026-12-10. Está dentro de la épica
 
 **Participantes:** Natalia
 
-**Decisión de Natalia:** confirma que autorizó que la investigación, hecha con una herramienta de IA externa, leyera los cuatro archivos MD de Daniel (AS-1). De esa lectura salen las notas de la investigación que citan esos archivos, como la [lectura de Finanzas](../investigacion/referencias/lectura-finanzas-daniel.md) y la [lectura operativa de T4](../investigacion/modelos/t4-lectura-operativa.md).
+**Decisión de Natalia:** confirma que autorizó que la investigación, hecha con una herramienta de IA externa, leyera los cuatro archivos MD de Daniel (AS-1). De esa lectura salen las notas de la investigación que citan esos archivos, como la [lectura de Finanzas](../investigacion/archivo/referencias/lectura-finanzas-daniel.md) y la [lectura operativa de T4](../investigacion/archivo/modelos/t4-lectura-operativa.md).
 
 - La autorización cubre este caso. La pregunta general sigue abierta en [P-03](01-contexto/preguntas-abiertas.md): qué datos de la empresa se pueden procesar con herramientas externas, con cuáles y en qué entorno.
 
@@ -689,7 +689,7 @@ por Fabián el 2026-12-10. Está dentro de la épica
 **Pendientes:**
 
 - [x] Decidir qué tablero de FigJam se enlaza para Fabián (Natalia, 2026-12-11):
-  - el de la documentación, que se enlaza desde el [inicio](00-inicio.md), el [mapa de procesos](02-entendimiento/mapa-de-procesos.md) y el [expediente de T4](tareas/T4-categorizacion/1-entendimiento.md);
+  - el de la documentación, que se enlaza desde el [inicio](00-inicio.md), el [mapa de procesos](02-entendimiento/mapa-de-procesos.md) y el [expediente de T4](procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md);
   - el de la investigación queda como material de trabajo, enlazado solo desde su índice.
 - [ ] Compartir con Fabián el tablero de FigJam de la documentación, que está en el espacio personal de Natalia (Natalia).
 
@@ -711,7 +711,7 @@ por Fabián el 2026-12-10. Está dentro de la épica
 
 **Qué quedó listo:**
 
-- **T4:** [entendimiento](tareas/T4-categorizacion/1-entendimiento.md) y [modelo](tareas/T4-categorizacion/2-modelo.md) revisados contra la guía de la LLC:
+- **T4:** [entendimiento](procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md) y [modelo](procesos/tareas-de-apoyo/T4-categorizacion/2-modelo.md) revisados contra la guía de la LLC:
   - citas corregidas;
   - precedencia de la guía: el archivo de reglas, después el bloque de estado actual y, al final, el texto anterior;
   - dos diagramas que cubren los caminos del texto;
@@ -721,16 +721,16 @@ por Fabián el 2026-12-10. Está dentro de la épica
   - un cuaderno de validación de 15 casos sintéticos con preguntas en tandas.
 
   El orden entre regla fija e historial no está escrito: lo confirma Daniel (P-T4-17).
-- **T6:** [entendimiento](tareas/T6-millas-y-puntos/1-entendimiento.md) en tres capas (lo observado, lo que Daniel pediría a un agente y la hipótesis de la investigación) y [modelo](tareas/T6-millas-y-puntos/2-modelo.md) nuevo.
-- **T9:** [entendimiento](tareas/T9-vuelos-cancelados/1-entendimiento.md) en tres capas y [modelo](tareas/T9-vuelos-cancelados/2-modelo.md) nuevo. Lo observado apunta a un control ocasional, por evento, más que a una rutina; es lo primero que confirma Daniel.
-- **Herramientas:** [herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md), como propuesta: qué se automatiza, qué se asiste, qué queda manual y qué todavía no, con su condición.
+- **T6:** [entendimiento](procesos/4-puntos-de-fidelidad/1-entendimiento.md) en tres capas (lo observado, lo que Daniel pediría a un agente y la hipótesis de la investigación) y [modelo](procesos/4-puntos-de-fidelidad/2-modelo.md) nuevo.
+- **T9:** [entendimiento](procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md) en tres capas y [modelo](procesos/tareas-de-apoyo/T9-vuelos-cancelados/2-modelo.md) nuevo. Lo observado apunta a un control ocasional, por evento, más que a una rutina; es lo primero que confirma Daniel.
+- **Herramientas:** [herramientas por proceso](archivo/04-propuesta-agentica/herramientas-por-proceso.md), como propuesta: qué se automatiza, qué se asiste, qué queda manual y qué todavía no, con su condición.
 - **FigJam:** secciones 9 (T6), 10 (T9), 11 (herramientas), 12 (panorama de los procesos) y 13 (incorporación por olas), y la portada al día.
 - **Panorama:** sección «Panorama en una página» del [mapa de procesos](02-entendimiento/mapa-de-procesos.md), con:
   - 11 procesos con material (9 documentados por Daniel y 2 observados) y 6 tareas sin material;
   - una línea por proceso;
   - cómo se unen;
   - la correspondencia con las 12 fichas del tablero de la investigación.
-- **Informe único para Fabián y la dirección** (pedido de Natalia): [informe de procesos](02-entendimiento/IFCORE-619-informe-de-procesos.md). Reúne:
+- **Informe único para Fabián y la dirección** (pedido de Natalia): [informe de procesos](archivo/02-entendimiento/IFCORE-619-informe-de-procesos.md). Reúne:
   - el panorama;
   - qué aporta el material de Daniel, archivo por archivo y bloque por bloque, con sus límites;
   - los tres procesos del ticket;
@@ -738,7 +738,7 @@ por Fabián el 2026-12-10. Está dentro de la épica
   - los riesgos transversales y las decisiones pendientes.
 
   Se entrega también en PDF, que no se versiona.
-- **Incorporación por olas,** en la [propuesta agéntica](04-propuesta-agentica/propuesta-agentica.md), sección 7: un solo asistente, que reutiliza lo que deja T4. Droneview y 36PP entran como variantes del mismo motor. Es una propuesta: el orden lo confirma Miki.
+- **Incorporación por olas,** en la [propuesta agéntica](archivo/04-propuesta-agentica/propuesta-agentica.md), sección 7: un solo asistente, que reutiliza lo que deja T4. Droneview y 36PP entran como variantes del mismo motor. Es una propuesta: el orden lo confirma Miki.
 
 **Correcciones que cambian el entendimiento,** comprobadas en la transcripción:
 
@@ -771,10 +771,10 @@ por Fabián el 2026-12-10. Está dentro de la épica
 - una nota nueva, `investigacion/arquitectura/propuesta-automatizacion-finanzas.md`, que todavía no se versiona;
 - doce secciones nuevas, de la 14 a la 25, en el [tablero de FigJam](https://www.figma.com/board/KjpdP93daMh6ypFkp9f3SU?node-id=43-1867) de la documentación. Son una ficha por proceso, con su flujo propuesto.
 
-La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe-de-procesos.md) y cita sus páginas.
+La propuesta parte del [informe de procesos](archivo/02-entendimiento/IFCORE-619-informe-de-procesos.md) y cita sus páginas.
 
 **Revisión:**
-- **Coherencia:** coincide con el informe, los expedientes de [T4](tareas/T4-categorizacion/1-entendimiento.md), [T6](tareas/T6-millas-y-puntos/1-entendimiento.md) y [T9](tareas/T9-vuelos-cancelados/1-entendimiento.md) y las [herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md). Cada página separa lo explícito, lo inferido y lo que falta confirmar.
+- **Coherencia:** coincide con el informe, los expedientes de [T4](procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md), [T6](procesos/4-puntos-de-fidelidad/1-entendimiento.md) y [T9](procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md) y las [herramientas por proceso](archivo/04-propuesta-agentica/herramientas-por-proceso.md). Cada página separa lo explícito, lo inferido y lo que falta confirmar.
 - **Citas:** se contrastó una muestra con los archivos de Daniel y se sostienen.
 - **Confidencialidad:** no tiene cifras, nombres de terceros ni menciones a herramientas de IA.
 - **Aportes útiles:**
@@ -807,24 +807,24 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 **Decisiones de Natalia:**
 
 - **Rutas para T4.** Se presentan cuatro: reforzar la habilidad que Daniel ya usa, usar el módulo de gastos con exportación, construir el asistente nuevo o no automatizar más. Se recomienda ensayar la primera y pedir en paralelo las respuestas de la segunda. La elección es de Fabián y de Miki ([P-40](01-contexto/preguntas-abiertas.md)).
-- **Dos pruebas de viabilidad con datos ficticios:** la escritura en el Excel, y la pausa con reanudación. Son pruebas del criterio 8 de los [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md): comprueban un riesgo técnico y no construyen el producto.
+- **Dos pruebas de viabilidad con datos ficticios:** la escritura en el Excel, y la pausa con reanudación. Son pruebas del criterio 8 de los [criterios de viabilidad](04-automatizacion/criterios-de-viabilidad.md): comprueban un riesgo técnico y no construyen el producto.
 - **Modelo propuesto.** El de T4, T6 y T9 se redacta en el `2-modelo.md` de cada tarea, sin nombrar herramientas, como pide la [metodología](00-metodologia.md).
 
 **Qué se hizo:**
 
-- Se revisó la [propuesta por proceso](../investigacion/arquitectura/propuesta-automatizacion-finanzas.md) de la investigación, en sus tres formas, desde cinco ángulos:
+- Se revisó la [propuesta por proceso](../investigacion/archivo/arquitectura/propuesta-automatizacion-finanzas.md) de la investigación, en sus tres formas, desde cinco ángulos:
   - página por página;
   - la traza del proceso actual al propuesto;
   - la viabilidad técnica, contra la documentación oficial de las herramientas;
   - el riesgo y las autorizaciones;
   - lo que pidió el negocio.
-- [Revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): viable con condiciones, solo para el ensayo de T4 con datos ficticios. Trae el veredicto de cada uno de los once procesos, las cuatro rutas de T4, los ocho criterios y los ajustes pedidos a la propuesta.
+- [Revisión de viabilidad](archivo/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): viable con condiciones, solo para el ensayo de T4 con datos ficticios. Trae el veredicto de cada uno de los once procesos, las cuatro rutas de T4, los ocho criterios y los ajustes pedidos a la propuesta.
 - Documentos ajustados con la revisión:
-  - [herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md): la escritura del Excel ya no nombra una biblioteca;
-  - [propuesta agéntica](04-propuesta-agentica/propuesta-agentica.md), sección 7: las rutas, la segunda ola y el significado de ensayo, piloto y MVP;
+  - [herramientas por proceso](archivo/04-propuesta-agentica/herramientas-por-proceso.md): la escritura del Excel ya no nombra una biblioteca;
+  - [propuesta agéntica](archivo/04-propuesta-agentica/propuesta-agentica.md), sección 7: las rutas, la segunda ola y el significado de ensayo, piloto y MVP;
   - notas de agente de T6 y T9: empiezan en modo sombra;
   - [mapa de procesos](02-entendimiento/mapa-de-procesos.md): el orden entre reglas fijas e historial es Inferido;
-  - [informe de procesos](02-entendimiento/IFCORE-619-informe-de-procesos.md): enlaza la revisión;
+  - [informe de procesos](archivo/02-entendimiento/IFCORE-619-informe-de-procesos.md): enlaza la revisión;
   - preguntas nuevas: P-40, P-41 y P-42.
 
 **Hallazgos que cambian la propuesta:**
@@ -873,7 +873,7 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 **Qué cambia:**
 
-- Se confirma el orden de la [revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): primero el ensayo local de T4; T9 puede seguir en local; T6 espera a que el MCP exponga las millas. — Inferido
+- Se confirma el orden de la [revisión de viabilidad](archivo/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): primero el ensayo local de T4; T9 puede seguir en local; T6 espera a que el MCP exponga las millas. — Inferido
 - [P-04 y P-05](01-contexto/preguntas-abiertas.md) quedan respondidas en parte, y también E-14 del [levantamiento](02-entendimiento/IFCORE-619-levantamiento.md). — Explícito
 - Lo que depende del ERP no se arma por fuera: espera al MCP, para no duplicar el trabajo del equipo técnico ([RG-02](03-restricciones-y-riesgos/riesgos-iniciales.md)). — Inferido
 
@@ -881,7 +881,7 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 - las preguntas abiertas (P-04 y P-05);
 - el levantamiento (E-14 y la tabla de conversaciones);
-- [herramientas por proceso](04-propuesta-agentica/herramientas-por-proceso.md), con la vía de cada proceso;
+- [herramientas por proceso](archivo/04-propuesta-agentica/herramientas-por-proceso.md), con la vía de cada proceso;
 - la [nota del ERP](02-entendimiento/cuentas/erp-modulo-de-gastos.md).
 
 **Pendientes:**
@@ -906,7 +906,7 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 **Decisiones de Natalia:**
 
 - **Autonomía.** La autonomía total es el destino. Se llega por los escalones de la [metodología](00-metodologia.md): modo sombra, sugerencia, aprobación previa y ejecución con revisión. Cada escalón se gana con evidencia y por tipo de caso, y los umbrales los fija Miki ([P-13 y P-19](01-contexto/preguntas-abiertas.md)).
-- **Rutas de T4.** Se unen la primera y la tercera de la [revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): el destino es el agente persistente, y su motor de reglas parte de lo que ya usa Daniel. Esto cambia la recomendación del 2026-12-14. La elección formal sigue siendo de Fabián y de Miki ([P-40](01-contexto/preguntas-abiertas.md)).
+- **Rutas de T4.** Se unen la primera y la tercera de la [revisión de viabilidad](archivo/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md): el destino es el agente persistente, y su motor de reglas parte de lo que ya usa Daniel. Esto cambia la recomendación del 2026-12-14. La elección formal sigue siendo de Fabián y de Miki ([P-40](01-contexto/preguntas-abiertas.md)).
 - **Entregables para el 2026-12-18:**
   - la aplicabilidad de los once procesos, ordenados del más fácil al más completo;
   - la decisión de tecnología, con la reevaluación de Hermes, que se había dejado fuera del piloto el 2026-12-11;
@@ -943,7 +943,7 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - **Expedia:** el titular, por confirmar [R 58:16].
 - **Excel financiero:** su ubicación según los archivos de Daniel.
 - **[RG-06](03-restricciones-y-riesgos/riesgos-iniciales.md):** lo acordado en [R 01:00:21] es una persona que le indica qué hacer al asistente, no que inicia la sesión.
-- **[Arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md):** Daniel pidió escribirle desde el teléfono, dentro de su asistente o por WhatsApp [S 35:42–36:00]; Slack es una propuesta.
+- **[Arquitectura mínima](archivo/04-propuesta-agentica/arquitectura-minima.md):** Daniel pidió escribirle desde el teléfono, dentro de su asistente o por WhatsApp [S 35:42–36:00]; Slack es una propuesta.
 - **[Inventario de tareas](02-entendimiento/inventario-de-tareas.md):** la misma precisión sobre el código.
 
 **Pendientes:**
@@ -958,9 +958,9 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 **Participantes:** Natalia
 
-**Pedido de Natalia:** ejecutar las dos pruebas con datos ficticios previstas en la [revisión de viabilidad](04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md). — Explícito (Natalia, 2026-12-14)
+**Pedido de Natalia:** ejecutar las dos pruebas con datos ficticios previstas en la [revisión de viabilidad](archivo/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md). — Explícito (Natalia, 2026-12-14)
 
-**Qué son:** pruebas del criterio 8 de los [criterios de viabilidad](04-propuesta-agentica/criterios-de-viabilidad.md). Comprueban un riesgo técnico y no construyen el producto: nada de [`laboratorio/viabilidad/`](../laboratorio/viabilidad/README.md) está pensado para operar. Usan solo datos ficticios y no envían nada a servicios externos.
+**Qué son:** pruebas del criterio 8 de los [criterios de viabilidad](04-automatizacion/criterios-de-viabilidad.md). Comprueban un riesgo técnico y no construyen el producto: nada de [`laboratorio/viabilidad/`](../laboratorio/viabilidad/README.md) está pensado para operar. Usan solo datos ficticios y no envían nada a servicios externos.
 
 **Resultado:**
 
@@ -1004,13 +1004,13 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 **Decisiones de Natalia que recogen los modelos** — Explícito:
 
-- **Obtención:** lo ideal es traer el extracto del correo o de las páginas con inicio de sesión (2026-12-15). Confirma su decisión del 2026-12-11, recogida en la [arquitectura mínima](04-propuesta-agentica/arquitectura-minima.md).
+- **Obtención:** lo ideal es traer el extracto del correo o de las páginas con inicio de sesión (2026-12-15). Confirma su decisión del 2026-12-11, recogida en la [arquitectura mínima](archivo/04-propuesta-agentica/arquitectura-minima.md).
 - **Autonomía:** la autonomía total es el destino, por escalones (2026-12-15).
 - **Ruta de T4:** las rutas A y C se unen; [P-40](01-contexto/preguntas-abiertas.md) sigue siendo de Fabián y de Miki (2026-12-15).
 
 **Qué se hizo:**
 
-- El `2-modelo.md` de cada tarea tiene ahora su «Modelo futuro (propuesta)»: [T4](tareas/T4-categorizacion/2-modelo.md), sección 9; [T9](tareas/T9-vuelos-cancelados/2-modelo.md), sección 7; [T6](tareas/T6-millas-y-puntos/2-modelo.md), sección 7.
+- El `2-modelo.md` de cada tarea tiene ahora su «Modelo futuro (propuesta)»: [T4](procesos/tareas-de-apoyo/T4-categorizacion/2-modelo.md), sección 9; [T9](procesos/tareas-de-apoyo/T9-vuelos-cancelados/2-modelo.md), sección 7; [T6](procesos/4-puntos-de-fidelidad/2-modelo.md), sección 7.
 - Los tres traen el proceso propuesto, los estados, la traza de cada paso actual, la cobertura de las reglas, el control, las excepciones, las alternativas, los cambios que requieren aprobación y el registro de aprobación, vacío. No nombran herramientas. T9 y T6 son más cortos, porque hay menos evidencia.
 
 **Qué propone cada uno** — Inferido; nada está aprobado:
@@ -1216,7 +1216,7 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 **Qué se registró:**
 
-- El expediente de T10: [entendimiento](tareas/T10-informe-sin-recibo/1-entendimiento.md) y [propuesta de modelo](tareas/T10-informe-sin-recibo/2-modelo.md), en borrador.
+- El expediente de T10: [entendimiento](procesos/1-recibos-pendientes/1-entendimiento.md) y [propuesta de modelo](procesos/1-recibos-pendientes/2-modelo.md), en borrador.
 - Hallazgo: el cruce entre el módulo y el libro ya lo hace el asistente de Daniel. Rehacerlo duplicaría su trabajo. — Inferido
 
 **Pendientes:**
@@ -1240,7 +1240,7 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - Código de verificación: Natalia no tiene acceso al buzón de la cuenta. Decidió simular el camino completo con su propio buzón, autorizado solo para la prueba. Con un portal de práctica, n8n envió el correo, lo leyó, sacó el código y lo entregó; el agente terminó sin intervención. — Explícito (prueba del 2026-12-21)
 - En el primer intento de la simulación la ventana de práctica se cerró antes de recibir el código y el trabajo se detuvo; el segundo intento terminó bien. La causa del cierre no se determinó. — Explícito
 - Pendiente: acceso y autorización del buzón real de cada cuenta (P-03, P-11); cuentas con nombre de persona, solo con el visto bueno de su dueño o del Gerente; dirección fija del servicio. — Por confirmar
-- Se documentó cómo alojar el agente en AWS: [agentcore.md](06-propuesta-final/agentcore.md). — Explícito
+- Se documentó cómo alojar el agente en AWS: [agentcore.md](archivo/06-propuesta-final/agentcore.md). — Explícito
 
 **Validación:** pendiente. El Project Manager no ha visto el resultado.
 
@@ -1296,7 +1296,7 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 **Qué se registró:**
 
-- El [expediente de T17](tareas/T17-categorias-quickbooks/1-entendimiento.md), con entendimiento y propuesta de modelo en borrador. El número es provisional (P-39).
+- El [expediente de T17](procesos/2-quickbooks-sin-categorizar/1-entendimiento.md), con entendimiento y propuesta de modelo en borrador. El número es provisional (P-39).
 - La lógica se construyó y se probó con datos inventados en el laboratorio de Finanzas, antes de validar el modelo, por decisión de Natalia. El modelo sigue sin validar. — Explícito
 
 **Pendientes:**
@@ -1455,14 +1455,14 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 **Tipo:** revisión de fidelidad. **Fuente:** transcripciones del 9, del 18 y del 21, y blueprint de Inflight LLC. Lo pidió Natalia antes de integrar los expedientes.
 
-**Qué se corrigió en [T10](tareas/T10-informe-sin-recibo/1-entendimiento.md):**
+**Qué se corrigió en [T10](procesos/1-recibos-pendientes/1-entendimiento.md):**
 
 - El listado lo descarga Daniel en CSV [16:01–16:03]. La lectura con su sesión abierta solo está en el blueprint. P-T10-02 queda respondida. — Explícito
 - El modelo decía que el módulo es «la fuente oficial». Las fuentes dicen lo contrario: hoy manda el libro [LLC L226] y Daniel aún no se fía del módulo [59:59]. — Explícito
 - Una regla cambió: la fila verde que vuelve a faltar pasa a naranja [16:07], [16:13]; el blueprint decía rosado [LLC L239]. — Explícito
 - La tabla del falso pendiente suma dos casos, y el informe ya se guarda con fecha en lugar de sobrescribirse.
 
-**Qué se corrigió en [T17](tareas/T17-categorias-quickbooks/1-entendimiento.md):**
+**Qué se corrigió en [T17](procesos/2-quickbooks-sin-categorizar/1-entendimiento.md):**
 
 - Lo mensual es el pago a la empresa externa [01:07:11]; cada cuánto categoriza no se dijo. Corregido también en la nota del 18. — Explícito
 - «A veces clasifica mal» era un ejemplo de Daniel, no un error visto. — Inferido
@@ -1483,7 +1483,7 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - El orden es el del correo: recibos pendientes por titular (T10 y T7), transacciones sin categorizar en QuickBooks (T17), inventario (T1), puntos de fidelidad (T6) y gastos de TI (T18). El análisis de caja (T2) va después: el Gerente lo pidió aparte [16:59]. — Explícito
 - Se trabaja un proceso a la vez, con los mismos cinco pasos: qué pide el Gerente, cómo se hace hoy, qué hace falta y de quién, qué se construye con lo que ya hay y cómo se comprueba contra el reporte del Project Manager. — Explícito
 - Se pasa al siguiente cuando el proceso queda en manos del Project Manager para revisarlo, o cuando espera a otra persona. La espera se anota con quién y desde cuándo. — Explícito
-- El proceso 1 se empieza a construir en el laboratorio, con datos inventados, antes de que el Project Manager valide el [modelo de T10](tareas/T10-informe-sin-recibo/2-modelo.md). Cambia en ese punto la decisión del 2026-12-21, que ponía la validación antes de construir. Nada pasa a operación sin esa validación. — Explícito
+- El proceso 1 se empieza a construir en el laboratorio, con datos inventados, antes de que el Project Manager valide el [modelo de T10](procesos/1-recibos-pendientes/2-modelo.md). Cambia en ese punto la decisión del 2026-12-21, que ponía la validación antes de construir. Nada pasa a operación sin esa validación. — Explícito
 
 **Qué se registró:**
 
@@ -1543,7 +1543,7 @@ Las valida el Project Manager. — Por confirmar
 - No lee el módulo: depende de que una persona exporte el archivo.
 - No sube el recibo al módulo ([P-62](01-contexto/preguntas-abiertas.md)).
 
-**Registro:** [T10, requisitos y diseño](tareas/T10-informe-sin-recibo/3-requisitos-y-diseno.md), en borrador. Cada requisito cita su parte del modelo y su prueba.
+**Registro:** [T10, requisitos y diseño](procesos/1-recibos-pendientes/3-requisitos-y-diseno.md), en borrador. Cada requisito cita su parte del modelo y su prueba.
 
 **Validación:** pendiente. El Project Manager no ha visto el resultado, el modelo no está validado y el diseño no está aprobado.
 
@@ -1605,7 +1605,7 @@ Las valida el Project Manager. — Por confirmar
 - [ ] Project Manager: validar los cuatro modelos y responder sus pedidos (PM-1.1 a PM-4.5).
 - [ ] Equipo de TI: responder TI-1.1 a TI-4.3.
 - [ ] Gerente: responder G-1.1 a G-4.2.
-- [x] Abrir el expediente del proceso 3 (T1). Hecho el 2026-12-23: [entendimiento](tareas/T1-inventario/1-entendimiento.md).
+- [x] Abrir el expediente del proceso 3 (T1). Hecho el 2026-12-23: [entendimiento](procesos/3-inventario/1-entendimiento.md).
 - [ ] Después de la validación: la propuesta de cada proceso, en el orden del correo.
 
 ---
@@ -1621,10 +1621,10 @@ Las valida el Project Manager. — Por confirmar
 **Qué se hizo:**
 
 - Se reunieron en la bóveda los documentos de esas ramas: los accesos según las reuniones, los modelos futuros del 16, la tecnología y el acceso del agente, el orden y el diseño de recibos, los expedientes del paso a paso, la investigación por proceso, la alineación y la aplicabilidad. Se conservaron las entradas de bitácora y las preguntas que solo estaban en una rama. — Explícito
-- Se creó una nota guía por proceso en [docs/procesos](procesos/1-recibos-pendientes.md) y se rehízo el [inicio](00-inicio.md). — Explícito
+- Se creó una nota guía por proceso en [docs/procesos](procesos/1-recibos-pendientes/README.md) y se rehízo el [inicio](00-inicio.md). — Explícito
 - Cada nota lleva la propiedad `vigencia`, y las que quedaron viejas, un aviso que dice qué las reemplaza. — Explícito
 
-**Qué queda fuera:** el laboratorio y los documentos del PR 24, que siguen por decidir ([alineación](04-propuesta-agentica/alineacion-por-proceso.md)). — Explícito
+**Qué queda fuera:** el laboratorio y los documentos del PR 24, que siguen por decidir ([alineación](04-automatizacion/alineacion-por-proceso.md)). — Explícito
 
 **Validación:** esto ordena la documentación. No valida ningún proceso: eso lo hace Daniel.
 
@@ -1641,7 +1641,7 @@ Las valida el Project Manager. — Por confirmar
 
 **Qué se hizo:**
 
-- **El paso a paso de los procesos 1 a 4 pasó a sus expedientes:** [T10](tareas/T10-informe-sin-recibo/1-entendimiento.md), [T17](tareas/T17-categorias-quickbooks/1-entendimiento.md), con un `2-modelo.md` nuevo, [T1](tareas/T1-inventario/1-entendimiento.md), que es nuevo, y [T6](tareas/T6-millas-y-puntos/1-entendimiento.md). Cada uno lleva:
+- **El paso a paso de los procesos 1 a 4 pasó a sus expedientes:** [T10](procesos/1-recibos-pendientes/1-entendimiento.md), [T17](procesos/2-quickbooks-sin-categorizar/1-entendimiento.md), con un `2-modelo.md` nuevo, [T1](procesos/3-inventario/1-entendimiento.md), que es nuevo, y [T6](procesos/4-puntos-de-fidelidad/1-entendimiento.md). Cada uno lleva:
   - la tabla de pasos con su fuente;
   - el diagrama por carriles;
   - las decisiones, los dolores y la ficha SIPOC;
@@ -1650,7 +1650,7 @@ Las valida el Project Manager. — Por confirmar
 
   — Explícito
 - **Se investigó cómo automatizar cada proceso** con fuentes oficiales. Una segunda revisión independiente comprobó 273 afirmaciones contra su fuente; lo que no tuvo respaldo quedó como «Por confirmar». Está en [investigación por proceso](../investigacion/automatizacion-por-proceso/README.md). — Explícito
-- **Se escribió la [alineación por proceso](04-propuesta-agentica/alineacion-por-proceso.md):** el objetivo común propuesto, el mapa de lo que existe y las 11 contradicciones entre piezas. Las decide Natalia. — Explícito
+- **Se escribió la [alineación por proceso](04-automatizacion/alineacion-por-proceso.md):** el objetivo común propuesto, el mapa de lo que existe y las 11 contradicciones entre piezas. Las decide Natalia. — Explícito
 
 **Hallazgos de la investigación** (preliminares):
 - QuickBooks no tiene API para la bandeja de pendientes del banco.
@@ -1678,7 +1678,7 @@ Las valida el Project Manager. — Por confirmar
   - La segunda vez fue a pedido de Natalia: el modelo tenía que ser técnico, seguir al pie de la letra lo que dijo el Project Manager y no dar nada por hecho.
   - Una segunda revisión independiente comprobó 92 citas: 74 confirmadas, 13 corregidas y 5 sin respaldo.
   - Lo que nadie dijo salió de los flujos y quedó como pregunta. — Explícito
-- **Expedientes nuevos:** [T18](tareas/T18-gastos-de-ti/1-entendimiento.md) para gastos de TI y [T2](tareas/T2-flujo-de-caja/1-entendimiento.md) para el flujo de caja. Los pedidos con código están en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md#5-gastos-de-ti-2026-12-23). — Explícito
+- **Expedientes nuevos:** [T18](procesos/5-gastos-de-ti/1-entendimiento.md) para gastos de TI y [T2](procesos/6-caja-semanal/1-entendimiento.md) para el flujo de caja. Los pedidos con código están en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md#5-gastos-de-ti-2026-12-23). — Explícito
 - **Entrega:** un documento de cinco páginas para el Project Manager, el equipo de TI y el Gerente, guardado fuera del repositorio. Los flujos tienen enlace público de solo lectura, que no se versiona. — Explícito
 
 **Gastos de TI, lo que pide el Project Manager:**
@@ -1697,7 +1697,7 @@ Las valida el Project Manager. — Por confirmar
 - en caja, «lo pidió aparte [16:59]» no es el origen del pedido;
 - la tarea de caja sí está escrita en la guía del Project Manager [LLC L407].
 
-Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) y en las guías de los procesos [5](procesos/5-gastos-de-ti.md) y [6](procesos/6-caja-semanal.md). — Explícito
+Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) y en las guías de los procesos [5](procesos/5-gastos-de-ti/README.md) y [6](procesos/6-caja-semanal/README.md). — Explícito
 
 **Validación:** pendiente. Lo valida el Project Manager.
 
@@ -1758,15 +1758,15 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 - **Excel, por reporte y por etapas:** recibos, QuickBooks, inventario y puntos se entregan sin abrir Excel; gastos de TI, después; la caja sigue en Excel hasta demostrar equivalencia.
 - **Las facturas descargadas van al Drive compartido de Finanzas,** no a una carpeta personal. Falta conectarlo.
 - **Los informes al Project Manager van con copia a la contraparte técnica y a la Gerencia,** a pedido del Project Manager.
-- **La documentación de orquestación vive en la rama principal** ([orquestación](06-orquestacion/README.md)), sin esperar a que se integre el pull request 24.
+- **La documentación de orquestación vive en la rama principal** ([orquestación](05-orquestacion/README.md)), sin esperar a que se integre el pull request 24.
 
 **Prueba de acceso a cuentas reales de un proveedor.** La hizo Natalia, cuenta por cuenta, desde la terminal: registró cada credencial en el llavero y estuvo en la ventana en cada ingreso. De diez cuentas distintas, siete entran y descargan las facturas; dos esperan la contraseña correcta, que se pidió al Project Manager; una no es viable porque inicia sesión con la cuenta de un tercero y pide un segundo factor en el teléfono del dueño. — Explícito (corrida del 2026-12-28)
 - La autorización de la Gerencia para este uso la declaró Natalia el mismo día; su registro formal queda pendiente ([P-32](01-contexto/preguntas-abiertas.md)). — Por confirmar
 - Recomendación: que todas las cuentas del proveedor usen contraseña propia. — Inferido
 
-**Revisión de la orquestación,** en solo lectura y con verificación independiente: resultado en [orquestación](06-orquestacion/README.md). Lo principal: hoy ningún reloj despierta al asistente; el modo de práctica no es global y el ciclo del supervisor puede actuar sobre cuentas y buzones reales; lo más completo sigue sin integrar.
+**Revisión de la orquestación,** en solo lectura y con verificación independiente: resultado en [orquestación](05-orquestacion/README.md). Lo principal: hoy ningún reloj despierta al asistente; el modo de práctica no es global y el ciclo del supervisor puede actuar sobre cuentas y buzones reales; lo más completo sigue sin integrar.
 
-**Corrida de práctica local,** sin modelo, sin red externa y sin cuentas: la demostración completa termina bien y las pruebas automáticas pasan. Guía en [operación desde la terminal](06-orquestacion/operacion-desde-la-terminal.md). El ciclo del supervisor no se corrió.
+**Corrida de práctica local,** sin modelo, sin red externa y sin cuentas: la demostración completa termina bien y las pruebas automáticas pasan. Guía en [operación desde la terminal](05-orquestacion/operacion-desde-la-terminal.md). El ciclo del supervisor no se corrió.
 
 **Pendientes:**
 
@@ -1784,7 +1784,7 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 **Hecho:**
 - **Flujos:** los ocho que hay en n8n tienen copia limpia y un [índice](../laboratorio/finanzas/servicio/n8n/README.md), con una prueba que rechaza copias con correos, direcciones o claves. n8n no se modificó.
 - **Hallazgo:** el Flujo principal del repositorio y el de n8n son versiones distintas. El del repositorio es un rediseño que separa la aprobación y las millas. Se conservan los dos, rotulados. — Explícito
-- **Credenciales:** el [registro](06-orquestacion/registro-de-credenciales.md) reúne el paso a paso, el resultado de las diez cuentas, sin nombres, y la lista para una cuenta nueva.
+- **Credenciales:** el [registro](05-orquestacion/registro-de-credenciales.md) reúne el paso a paso, el resultado de las diez cuentas, sin nombres, y la lista para una cuenta nueva.
 
 **Pendientes:**
 
@@ -1809,8 +1809,25 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 
 - [ ] Natalia: si la exportación de millas se sube a Drive sin pedir permiso cada vez.
 - [ ] Natalia: si el lote se detiene cuando el extracto no llega hasta la fecha del corte. En ese caso, hoy el saldo no se compara con el libro. Un extracto en PDF cuyos saldos no cuadran ya no se escribe.
-- [ ] Natalia: si se usa el ingreso automático con una cuenta personal de millas (contradicción 6 de la [alineación](04-propuesta-agentica/alineacion-por-proceso.md)).
+- [ ] Natalia: si se usa el ingreso automático con una cuenta personal de millas (contradicción 6 de la [alineación](04-automatizacion/alineacion-por-proceso.md)).
 
 ## Adobe · corte de descargas del 28 de diciembre de 2026
 
-[Adobe · verificación de facturas y conciliación pendiente](05-prueba-de-concepto/Adobe-conciliacion.md). Se verificaron 180 PDF de siete cuentas. Pendiente contrastar con Expenses y comprobar Drive.
+[Adobe · verificación de facturas y conciliación pendiente](procesos/5-gastos-de-ti/adobe-conciliacion.md). Se verificaron 180 PDF de siete cuentas. Pendiente contrastar con Expenses y comprobar Drive.
+
+## 2026-12-28 — Reorganización de carpetas y archivo
+
+**Decisión de Natalia:** una carpeta por proceso, archivo sin borrar nada. — Explícito
+
+**Qué cambió:**
+
+- **Procesos:** cada uno pasó de un archivo suelto (`docs/procesos/N-nombre.md`) a una carpeta con su expediente (`docs/procesos/N-nombre/README.md`, con entendimiento, modelo y lo que siga). T4 y T9 quedaron en `docs/procesos/tareas-de-apoyo/`. Se eliminó `docs/tareas/`.
+- **Automatización:** cuatro notas vigentes de la propuesta agéntica (alineación, aplicabilidad, conceptos y criterios) pasaron a `docs/04-automatizacion/`.
+- **Orquestación:** `docs/06-orquestacion/` pasó a `docs/05-orquestacion/`; se le sumó `acceso-del-agente.md` (describe el modelo de credenciales que el código del laboratorio sigue usando).
+- **Archivo:** las notas de respaldo de la propuesta agéntica (con sus agentes y revisiones de viabilidad), la prueba de concepto, la propuesta final y el informe de procesos pasaron a `docs/archivo/`. En `investigacion/`, las notas con vigencia de respaldo o histórico y los canvas pasaron a `investigacion/archivo/`, con la misma subcarpeta.
+- **Rutas:** se recalcularon todos los enlaces relativos (3060 revisados, 0 rotos), las rutas en los canvas, los `.base` y los comentarios del laboratorio.
+
+**Lo que no cambió:** el texto de las notas, salvo los enlaces. No se borraron archivos. Los conteos pasan de 107 a 108 en `docs/` y de 81 a 82 en `investigacion/` (un índice de archivo cada uno).
+
+**Verificación:** `verificar-docs.sh` correcto (0 cifras, 0 menciones de IA, 0 enlaces rotos). Pruebas del laboratorio: 570 + 120 pasan (las 36 de la analítica de Adobe no van en este commit).
+

@@ -48,7 +48,7 @@ views:
     and:
     - note.tipo == "proceso"
   order:
-  - file.name
+  - note.reporte
   - note.tareas
   - note.estado
   - note.espera_a

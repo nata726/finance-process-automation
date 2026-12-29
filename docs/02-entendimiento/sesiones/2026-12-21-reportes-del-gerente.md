@@ -48,7 +48,7 @@ flowchart LR
 ## De dónde sale la lista
 
 Es un correo del Gerente con cinco preguntas: recibos pendientes por titular, transacciones sin categorizar en QuickBooks, inventario, puntos y gastos de TI [15:39–15:40], [16:08]. — Explícito (pantalla). El análisis de caja lo pidió aparte [16:59]. — Explícito
-  - **Corrección (2026-12-23).** A las 16:59 el Project Manager recuerda un pedido anterior: el Gerente lo hizo en la reunión de arranque del 9, «cada semana, el martes», «hasta marzo». Los procesos 5 y 6 ya tienen expediente: [T18](../../tareas/T18-gastos-de-ti/1-entendimiento.md) y [T2](../../tareas/T2-flujo-de-caja/1-entendimiento.md). — Explícito
+  - **Corrección (2026-12-23).** A las 16:59 el Project Manager recuerda un pedido anterior: el Gerente lo hizo en la reunión de arranque del 9, «cada semana, el martes», «hasta marzo». Los procesos 5 y 6 ya tienen expediente: [T18](../../procesos/5-gastos-de-ti/1-entendimiento.md) y [T2](../../procesos/6-caja-semanal/1-entendimiento.md). — Explícito
 
 **De dónde salen los datos del módulo.** Los movimientos de las cuentas llegan al módulo por Plaid [Notta 00:26–00:51]. — Explícito; Notta escribe «Play»
 
@@ -265,7 +265,7 @@ flowchart LR
 
 Los movimientos del banco que QuickBooks tiene pendientes no se pueden leer ni aceptar por su API: la API solo entrega lo ya registrado en la contabilidad. Lo dice el soporte para desarrolladores del proveedor, en una [respuesta de noviembre de 2026](https://help.developer.intuit.com/s/question/0D5TR00001aRmGv0AK/can-any-api-trigger-a-qbo-bank-feed-update-or-read-bank-transactions-still-in-for-review-feeds-seem-to-refresh-only-when-a-user-signs-in-and-clicks-update-does-the-nightly-automatic-update-run-with-nobody-signed-in-any-supported-setting). La salida que propone: crear el gasto por la API y que una persona descarte la copia que llega del banco. — Explícito (documentación del proveedor, consultada el 2026-12-21)
 
-Consecuencia: el reporte [R1] parte justo de esos pendientes. El lote de [T17](../../tareas/T17-categorias-quickbooks/1-entendimiento.md) cambia la categoría de gastos ya registrados; no cubre ese caso. Queda como pregunta [P-51](../../01-contexto/preguntas-abiertas.md). En la sesión no se habló de este límite.
+Consecuencia: el reporte [R1] parte justo de esos pendientes. El lote de [T17](../../procesos/2-quickbooks-sin-categorizar/1-entendimiento.md) cambia la categoría de gastos ya registrados; no cubre ese caso. Queda como pregunta [P-51](../../01-contexto/preguntas-abiertas.md). En la sesión no se habló de este límite.
 
 ### Actualización del 2026-12-21: hay un camino oficial, y no es la API
 

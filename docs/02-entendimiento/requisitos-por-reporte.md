@@ -36,7 +36,7 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 |---|---|---|
 | Project Manager | El archivo que exporta del módulo de gastos | Contar los pendientes por titular mientras no haya lectura directa |
 | Project Manager | El archivo de categorización; aclarar el morado ([P-54](../01-contexto/preguntas-abiertas.md)) | Usar los mismos estados; los demás colores ya están claros |
-| Project Manager | Validar la regla del cruce y el margen de días ([T10](../tareas/T10-informe-sin-recibo/2-modelo.md)) | Hoy es una propuesta |
+| Project Manager | Validar la regla del cruce y el margen de días ([T10](../procesos/1-recibos-pendientes/2-modelo.md)) | Hoy es una propuesta |
 | Project Manager | Decir si quiere este reporte de nuestro lado o solo los recibos que faltan | No duplicar lo que ya hace su asistente |
 | Tecnología | Para cuándo estará el reporte directo del ERP | Si llega pronto, no se construye otro |
 | Tecnología | Qué estados tiene un gasto y dónde se adjunta un recibo ([P-47](../01-contexto/preguntas-abiertas.md)) | Leer bien el archivo y devolver el recibo |
@@ -59,7 +59,7 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 | Project Manager | Saber qué conexión de QuickBooks tiene su asistente y si ya revisa con ella los pendientes | Puede ser el camino más corto para este reporte ([P-51](../01-contexto/preguntas-abiertas.md)) |
 | Project Manager | El Excel del reporte actual, como modelo | Entregar el reporte con la misma forma |
 | Project Manager | El Excel con las categorías de las compañías que no tienen módulo | Es la otra fuente de categorías |
-| Project Manager | Validar las reglas del lote ([T17](../tareas/T17-categorias-quickbooks/1-entendimiento.md)) y decir por dónde aprueba | Nada se escribe sin su aprobación |
+| Project Manager | Validar las reglas del lote ([T17](../procesos/2-quickbooks-sin-categorizar/1-entendimiento.md)) y decir por dónde aprueba | Nada se escribe sin su aprobación |
 | Tecnología | Acceso a la conexión con QuickBooks y una empresa de prueba ([P-49](../01-contexto/preguntas-abiertas.md)) | Probar sin tocar la contabilidad real |
 | Tecnología | Saber si cada compañía tiene su propia conexión ([P-52](../01-contexto/preguntas-abiertas.md)) | Son seis y hoy se probó una |
 | Tecnología | Lectura del módulo de gastos por su MCP ([P-05](../01-contexto/preguntas-abiertas.md), [P-20](../01-contexto/preguntas-abiertas.md)) | De ahí salen las categorías |
@@ -109,7 +109,7 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 
 **Ya hay.** Nada como proceso.
 
-**Corrección (2026-12-23).** Sí hay piezas armadas, aunque no el reporte: dos tableros de costos en Grafana, el de AWS y el de la API de modelos, que se actualizan solos; la pestaña D&S del libro maestro, con fórmulas por proveedor y mes; y la hoja de licencias de edición [16:51], [16:53] y hojas 1 a 7 del documento de capturas. Lo que faltaba el 21 era armar el reporte. Detalle en [T18](../tareas/T18-gastos-de-ti/1-entendimiento.md). — Explícito Relacionado: las facturas descargadas de un proveedor de licencias.
+**Corrección (2026-12-23).** Sí hay piezas armadas, aunque no el reporte: dos tableros de costos en Grafana, el de AWS y el de la API de modelos, que se actualizan solos; la pestaña D&S del libro maestro, con fórmulas por proveedor y mes; y la hoja de licencias de edición [16:51], [16:53] y hojas 1 a 7 del documento de capturas. Lo que faltaba el 21 era armar el reporte. Detalle en [T18](../procesos/5-gastos-de-ti/1-entendimiento.md). — Explícito Relacionado: las facturas descargadas de un proveedor de licencias.
 
 ## 6. Análisis de caja semanal
 
@@ -121,7 +121,7 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 | Project Manager | Qué parte quiere automatizar: copiar e imprimir, o también las notas | Las notas son su análisis |
 | Gerente | Qué decide con el reporte | Saber qué no puede fallar |
 
-**Corrección (2026-12-23).** La pestaña `Weekly Cash Analysis v3` del libro maestro ya calcula la caja con fórmulas, y la tarea está escrita en la guía del Project Manager [LLC L407]. A mano quedan los criterios, la copia del resumen al informe y las notas. Detalle en [T2](../tareas/T2-flujo-de-caja/1-entendimiento.md). — Explícito
+**Corrección (2026-12-23).** La pestaña `Weekly Cash Analysis v3` del libro maestro ya calcula la caja con fórmulas, y la tarea está escrita en la guía del Project Manager [LLC L407]. A mano quedan los criterios, la copia del resumen al informe y las notas. Detalle en [T2](../procesos/6-caja-semanal/1-entendimiento.md). — Explícito
 
 **Ya hay (texto del 2026-12-21).** Nada. Depende de que la categorización esté al día: por eso va después del reporte 2 [R6]. En el orden del 2026-12-22 va al final, porque el Gerente lo pidió aparte.
 
@@ -186,7 +186,7 @@ Salen del modelo de cómo se hace hoy cada proceso, construido con la sesión de
 
 ### 5. Gastos de TI (2026-12-23)
 
-Salen del modelo v2, que solo recoge lo que dijo el Project Manager o mostró en pantalla en la sesión del 2026-12-21. El pedido TI-5.1 es el prioritario: lo pidió el Project Manager con insistencia [16:55]–[16:56], y la prioridad la marca Natalia. Expediente: [T18](../tareas/T18-gastos-de-ti/1-entendimiento.md). — Explícito
+Salen del modelo v2, que solo recoge lo que dijo el Project Manager o mostró en pantalla en la sesión del 2026-12-21. El pedido TI-5.1 es el prioritario: lo pidió el Project Manager con insistencia [16:55]–[16:56], y la prioridad la marca Natalia. Expediente: [T18](../procesos/5-gastos-de-ti/1-entendimiento.md). — Explícito
 
 | Código | De quién | Qué necesitamos |
 |---|---|---|
@@ -205,7 +205,7 @@ Salen del modelo v2, que solo recoge lo que dijo el Project Manager o mostró en
 
 ### 6. Análisis de caja semanal (2026-12-23)
 
-Salen del modelo v2 y de lo que se dijo sobre la proyección en el arranque y la observación del 9 y en las sesiones del 16, del 18 y del 21. Expediente: [T2](../tareas/T2-flujo-de-caja/1-entendimiento.md). — Explícito
+Salen del modelo v2 y de lo que se dijo sobre la proyección en el arranque y la observación del 9 y en las sesiones del 16, del 18 y del 21. Expediente: [T2](../procesos/6-caja-semanal/1-entendimiento.md). — Explícito
 
 | Código | De quién | Qué necesitamos |
 |---|---|---|

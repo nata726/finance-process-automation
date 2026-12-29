@@ -13,7 +13,7 @@ Para entrar al proyecto desde cero y revisarlo con criterio. Dice cómo está or
 1. [Inicio](00-inicio.md) — dónde estamos y los seis procesos.
 2. [Qué tenemos hoy](00-que-tenemos-hoy.md) — qué existe, qué funciona, qué es prototipo y qué falta, en una página.
 3. [Metodología](00-metodologia.md) — cómo se trabaja: fases por tarea, los cuatro modelos y la validación.
-4. Las notas de proceso, una por reporte, empezando por [recibos pendientes](procesos/1-recibos-pendientes.md).
+4. Las notas de proceso, una por reporte, empezando por [recibos pendientes](procesos/1-recibos-pendientes/README.md).
 5. La [bitácora](00-bitacora.md) para ver qué se decidió y cuándo (lo último, al final).
 
 ## Cómo está organizado
@@ -51,7 +51,7 @@ El laboratorio trae un conjunto amplio de pruebas automáticas —sobre las regl
 - [`01-contexto/`](01-contexto/preguntas-abiertas.md) — reunión de arranque, actores, glosario y preguntas abiertas.
 - [`02-entendimiento/`](02-entendimiento/inventario-de-tareas.md) — inventario de tareas, mapa de procesos, requisitos por reporte, notas de sesiones y una ficha por cuenta.
 - [`03-restricciones-y-riesgos/`](03-restricciones-y-riesgos/restricciones-y-criterios.md) — restricciones, criterios y riesgos.
-- [`04-propuesta-agentica/`](04-propuesta-agentica/alineacion-por-proceso.md) — la propuesta del asistente y sus revisiones de viabilidad (en su mayoría, de respaldo).
-- [`05-prueba-de-concepto/`](05-prueba-de-concepto/README.md) — el prototipo del 16 de diciembre con datos ficticios (respaldo).
-- `procesos/` — una nota guía por cada uno de los seis procesos.
-- `tareas/` — un expediente por tarea, con sus fases.
+- [`04-automatizacion/`](04-automatizacion/alineacion-por-proceso.md) — alineación, aplicabilidad, conceptos y criterios de viabilidad.
+- [`05-orquestacion/`](05-orquestacion/README.md) — operación desde la terminal y acceso del agente.
+- `procesos/` — una carpeta por proceso, con su expediente (entendimiento, modelo y lo que siga).
+- [`archivo/`](archivo/README.md) — notas de respaldo: propuesta agéntica, prueba de concepto y propuesta final.

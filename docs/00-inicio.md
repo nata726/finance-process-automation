@@ -20,34 +20,34 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 
 | Proceso | Tareas | Cómo está | Expediente |
 |---|---|---|---|
-| [1. Recibos pendientes](procesos/1-recibos-pendientes.md) | T10, T7 | Modelo y diseño en borrador | [Cómo se hace hoy](tareas/T10-informe-sin-recibo/1-entendimiento.md) · [Modelo](tareas/T10-informe-sin-recibo/2-modelo.md) · [Diseño](tareas/T10-informe-sin-recibo/3-requisitos-y-diseno.md) |
-| [2. QuickBooks sin categorizar](procesos/2-quickbooks-sin-categorizar.md) | T17 | Modelo en borrador | [Cómo se hace hoy](tareas/T17-categorias-quickbooks/1-entendimiento.md) · [Modelo](tareas/T17-categorias-quickbooks/2-modelo.md) |
-| [3. Inventario](procesos/3-inventario.md) | T1 | Modelo en borrador | [Cómo se hace hoy](tareas/T1-inventario/1-entendimiento.md) · [Modelo](tareas/T1-inventario/2-modelo.md) |
-| [4. Puntos de fidelidad](procesos/4-puntos-de-fidelidad.md) | T6 | Modelo en borrador | [Cómo se hace hoy](tareas/T6-millas-y-puntos/1-entendimiento.md) · [Modelo](tareas/T6-millas-y-puntos/2-modelo.md) |
-| [5. Gastos de TI](procesos/5-gastos-de-ti.md) | T18 | Modelo en borrador | [Cómo se hace hoy](tareas/T18-gastos-de-ti/1-entendimiento.md) · [Modelo](tareas/T18-gastos-de-ti/2-modelo.md) |
-| [6. Caja semanal](procesos/6-caja-semanal.md) | T2 | Modelo en borrador | [Cómo se hace hoy](tareas/T2-flujo-de-caja/1-entendimiento.md) · [Modelo](tareas/T2-flujo-de-caja/2-modelo.md) |
+| [1. Recibos pendientes](procesos/1-recibos-pendientes/README.md) | T10, T7 | Modelo y diseño en borrador | [Cómo se hace hoy](procesos/1-recibos-pendientes/1-entendimiento.md) · [Modelo](procesos/1-recibos-pendientes/2-modelo.md) · [Diseño](procesos/1-recibos-pendientes/3-requisitos-y-diseno.md) |
+| [2. QuickBooks sin categorizar](procesos/2-quickbooks-sin-categorizar/README.md) | T17 | Modelo en borrador | [Cómo se hace hoy](procesos/2-quickbooks-sin-categorizar/1-entendimiento.md) · [Modelo](procesos/2-quickbooks-sin-categorizar/2-modelo.md) |
+| [3. Inventario](procesos/3-inventario/README.md) | T1 | Modelo en borrador | [Cómo se hace hoy](procesos/3-inventario/1-entendimiento.md) · [Modelo](procesos/3-inventario/2-modelo.md) |
+| [4. Puntos de fidelidad](procesos/4-puntos-de-fidelidad/README.md) | T6 | Modelo en borrador | [Cómo se hace hoy](procesos/4-puntos-de-fidelidad/1-entendimiento.md) · [Modelo](procesos/4-puntos-de-fidelidad/2-modelo.md) |
+| [5. Gastos de TI](procesos/5-gastos-de-ti/README.md) | T18 | Modelo en borrador | [Cómo se hace hoy](procesos/5-gastos-de-ti/1-entendimiento.md) · [Modelo](procesos/5-gastos-de-ti/2-modelo.md) |
+| [6. Caja semanal](procesos/6-caja-semanal/README.md) | T2 | Modelo en borrador | [Cómo se hace hoy](procesos/6-caja-semanal/1-entendimiento.md) · [Modelo](procesos/6-caja-semanal/2-modelo.md) |
 
-**En pausa:** la [categorización de extractos, T4](tareas/T4-categorizacion/1-entendimiento.md), queda como respaldo desde el 2026-12-21. Los [vuelos cancelados, T9](tareas/T9-vuelos-cancelados/1-entendimiento.md), no están en el orden actual.
+**En pausa:** la [categorización de extractos, T4](procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md), queda como respaldo desde el 2026-12-21. Los [vuelos cancelados, T9](procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md), no están en el orden actual.
 
 ## Qué leer según lo que busques
 
 | Si buscas… | Abre |
 |---|---|
 | Qué existe hoy y qué falta | [Qué tenemos hoy](00-que-tenemos-hoy.md) |
-| Cómo se coordinan las piezas y cómo se opera | [Orquestación](06-orquestacion/README.md) y [operación desde la terminal](06-orquestacion/operacion-desde-la-terminal.md) |
-| Cómo se registran las contraseñas y qué cuentas ya funcionan | [Registro de credenciales](06-orquestacion/registro-de-credenciales.md) |
+| Cómo se coordinan las piezas y cómo se opera | [Orquestación](05-orquestacion/README.md), [acceso del agente](05-orquestacion/acceso-del-agente.md) y [operación desde la terminal](05-orquestacion/operacion-desde-la-terminal.md) |
+| Cómo se registran las contraseñas y qué cuentas ya funcionan | [Registro de credenciales](05-orquestacion/registro-de-credenciales.md) |
 | Qué flujos de n8n hay | [Índice de flujos](../laboratorio/finanzas/servicio/n8n/README.md) |
 | Qué falta y a quién pedírselo | [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) |
 | Cómo observar y validar con Daniel | [Guía de observación](02-entendimiento/guia-observacion-daniel.md) |
 | Qué está sin responder | [Preguntas abiertas](01-contexto/preguntas-abiertas.md) |
 | Qué se decidió y cuándo | [Bitácora](00-bitacora.md) (lo último, al final) |
-| Qué tiene que decidir Natalia | [Alineación por proceso](04-propuesta-agentica/alineacion-por-proceso.md) |
-| Qué tan automatizable es cada proceso | [Aplicabilidad por proceso](04-propuesta-agentica/aplicabilidad-por-proceso.md) |
+| Qué tiene que decidir Natalia | [Alineación por proceso](04-automatizacion/alineacion-por-proceso.md) |
+| Qué tan automatizable es cada proceso | [Aplicabilidad por proceso](04-automatizacion/aplicabilidad-por-proceso.md) |
 | Qué dice la investigación externa | [Automatización por proceso](../investigacion/automatizacion-por-proceso/README.md) |
 | Las dieciocho tareas | [Inventario de tareas](02-entendimiento/inventario-de-tareas.md) |
 | Quién es quién y qué significa cada término | [Actores](01-contexto/actores.md) · [Glosario](01-contexto/glosario.md) |
 | Cuentas y accesos | [Mapa de flujos y accesos](02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) · [Tablero](00-tablero.base) |
-| Qué se probó en el laboratorio | [Prueba de concepto](05-prueba-de-concepto/README.md) |
+| Qué se probó en el laboratorio | [Prueba de concepto](archivo/05-prueba-de-concepto/README.md) |
 
 ## Las sesiones
 
@@ -81,7 +81,7 @@ filters:
   - file.inFolder("docs/procesos")
   - note.tipo == "proceso"
 properties:
-  file.name:
+  note.reporte:
     displayName: Proceso
   note.estado:
     displayName: Estado
@@ -93,7 +93,7 @@ views:
 - type: table
   name: Los seis procesos
   order:
-  - file.name
+  - note.reporte
   - note.estado
   - note.espera_a
   - note.siguiente
