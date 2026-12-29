@@ -28,6 +28,10 @@ FINALES = {
     "clave_rechazada": ("detenido", "El sitio no aceptó la clave guardada. No se reintenta: hay que revisarla en el "
                                     "Llavero."),
     "falta_codigo": ("detenido", "El código de verificación no llegó a tiempo. Se puede pedir otra vez."),
+    "otro_sitio": ("detenido", "El ingreso llevó a un sitio que no es el del proveedor. No se escribió el acceso: "
+                               "esa cuenta entra con otro servicio y hay que revisarla."),
+    "no_se_pudo_escribir": ("detenido", "No se pudo escribir en el formulario de ingreso. Hay que revisarlo en la "
+                                        "ventana."),
     "sin_terminar": ("detenido", "El ingreso no terminó a tiempo. Se puede pedir otra vez."),
     "ventana_cerrada": ("detenido", "La ventana del agente se cerró antes de terminar. Lo ya bajado queda guardado."),
     "sin_acceso": ("detenido", "No hay acceso guardado en el Llavero para esta cuenta."),

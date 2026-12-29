@@ -116,7 +116,8 @@ class LectorPuntos:
             acceso = (USUARIO, CLAVE)
         else:
             acceso = lector.acceso_guardado()
-        return self._con_paciencia(lambda: lector.ingresar(ajustes, acceso))
+        # Sin paciencia: repetir el ingreso vuelve a enviar el acceso y puede bloquear la cuenta.
+        return lector.ingresar(ajustes, acceso)
 
 
 class Estado(TypedDict, total=False):

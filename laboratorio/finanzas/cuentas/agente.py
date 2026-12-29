@@ -13,6 +13,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from agente import CAPTCHA, CODIGO_O_RETO, _visible  # el agente de puntos: mismas señales de código y captcha
 from lector_documentos import leer as leer_documento
@@ -76,6 +77,14 @@ def pantalla(pagina, proveedor):
     return "cargando"
 
 
+def _en_su_sitio(pagina, proveedor):
+    """¿La ventana está en un sitio del proveedor? Solo ahí se escribe el correo, la clave o el código."""
+    sitio = urlsplit(pagina.url).netloc
+    propios = {urlsplit(direccion).netloc for direccion in (proveedor.entrada, proveedor.cuenta)}
+    propios |= {trozo for trozo in proveedor.login if "." in trozo and "/" not in trozo}
+    return any(sitio == propio or sitio.endswith("." + propio) for propio in propios)
+
+
 def _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir):
     usuario, clave = acceso
     hecho, vistas, actual = set(), [], None
@@ -89,31 +98,37 @@ def _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir):
             decir(f"Pantalla: {actual}")
         if actual in ("captcha", "dentro"):
             return actual, vistas
-        if actual == "correo" and "correo" not in hecho:
-            pagina.locator(CORREO).first.fill(usuario)
-            pagina.keyboard.press("Enter")
-            hecho.add("correo")
-        elif actual == "enviar_codigo" and "enviar_codigo" not in hecho:
-            pagina.get_by_role("button", name=SEGUIR).first.click()
-            hecho.add("enviar_codigo")
-        elif actual == "codigo" and "codigo" not in hecho:
-            codigo = pedir_codigo()
-            if codigo:
-                pagina.locator(CODIGO).first.click()
-                pagina.keyboard.type(str(codigo))
-                pagina.wait_for_timeout(pausa)
-                if pantalla(pagina, proveedor) == "codigo":
-                    pagina.keyboard.press("Enter")
-                hecho.add("codigo")
-        elif actual == "clave":
-            if "clave" in hecho:
-                if pagina.locator(CLAVE).first.input_value() == "":
-                    return "clave_rechazada", vistas
-                continue
-            pagina.locator(CLAVE).first.fill(clave)
-            pagina.keyboard.press("Enter")
-            hecho.add("clave")
-            pagina.wait_for_timeout(pausa * 3)
+        if actual in ("correo", "codigo", "clave") and not _en_su_sitio(pagina, proveedor):
+            return "otro_sitio", vistas  # un formulario parecido en otro sitio: ahí no se escribe nada
+        try:
+            if actual == "correo" and "correo" not in hecho:
+                pagina.locator(CORREO).first.fill(usuario)
+                pagina.keyboard.press("Enter")
+                hecho.add("correo")
+            elif actual == "enviar_codigo" and "enviar_codigo" not in hecho:
+                pagina.get_by_role("button", name=SEGUIR).first.click()
+                hecho.add("enviar_codigo")
+            elif actual == "codigo" and "codigo" not in hecho:
+                codigo = pedir_codigo()
+                if codigo:
+                    pagina.locator(CODIGO).first.click()
+                    pagina.keyboard.type(str(codigo))
+                    pagina.wait_for_timeout(pausa)
+                    if pantalla(pagina, proveedor) == "codigo":
+                        pagina.keyboard.press("Enter")
+                    hecho.add("codigo")
+            elif actual == "clave":
+                if "clave" in hecho:
+                    if pagina.locator(CLAVE).first.input_value() == "":
+                        return "clave_rechazada", vistas
+                    continue
+                pagina.locator(CLAVE).first.fill(clave)
+                pagina.keyboard.press("Enter")
+                hecho.add("clave")
+                pagina.wait_for_timeout(pausa * 3)
+        except Error:
+            # El mensaje del navegador trae lo que se iba a escribir: no se deja subir.
+            return "no_se_pudo_escribir", vistas
     return ("falta_codigo" if actual == "codigo" else "sin_terminar"), vistas
 
 

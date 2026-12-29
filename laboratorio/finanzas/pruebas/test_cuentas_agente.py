@@ -3,11 +3,15 @@
 Usa un navegador real (playwright) y un portal de práctica en un puerto local. Nada sale a internet.
 """
 
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
 import pytest
 from playwright.sync_api import sync_playwright
 
 from cuentas import portal_practica
-from cuentas.agente import obtener
+from cuentas.agente import Proveedor, obtener
+from cuentas.factura_pdf import leer_adobe
 from cuentas.registro import Registro
 
 
@@ -91,3 +95,68 @@ def test_la_corrida_de_practica_usa_un_codigo_nuevo_y_baja_las_facturas(tmp_path
     assert (r["estado"], r["nuevas"]) == ("completado", 3) and "drive" not in r
     assert vistos and vistos[0] != portal_practica.CODIGO and len(vistos[0]) == 6 and vistos[0].isdigit()
     assert vistos[0] not in str(r)
+
+
+# --- El acceso solo se escribe en el sitio del proveedor, y un fallo al escribir no lo delata -----------------
+
+FORMULARIO = ("<!doctype html><html lang=es><meta charset=utf-8><title>Ingreso</title><body>"
+              "<form method=post action=/recibe><input type=email name=username>"
+              "<input type=password name=clave {extra}><button>Entrar</button></form></body></html>")
+
+
+class _Sitio(BaseHTTPRequestHandler):
+    """Un sitio de prueba. Pedido como «localhost» redirige a «127.0.0.1»: para el navegador es otro sitio."""
+    recibido = []
+
+    def do_GET(self):
+        if self.path == "/" and self.headers.get("Host", "").startswith("localhost"):
+            self.send_response(302)
+            self.send_header("Location", f"http://127.0.0.1:{self.server.server_port}/ingreso")
+            self.end_headers()
+            return
+        cuerpo = FORMULARIO.format(extra="disabled" if self.path == "/apagado" else "").encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(cuerpo)))
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
+    def do_POST(self):
+        type(self).recibido.append(self.rfile.read(int(self.headers.get("Content-Length") or 0)))
+        self.send_response(200)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, *_):
+        pass
+
+
+@pytest.fixture
+def sitio():
+    _Sitio.recibido = []
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), _Sitio)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    yield servidor.server_port
+    servidor.shutdown()
+    servidor.server_close()
+
+
+def _entrar(p, base, entrada="/"):
+    proveedor = Proveedor("prueba", f"{base}{entrada}", f"{base}/facturas", ("/login",), f"{base}/cuenta", leer_adobe)
+    return obtener(p["pagina"], proveedor, (portal_practica.USUARIO, portal_practica.CLAVE), p["registro"],
+                   p["carpeta"], limite=6, pausa=200, decir=lambda *_: None)
+
+
+def test_no_escribe_el_acceso_en_un_sitio_que_no_es_el_del_proveedor(practica, sitio):
+    r = _entrar(practica, f"http://localhost:{sitio}")
+    assert r["estado"] == "otro_sitio"
+    assert _Sitio.recibido == []
+    assert practica["pagina"].locator("input[type=email]").input_value() == ""
+    assert practica["pagina"].locator("input[type=password]").input_value() == ""
+
+
+def test_si_no_puede_escribir_se_detiene_sin_delatar_la_clave(practica, sitio):
+    practica["pagina"].set_default_timeout(1500)
+    r = _entrar(practica, f"http://127.0.0.1:{sitio}", entrada="/apagado")
+    assert r["estado"] == "no_se_pudo_escribir"
+    assert portal_practica.CLAVE not in str(r)

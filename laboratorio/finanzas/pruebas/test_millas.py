@@ -217,6 +217,22 @@ def test_si_la_pagina_sigue_en_blanco_se_rinde_con_el_motivo(monkeypatch):
         LectorPuntos(espera=6, pausa=2, dormir=lambda _s: None).sesion()
 
 
+def test_el_ingreso_no_se_repite_aunque_la_pagina_tarde_despues_de_entrar(monkeypatch):
+    from servicio.millas import LectorPuntos
+    veces = []
+
+    def ingresar(_ajustes, _acceso):
+        veces.append(1)
+        raise lector_puntos.Cargando("La página no terminó de cargar después de entrar.")
+
+    monkeypatch.setattr(lector_puntos, "ingresar", ingresar)
+    monkeypatch.setattr(lector_puntos, "ajustes", lambda: {"modo": "lifemiles"})
+    monkeypatch.setattr(lector_puntos, "acceso_guardado", lambda: ("persona@practica.test", "clave-inventada-1"))
+    with pytest.raises(lector_puntos.Cargando):
+        LectorPuntos(espera=30, pausa=2, dormir=lambda _s: None).ingresar()
+    assert veces == [1]
+
+
 # --- El ingreso automático -------------------------------------------------------------------
 
 
