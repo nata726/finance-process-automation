@@ -7,7 +7,7 @@ vigencia: vigente
 
 # Alineación por proceso: lo que existe, medido contra un mismo objetivo
 
-> **Vigencia (2026-12-29).** Los PR #19 y #25 se cerraron sin integrar. Los PR #24 (código del laboratorio) y #26 (prueba de concepto de los seis procesos) están integrados en `dev`. Los PR #28 (reorganización de carpetas), #29 (carpeta por proceso) y #30 (Adobe) también están integrados. Las referencias a «PR #24» de abajo apuntan ahora a código que está en `dev`. Las contradicciones 1, 3, 4, 6 y 8 siguen abiertas; las demás están resueltas por decisiones anteriores. Las [decisiones](../00-decisiones.md) juntan las vigentes y las abiertas.
+> **Vigencia (2026-12-29).** Los PR #19 y #25 se cerraron sin integrar. Los PR #24 (código del laboratorio) y #26 (bóveda con los seis procesos y su investigación) están integrados en `dev`. Los PR #28 (README, prueba de Adobe y guía de recibos), #29 (carpeta por proceso) y #30 (Adobe) también están integrados. Las referencias a «PR #24» de abajo apuntan ahora a código que está en `dev`. La contradicción 1 quedó resuelta el 2026-12-29 (LangGraph es el coordinador). Las contradicciones 3, 4, 6 y 8 siguen abiertas; las demás están resueltas por decisiones anteriores. Las [decisiones](../00-decisiones.md) juntan las vigentes y las abiertas.
 
 **Estado:** borrador. Nada de lo que sigue está decidido. Natalia fija el objetivo y resuelve cada contradicción; los modelos los valida el Project Manager. **Fecha:** 2026-12-23.
 
@@ -121,7 +121,7 @@ Cada una lleva una propuesta de resolución, pero **la decide Natalia**.
 
 | # | Contradicción | Dónde | Propuesta de resolución |
 |---|---|---|---|
-| 1 | **Conductor:** Hermes recomendado en `dev` ([comparativa](../archivo/05-prueba-de-concepto/6-comparativa.md)) y excluido en [herramientas por proceso](../archivo/04-propuesta-agentica/herramientas-por-proceso.md) y en la selección del diseño; el PR #24 usa LangGraph | `dev`, PR #24 | Elegir uno para todos los procesos. La investigación transversal respalda el que ya pasó la prueba de pausa y reanudación |
+| ~~1~~ | ~~**Conductor:** Hermes recomendado en `dev` ([comparativa](../archivo/05-prueba-de-concepto/6-comparativa.md)) y excluido en [herramientas por proceso](../archivo/04-propuesta-agentica/herramientas-por-proceso.md) y en la selección del diseño; el PR #24 usa LangGraph~~ | ~~`dev`, PR #24~~ | **Resuelta (2026-12-29):** LangGraph es el coordinador del agente |
 | 2 | **Marco:** Deep Agents en la [arquitectura mínima](../archivo/04-propuesta-agentica/arquitectura-minima.md) frente a create_agent en la selección del diseño | `dev` | Decidirlo junto con la 1; por ahora, ningún proceso lo necesita para leer y contar |
 | 3 | **n8n:** «condicionado» o «para después» en varios documentos, y entrada central ya construida en el PR #24 | `dev`, PR #24 | Mantenerlo como disparador y aviso. La aprobación no va por su enlace de correo, que no pide iniciar sesión |
 | 4 | **Dónde corre:** nube de un proveedor, servidor propio, dentro del ERP, el equipo local o AWS | `dev`, PR #24, nota sin commit | Depende de P-03 y P-61. Descartar el equipo del Project Manager como lugar fijo |
@@ -152,6 +152,6 @@ El PR #24 se revisa contra los pasos de cada expediente, no al revés. — Infer
 ## 6. Qué decide Natalia
 
 1. El objetivo común, tal como está o con cambios.
-2. Las contradicciones 1, 3, 4, 6 y 8. Las demás ya están resueltas por decisiones anteriores o las decide otra persona.
+2. Las contradicciones 3, 4, 6 y 8. La 1 quedó resuelta el 2026-12-29 (LangGraph). Las demás ya están resueltas por decisiones anteriores o las decide otra persona.
 3. ~~Si el PR #24 se integra como está, se ajusta antes o se divide.~~ Integrado el 2026-12-28.
 4. Cuándo empieza el modelo futuro de cada proceso. Según la metodología, se aprueba después de que el Project Manager valide cómo se hace hoy.

@@ -13,20 +13,9 @@ vigencia: vigente
 
 Se releyeron los PDF con las herramientas del laboratorio. Se contrastaron número, fecha, periodo, moneda y total con el registro SQLite. El validador revisó consistencia interna. Se comparó el contenido binario para detectar copias idénticas. No se usaron contraseñas, sesiones, buzones ni servicios externos.
 
-| Grupo local por orden de primera descarga | PDF verificados | Con enlace registrado | Sin enlace | Cargos vinculados localmente |
-|---|---:|---:|---:|---:|
-| 1 | 33 | 32 | 1 | 0 |
-| 2 | 17 | 0 | 17 | 0 |
-| 3 | 21 | 0 | 21 | 0 |
-| 4 | 36 | 0 | 36 | 0 |
-| 5 | 1 | 0 | 1 | 0 |
-| 6 | 36 | 0 | 36 | 0 |
-| 7 | 36 | 0 | 36 | 0 |
-| **Total** | **180** | **32** | **148** | **0** |
+Los recuentos por cuenta se conservan en el espacio de trabajo local. Los enlaces registrados tienen destinos distintos en Drive. Falta comprobar que cada destino siga disponible y contenga la factura esperada. La falta de enlace local no prueba ausencia en Drive. La falta de vínculo local tampoco demuestra que falten recibos en Expenses. — Explícito (relectura local del 2026-12-28).
 
-180 números únicos, 180 contenidos distintos, ningún PDF local sin registro. — Explícito (relectura local del 2026-12-28). Los grupos se identifican solo para este corte. Los 32 enlaces tienen destinos distintos en Drive. Falta comprobar que cada destino siga disponible y contenga la factura esperada. La falta de enlace local no prueba ausencia en Drive. La falta de vínculo local tampoco demuestra que falten 180 recibos en Expenses.
-
-El informe de la responsable del proyecto del 28 de diciembre describe además dos accesos rechazados y otro sujeto a verificación del titular. Son antecedentes comunicados, sin repetir los inicios de sesión. Verificar con el responsable la cobertura temporal de cada cuenta, especialmente el grupo con un documento. No inferir que todas las facturas históricas están descargadas.
+El informe de la responsable del proyecto del 28 de diciembre describe además dos accesos rechazados y otro sujeto a verificación del titular. Son antecedentes comunicados, sin repetir los inicios de sesión. Verificar con el responsable la cobertura temporal de cada cuenta. No inferir que todas las facturas históricas están descargadas.
 
 ## Recorrido y puntos de control
 

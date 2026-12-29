@@ -1813,7 +1813,7 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 
 ## Adobe · corte de descargas del 28 de diciembre de 2026
 
-[Adobe · verificación de facturas y conciliación pendiente](procesos/5-gastos-de-ti/adobe-conciliacion.md). Se verificaron 180 PDF de siete cuentas. Pendiente contrastar con Expenses y comprobar Drive.
+[Adobe · verificación de facturas y conciliación pendiente](procesos/5-gastos-de-ti/adobe-conciliacion.md). Se verificaron los PDF de siete cuentas. Pendiente contrastar con Expenses y comprobar Drive.
 
 ## 2026-12-28 — Reorganización de carpetas y archivo
 
@@ -1849,12 +1849,12 @@ No se abrieron cuentas ni buzones, no se modificó n8n o el servicio productivo 
 
 ## 2026-12-29 — Contenido al día y puerta de la orquestación
 
-**Objetivo:** que la documentación diga la verdad de hoy, de forma pareja en los seis procesos, y deje listo el lugar para la modelación. — Explícito (ficha 3)
+**Objetivo:** que la documentación diga la verdad de hoy, de forma pareja en los seis procesos, y deje listo el lugar para la modelación. — Explícito
 
 **Qué cambió:**
 
-- **Decisiones (`docs/00-decisiones.md`, nuevo).** Junta las vigentes (20 decisiones, del 10 al 28 de diciembre) y las abiertas: las cinco contradicciones pendientes de la alineación, las tres del 28 de diciembre y la del rediseño del Flujo principal. Cada una con recomendación. La contradicción 1 se marcó como resuelta: Hermes descartado el 2026-12-28 y LangGraph integrado con el PR #24. Las contradicciones 3, 4, 6 y 8 siguen abiertas. — Explícito (bitácora)
-- **Preguntas abiertas** reagrupadas por quién responde (Gerente, Project Manager, contraparte técnica, varias personas, responsable del proyecto) y por estado (respondida en parte primero). Las 66 preguntas se conservan con su código P. — Explícito (documento)
+- **Decisiones (`docs/00-decisiones.md`, nuevo).** Junta las vigentes (21 decisiones, del 10 al 29 de diciembre) y las abiertas: las cinco contradicciones pendientes de la alineación, las tres del 28 de diciembre y la del rediseño del Flujo principal. Cada una con recomendación. La contradicción 1 quedó resuelta el 2026-12-29: LangGraph es el coordinador del agente. Las contradicciones 3, 4, 6 y 8 siguen abiertas. — Explícito (bitácora)
+- **Preguntas abiertas** reagrupadas por quién responde (Gerente, Project Manager, contraparte técnica, varias personas, responsable del proyecto) y por estado (respondida en parte primero). Las 65 preguntas se conservan con su código P. — Explícito (documento)
 - **Inicio** (`docs/00-inicio.md`): sección «Dónde estamos» actualizada al 2026-12-29 con lo logrado y lo que frena. Enlace a decisiones.
 - **Qué tenemos hoy** (`docs/00-que-tenemos-hoy.md`): retiradas las frases «nada en operación» y «nada toca cuentas»; añadido el resultado de la prueba de acceso del 28, las decisiones abiertas y la etiqueta «Probado».
 - **Documentación** (`docs/README.md`): absorbió la guía de revisión (`00-guia-de-revision.md`), que pasó al archivo con vigencia «respaldo». El README incluye ahora por dónde empezar, cómo está organizado, el estado, qué está probado, convenciones y el mapa de `docs/`.
@@ -1866,13 +1866,12 @@ No se abrieron cuentas ni buzones, no se modificó n8n o el servicio productivo 
 - **Nota de Adobe** (`docs/procesos/5-gastos-de-ti/adobe-conciliacion.md`): etiqueta «Explícito» al recuento de PDF y enlaces; script de auditoría marcado como «Por confirmar» porque está en el espacio de trabajo local.
 
 - **README de los seis procesos**: se añadió la línea de fase, pendiente y espera a cada uno. Se actualizó la fecha al 2026-12-29. Las secciones ya eran uniformes.
-- **Metodología** (`docs/00-metodologia.md`): corregida la condición de salida de la fase 2 en el diagrama Mermaid: «periodo reservado» → «umbrales fijados» (concordancia con la tabla).
 
 **Lo que no cambió:** la ruta del expediente en la metodología ya apuntaba a `docs/procesos/N-nombre-corto/`.
 
-**Hallazgos para Natalia (no incluidos en este commit):**
+**Decisiones de la responsable del proyecto:**
 
-- `adobe-conciliacion.md` publica cuántas facturas reales hay por cuenta (tabla de la sección «Evidencia real verificada en modo lectura») y el repositorio es público. Los recuentos no se tocan sin su decisión.
-- Los tres diagramas Mermaid de `docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md` pasan la validación de sintaxis con Mermaid 10.6.1 (la versión de Obsidian). No se identificaron errores de contenido adicionales; pendiente la revisión visual en Obsidian.
+- **LangGraph es el coordinador del agente.** La contradicción 1 de la alineación queda resuelta. — Explícito (2026-12-29)
+- **Quitar los recuentos reales de facturas de `adobe-conciliacion.md`.** El repositorio es público; se conserva «siete de diez cuentas». — Explícito (2026-12-29)
 
-**Verificación:** `verificar-docs.sh` correcto (0 cifras, 0 menciones de IA, 0 enlaces rotos). Pruebas del laboratorio: 762 pasan, 107 se saltan. Diagramas: los cuatro del commit pasan `mermaid.parse` con Mermaid 10.6.1.
+**Verificación:** `verificar-docs.sh` correcto (0 cifras, 0 menciones de IA, 0 enlaces rotos). Pruebas del laboratorio: 726 pasan, 107 se saltan.

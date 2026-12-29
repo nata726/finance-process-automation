@@ -66,4 +66,4 @@ flowchart LR
 
 ## Nota sobre el motor del asistente
 
-Se evaluó una herramienta externa (Hermes) como motor del asistente y **se descartó**: no se recomienda para el camino de escritura financiera y su aislamiento usa un mecanismo que el sistema operativo marca como obsoleto. El camino vigente, el de arriba, no la usa. Las notas que todavía la mencionan quedan como registro histórico.
+Se evaluó una herramienta externa (Hermes) como motor del asistente y **se descartó**: no se recomienda para el camino de escritura financiera y su aislamiento usa un mecanismo que el sistema operativo marca como obsoleto. El coordinador del agente es **LangGraph** (decisión del 2026-12-29). Las notas que todavía mencionan Hermes quedan como registro histórico.

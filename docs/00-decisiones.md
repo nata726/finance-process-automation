@@ -13,14 +13,14 @@ Decisiones vigentes del proyecto y decisiones abiertas que esperan resolución. 
 
 | Decisión | Fecha | Quién | Referencia |
 |---|---|---|---|
-| Un solo repositorio; la investigación la hace otro asistente, la ejecución técnica la hace otro | 2026-12-10 | Responsable del proyecto | [Bitácora, 10 de dic.](00-bitacora.md) |
+| Un solo repositorio para documentación, investigación y laboratorio | 2026-12-10 | Responsable del proyecto | [Bitácora, 10 de dic.](00-bitacora.md) |
 | El agente entra a las páginas para sacar los extractos | 2026-12-11 | Responsable del proyecto | [Bitácora, 11 de dic.](00-bitacora.md) |
 | Método de ingeniería de procesos: entender → modelar → construir, con cuatro modelos por tarea | 2026-12-11 | Responsable del proyecto | [Bitácora, 11 de dic.](00-bitacora.md) y [metodología](00-metodologia.md) |
 | Una sola responsable maneja el repositorio | 2026-12-11 | Responsable del proyecto | [Bitácora, 11 de dic.](00-bitacora.md) |
 | Los extractos se obtienen del correo o de las páginas con login; la exportación manual no es el destino | 2026-12-15 | Responsable del proyecto | [Bitácora, 15 de dic.](00-bitacora.md) |
 | Las secciones 14-25 del tablero se quedan como hipótesis | 2026-12-14 | Responsable del proyecto | [Bitácora, 14 de dic.](00-bitacora.md) |
 | Comprobador de puntos como demostración con datos ficticios | 2026-12-16 | Responsable del proyecto | [Bitácora, 16 de dic.](00-bitacora.md) |
-| El reporte de QuickBooks = transacciones del módulo de gastos, exportación manual | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
+| El reporte de gastos sale de las transacciones del módulo; mientras no haya API, se exporta el CSV a mano | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
 | Skills para el agente persistente, empezando por tres | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
 | Categorías al día: lote aprobado por una persona | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
 | Exportación real de gastos del ERP: no por ahora | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
@@ -33,6 +33,7 @@ Decisiones vigentes del proyecto y decisiones abiertas que esperan resolución. 
 | Los informes al Project Manager van con copia a la contraparte técnica y a la Gerencia | 2026-12-28 | Project Manager | [Bitácora, 28 de dic.](00-bitacora.md) |
 | La documentación de orquestación vive en la rama principal | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | Una carpeta por proceso, archivo sin borrar nada | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
+| LangGraph es el coordinador del agente | 2026-12-29 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) |
 
 ## Abiertas
 
@@ -44,7 +45,7 @@ Vienen de las [contradicciones](04-automatizacion/alineacion-por-proceso.md) ent
 
 | # | Contradicción | Recomendación |
 |---|---|---|
-| ~~1~~ | ~~**Conductor:** Hermes recomendado en `dev` y excluido en el diseño; el PR #24 (ya integrado) usa LangGraph~~ | **Resuelta:** Hermes descartado el 2026-12-28; LangGraph integrado con el PR #24 |
+| ~~1~~ | ~~**Conductor:** Hermes recomendado en `dev` y excluido en el diseño; el PR #24 (ya integrado) usa LangGraph~~ | **Resuelta (2026-12-29):** LangGraph es el coordinador del agente. Hermes descartado el 2026-12-28; LangGraph integrado con el PR #24 |
 | 3 | **n8n:** «condicionado» en documentos pero entrada central ya construida | Mantenerlo como disparador y aviso; la aprobación no va por su enlace de correo |
 | 4 | **Dónde corre:** nube, servidor propio, ERP, equipo local o AWS | Depende de P-03 y P-61. Descartar el equipo del Project Manager como lugar fijo |
 | 6 | **Accesos:** «nunca cuentas personales» frente a entrada automática con cuenta personal y código del correo | Alinear con la regla: la persona entra y el programa lee. Lo revisa Tecnología (TI-4.1) |
