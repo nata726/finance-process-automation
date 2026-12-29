@@ -9,5 +9,5 @@ uv run langgraph dev --no-browser --port 2024 &
 servidor=$!
 trap 'kill $servidor 2>/dev/null' EXIT
 for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:2024/ok && break; sleep 1; done
-echo "Panel: http://127.0.0.1:8791   ·   Studio: https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024"
+echo "Panel: http://127.0.0.1:8791"
 uv run python panel.py
