@@ -91,7 +91,7 @@ Un solo libro nuevo. Los libros originales no se abren para escribir.
 | `07_Parameters` | Ruta, periodo y compañías | Personas |
 | `08_Control` | Corte, filas, totales por moneda y versión de reglas | `reporting.vw_execution_status` |
 
-En el primer laboratorio solo se llenan `00_Dashboard`, `06_Manual_Inputs`, `07_Parameters` y `08_Control`, más dos hojas propias del laboratorio con los reportes de Adobe, por mes y por cuenta.
+En la prueba de Excel solo se llenan `00_Dashboard`, `06_Manual_Inputs`, `07_Parameters` y `08_Control`, más dos hojas propias del laboratorio con los reportes de Adobe, por mes y por cuenta.
 
 **Hojas y consultas se numeran distinto.** Las consultas conservan los nombres del [laboratorio](../../../laboratorio/finanzas/analitica/README.md): `01_Origen_Adobe`, `04_ReporteMensual`, `04_ReportePorCuenta` y `05_Controles`, más el parámetro `pRutaAdobe`. Los números 02 y 03 están reservados. La consulta `05_Controles` se carga en la hoja `08_Control`.
 
@@ -118,7 +118,7 @@ Por lectura, las cuatro consultas coinciden con los 20 campos del CSV. Falta eje
 
 ## Guía de la prueba en Excel
 
-Se hace con un libro nuevo y con datos ficticios primero. **Anotar antes:** versión de Excel, licencia y sistema.
+Es una prueba técnica aparte: comprueba la herramienta y no frena la [etapa 1](README.md#etapas), que es el recuento de recibos. Se hace con un libro nuevo y con datos ficticios primero. **Anotar antes:** versión de Excel, licencia y sistema.
 
 | # | Paso | Debe pasar |
 |---|---|---|
@@ -134,7 +134,7 @@ Se hace con un libro nuevo y con datos ficticios primero. **Anotar antes:** vers
 | 10 | Quitar una columna del CSV y actualizar | La carga falla con un mensaje claro y no muestra un total falso |
 | 11 | Repetir el paso 5 con el CSV real, en local | Los recuentos coinciden con el registro |
 
-**Resultado:** se anota qué pasó en cada paso, sin importes ni recuentos reales. Si los once pasan, el primer laboratorio queda aceptado.
+**Resultado:** se anota qué pasó en cada paso, sin importes ni recuentos reales. Si los once pasan, la prueba queda aceptada.
 
 **No se agrega una factura a mano en el CSV:** la consulta comprueba los recuentos y rechazaría el archivo. Las dos versiones ficticias están por preparar.
 

@@ -30,75 +30,77 @@ Una decisión guarda autor, fecha, motivo, valor anterior y la evidencia que se 
 
 **Cada tabla de Silver y de control tiene un identificador interno propio, que nunca cambia.** La columna «No se repite» dice qué combinación debe ser única cuando existe. Así, un equipo sin pedido o un vuelo sin tiquete también se pueden guardar.
 
+**«Cuándo» dice qué necesita primero cada tabla** (Propuesto): recibos, el cruce con facturas, QuickBooks, inventario, puntos o un proceso posterior. Ninguna se crea antes de tres cosas: la decisión sobre la base (P-69), el modelo de su proceso validado y su diseño aprobado. La [etapa 1](README.md#etapas) no usa ninguna: trabaja con archivos.
+
 ### Bronze
 
-| Tabla | Una fila es | No se repite |
-|---|---|---|
-| `raw.records` | Un registro tal como llegó, con la huella del contenido | Lote + identificador externo o, si no hay, posición en el lote. La posición es solo un rastro |
+| Tabla | Una fila es | No se repite | Cuándo |
+|---|---|---|---|
+| `raw.records` | Un registro tal como llegó, con la huella del contenido | Lote + identificador externo o, si no hay, posición en el lote. La posición es solo un rastro | Recibos |
 
 ### Silver: datos maestros
 
-| Tabla | Una fila es | No se repite |
-|---|---|---|
-| `core.companies` | Una compañía, con el nombre que usa cada sistema | Código propio |
-| `core.business_units` | Una unidad de negocio contable: la columna `Country` | Código propio |
-| `core.providers` | Un proveedor o comercio, con sus alias | Código propio |
-| `core.accounts` | Una cuenta en una plataforma o un banco | Plataforma + identificador externo |
-| `core.account_companies` | A qué compañía sirve una cuenta, y desde cuándo | Cuenta + compañía + inicio |
-| `core.account_routes` | A qué destino autorizado va lo de una cuenta | Cuenta + proceso + destino + inicio |
-| `core.people` | Una persona, con sus papeles: titular, viajero o responsable de un equipo | Referencia interna |
-| `core.cards` | Una tarjeta, con su titular y vigencia. La terminación se guarda con acceso restringido, solo para cruzar | Referencia interna; nunca el número completo |
-| `core.categories` | Una categoría, por compañía y tipo de lista | Compañía + tipo + código, o el nombre exacto si no hay código |
-| `core.purchase_orders` **(añadida)** | Un PO interno, con su MPO, proyecto y ciudad | Compañía + número de PO |
+| Tabla | Una fila es | No se repite | Cuándo |
+|---|---|---|---|
+| `core.companies` | Una compañía, con el nombre que usa cada sistema | Código propio | Recibos |
+| `core.business_units` | Una unidad de negocio contable: la columna `Country` | Código propio | Posterior |
+| `core.providers` | Un proveedor o comercio, con sus alias | Código propio | Cruce |
+| `core.accounts` | Una cuenta en una plataforma o un banco | Plataforma + identificador externo | Recibos |
+| `core.account_companies` | A qué compañía sirve una cuenta, y desde cuándo | Cuenta + compañía + inicio | Recibos |
+| `core.account_routes` | A qué destino autorizado va lo de una cuenta | Cuenta + proceso + destino + inicio | Cruce |
+| `core.people` | Una persona, con sus papeles: titular, viajero o responsable de un equipo | Referencia interna | Recibos |
+| `core.cards` | Una tarjeta, con su titular y vigencia. La terminación se guarda con acceso restringido, solo para cruzar | Referencia interna; nunca el número completo | Recibos |
+| `core.categories` | Una categoría, por compañía y tipo de lista | Compañía + tipo + código, o el nombre exacto si no hay código | QuickBooks |
+| `core.purchase_orders` **(añadida)** | Un PO interno, con su MPO, proyecto y ciudad | Compañía + número de PO | Recibos |
 
 ### Silver: finanzas
 
-| Tabla | Una fila es | No se repite |
-|---|---|---|
-| `finance.transactions` | Un cargo o abono, **una sola vez** aunque llegue por varias fuentes. Guarda la compañía dueña de la cuenta y la imputada | Solo su identificador interno |
-| `finance.transaction_sources` **(añadida)** | Cada aparición de ese cargo: módulo, banco o libro, y el último lote donde se vio | Origen + compañía + cuenta + identificador externo, o huella + número de repetición |
-| `finance.account_snapshots` **(añadida)** | Cómo estaba una cuenta en un corte: conexión, última descarga y recuento | Cuenta + corte + mes. La fila sin mes lleva la conexión y el total |
-| `finance.pending_transactions` **(añadida)** | Un pendiente de QuickBooks visto en un corte, con su categoría sugerida | Corte + cuenta + huella + número de repetición |
-| `finance.receipts` **(añadida)** | Un recibo según el módulo, con o sin cargo y con o sin archivo | Origen + identificador externo, o huella + número de repetición |
-| `finance.documents` | Un archivo: factura, recibo o evidencia | Huella del archivo |
-| `finance.invoices` | Una factura | Cuenta del proveedor + número |
-| `finance.invoice_versions` | Una versión de esa factura | Factura + versión |
-| `finance.reconciliations` | Un vínculo entre un cargo y **un solo destino**: recibo, factura, línea de compra o tiquete. Guarda el importe que cubre y su estado | Cargo + destino + versión de la regla |
-| `finance.allocations` **(añadida)** | Una parte de un cargo repartido | Cargo + número de parte |
-| `finance.decisions` | Una decisión de una persona, con la versión de la evidencia que miró | Entidad + campo + secuencia |
+| Tabla | Una fila es | No se repite | Cuándo |
+|---|---|---|---|
+| `finance.transactions` | Un cargo o abono, **una sola vez** aunque llegue por varias fuentes. Guarda la compañía dueña de la cuenta y la imputada | Solo su identificador interno | Recibos |
+| `finance.transaction_sources` **(añadida)** | Cada aparición de ese cargo: módulo, banco o libro, y el último lote donde se vio | Origen + compañía + cuenta + identificador externo, o huella + número de repetición | Recibos |
+| `finance.account_snapshots` **(añadida)** | Cómo estaba una cuenta en un corte: conexión, última descarga y recuento | Cuenta + corte + mes. La fila sin mes lleva la conexión y el total | QuickBooks |
+| `finance.pending_transactions` **(añadida)** | Un pendiente de QuickBooks visto en un corte, con su categoría sugerida | Corte + cuenta + huella + número de repetición | QuickBooks |
+| `finance.receipts` **(añadida)** | Un recibo según el módulo, con o sin cargo y con o sin archivo | Origen + identificador externo, o huella + número de repetición | Recibos |
+| `finance.documents` | Un archivo: factura, recibo o evidencia | Huella del archivo | Cruce |
+| `finance.invoices` | Una factura | Cuenta del proveedor + número | Cruce |
+| `finance.invoice_versions` | Una versión de esa factura | Factura + versión | Cruce |
+| `finance.reconciliations` | Un vínculo entre un cargo y **un solo destino**: recibo, factura, línea de compra o tiquete. Guarda el importe que cubre y su estado | Cargo + destino + versión de la regla | Cruce |
+| `finance.allocations` **(añadida)** | Una parte de un cargo repartido | Cargo + número de parte | Posterior |
+| `finance.decisions` | Una decisión de una persona, con la versión de la evidencia que miró | Entidad + campo + secuencia | Recibos |
 
 ### Silver: inventario
 
-| Tabla | Una fila es | No se repite |
-|---|---|---|
-| `inventory.purchase_lines` | Una línea de un pedido | Comercio + cuenta + pedido + línea, cuando existen |
-| `inventory.assets` | Una unidad física, con su compañía dueña. La línea de compra puede faltar | `Asset ID`; y línea + número de unidad, cuando hay línea |
-| `inventory.assignments` | Qué compañía y qué persona la usan, con qué base, dónde y desde cuándo | Unidad + inicio |
-| `inventory.asset_coverages` **(añadida)** | Una garantía o un seguro de una unidad o, si faltan los seriales, de una línea de compra. El inicio puede ser desconocido | Unidad o línea + tipo + documento |
+| Tabla | Una fila es | No se repite | Cuándo |
+|---|---|---|---|
+| `inventory.purchase_lines` | Una línea de un pedido | Comercio + cuenta + pedido + línea, cuando existen | Inventario |
+| `inventory.assets` | Una unidad física, con su compañía dueña. La línea de compra puede faltar | `Asset ID`; y línea + número de unidad, cuando hay línea | Inventario |
+| `inventory.assignments` | Qué compañía y qué persona la usan, con qué base, dónde y desde cuándo | Unidad + inicio | Inventario |
+| `inventory.asset_coverages` **(añadida)** | Una garantía o un seguro de una unidad o, si faltan los seriales, de una línea de compra. El inicio puede ser desconocido | Unidad o línea + tipo + documento | Inventario |
 
 ### Silver: fidelidad
 
-| Tabla | Una fila es | No se repite |
-|---|---|---|
-| `loyalty.programs` | Un programa, con su margen de espera y plazo de reclamo | Código propio |
-| `loyalty.accounts` | Una cuenta del programa, con su dueño: una compañía o una persona | Programa + referencia interna |
-| `loyalty.tickets` | Un viaje comprado. El número de tiquete puede faltar | Aerolínea emisora + número, cuando existe |
-| `loyalty.segments` | Un tramo del tiquete | Tiquete + número de tramo |
-| `loyalty.points_transactions` | Un movimiento de millas | Cuenta + identificador del programa, o huella con número de repetición |
-| `loyalty.verifications` **(añadida)** | Una consulta: qué cuenta se miró, cuándo, qué periodo cubría y qué se vio | Tramo + cuenta + fecha y hora de consulta |
+| Tabla | Una fila es | No se repite | Cuándo |
+|---|---|---|---|
+| `loyalty.programs` | Un programa, con su margen de espera y plazo de reclamo | Código propio | Puntos |
+| `loyalty.accounts` | Una cuenta del programa, con su dueño: una compañía o una persona | Programa + referencia interna | Puntos |
+| `loyalty.tickets` | Un viaje comprado. El número de tiquete puede faltar | Aerolínea emisora + número, cuando existe | Puntos |
+| `loyalty.segments` | Un tramo del tiquete | Tiquete + número de tramo | Puntos |
+| `loyalty.points_transactions` | Un movimiento de millas | Cuenta + identificador del programa, o huella con número de repetición | Puntos |
+| `loyalty.verifications` **(añadida)** | Una consulta: qué cuenta se miró, cuándo, qué periodo cubría y qué se vio | Tramo + cuenta + fecha y hora de consulta | Puntos |
 
 ### Control
 
-| Tabla | Una fila es | No se repite |
-|---|---|---|
-| `automation.jobs` | Un trabajo programado | Proceso + cuenta + ventana de tiempo + revisión |
-| `automation.extraction_batches` | Un lote extraído, con cobertura esperada y observada | Trabajo + cuenta + intento |
-| `automation.business_rules` | Una versión de una regla, con quién la aprobó y desde cuándo rige | Regla + versión |
-| `automation.publications` | Un corte publicado, con su cobertura y el resultado de los controles | Proceso + fecha de corte + versión |
-| `automation.publication_items` **(añadida)** | Una fila del reporte tal como se publicó, con la versión de sus datos | Publicación + número de fila |
-| `automation.deliveries` | Una entrega a un destino, comprobada | Publicación o documento + ruta |
-| `automation.exceptions` | Un caso por resolver, con responsable | Causa + entidad, mientras siga abierta |
-| `automation.audit_log` | Una acción registrada | Secuencia |
+| Tabla | Una fila es | No se repite | Cuándo |
+|---|---|---|---|
+| `automation.jobs` | Un trabajo programado | Proceso + cuenta + ventana de tiempo + revisión | Recibos |
+| `automation.extraction_batches` | Un lote extraído, con cobertura esperada y observada | Trabajo + cuenta + intento | Recibos |
+| `automation.business_rules` | Una versión de una regla, con quién la aprobó y desde cuándo rige | Regla + versión | Recibos |
+| `automation.publications` | Un corte publicado, con su cobertura y el resultado de los controles | Proceso + fecha de corte + versión | Recibos |
+| `automation.publication_items` **(añadida)** | Una fila del reporte tal como se publicó, con la versión de sus datos | Publicación + número de fila | Recibos |
+| `automation.deliveries` | Una entrega a un destino, comprobada | Publicación o documento + ruta | Recibos |
+| `automation.exceptions` | Un caso por resolver, con responsable | Causa + entidad, mientras siga abierta | Recibos |
+| `automation.audit_log` | Una acción registrada | Secuencia | Recibos |
 
 `automation.jobs` y `automation.extraction_batches` llevan un campo **origen: real o práctica**. Un corte real nunca puede usar un lote de práctica.
 

@@ -1954,3 +1954,31 @@ El modelo sigue en borrador. El laboratorio no cambió.
 - [ ] Project Manager y Tecnología: validar.
 
 Todo queda como propuesta. Ningún proceso cambia de fase.
+
+---
+
+## 2026-12-29 — Revisión de la plataforma de datos y nuevo orden de etapas
+
+**Participantes:** Natalia
+
+**Por qué.** La responsable del proyecto preguntó si el análisis tiene lógica, si funciona y si la ingeniería es adecuada. — Explícito (Natalia)
+
+**Qué se encontró:**
+
+- La lógica se sostiene como diseño. Falta demostrarla con datos reales.
+- La primera etapa probaba Adobe en Excel, que no responde ninguna pregunta del Gerente.
+- El diseño cubre cuatro procesos sin validar: es más grande de lo que hace falta para empezar.
+
+**Qué cambió**, con la aprobación de la responsable del proyecto:
+
+- La [etapa 1](04-automatizacion/plataforma-de-datos/README.md#etapas) es el recuento de recibos con una exportación real, sin base de datos. Tiene su [prueba mínima](procesos/1-recibos-pendientes/modelo-automatizado.md#prueba-mínima).
+- Adobe en Excel pasa a ser una prueba técnica aparte.
+- Cada tabla y cada fallo del código dicen cuándo hacen falta. No se quitó ninguno.
+- El modelo automatizado de gastos de TI y de caja se escribe después de validar recibos.
+
+**Qué falta:**
+
+- [ ] Responsable del proyecto: decidir si se reabre la exportación real de gastos. Sigue en «no por ahora».
+- [ ] Project Manager: sesión de validación de recibos, con casos reales.
+
+El código no cambió. Ningún proceso cambia de fase.
