@@ -139,6 +139,32 @@ Todos con datos ficticios.
 | 16 | La fecha `03/04/2026`, sin formato declarado | No se interpreta; se pide el formato de la fuente | Falta. **Hoy se lee como 4 de marzo** |
 | 17 | La propuesta cambia entre la revisión y la confirmación | Se confirma solo lo que la persona vio; lo nuevo vuelve a revisión | Falta. **Hoy se recalcula y se confirma todo** |
 
+### Prueba mínima
+
+Es la [primera etapa](../../04-automatizacion/plataforma-de-datos/README.md#etapas) de la plataforma. Comprueba lo principal con lo que ya existe: si el recuento coincide con el del Project Manager. **Propuesto.**
+
+| Punto | Cómo se hace |
+|---|---|
+| **Qué entra** | Una exportación real del módulo y el reporte del Project Manager, del mismo día y de la misma compañía. Los dos fuera del repositorio |
+| **Qué se usa** | El [lector](../../../laboratorio/finanzas/procesos/gastos_csv.py) y el [recuento por titular](../../../laboratorio/finanzas/procesos/reporte_gastos.py). Sin base de datos, Power Query ni n8n |
+| **Antes de contar** | Revisar las columnas que el lector no reconoce, las filas ilegibles y los estados desconocidos. Exportar una sola compañía y comprobar que haya una sola moneda y que el formato de fecha no sea ambiguo; si no se cumple, primero se corrige el lector. Contar los `Matched` sin adjunto, si la exportación lo dice |
+| **Qué se compara** | Pendientes por titular. Donde no coincida, cargo por cargo |
+| **Qué se registra** | Si coincidió y la causa de cada diferencia, sin nombres, importes ni recuentos |
+| **Qué no hace** | No envía nada, no escribe en ningún origen y no reemplaza el reporte del Project Manager |
+
+**Lo normal es que no coincida a la primera:** el módulo todavía marca como pendientes recibos que el libro ya tiene. Cada diferencia se explica con una de estas causas:
+
+| Diferencia | Causa probable | Quién la resuelve |
+|---|---|---|
+| Pendiente en el módulo, pero no en el reporte | El libro ya tiene el recibo, o el Project Manager lo cerró | Project Manager confirma; Tecnología corrige el módulo |
+| Pendiente en el reporte, pero no en el módulo | Otro periodo, otra hora de corte o un cargo que no se exportó | Project Manager |
+| Distinto titular | Tarjeta sin titular o nombre escrito distinto | Project Manager |
+| Distinta cantidad del mismo cargo | Fila repetida, o dos compras iguales | Project Manager |
+| Naranja contado en un lado y no en el otro | Falta la regla (PM-1.3) | Project Manager |
+| Ninguna de las anteriores | **Sin explicar:** la prueba no pasa | Responsable del proyecto |
+
+**Hoy no se puede hacer:** falta reabrir la decisión del 21 de diciembre sobre la exportación real.
+
 ## 9. Qué existe, qué falta y quién responde
 
 **Existe**, probado con datos ficticios: el lector de la exportación, el recuento por titular, el cruce de facturas y el Excel de pendientes. El detalle está en la [plataforma](../../04-automatizacion/plataforma-de-datos/README.md#qué-está-construido).
