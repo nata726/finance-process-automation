@@ -70,6 +70,7 @@ Recorrer con Daniel de 3 a 5 casos reales, uno de ellos excepcional, y registrar
 | Qué | Dónde |
 |---|---|
 | Expediente | [T10, entendimiento](../tareas/T10-informe-sin-recibo/1-entendimiento.md) |
+| Próxima sesión con Daniel | [Guía para hacerlo a mano](../tareas/T10-informe-sin-recibo/guia-sesion-a-mano.md) |
 | Modelo | [T10, modelo](../tareas/T10-informe-sin-recibo/2-modelo.md) |
 | Diseño, sin aprobar | [T10, requisitos y diseño](../tareas/T10-informe-sin-recibo/3-requisitos-y-diseno.md) |
 | Pedidos | [Qué necesitamos de cada reporte](../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22) |
