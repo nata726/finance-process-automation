@@ -3,6 +3,7 @@ tipo: nota
 estado: propuesta
 actualizado: 2026-12-10
 proyecto: Inflight
+vigencia: respaldo
 ---
 
 # Cuentas y sesiones

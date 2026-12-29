@@ -5,6 +5,7 @@ tema: arquitectura
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Arquitectura lógica y diagramas

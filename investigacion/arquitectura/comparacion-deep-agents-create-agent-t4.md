@@ -5,6 +5,7 @@ tema: arquitectura
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Comparación de Deep Agents y create_agent para T4

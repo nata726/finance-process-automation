@@ -1,3 +1,10 @@
+---
+tipo: laboratorio
+estado: sin ejecutar sobre el libro de la prueba
+fecha: 2026-12-15
+vigencia: respaldo
+---
+
 # Prueba: escritura en el Excel
 
 **Estado:** sin ejecutar sobre el libro de la prueba · **Fecha:** 2026-12-15

@@ -1,3 +1,10 @@
+---
+tipo: prueba-de-concepto
+estado: borrador
+fecha: 2026-12-16
+vigencia: respaldo
+---
+
 # Conexiones y accesos
 
 **Estado:** borrador · **Fecha:** 2026-12-16 · Nada está conectado a cuentas reales

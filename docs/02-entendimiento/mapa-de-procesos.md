@@ -2,9 +2,12 @@
 tipo: mapa
 estado: borrador
 fecha: 2026-12-11
+vigencia: vigente
 ---
 
 # Mapa de procesos de Finanzas
+
+> **Vigencia (2026-12-23).** Sigue valiendo como mapa de los procesos PR-01 a PR-09. No valen su orden por olas ni su recuento de tareas sin material: hoy manda el [orden del correo del Gerente](../00-inicio.md), T4 está en pausa y T1 ya tiene [expediente](../tareas/T1-inventario/1-entendimiento.md). QuickBooks (T17) y gastos de TI (T18) son posteriores y no figuran aquí.
 
 **Estado:** borrador · **Fecha:** 2026-12-11 · **Panorama agregado:** 2026-12-14
 

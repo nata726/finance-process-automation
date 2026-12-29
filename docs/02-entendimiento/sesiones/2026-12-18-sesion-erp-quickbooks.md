@@ -1,3 +1,10 @@
+---
+tipo: sesion
+estado: borrador
+fecha: 2026-12-18
+vigencia: vigente
+---
+
 # Sesión con Daniel, primera parte de los microprocesos: del módulo de gastos y el libro de Excel a QuickBooks — 2026-12-18
 
 **Estado:** borrador. Daniel lo valida en la reunión de validación ([guía](../guia-observacion-daniel.md)).

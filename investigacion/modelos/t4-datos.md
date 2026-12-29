@@ -5,6 +5,7 @@ estado: borrador
 tarea: T4
 validacion: pendiente
 modelo: datos
+vigencia: respaldo
 ---
 
 # T4 borrador del modelo de datos

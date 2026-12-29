@@ -3,6 +3,7 @@ tipo: plataforma
 estado: por_confirmar
 actualizado: 2026-12-10
 proyecto: Inflight
+vigencia: respaldo
 ---
 
 # Plaid

@@ -3,9 +3,12 @@ tipo: inventario
 estado: levantamiento
 actualizado: 2026-12-10
 proyecto: Inflight
+vigencia: historico
 ---
 
 # Inventario de plataformas
+
+> **Vigencia (2026-12-23).** Histórico. Las prioridades de la tabla son del 10 de diciembre y ya no valen. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22. Las cuentas y los accesos están en el [mapa de flujos y accesos](../../docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md).
 
 ## Resumen
 

@@ -1,4 +1,12 @@
+---
+tipo: laboratorio
+estado: exploración con datos ficticios
+vigencia: respaldo
+---
+
 # Piloto de facturas de Inflight con Playwright
+
+> **Vigencia (2026-12-23).** Respaldo. Es una exploración técnica de T7 con datos ficticios, no el piloto en curso. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22: T7 entra en el proceso 1, recibos pendientes por titular ([investigación](../../investigacion/automatizacion-por-proceso/proceso-1.md)).
 
 Playwright es el único ejecutor habilitado para este piloto, por decisión de la usuaria. El flujo utiliza n8n y LangGraph, conserva los resultados y trabaja exclusivamente con facturas y accesos ficticios.
 

@@ -5,6 +5,7 @@ tema: arquitectura
 estado: borrador
 tarea: T4
 validacion: pendiente
+vigencia: respaldo
 ---
 
 # Revisión de la plantilla Persistent Agent

@@ -5,6 +5,7 @@ tipo: pedido
 estado: pendiente
 tarea: T9
 respuesta: ../referencias/conciliacion-reembolsos-vuelos.md
+vigencia: respaldo
 ---
 
 # Conciliación de vuelos cancelados con sus reembolsos

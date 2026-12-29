@@ -2,9 +2,12 @@
 tipo: indice
 estado: borrador
 fecha: 2026-12-11
+vigencia: vigente
 ---
 
 # Conceptos de la arquitectura
+
+> **Vigencia (2026-12-23).** Las definiciones siguen valiendo. No valen los ejemplos que ponen T4 primero (hoy manda el [orden del correo del Gerente](../00-inicio.md)) ni «Slack primero»: el canal está por decidir ([P-55](../01-contexto/preguntas-abiertas.md)).
 
 **Estado:** borrador · **Fecha:** 2026-12-11
 

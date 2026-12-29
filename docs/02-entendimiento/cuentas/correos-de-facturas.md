@@ -8,6 +8,7 @@ ola: ola-3
 acceso_actual: "—"
 acceso_objetivo: "B"
 estado: borrador
+vigencia: vigente
 ---
 
 # Correos con facturas y avisos de pago

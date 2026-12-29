@@ -33,7 +33,43 @@ properties:
     displayName: Tipo
   file.folder:
     displayName: Carpeta
+  note.proceso:
+    displayName: Proceso
+  note.vigencia:
+    displayName: Vigencia
+  note.espera_a:
+    displayName: Espera a
+  note.siguiente:
+    displayName: Siguiente paso
 views:
+- type: table
+  name: Los seis procesos
+  filters:
+    and:
+    - note.tipo == "proceso"
+  order:
+  - file.name
+  - note.tareas
+  - note.estado
+  - note.espera_a
+  - note.siguiente
+  sort:
+  - property: note.proceso
+    direction: ASC
+- type: table
+  name: Notas por vigencia
+  filters:
+    and:
+    - '!note.vigencia.isEmpty()'
+  groupBy:
+    property: note.vigencia
+    direction: DESC
+  order:
+  - file.name
+  - note.tipo
+  - note.estado
+  - note.fecha
+  - file.folder
 - type: table
   name: Expedientes y mapa de procesos
   filters:

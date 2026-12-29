@@ -10,9 +10,12 @@ agentes:
 veredicto: viable-con-condiciones
 fecha: "2026-12-14"
 estado: borrador
+vigencia: respaldo
 ---
 
 # Viabilidad: propuesta de automatización por proceso
+
+> **Vigencia (2026-12-23).** Queda de respaldo. Su veredicto es para un ensayo de T4, que está en pausa; hoy manda el [orden del correo del Gerente](../../00-inicio.md). La valoración actual de cada proceso está en la [aplicabilidad](../aplicabilidad-por-proceso.md).
 
 **Diseño revisado:** la [propuesta por proceso](../../../investigacion/arquitectura/propuesta-automatizacion-finanzas.md) de la investigación, en sus tres formas · **Veredicto:** viable con condiciones, solo para el ensayo de T4 con datos ficticios · **Estado:** borrador
 

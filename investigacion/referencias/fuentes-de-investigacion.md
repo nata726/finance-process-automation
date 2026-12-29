@@ -4,6 +4,7 @@ estado: revisado
 actualizado: 2026-12-10
 proyecto: Inflight
 tema: referencias
+vigencia: respaldo
 ---
 
 # Investigación y fuentes oficiales

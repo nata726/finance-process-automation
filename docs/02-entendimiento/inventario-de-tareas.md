@@ -1,3 +1,9 @@
+---
+tipo: inventario
+estado: borrador
+vigencia: vigente
+---
+
 # Inventario de tareas
 
 **Estado:** borrador. Lo debe validar Daniel en la reunión de validación.
@@ -13,8 +19,8 @@ Los archivos de Daniel (2026-12-11) describen nueve procesos. El [mapa de proces
 
 | ID | Tarea | Frecuencia | Prioridad tentativa | Cruce con el equipo técnico | Fase |
 |----|-------|-----------|---------------------|-----------------------------|------|
-| T1 | Informe de inventario | semanal (lunes) | Alta | Sí: conexión del inventario al ERP | 1 |
-| T2 | Informe de flujo de caja | semanal (martes) y pedidos puntuales | Alta | Bajo | 1 |
+| T1 | Informe de inventario — [expediente](../tareas/T1-inventario/1-entendimiento.md) y [modelo](../tareas/T1-inventario/2-modelo.md) | semanal (lunes) | Alta | Sí: conexión del inventario al ERP | 1; modelo en borrador |
+| T2 | Informe de flujo de caja — [expediente](../tareas/T2-flujo-de-caja/1-entendimiento.md) | semanal (martes) y pedidos puntuales | Alta | Medio: exportación de las pestañas del banco ya categorizadas (TI-6.1) | 1, expediente en borrador |
 | T3 | Plan de negocio | anual | Media (comparte lógicas con T2) | Bajo | 1 |
 | T4 | Registro manual de movimientos bancarios en Excel | cada pocos días, según los archivos de Daniel; por confirmar | Por definir (depende de [P-04](../01-contexto/preguntas-abiertas.md)) | Alto: módulo de gastos | 1 |
 | T5 | Revisión de gastos y detección de anomalías | diaria | Media (depende de P-04 y P-13) | Alto: agentes del módulo de gastos | 1 |
@@ -29,21 +35,30 @@ Los archivos de Daniel (2026-12-11) describen nueve procesos. El [mapa de proces
 | T14 | Registro de seguros (candidata) | cuando hace falta y en cada renovación | Por definir | Por confirmar | 1, por confirmar |
 | T15 | Libro mayor de 36PP (candidata) | mensual | Por definir | Por confirmar | 1, por confirmar |
 | T16 | Resumen semanal de ventas (candidata) | semanal | Por definir; ya está automatizado | Por confirmar | 1, por confirmar |
-| T17 | Categorías al día en QuickBooks (candidata; número provisional) — [expediente](../tareas/T17-categorias-quickbooks/1-entendimiento.md) | semanal (lunes) | Alta según el Gerente; por confirmar ([P-39](../01-contexto/preguntas-abiertas.md)) | Sí: accesos al módulo y a QuickBooks | 1 y 2, en borrador |
-| T18 | Reporte de gastos de TI (candidata; número provisional) | por confirmar | Por definir; está en la lista del Gerente | Sí: tableros de costos y módulo de gastos | 1, por confirmar |
+| T17 | Categorías al día en QuickBooks (candidata; número provisional) — [expediente](../tareas/T17-categorias-quickbooks/1-entendimiento.md) y [modelo](../tareas/T17-categorias-quickbooks/2-modelo.md) | semanal (lunes) | Alta según el Gerente; por confirmar ([P-39](../01-contexto/preguntas-abiertas.md)) | Sí: accesos al módulo y a QuickBooks | 1; modelo en borrador |
+| T18 | Reporte de gastos de TI (candidata; número provisional) — [expediente](../tareas/T18-gastos-de-ti/1-entendimiento.md) | por confirmar | Por definir; está en la lista del Gerente | Sí: tableros de costos, qué agente es cada API key (TI-5.1) y módulo de gastos | 1, expediente en borrador |
 
 ### La lista de reportes del Gerente (2026-12-21)
 
 El Gerente recibe seis reportes del Project Manager. La [sesión del 2026-12-21](sesiones/2026-12-21-reportes-del-gerente.md) los revisó uno por uno, y [Qué necesitamos de cada reporte](requisitos-por-reporte.md) dice qué hace falta para cada uno y de quién.
 
+**Orden de trabajo (decisión de Natalia, 2026-12-22).** Los cinco primeros van en el orden del correo del Gerente [15:39–15:40] y se trabajan uno a la vez, de arriba abajo. El análisis de caja no está en ese correo: lo pidió aparte y va al final. — Explícito. Corrección (2026-12-23): el pedido está en la reunión de arranque del 9 [R 01:01:00]; a las 16:59 del 21 el Project Manager lo recuerda ([T2](../tareas/T2-flujo-de-caja/1-entendimiento.md)).
+
 | Reporte | Tarea | Qué cambia en la tarea |
 |---|---|---|
+| Recibos pendientes por titular | T10 y T7 | Se agrupa por titular y usa estados de color (P-54). El destino es el ERP |
 | Transacciones sin categorizar en QuickBooks | T17 | Es un reporte por compañía, para seis compañías; mide lo que les falta a los contadores externos. La API no entrega los pendientes del banco (P-51) |
-| Recibos pendientes por titular | T10 | Se agrupa por titular y usa estados de color (P-54). El destino es el ERP |
 | Inventario de activos fijos | T1 | Cruza la base de inventario con las compras de activos. Entrar a Amazon y completar el inventario es manual (P-59, P-60) |
 | Puntos de fidelidad | T6 | Parte de una pestaña con todos los viajes, que incluye hoteles y autos |
 | Gastos de TI | T18 | Tarea nueva |
 | Análisis de caja semanal | T2 | Depende de que la categorización esté al día |
+
+**Estado al 2026-12-23.** Los seis siguen en la fase 1 y ninguno está validado. — Explícito
+- **Procesos 1 a 4:** tienen en `docs/tareas/` su expediente, con el modelo de cómo se hacen hoy, en borrador.
+- **Procesos 5 y 6:** tienen un modelo en borrador, solo en la carpeta local `asistentes/procesos/`. Falta abrir su expediente.
+- **Qué falta para cerrar la fase 1:** que Daniel recorra de 3 a 5 casos reales, uno de ellos excepcional, y valide.
+
+Los pedidos de los procesos 1 a 4 están en [Qué necesitamos de cada reporte](requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22), y el registro, en la [bitácora](../00-bitacora.md).
 
 La prioridad es **tentativa**: sale solo de lo dicho en la reunión. La definitiva se fija con los [criterios de priorización](../03-restricciones-y-riesgos/restricciones-y-criterios.md), después de medir la línea base y validarla con Miki.
 
@@ -89,6 +104,8 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Qué significa «cerrar el inventario» y de qué inventario se trata (equipos, drones, insumos).
 - Fuentes, pasos, formato del informe y tiempo que lleva.
 - Ver P-12.
+
+**Expediente** (2026-12-23): [entendimiento](../tareas/T1-inventario/1-entendimiento.md) y [modelo](../tareas/T1-inventario/2-modelo.md), en borrador y sin validar. Recogen lo que se vio el 2026-12-21, que responde parte de lo anterior. — Explícito
 
 ## T2 — Informe de flujo de caja
 
@@ -182,7 +199,7 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Las cuentas de las aerolíneas (American Airlines, Iberia y otras) se revisan a mano [S 53:58–54:17]. — Explícito
 - Criterio inicial: vuelo pagado con la tarjeta del socio → su cuenta personal; con otra tarjeta del equipo → la cuenta de la empresa [S 41:18]. — Explícito. Si decide por el viajero o por la tarjeta: Por confirmar ([expediente de T6](../tareas/T6-millas-y-puntos/1-entendimiento.md))
 - Lo prioritario es confirmar que se generaron puntos; la cantidad es opcional [S 44:35]. — Explícito
-- Algunas cuentas envían el código de acceso al correo de cada persona [S 31:01–31:26]. — Explícito
+- La cuenta empresarial de American Airlines siempre pide un código, que llega al correo de una persona [S 31:01–31:26]. — Explícito
 - Forma parte de [IFCORE-619](IFCORE-619-levantamiento.md). — Inferido
 
 **Lo que dicen los archivos de Daniel** (2026-12-11)
@@ -248,6 +265,8 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Si el propio módulo de gastos ya ofrece este listado (P-04).
 
 **Expediente** (2026-12-21): [entendimiento](../tareas/T10-informe-sin-recibo/1-entendimiento.md) y [propuesta de modelo](../tareas/T10-informe-sin-recibo/2-modelo.md), en borrador. Una parte grande del cruce ya la hace el asistente de Daniel; falta la regla del falso pendiente, un acceso que no dependa de su sesión y la exportación del módulo. — Inferido
+
+**Incremento en el laboratorio** (2026-12-22): el recuento de recibos pendientes por titular, con datos inventados. Sus [requisitos y diseño](../tareas/T10-informe-sin-recibo/3-requisitos-y-diseno.md) están en borrador, sin aprobar, y el modelo sigue sin validar. La tarea no cambia de fase. — Explícito ([bitácora](../00-bitacora.md), 2026-12-22)
 
 ## T11 — Asignación de PO y reembolso de viajes por proyecto
 

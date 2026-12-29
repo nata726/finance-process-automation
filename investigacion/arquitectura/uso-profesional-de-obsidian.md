@@ -3,9 +3,12 @@ fecha: 2026-12-10
 tipo: investigacion
 estado: borrador
 tema: arquitectura
+vigencia: historico
 ---
 
 # Uso profesional de Obsidian para el levantamiento
+
+> **Vigencia (2026-12-23).** Histórico. Propuso ordenar la bóveda empezando por T4, que está en pausa. Hoy se entra por el [inicio](../../docs/00-inicio.md), con los seis procesos.
 
 ## Pregunta
 

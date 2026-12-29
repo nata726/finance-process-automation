@@ -5,6 +5,7 @@ estado: borrador
 tarea: T4
 validacion: pendiente
 modelo: reglas
+vigencia: respaldo
 ---
 
 # T4 borrador de reglas y decisiones

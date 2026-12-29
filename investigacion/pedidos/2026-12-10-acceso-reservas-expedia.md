@@ -5,6 +5,7 @@ tipo: pedido
 estado: pendiente
 tarea: T6
 respuesta: ../plataformas/acceso-reservas-expedia.md
+vigencia: respaldo
 ---
 
 # Acceso a reservas, cancelaciones y reembolsos de Expedia

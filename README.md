@@ -51,6 +51,10 @@ En este proyecto, **«funciones de PM» se refiere a ese trabajo**. No se refier
 
 El objetivo no es la solución más rápida, sino un proceso serio de automatización con productos sólidos y explicables. Por eso el orden es siempre el mismo: entender a fondo, modelar y, solo entonces, construir. La rapidez se consigue avanzando tarea por tarea, sin saltarse fases. El método completo está en [docs/00-metodologia.md](docs/00-metodologia.md).
 
+## Para revisar el proyecto
+
+Si vienes a revisar, empieza por la **[guía de revisión](docs/00-guia-de-revision.md)** y por **[qué tenemos hoy](docs/00-que-tenemos-hoy.md)**.
+
 ## Alcance actual
 
 - **Dentro:**
@@ -77,30 +81,37 @@ El objetivo no es la solución más rápida, sino un proceso serio de automatiza
 
 ## Documentación
 
-| Documento | Contenido |
-|-----------|-----------|
-| [Inicio](docs/00-inicio.md) | Punto de entrada en Obsidian: dónde estamos, mapas de contenido y tableros de cuentas, agentes y expedientes |
-| [Metodología](docs/00-metodologia.md) | Fases por tarea, condiciones para avanzar, modelos, explicabilidad, papeles |
-| [Bitácora](docs/00-bitacora.md) | Registro cronológico de sesiones, decisiones, validaciones y pendientes |
-| [Reunión de arranque](docs/01-contexto/2026-12-09-reunion-arranque.md) | Ficha de la reunión del 2026-12-09 centrada en Natalia y Daniel |
-| [Actores](docs/01-contexto/actores.md) | Personas y su papel |
-| [Glosario](docs/01-contexto/glosario.md) | Términos y correcciones a la transcripción |
-| [Preguntas abiertas](docs/01-contexto/preguntas-abiertas.md) | Lista viva de preguntas, a quién hacerlas y para qué sirven |
-| [Inventario de tareas](docs/02-entendimiento/inventario-de-tareas.md) | Tareas T1–T12 y candidatas T13–T16, lo que se sabe y lo que falta |
-| [Mapa de procesos de Finanzas](docs/02-entendimiento/mapa-de-procesos.md) | Los nueve procesos que describen los archivos de Daniel, la cadena entre ellos, una ficha SIPOC por proceso y lo que falta por persona |
-| [Guía de observación](docs/02-entendimiento/guia-observacion-daniel.md) | Protocolo y plantilla para observar el trabajo de Daniel |
-| [Sesión de observación](docs/02-entendimiento/sesiones/2026-12-09-observacion.md) | Lo que se observó del trabajo de Daniel el 2026-12-09: tareas, reglas candidatas, datos, controles y excepciones |
-| [Levantamiento de IFCORE-619](docs/02-entendimiento/IFCORE-619-levantamiento.md) | Seguimiento de los criterios de aceptación del ticket: qué está documentado y qué falta |
-| [Mapa de flujos y accesos de IFCORE-619](docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Vista gráfica del contexto del asistente de Daniel, las cuentas por tarea, el orden para revisarlas y el inicio de sesión |
-| [Cuentas](docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Una nota por cuenta en `docs/02-entendimiento/cuentas/`, con su segmento, ola y nivel de acceso; la tabla está en la sección 3 del mapa |
-| [Expedientes por tarea](docs/tareas/T4-categorizacion/1-entendimiento.md) | Fase 1, en borrador: T4 con su [modelo](docs/tareas/T4-categorizacion/2-modelo.md), [T6](docs/tareas/T6-millas-y-puntos/1-entendimiento.md) y [T9](docs/tareas/T9-vuelos-cancelados/1-entendimiento.md). Los valida Daniel |
-| [**Propuesta final**](docs/06-propuesta-final/README.md) | **Lo que ya funciona y cómo sigue:** estado de los 11 procesos, arquitectura (entradas, reglas fijas, agente y memoria), controles, decisiones pendientes y olas. Borrador para validar con Daniel y aprobar con Miki |
-| [**Orquestación**](docs/06-propuesta-final/orquestacion.md) | Cómo se coordinan n8n, el servicio, el agente de login y el núcleo: arquitectura, secuencias de punta a punta, estados de cada trabajo, contratos entre piezas y quién decide qué |
-| [Prueba de concepto anterior](docs/05-prueba-de-concepto/README.md) | El ciclo con política y su comparativa. La reemplaza el núcleo de la propuesta final |
-| [Propuesta agéntica](docs/04-propuesta-agentica/propuesta-agentica.md) | Hipótesis por validar: agentes para T1–T12, olas, principios y tensiones abiertas; una nota por agente y un [canvas](docs/04-propuesta-agentica/propuesta-agentica.canvas). La acompañan la [arquitectura mínima](docs/04-propuesta-agentica/arquitectura-minima.md), los [criterios de viabilidad](docs/04-propuesta-agentica/criterios-de-viabilidad.md) con sus revisiones, entre ellas la [viabilidad de la propuesta por proceso](docs/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md), y una guía de [conceptos](docs/04-propuesta-agentica/conceptos-de-la-arquitectura.md) |
-| [Restricciones y criterios](docs/03-restricciones-y-riesgos/restricciones-y-criterios.md) | Restricciones, criterios de priorización y de éxito |
-| [Riesgos iniciales](docs/03-restricciones-y-riesgos/riesgos-iniciales.md) | Riesgos generales y sus controles |
-| [Cómo contribuir](CONTRIBUTING.md) | Flujo de git: ramas, commits, pull requests, revisores y confidencialidad, y el modo actual de una sola responsable |
+La columna «Vigencia» dice si el documento se usa hoy (vigente), está en pausa (respaldo) o se guarda como registro (histórico). Cada nota lo repite en su propiedad `vigencia`.
+
+| Documento | Contenido | Vigencia |
+|-----------|-----------|----------|
+| [Inicio](docs/00-inicio.md) | Punto de entrada: dónde estamos, los seis procesos y qué leer | vigente |
+| [Qué tenemos hoy](docs/00-que-tenemos-hoy.md) | Resumen para la revisión: qué existe, qué funciona, qué es prototipo y qué falta | vigente |
+| [Orquestación](docs/06-orquestacion/README.md) | Cómo se coordinan las piezas del asistente: proceso, datos, reglas y control; con la [guía de operación desde la terminal](docs/06-orquestacion/operacion-desde-la-terminal.md) | vigente |
+| Procesos | Una nota guía por proceso, en el orden de trabajo: [1. recibos pendientes](docs/procesos/1-recibos-pendientes.md), [2. QuickBooks sin categorizar](docs/procesos/2-quickbooks-sin-categorizar.md), [3. inventario](docs/procesos/3-inventario.md), [4. puntos de fidelidad](docs/procesos/4-puntos-de-fidelidad.md), [5. gastos de TI](docs/procesos/5-gastos-de-ti.md) y [6. caja semanal](docs/procesos/6-caja-semanal.md) | vigente |
+| Expedientes de los seis procesos | Fase 1, en borrador; los valida Daniel. [T10, recibos](docs/tareas/T10-informe-sin-recibo/1-entendimiento.md), [T17, QuickBooks](docs/tareas/T17-categorias-quickbooks/1-entendimiento.md), [T1, inventario](docs/tareas/T1-inventario/1-entendimiento.md), [T6, puntos](docs/tareas/T6-millas-y-puntos/1-entendimiento.md), [T18, gastos de TI](docs/tareas/T18-gastos-de-ti/1-entendimiento.md) y [T2, caja](docs/tareas/T2-flujo-de-caja/1-entendimiento.md) | vigente |
+| Expedientes fuera del orden actual | [T4, categorización](docs/tareas/T4-categorizacion/1-entendimiento.md), en pausa desde el 2026-12-21, y [T9, vuelos cancelados](docs/tareas/T9-vuelos-cancelados/1-entendimiento.md) | respaldo |
+| [Requisitos por reporte](docs/02-entendimiento/requisitos-por-reporte.md) | Qué hace falta para cada reporte y a quién se le pide | vigente |
+| [Alineación por proceso](docs/04-propuesta-agentica/alineacion-por-proceso.md) | Contradicciones entre documentos y lo que decide Natalia | vigente |
+| [Aplicabilidad por proceso](docs/04-propuesta-agentica/aplicabilidad-por-proceso.md) | Qué tan difícil es automatizar cada proceso y por dónde se puede empezar | vigente |
+| [Inventario de tareas](docs/02-entendimiento/inventario-de-tareas.md) | Tareas T1–T12 y candidatas T13–T18, lo que se sabe y lo que falta | vigente |
+| [Metodología](docs/00-metodologia.md) | Fases por tarea, condiciones para avanzar, modelos, explicabilidad, papeles | vigente |
+| [Bitácora](docs/00-bitacora.md) | Registro cronológico de sesiones, decisiones, validaciones y pendientes | vigente |
+| [Preguntas abiertas](docs/01-contexto/preguntas-abiertas.md) | Lista viva de preguntas, a quién hacerlas y para qué sirven | vigente |
+| [Actores](docs/01-contexto/actores.md) y [glosario](docs/01-contexto/glosario.md) | Personas y su papel; términos y correcciones a la transcripción | vigente |
+| Sesiones | [Arranque, 9 de diciembre](docs/01-contexto/2026-12-09-reunion-arranque.md), [observación, 9](docs/02-entendimiento/sesiones/2026-12-09-observacion.md), [avance, 16](docs/02-entendimiento/sesiones/2026-12-16-avance-del-agente.md), [módulo de gastos y QuickBooks, 18](docs/02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md) y [reportes del Gerente, 21](docs/02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md) | vigente |
+| [Guía de observación](docs/02-entendimiento/guia-observacion-daniel.md) | Protocolo para observar el trabajo de Daniel y validar el entendimiento | vigente |
+| [Mapa de procesos de Finanzas](docs/02-entendimiento/mapa-de-procesos.md) | Los nueve procesos que describen los archivos de Daniel, con una ficha por proceso | vigente, salvo el orden por olas |
+| [Levantamiento de IFCORE-619](docs/02-entendimiento/IFCORE-619-levantamiento.md) | Criterios de aceptación del ticket: qué está documentado y qué falta | vigente, salvo el orden y el alcance |
+| [Mapa de flujos y accesos](docs/02-entendimiento/IFCORE-619-mapa-de-flujos-y-accesos.md) | Cuentas por tarea y su acceso; hay una nota por cuenta en `docs/02-entendimiento/cuentas/` | vigente, salvo el MVP y las olas |
+| [Restricciones y criterios](docs/03-restricciones-y-riesgos/restricciones-y-criterios.md) | Restricciones, criterios de priorización y de éxito | vigente |
+| [Riesgos iniciales](docs/03-restricciones-y-riesgos/riesgos-iniciales.md) | Riesgos generales y sus controles | vigente |
+| [Criterios de viabilidad](docs/04-propuesta-agentica/criterios-de-viabilidad.md) y [conceptos](docs/04-propuesta-agentica/conceptos-de-la-arquitectura.md) | Cómo se revisa un diseño y qué significa cada término técnico | vigente |
+| [Propuesta agéntica](docs/04-propuesta-agentica/propuesta-agentica.md) | Hipótesis del 11 de diciembre, con T4 primero. La acompañan la [arquitectura mínima](docs/04-propuesta-agentica/arquitectura-minima.md), las [herramientas por proceso](docs/04-propuesta-agentica/herramientas-por-proceso.md), el [acceso del agente](docs/04-propuesta-agentica/acceso-del-agente.md), la [tecnología del agente](docs/04-propuesta-agentica/viabilidad/2026-12-17-tecnologia-agente-persistente.md) y la [viabilidad por proceso](docs/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md) | respaldo |
+| [Prueba de concepto](docs/05-prueba-de-concepto/README.md) | Agente persistente con datos ficticios, del 16 de diciembre, y [comparativa de alternativas](docs/05-prueba-de-concepto/6-comparativa.md) | respaldo |
+| [Propuesta final](docs/06-propuesta-final/README.md) | Propuesta del 17 de diciembre con lo que ya funcionaba: estado de los procesos, arquitectura, controles y su [orquestación](docs/06-propuesta-final/orquestacion.md). La visión actual está en «Qué tenemos hoy» y en «Orquestación» | respaldo |
+| [Informe de procesos](docs/02-entendimiento/IFCORE-619-informe-de-procesos.md) | Lo que se sabía el 14 de diciembre, con el orden anterior | histórico |
+| [Cómo contribuir](CONTRIBUTING.md) | Flujo de git: ramas, commits, pull requests, revisores y confidencialidad, y el modo actual de una sola responsable | vigente |
 
 ## Estructura
 
@@ -116,25 +127,28 @@ El objetivo no es la solución más rápida, sino un proceso serio de automatiza
 
 ```
 docs/
-  00-inicio.md · 00-metodologia.md · 00-bitacora.md · 00-tablero.base
-  01-contexto/                  reunión, actores, glosario, preguntas abiertas
-  02-entendimiento/             inventario de tareas, mapa de procesos, sesiones, cuentas
-  03-restricciones-y-riesgos/
-  04-propuesta-agentica/        hipótesis, agentes, viabilidad
-  05-prueba-de-concepto/        prueba de concepto anterior (ciclo con política)
-  06-propuesta-final/           propuesta vigente y orquestación
-  plantillas/ · tareas/Tn-nombre/
-laboratorio/finanzas/
-  cerebro/                      núcleo: agente persistente
-  servicio/                     API que llama n8n; n8n/ tiene los workflows
-  puntos/                       agente de login de millas y comprobador
-  procesos/ · comun/ · conectores/ · portales/ · registro/ · conductores/
-  datos/ · pruebas/
+  00-inicio.md                  punto de entrada en Obsidian
+  00-tablero.base               tableros de Obsidian (Obsidian Bases)
+  00-metodologia.md
+  00-bitacora.md
+  01-contexto/                  contexto común: reunión, actores, glosario, preguntas abiertas
+  02-entendimiento/             visión de conjunto: inventario de tareas, mapa de procesos, guía de observación, notas de sesiones
+    cuentas/                    una nota por cuenta de donde sale la información
+  03-restricciones-y-riesgos/   restricciones, criterios y riesgos generales
+  04-propuesta-agentica/        alineación y aplicabilidad por proceso; de respaldo, la propuesta agéntica, sus agentes y sus revisiones
+  05-prueba-de-concepto/        agente persistente con datos ficticios (respaldo)
+  06-orquestacion/              modelo de la orquestación del asistente y guía de operación desde la terminal
+  06-propuesta-final/           propuesta del 17 de diciembre y su orquestación (respaldo)
+  plantillas/                   plantillas de nota de cuenta, de agente y de revisión de viabilidad
+  procesos/                     una nota guía por cada uno de los seis procesos
+  tareas/Tn-nombre/             expediente por tarea: los seis en orden (T10, T17, T1, T6, T18, T2) y, de respaldo, T4 y T9; en la fase 1 (borrador)
+investigacion/                  investigación de apoyo: plataformas, hipótesis técnicas, diseño del agente, fuentes externas, borradores de modelos
+laboratorio/                    pruebas técnicas con datos ficticios: facturas (T7), finanzas y viabilidad
 ```
 
 ## Investigación y laboratorio
 
-- [Investigación](investigacion/README.md): material de trabajo que sostiene el modelado. Lo que se valida pasa a `docs/` por pull request.
+- [Investigación](investigacion/README.md): material de trabajo que sostiene el modelado. Lo que se valida pasa a `docs/` por pull request. Lo más reciente es la [automatización por proceso](investigacion/automatizacion-por-proceso/README.md).
 - [Laboratorio de Finanzas](laboratorio/finanzas/README.md): el producto en prueba, con su núcleo.
 - [Laboratorio de facturas](laboratorio/facturas/README.md): prueba técnica con cuentas y documentos ficticios. No es una implementación aprobada ni valida los procesos de Finanzas.
 - La carpeta del proyecto es también una bóveda de Obsidian. Se entra por el [inicio](docs/00-inicio.md); el [mapa del proyecto](investigacion/mapa-del-proyecto.canvas) recorre la investigación, el [tablero de la investigación](investigacion/tablero.base) agrupa pedidos, modelos y temas, y el [canvas de la propuesta](docs/04-propuesta-agentica/propuesta-agentica.canvas) une cuentas y agentes.

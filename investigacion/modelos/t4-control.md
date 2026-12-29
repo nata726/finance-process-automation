@@ -5,6 +5,7 @@ estado: borrador
 tarea: T4
 validacion: pendiente
 modelo: control
+vigencia: respaldo
 ---
 
 # T4 borrador del modelo de control

@@ -2,9 +2,12 @@
 tipo: propuesta
 estado: hipótesis
 fecha: 2026-12-11
+vigencia: respaldo
 ---
 
 # Propuesta agéntica
+
+> **Vigencia (2026-12-23).** Queda de respaldo. Pone T4 como MVP y los recibos en la tercera ola; hoy manda el [orden del correo del Gerente](../00-inicio.md), con T4 en pausa. Qué se mantiene y qué falta decidir está en la [alineación por proceso](alineacion-por-proceso.md).
 
 **Estado:** hipótesis · **Fecha:** 2026-12-11
 

@@ -10,6 +10,7 @@ agentes:
 veredicto: viable-con-condiciones
 fecha: "2026-12-11"
 estado: borrador
+vigencia: respaldo
 ---
 
 # Viabilidad: plantilla Persistent-Agent
