@@ -205,6 +205,8 @@ El proyecto contempla dos mecanismos, según la etapa:
 
 En los dos casos, la automatización usa la credencial para entrar **sin que pase por el modelo de lenguaje**: la lee el navegador controlado por Playwright, no el modelo. Que el modelo nunca la reciba se comprueba con una prueba específica antes de usar cualquier credencial real (abajo, «El modelo no recibe la credencial»).
 
+El paso a paso y lo que se hizo con las primeras cuentas están en el [registro de credenciales](../06-orquestacion/registro-de-credenciales.md).
+
 ## Pruebas antes de usar una credencial real
 
 Se hacen con datos y portales ficticios, en local, sin modelo externo ni trazas. Una credencial real se usa solo después de que pasen todas y de que Miki autorice esa cuenta (P-30, P-32). — Inferido, a partir de AM, «Prueba mínima propuesta»

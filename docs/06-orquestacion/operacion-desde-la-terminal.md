@@ -144,7 +144,7 @@ Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un códi
 | Se detuvo ante un captcha | El sitio pide una comprobación humana | Resolverla en la ventana y volver a correr |
 | Pide entrar con la cuenta de un tercero | La cuenta no tiene contraseña propia del proveedor | No se automatiza; hay que darle una |
 
-Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje.
+Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje. El proceso completo, el resultado de cada cuenta y la lista para una cuenta nueva están en el [registro de credenciales](registro-de-credenciales.md).
 
 ## Apagar
 

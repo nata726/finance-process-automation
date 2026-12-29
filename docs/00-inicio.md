@@ -35,6 +35,8 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 |---|---|
 | Qué existe hoy y qué falta | [Qué tenemos hoy](00-que-tenemos-hoy.md) |
 | Cómo se coordinan las piezas y cómo se opera | [Orquestación](06-orquestacion/README.md) y [operación desde la terminal](06-orquestacion/operacion-desde-la-terminal.md) |
+| Cómo se registran las contraseñas y qué cuentas ya funcionan | [Registro de credenciales](06-orquestacion/registro-de-credenciales.md) |
+| Qué flujos de n8n hay | [Índice de flujos](../laboratorio/finanzas/servicio/n8n/README.md) |
 | Qué falta y a quién pedírselo | [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) |
 | Cómo observar y validar con Daniel | [Guía de observación](02-entendimiento/guia-observacion-daniel.md) |
 | Qué está sin responder | [Preguntas abiertas](01-contexto/preguntas-abiertas.md) |

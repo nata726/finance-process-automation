@@ -1775,3 +1775,18 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 - [ ] Tecnología: un servidor y un gestor de secretos.
 - [ ] Natalia: decidir sobre el pull request 24, con la lista de la sección 8 de la orquestación.
 
+---
+
+## 2026-12-28 — Flujos registrados y proceso de credenciales documentado
+
+**Pedido de Natalia:** que todos los flujos existentes queden en el repositorio y que el registro de contraseñas quede documentado con lo que se hizo. — Explícito
+
+**Hecho:**
+- **Flujos:** los ocho que hay en n8n tienen copia limpia y un [índice](../laboratorio/finanzas/servicio/n8n/README.md), con una prueba que rechaza copias con correos, direcciones o claves. n8n no se modificó.
+- **Hallazgo:** el Flujo principal del repositorio y el de n8n son versiones distintas. El del repositorio es un rediseño que separa la aprobación y las millas. Se conservan los dos, rotulados. — Explícito
+- **Credenciales:** el [registro](06-orquestacion/registro-de-credenciales.md) reúne el paso a paso, el resultado de las diez cuentas, sin nombres, y la lista para una cuenta nueva.
+
+**Pendientes:**
+
+- [ ] Natalia: decidir si el rediseño reemplaza al Flujo principal que hay en n8n.
+- [ ] Natalia: cambiar la clave del servicio.

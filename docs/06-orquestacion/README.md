@@ -190,7 +190,7 @@ El modelo de lenguaje no decide ninguna recuperación. Cuando hay un aviso, el s
 ## 6. Modelo de control
 
 - **Aprobación.** Lo que se va a publicar queda en espera con una huella; el Project Manager aprueba o rechaza, y el rechazo devuelve la copia a como estaba. — Probado. El plazo de 48 horas no está en el servicio: vive en n8n. — Confirmado
-- **Contraseñas.** Están en el llavero del equipo; el código las lee al usarlas y no las imprime ni las guarda ([dónde se guardan las credenciales](../04-propuesta-agentica/acceso-del-agente.md)). — Confirmado, Probado
+- **Contraseñas.** Están en el llavero del equipo; el código las lee al usarlas y no las imprime ni las guarda ([dónde se guardan las credenciales](../04-propuesta-agentica/acceso-del-agente.md) y [cómo se registran](registro-de-credenciales.md)). — Confirmado, Probado
 - **Qué llega al modelo de lenguaje.** Nunca la pantalla de ingreso ni la contraseña. Sí llegan, en el cruce de facturas, el correo de la cuenta enmascarado y los últimos dígitos de la tarjeta. — Confirmado. Es un punto abierto de [P-03](../01-contexto/preguntas-abiertas.md).
 - **Una sola clave** protege el servicio y los puntos de entrada de n8n, en los dos sentidos. — Confirmado. Conviene separarla.
 - **Destinos permitidos.** Los avisos solo salen a una lista cerrada; la subida de archivos a Drive no pasa por esa lista. — Confirmado
@@ -203,7 +203,7 @@ Hallazgos de la revisión, todos verificados salvo donde se indica.
 |---|---|
 | Hoy **ningún reloj despierta al asistente**: los dos flujos programados de n8n están sin publicar | Nada corre solo; todo se lanza a mano |
 | Las direcciones del asistente guardadas en n8n son **túneles temporales** | Los flujos activos apuntan a direcciones que ya no existen |
-| Tres flujos vivos de n8n **no tienen copia** en el repositorio | No se pueden reconstruir ni revisar |
+| Tres flujos vivos de n8n no tenían copia en el repositorio, y de otros había una versión distinta | **Resuelto el 2026-12-28:** los ocho tienen copia, con su [índice](../../laboratorio/finanzas/servicio/n8n/README.md) |
 | El **modo de práctica no es global**: el ciclo del supervisor, con el archivo de variables de prueba, puede pedir facturas a una cuenta real, leer el buzón y mandar correos | No hay modo en seco. Una variable real olvidada en la terminal reemplaza en silencio la de práctica |
 | Con el servicio apagado, el ciclo y el informe **terminan con un error sin avisar** | Probado el 2026-12-28 con el informe |
 | El chat se conecta a una copia del asistente que **ningún comando documentado enciende**, y esa copia busca un servicio de práctica en otro puerto | El chat arranca pero no responde |
