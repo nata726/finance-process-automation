@@ -1,0 +1,389 @@
+{
+  "name": "Finanzas · Consultar al agente",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "consulta"
+            },
+            {
+              "name": "estado"
+            },
+            {
+              "name": "trabajo"
+            }
+          ]
+        }
+      },
+      "id": "82738780-7e2a-4f9f-9c50-33f48b61efff",
+      "name": "Cuando lo pide el asistente",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        384
+      ],
+      "notesInFlow": true,
+      "notes": "consulta: estado, trabajos, trabajo o rutas. estado filtra la lista; trabajo es el id."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "agente_url",
+              "value": "https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "8a920d3c-676b-422c-98cc-6be95f348890",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        384
+      ],
+      "notesInFlow": true,
+      "notes": "La misma dirección del agente que en el flujo principal."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "estado",
+                    "leftValue": "={{ $json.consulta === \"estado\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Estado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "trabajos",
+                    "leftValue": "={{ $json.consulta === \"trabajos\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Trabajos"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "trabajo",
+                    "leftValue": "={{ $json.consulta === \"trabajo\" && !!$json.trabajo }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Un trabajo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rutas",
+                    "leftValue": "={{ $json.consulta === \"rutas\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rutas"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "No entendí"
+        }
+      },
+      "id": "3146fd5d-67f4-4f29-bc98-81880ac6f27a",
+      "name": "Qué consulta",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configuración').first().json.agente_url }}/estado",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "eb00f060-af9e-4d98-9e5e-5747943c8936",
+      "name": "Estado general",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos{{ $json.estado ? '?estado=' + encodeURIComponent($json.estado) : '' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "f236f586-7e89-47b5-9bb2-67c30c096bab",
+      "name": "Lista de trabajos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        192
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos/{{ encodeURIComponent($json.trabajo) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "964f3eed-f820-40e2-9639-84a9e0d92e66",
+      "name": "Un trabajo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        384
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configuración').first().json.agente_url }}/rutas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "6669ed15-d3a6-49fd-9aad-e982d0429b1d",
+      "name": "Rutas y lo que falta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        576
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e",
+              "name": "error",
+              "type": "string",
+              "value": "Consulta desconocida. Usa estado, trabajos, trabajo (con su id) o rutas."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6482806a-526c-4410-8861-cbfd9c45fbc7",
+      "name": "No entendí",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Agente de Finanzas · Consultas\nLo usa el asistente de Slack para consultar al agente: estado general, lista de trabajos, un trabajo o qué rutas faltan. Solo lee: no aprueba ni escribe. Datos de prueba.\n\n**Antes de usarlo:** la credencial Header Auth en los cuatro nodos HTTP y la dirección del agente en «Configuración».",
+        "height": 180,
+        "width": 900,
+        "color": 5
+      },
+      "id": "b1b4a414-a2d8-406f-aaa6-a0de275eb291",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -192
+      ]
+    }
+  ],
+  "connections": {
+    "Cuando lo pide el asistente": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Qué consulta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qué consulta": {
+      "main": [
+        [
+          {
+            "node": "Estado general",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Lista de trabajos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Un trabajo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rutas y lo que falta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No entendí",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -57,7 +57,7 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 
 ## Qué hay construido
 
-- Un recuento por titular y por mes, y un cruce de cargos con facturas, en el laboratorio y con **datos ficticios**. Está en el PR #24, **sin integrar**. Nunca se probó con la exportación real.
+- Un recuento por titular y por mes, y un cruce de cargos con facturas, en el laboratorio y con **datos ficticios**. Está en `laboratorio/finanzas/`. Falta probarlo con la exportación real.
 - **No mide lo mismo que Daniel.** El código cuenta lo que dice el módulo; Daniel cuenta lo rosado del libro. No se espera que cuadren: cada diferencia hay que explicarla.
 - Es un puente. Si el ERP entrega pronto su reporte, no pasa del laboratorio.
 

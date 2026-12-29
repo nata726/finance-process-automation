@@ -1,5 +1,48 @@
 # Automatización de funciones de PM — InflightLLC
 
+## Orquestación
+
+El proyecto ya tiene un producto en prueba. **Su núcleo es un agente persistente** ([`laboratorio/finanzas/cerebro/`](laboratorio/finanzas/cerebro/README.md)):
+- orquesta, vigila las ejecuciones y explica los resultados;
+- responde al Project Manager;
+- aprende solo con aprobación.
+
+Las demás piezas son sus entradas y sus manos:
+- **n8n** trae el trabajo.
+- **El servicio de Finanzas** lo hace con reglas fijas.
+- **Un agente de login** revisa LifeMiles.
+
+```mermaid
+flowchart LR
+    subgraph client ["Project Manager"]
+        correoPm["Correo: aprobar y avisos"]
+        chatPm["Chat con el registro"]
+    end
+    subgraph gateway ["Entradas"]
+        n8nFlujos["n8n: correo, carpeta, horario"]
+    end
+    subgraph service ["Núcleo y manos"]
+        nucleo["Núcleo: agente persistente"]
+        servicioFinanzas["Servicio con reglas fijas"]
+        agenteLogin["Agente de login de millas"]
+    end
+    subgraph datastore ["Datos en el equipo"]
+        memoriaNucleo["Conversaciones y lecciones"]
+        trabajosEventos["Trabajos, eventos y millas"]
+    end
+    correoPm <-->|"Aprueba y recibe resultados"| n8nFlujos
+    chatPm <-->|"Pregunta y ve cada paso"| nucleo
+    n8nFlujos -->|"Pide trabajos y cuenta errores"| servicioFinanzas
+    nucleo <-->|"Vigila, consulta y explica"| servicioFinanzas
+    servicioFinanzas -->|"Encarga la revisión"| agenteLogin
+    nucleo -->|"Recuerda y propone"| memoriaNucleo
+    servicioFinanzas -->|"Guarda cada trabajo"| trabajosEventos
+```
+
+- **El detalle de punta a punta:** [orquestación](docs/06-propuesta-final/orquestacion.md), con las secuencias de un extracto, de millas y de la vigilancia, los estados de cada trabajo y los contratos entre piezas.
+- **La propuesta completa:** [propuesta final](docs/06-propuesta-final/README.md).
+- **El código:** [`laboratorio/finanzas/`](laboratorio/finanzas/README.md#estructura).
+
 ## Propósito
 
 Este proyecto documenta con rigor el entendimiento, el modelado, el diseño, la construcción y la validación de la automatización del trabajo manual que hoy hace **Daniel en Finanzas** de InflightLLC.
@@ -66,16 +109,23 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 | [Criterios de viabilidad](docs/04-propuesta-agentica/criterios-de-viabilidad.md) y [conceptos](docs/04-propuesta-agentica/conceptos-de-la-arquitectura.md) | Cómo se revisa un diseño y qué significa cada término técnico | vigente |
 | [Propuesta agéntica](docs/04-propuesta-agentica/propuesta-agentica.md) | Hipótesis del 11 de diciembre, con T4 primero. La acompañan la [arquitectura mínima](docs/04-propuesta-agentica/arquitectura-minima.md), las [herramientas por proceso](docs/04-propuesta-agentica/herramientas-por-proceso.md), el [acceso del agente](docs/04-propuesta-agentica/acceso-del-agente.md), la [tecnología del agente](docs/04-propuesta-agentica/viabilidad/2026-12-17-tecnologia-agente-persistente.md) y la [viabilidad por proceso](docs/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md) | respaldo |
 | [Prueba de concepto](docs/05-prueba-de-concepto/README.md) | Agente persistente con datos ficticios, del 16 de diciembre, y [comparativa de alternativas](docs/05-prueba-de-concepto/6-comparativa.md) | respaldo |
+| [Propuesta final](docs/06-propuesta-final/README.md) | Propuesta del 17 de diciembre con lo que ya funcionaba: estado de los procesos, arquitectura, controles y su [orquestación](docs/06-propuesta-final/orquestacion.md). La visión actual está en «Qué tenemos hoy» y en «Orquestación» | respaldo |
 | [Informe de procesos](docs/02-entendimiento/IFCORE-619-informe-de-procesos.md) | Lo que se sabía el 14 de diciembre, con el orden anterior | histórico |
 | [Cómo contribuir](CONTRIBUTING.md) | Flujo de git: ramas, commits, pull requests, revisores y confidencialidad, y el modo actual de una sola responsable | vigente |
 
 ## Estructura
 
+| Carpeta | Qué tiene | Se versiona |
+|---|---|---|
+| `docs/` | **El expediente con el método:** contexto, entendimiento, restricciones, propuesta agéntica, prueba de concepto (`05`) y propuesta final con su orquestación (`06`) | Sí |
+| `laboratorio/finanzas/` | **El producto en prueba.** El núcleo en `cerebro/`, el servicio y los workflows de n8n en `servicio/`, el agente de login en `puntos/`, las reglas en `procesos/`, y sus pruebas | Sí |
+| `laboratorio/facturas/` | Exploración técnica separada: recuperación de facturas (T7), con datos ficticios | Sí |
+| `laboratorio/viabilidad/` | Pruebas de viabilidad con datos ficticios: escritura en el Excel, pausa y reanudación | Sí |
+| `investigacion/` | Insumo de la investigación: plataformas, diseño, modelos y referencias. Lo que se valida pasa a `docs/` | Sí |
+| `.github/` | Plantilla de pull request y pruebas automáticas (`workflows/pruebas.yml`) | Sí |
+| `fuentes/` | Originales confidenciales: transcripciones y extractos | **Nunca** |
+
 ```
-README.md
-CONTRIBUTING.md                 flujo de git y de pull requests
-.github/                        plantilla de pull request
-fuentes/                        originales confidenciales (transcripciones, extractos); nunca se versiona
 docs/
   00-inicio.md                  punto de entrada en Obsidian
   00-tablero.base               tableros de Obsidian (Obsidian Bases)
@@ -88,6 +138,7 @@ docs/
   04-propuesta-agentica/        alineación y aplicabilidad por proceso; de respaldo, la propuesta agéntica, sus agentes y sus revisiones
   05-prueba-de-concepto/        agente persistente con datos ficticios (respaldo)
   06-orquestacion/              modelo de la orquestación del asistente y guía de operación desde la terminal
+  06-propuesta-final/           propuesta del 17 de diciembre y su orquestación (respaldo)
   plantillas/                   plantillas de nota de cuenta, de agente y de revisión de viabilidad
   procesos/                     una nota guía por cada uno de los seis procesos
   tareas/Tn-nombre/             expediente por tarea: los seis en orden (T10, T17, T1, T6, T18, T2) y, de respaldo, T4 y T9; en la fase 1 (borrador)
@@ -98,6 +149,7 @@ laboratorio/                    pruebas técnicas con datos ficticios: facturas 
 ## Investigación y laboratorio
 
 - [Investigación](investigacion/README.md): material de trabajo que sostiene el modelado. Lo que se valida pasa a `docs/` por pull request. Lo más reciente es la [automatización por proceso](investigacion/automatizacion-por-proceso/README.md).
+- [Laboratorio de Finanzas](laboratorio/finanzas/README.md): el producto en prueba, con su núcleo.
 - [Laboratorio de facturas](laboratorio/facturas/README.md): prueba técnica con cuentas y documentos ficticios. No es una implementación aprobada ni valida los procesos de Finanzas.
 - La carpeta del proyecto es también una bóveda de Obsidian. Se entra por el [inicio](docs/00-inicio.md); el [mapa del proyecto](investigacion/mapa-del-proyecto.canvas) recorre la investigación, el [tablero de la investigación](investigacion/tablero.base) agrupa pedidos, modelos y temas, y el [canvas de la propuesta](docs/04-propuesta-agentica/propuesta-agentica.canvas) une cuentas y agentes.
 

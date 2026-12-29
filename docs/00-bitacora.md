@@ -1056,6 +1056,128 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 
 ---
 
+## 2026-12-16 — Revisión de la propuesta: la prioridad son los puntos
+
+**Participantes:** Daniel, Fabián, Natalia
+
+**Fuente:** transcripción automática de la reunión del 2026-12-16 (Notta), recibida el 2026-12-17 y leída completa. No se versiona. Las marcas `[V mm:ss]` remiten a ella. Reemplaza la primera versión de esta entrada, que salía de un resumen automático.
+
+**Qué dijo Daniel:**
+
+- Lo que más necesita ahora es comprobar si cada vuelo registró sus puntos [V 14:49], [V 26:34]. — Explícito
+- Si corre en su equipo y está apagado, no corre. Sus automatizaciones están en su cuenta, y Miki no puede usarlas cuando él no está. Deben servir a todo el equipo de Finanzas [V 23:57]. — Explícito
+- El módulo del ERP debe reemplazar las hojas de cálculo. Un agente hecho solo para las hojas se perdería ese día [V 23:57]. — Explícito
+- Nombró American Airlines, Iberia y British Airways entre los programas de la empresa. LifeMiles no aparece en esa lista [V 23:57]. — Explícito. Que LifeMiles sea personal es Inferido ([P-45](01-contexto/preguntas-abiertas.md))
+- No entrega credenciales a su asistente: trabaja con el navegador ya abierto [V 37:44]. — Explícito
+- Le preocupa que las herramientas pasen a tener costo [V 48:06]. — Explícito
+
+**Qué dijo Fabián:**
+
+- Lo que usa hojas, sin usuario ni contraseña, se puede desplegar, y su equipo lo hará en la nube [V 27:15]. — Explícito
+- LifeMiles y Expedia no se pueden desplegar: no hay API y pueden bloquear la dirección del servidor. Eso va en local [V 27:15]. — Explícito
+- Las contraseñas y la conexión con Gmail también van en local [V 27:15]. Después planteó leer el correo con una tarea programada y el MCP [V 47:50]. — Explícito; cuál de las dos vías, Por confirmar
+- La lectura no debe depender de una fuente: cambiar de Sheets al ERP no debe cambiar el agente [V 27:15]. — Explícito
+- Procesos pequeños, no un solo agente que haga todo [V 27:15]. — Explícito
+- Pidió ordenar la lista enviada el 2026-12-14 según dependa o no del área de tecnología. Considera que muchas tareas sí dependen [V 37:58], [V 39:35]. — Explícito
+- Los documentos confidenciales deben estar en una cuenta con correo de Inflight [V 46:35]. — Explícito
+
+**Qué quedó sin resolver:**
+
+- Los puntos van en local, pero no deben depender del equipo de Daniel. Nadie propuso dónde.
+- Cómo se guardan las credenciales: se mencionaron el llavero del equipo, una bóveda y las llaves de acceso [V 36:07–37:58].
+- Qué herramienta se usa. No se aprobó ninguna.
+
+**Acuerdo:** reunión el lunes a las 9:30 [V 52:13]; por calendario, el 2026-12-21. — Explícito
+
+**Pedido de Daniel para esa reunión:** un planteamiento más aterrizado para LifeMiles y AAdvantage, con cualquier credencial, que muestre si logra capturar la información, cómo, qué captura y qué límites tiene [V 51:01]. — Explícito
+
+**Pedidos a Natalia:** enviar el enlace de la reunión [V 52:13] y la lista por dependencia [V 37:58].
+
+**Decisión de Natalia (2026-12-16):** construir un [comprobador de puntos](../laboratorio/finanzas/puntos/README.md) como demostración con datos ficticios. La persona entra a la cuenta y copia su actividad; la página compara. — Explícito (Natalia, aprobación del plan)
+
+**Desviación del método, registrada:** T6 sigue en la fase 1 y su modelo no está validado. La demostración sirve para validarlo con Daniel; no es el producto.
+
+**Hallazgos:** — Explícito (páginas públicas, 2026-12-16)
+
+- American Airlines prohíbe usar herramientas de IA sin autorización escrita para administrar una cuenta AAdvantage, y extraer contenido sin acuerdo ([enlaces y condiciones](../laboratorio/finanzas/portales/ENLACES.md)).
+- Los plazos para reclamar puntos son públicos. Dan un valor de partida al margen de espera de T6, que sigue por decidir (P-T6-M03).
+
+**Comprobaciones:** 341 pruebas pasan en el laboratorio, 56 de ellas nuevas. No se usó ninguna cuenta real.
+
+**Pendientes:**
+
+- [x] Conseguir la transcripción completa y corregir esta entrada. Hecho el 2026-12-17.
+- [ ] Enviar a Fabián la lista de los once procesos por dependencia (Natalia).
+- [ ] Definir en qué equipo corre la lectura de los puntos (Fabián, Miki y Daniel).
+- [ ] Pasar los documentos a una cuenta de Inflight (Natalia y Fabián).
+- [ ] Probar la lectura con una actividad real de LifeMiles, fuera del repositorio (Natalia).
+- [ ] Preguntar de quién es la cuenta de LifeMiles y ver el formato de AAdvantage, sin datos (Daniel; [P-45 y P-46](01-contexto/preguntas-abiertas.md)).
+- [ ] Definir qué pasa con el ticket, que vence el 2026-12-18, antes de la revisión (Fabián).
+
+---
+
+## 2026-12-17 — Agente de movimientos para n8n
+
+**Participantes:** Natalia
+
+**Contexto:** el diagrama vigente, «De la extracción al registro en Excel», pone n8n como disparador y un agente en un servidor que hace el procesamiento y el registro. Natalia decidió avanzar con lo que ya existe: n8n en su instancia en la nube, Gmail configurado por ella en n8n, el MCP del ERP pendiente, y el archivo procesado solo, sin subirlo a mano. — Explícito (Natalia, 2026-12-17)
+
+**Hecho:**
+
+- Servicio web del agente en `laboratorio/finanzas/servicio/`. Recibe el archivo de movimientos, aplica las reglas de `procesos/t4.py`, escribe y comprueba la copia, y espera la aprobación con una pausa de LangGraph guardada en SQLite. Al rechazar, la copia vuelve a como estaba. — Explícito (código y pruebas)
+- Las rutas del ERP, las millas y las cancelaciones responden «por habilitar» y dicen qué falta. — Explícito
+- Workflow de n8n para importar, sin credenciales: Drive detecta el archivo, el agente lo procesa, la copia se sube a Resultados y la aprobación llega por correo. — Explícito
+- Contenedor de Docker, con un túnel temporal opcional para que n8n en la nube llegue al agente. — Explícito
+- Correo en el workflow principal, tras el análisis del código de n8n. Natalia pidió que fuera coherente con su diagrama: **un solo disparador cada 15 minutos**, que lee el correo y la carpeta Entrada. Millas, ERP y archivos corren una vez al día, y el login para el registro de puntos será diario (Natalia, 2026-12-17). Incluye una Data Table para no repetir lo ya leído, un nodo de código que separa extractos, avisos de cancelación y lo que hay que revisar, y un Switch con las cinco rutas del diagrama. El nodo MCP Client del ERP queda apagado. — Explícito
+- Los avisos de cancelación se registran una sola vez y sin el cuerpo del correo. La búsqueda del abono queda pendiente. — Explícito
+- Asistente de consulta en Slack: el «Financial agent» de n8n consulta al servicio con un workflow de solo lectura. No lanza el flujo: Natalia decidió dejar fuera esa entrada. Nunca aprueba, escribe ni da importes, porque usa un modelo de IA (Natalia, 2026-12-17). — Explícito
+
+**Comprobaciones:**
+
+- 16 pruebas nuevas del servicio. Una de ellas encontró un fallo, que se corrigió: después de un corte justo al escribir, el trabajo quedaba como «sin cambios».
+- La suite completa del laboratorio pasa.
+- Prueba de humo en el equipo, con datos de prueba: recibe, escribe, entrega la copia, aprueba y la verificación cuadra.
+
+**Sin comprobar:**
+
+- La imagen de Docker y el túnel: Docker Desktop estaba apagado.
+- El workflow importado en n8n.
+- El correo de aprobación de punta a punta.
+
+**Decisión pendiente:** el túnel expone el agente a internet mientras está abierto. Se usa solo con datos de prueba y con su clave, y Natalia lo autoriza cada vez. Los datos reales necesitan la autorización de Miki (P-03).
+
+**Agente que hace el login de millas (2026-12-17, noche):**
+- Se unió la rama del comprobador de puntos y se agregó al servicio la ruta de millas. Es un grafo de LangGraph: abre la cuenta con Playwright, espera a que la persona inicie sesión (hasta 3 veces), lee y compara vuelo por vuelo, y avisa a n8n cuando hace falta la persona y cuando termina. Si el sitio bloquea, no insiste. — Explícito (código y pruebas)
+- AAdvantage no se lee con programas: responde «por habilitar». — Explícito
+- 10 pruebas nuevas. Una recorre la cuenta de práctica con Chrome: «2 de 6 vuelos tienen sus puntos registrados», sin que aparezcan el usuario, la clave ni el código. — Explícito
+- Millas tiene su propia salida en el flujo principal: pide la revisión, espera el aviso del agente, pide la sesión por correo con un botón «Listo» y avisa el resultado vuelo por vuelo. — Explícito (armado y simulado con avisos de prueba)
+- Comprobado el 17: n8n en la nube llama al servicio por el túnel con su clave («Estado general» respondió). — Explícito
+- Fallo de diseño encontrado en la primera vuelta real: en n8n, una espera (el «Listo» de millas) pausó toda la ejecución, y el CSV de la carpeta no se leyó. Corrección: la aprobación y millas pasan a workflows propios, «Finanzas · Aprobar copia» y «Finanzas · Millas», que el principal lanza sin esperar. — Explícito
+- Natalia aprobó la prueba real con su cuenta personal de LifeMiles; el servicio pasó a modo LifeMiles. AAdvantage sigue a mano. Para la prueba, el buzón leído es el de su correo de Inflight, solo la etiqueta Finanzas-Prueba y con datos inventados; para correos reales falta el visto bueno de Miki. — Explícito (Natalia, 2026-12-17)
+- Sin probar: la espera de millas dentro de n8n. — Por confirmar
+
+**Ingreso automático y memoria de millas (2026-12-17, noche):**
+- Natalia pidió que el agente haga el ingreso y que el acceso se guarde en un entorno seguro: «lo ideal es que siempre use las credenciales y que se guarde en un entorno seguro». Se eligió el Llavero del Mac en lugar de un `.env`, porque va cifrado y queda fuera del proyecto. La clave la escribió ella en una ventana de Terminal, sin pasar por el chat. — Explícito (Natalia, 2026-12-17)
+- El agente entra una sola vez por revisión. Si LifeMiles pide un código, lo pide a la persona; ante un captcha o un rechazo, se detiene sin repetir. — Explícito (código y pruebas)
+- Natalia pidió abrir el detalle de los meses, extraer lo útil y que el agente tenga memoria normalizada y sin duplicados. El agente abre la actividad completa, la lee con un lector propio de la página de LifeMiles y guarda cada movimiento una vez en una memoria local. — Explícito (Natalia, 2026-12-17)
+- Prueba real con su cuenta: en una revisión el agente entró solo. En las dos siguientes, con la sesión ya abierta, abrió la actividad y leyó los mismos movimientos; la segunda no agregó ninguno, así que la memoria no duplica. Los meses de los vuelos de prueba quedaron completos. — Explícito (resultado en el equipo)
+- Los dos vuelos de prueba salieron «No registrado»: su ruta no aparece en la cuenta. Falta confirmar si es un vuelo sin acreditar o si el archivo de vuelos escribe la ruta distinta a la página (escala o destino final). — Por confirmar
+- Fallos encontrados y corregidos en la prueba real: un marco de la página que se cerraba durante la revisión, la página de inicio después de entrar (el resumen, no la actividad) y el navegador interno que el servicio no encontraba. — Explícito
+- La suite completa del laboratorio pasa. — Explícito
+
+**Agente profundo, normalizador, exportación y AAdvantage (2026-12-17, noche):**
+- Natalia pidió un agente que piense con un modelo de lenguaje, persistente y que aprenda, junto a n8n. Se construyó con Deep Agents sobre LangGraph en `laboratorio/finanzas/cerebro/`. Planifica, delega en un subagente de millas, pide permiso antes de entrar a una cuenta, explica el resultado y propone lecciones que solo usa cuando una persona las aprueba. El modelo no calcula ni escribe cifras. Se elige en un archivo local que no se versiona, y su clave vive en el Llavero. — Explícito (Natalia, 2026-12-17; código y pruebas)
+- Prueba real desde el panel: «revisa mis millas», permiso, revisión de LifeMiles, explicación vuelo por vuelo y una lección propuesta. — Explícito
+- El agente copió cifras a través del modelo para «entregar un CSV» y lo guardó en su espacio interno. Se corrigió con una herramienta de exportación determinista: CSV y Excel normalizados en una carpeta del equipo, con subida a Drive por un webhook de n8n que está por crear. — Explícito
+- Normalizador de millas: cada movimiento queda en columnas fijas. Son el tipo (vuelo, aliado, redención o reverso), la aerolínea, el vuelo, el origen, el destino, el tiquete, la referencia (el PNR o la actividad), las fechas y las millas con su signo. Las líneas de un mismo tiquete y tramo se marcan para revisar, sin borrarlas. En la cuenta real no quedó ningún movimiento sin reconocer. — Explícito
+- AAdvantage: Natalia pidió varias veces el ingreso automático. Se mantuvo la regla: American exige un permiso escrito para usar programas en su sitio. En su lugar quedó un paso a paso: la persona entra, copia su actividad y el servicio la procesa sin abrir el sitio. También quedó redactada la solicitud de permiso a American. — Explícito (Natalia, 2026-12-17)
+- Si Inflight tiene AAdvantage Business, su portal entrega reportes en CSV de viajes, millas ganadas o transferidas, gasto, estados mensuales y créditos de viaje. Eso permitiría automatizar AAdvantage sin entrar al sitio. Falta saber si la empresa está inscrita y ver un reporte. — Por confirmar
+- Propuesta final con lo que ya funciona: `docs/06-propuesta-final.md`, en borrador para la muestra del 2026-12-18. — Explícito
+
+**Validación:** pendiente. Daniel no ha visto el flujo.
+
+---
+
 ## 2026-12-18 — Sesión con Daniel: módulo de gastos, libro de Excel y QuickBooks
 
 **Participantes:** Daniel y Natalia (los oradores no están identificados en la transcripción; Inferido). Hora por confirmar.
@@ -1103,6 +1225,62 @@ La propuesta parte del [informe de procesos](02-entendimiento/IFCORE-619-informe
 - [ ] Natalia: pedir a Fabián el acceso propio de solo lectura al módulo, el significado de los estados (P-47) y la fecha de la exportación.
 - [ ] Natalia: depositar la transcripción del 18 en `fuentes/`.
 - [x] Continuación de las 14:00 del 18: no hubo; continuaron el lunes 21 (Natalia, 2026-12-21).
+
+---
+
+## 2026-12-21 — Facturas de cuentas de proveedores y código de verificación
+
+**Tipo:** construcción y prueba, con Natalia. **Fuente:** sesión de trabajo del 2026-12-21 y sesión del 2026-12-18 con el Project Manager (recibos que no llegan por correo).
+
+- Natalia pidió una habilidad reutilizable: el agente entra a la cuenta de un proveedor, baja la factura de cada pago y la deja lista para el registro de Finanzas. Lo pidió el Project Manager en la sesión del 18. — Explícito
+- Autorización: Natalia indicó que la cuenta de Adobe usada en la prueba está bajo su autoridad. La clave la guardó ella en el Llavero; no pasó por archivos ni por el modelo. — Explícito (Natalia, 2026-12-21)
+- Resultado con esa cuenta: el agente entró con la sesión guardada, bajó las facturas disponibles sin repetir y las subió a la carpeta Facturas de Drive. Funciona desde el chat, desde n8n y con la agenda diaria del supervisor. — Explícito (pruebas en vivo del 2026-12-21)
+- Una segunda cuenta de Adobe quedó en pausa por decisión de Natalia: el portal pidió verificar la identidad y el agente se detuvo sin reintentar. — Explícito
+- Condiciones de uso revisadas: Adobe no prohíbe programas, pero sí usar la cuenta de otra persona. Varios portales de viajes y el proveedor de nómina prohíben el acceso automatizado: para ellos se usará su vía oficial (correo o reporte). — Explícito (revisión del 2026-12-21, fuentes públicas)
+- Código de verificación: Natalia no tiene acceso al buzón de la cuenta. Decidió simular el camino completo con su propio buzón, autorizado solo para la prueba. Con un portal de práctica, n8n envió el correo, lo leyó, sacó el código y lo entregó; el agente terminó sin intervención. — Explícito (prueba del 2026-12-21)
+- En el primer intento de la simulación la ventana de práctica se cerró antes de recibir el código y el trabajo se detuvo; el segundo intento terminó bien. La causa del cierre no se determinó. — Explícito
+- Pendiente: acceso y autorización del buzón real de cada cuenta (P-03, P-11); cuentas con nombre de persona, solo con el visto bueno de su dueño o del Gerente; dirección fija del servicio. — Por confirmar
+- Se documentó cómo alojar el agente en AWS: [agentcore.md](06-propuesta-final/agentcore.md). — Explícito
+
+**Validación:** pendiente. El Project Manager no ha visto el resultado.
+
+**Cruce de cargos con facturas y lectura con OCR (2026-12-21, tarde):**
+- En el video de la sesión del 18, el Project Manager busca a mano de qué cuenta del proveedor es cada cargo de la tarjeta: el módulo de gastos no lo dice, y abre el PDF de cada cuenta hasta que el valor y la fecha coinciden. Natalia pidió automatizar ese etiquetado y tener en cuenta la fecha de facturación. — Explícito (video de la sesión, minutos 12 a 13; Natalia, 2026-12-21)
+- Se construyó el cruce: empareja cada cargo sin recibo con una factura bajada, por valor, moneda y fecha, con un margen de días. Lo que no es claro queda `ambiguo` o `sin_factura` para una persona. Al confirmar, el registro aprende en qué tarjeta y qué día cobra cada cuenta. — Explícito ([`procesos/cruce_facturas.py`](../laboratorio/finanzas/procesos/cruce_facturas.py), pruebas)
+- La regla es una propuesta: parte de la que ya usa el asistente del Project Manager y falta que él la valide, con el margen de días. — Por confirmar
+- Natalia decidió esperar la lectura del módulo de gastos por API para los cargos reales. Mientras tanto el cruce se prueba con cargos inventados. — Explícito (Natalia, 2026-12-21)
+- Prueba en vivo: con las facturas reales de la cuenta ya bajada y cargos de prueba con sus fechas, el agente emparejó los que correspondían y dejó sin factura el de otro día de cobro, sin mostrar importes. — Explícito
+- Natalia trajo una propuesta de OCR con Docling. Revisión: las facturas descargadas ya traen texto y se leen exactas sin OCR; el error de lectura que citaba la propuesta venía de leer una captura de video, no el PDF. Se adoptó Docling como respaldo local para documentos sin texto, y la validación de sumas para todo lo leído. — Explícito
+- Medición del OCR con las facturas reales convertidas en imagen: ver [`laboratorio/finanzas/ocr/README.md`](../laboratorio/finanzas/ocr/README.md). Lo leído con OCR espera la revisión de una persona. — Explícito
+- Pendiente: lectura de los cargos reales y forma de adjuntar el recibo (Tecnología); validación de la regla (Project Manager); cómo aprueba una persona una factura leída con OCR. — Por confirmar
+
+**Gastos del módulo como fuente oficial (2026-12-21, noche):**
+- Natalia pidió partir de lo dicho de forma explícita en la sesión del 18: con el PO se adjudica un gasto a un proyecto; el análisis de un proyecto exige emparejar cada gasto, al detalle, con un PO; y la automatización debe estar conectada al ERP, donde están todas las transacciones. — Explícito (sesión del 2026-12-18; la transcripción está pendiente de depositar en las fuentes)
+- Decisiones de Natalia: el reporte es el de las transacciones del módulo de gastos de noviembre y diciembre, de todas las cuentas; mientras no haya API, ella o el Project Manager exportan el CSV del módulo; el agente muestra el PO que ya trae el módulo y marca los que faltan, sin asignar ni proponer. — Explícito (Natalia, 2026-12-21)
+- Se construyó el lector de la exportación, el reporte por tarjeta y mes (recibo, categoría y PO) y la conexión del cruce a esos gastos. El agente solo recibe recuentos: sin importes, sin personas y sin nombres de comercios. El detalle queda en un archivo en la carpeta del equipo. — Explícito ([`procesos/gastos_csv.py`](../laboratorio/finanzas/procesos/gastos_csv.py), [`procesos/reporte_gastos.py`](../laboratorio/finanzas/procesos/reporte_gastos.py), pruebas)
+- Probado con un archivo inventado. La exportación real todavía no se ha hecho: los nombres de sus columnas y el reporte de los dos meses están por confirmar. — Por confirmar
+
+**Skills del agente (2026-12-21, noche):**
+- Natalia mostró las seis skills que el Project Manager tiene en su asistente y pidió que el agente tenga skills de ese tipo. Se revisó qué dice de cada una la documentación que él envió: la categorización bancaria y la tarea de recibos y PO contra el ERP están documentadas a fondo; las demás, poco o nada. — Explícito ([`laboratorio/finanzas/cerebro/skills/README.md`](../laboratorio/finanzas/cerebro/skills/README.md))
+- Decisiones de Natalia: las skills son para el agente persistente; se empieza por tres (recibos de proveedores, recibos y PO contra el ERP, y categorización bancaria); las demás se las pide ella al Project Manager. — Explícito (Natalia, 2026-12-21)
+- Cada proceso quedó en su propio archivo, que el agente abre cuando lo necesita y no puede cambiar. Lo específico de esos procesos salió del texto fijo del agente. — Explícito (código y pruebas)
+- La skill de categorización quedó marcada como incompleta: faltan las reglas vigentes (P-34). La de recibos y PO, parcial: falta la regla del falso pendiente, la lectura por API y cómo se elige el PO. — Explícito
+- Una skill describe el proceso; no lo valida. La validación sigue siendo del Project Manager. — Explícito (método del proyecto)
+
+**Categorías al día en QuickBooks (2026-12-21, noche):**
+- Natalia pidió usar la conexión con QuickBooks y el MCP del módulo de gastos para leer y para actualizar las categorías, porque el Gerente las quiere al día cada semana, los lunes a primera hora. — Explícito (Natalia, 2026-12-21)
+- En la sesión del 18 el Project Manager explicó que hoy una empresa externa categoriza cada mes sin el recibo, que el módulo tiene las mismas cuentas contables que QuickBooks y que quiere sincronizar cada semana lo categorizado en el módulo. — Explícito (sesión del 2026-12-18)
+- Decisiones de Natalia: la entrega son las categorías al día, no un informe; la automatización propone un lote y una persona lo aprueba; hoy no hay ningún acceso y hay que pedirlos. — Explícito (Natalia, 2026-12-21)
+- Se construyó, con un módulo y un QuickBooks inventados: el armado del lote (cambiar, ya igual, sin categoría, cuenta desconocida, sin par, ambiguo), la aprobación por una persona, la escritura solo de lo aprobado con registro de la cuenta anterior, y la agenda de los lunes en el supervisor. El agente puede ver el lote y prepararlo, no aprobarlo, y solo recibe recuentos. — Explícito (código y pruebas)
+- Prueba en vivo con datos inventados: el supervisor preparó el lote, se aprobó, el QuickBooks inventado quedó actualizado y el lote siguiente salió sin cambios. — Explícito
+- Fallo conocido: el aviso por correo del lote no llegó, porque el flujo de avisos de n8n sigue publicado con una dirección que ya caducó. Falta una dirección fija del servicio. — Explícito
+- La regla del lote es una propuesta. Faltan: los accesos al módulo y a QuickBooks, empezando por una empresa de prueba; saber si los movimientos «por revisar» del banco se pueden categorizar por la API; por dónde aprueba la persona; la validación del Project Manager y la autorización del Gerente antes de escribir en la contabilidad real. — Por confirmar
+
+**Corrección tras la sesión del 2026-12-21 con el Project Manager (noche):**
+- En la sesión se vio que el reporte de los lunes sobre QuickBooks es la lista de movimientos del banco pendientes de categorizar, por compañía, para seis compañías, y que se envía por Slack. — Explícito (resumen de la sesión, pegado por Natalia)
+- Se comprobó en la documentación del proveedor que esos pendientes no se pueden leer ni aceptar por la API: solo entrega lo ya registrado. — Explícito (consultada el 2026-12-21)
+- El lote construido cambia la categoría de gastos ya registrados, en una compañía. No produce ese reporte. La skill del agente quedó corregida para decirlo. — Explícito
+- El camino a seguir es una decisión del Gerente y de Tecnología. No se construye nada más hasta tenerla. — Por confirmar
 
 ---
 
@@ -1597,3 +1775,38 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 - [ ] Tecnología: un servidor y un gestor de secretos.
 - [ ] Natalia: decidir sobre el pull request 24, con la lista de la sección 8 de la orquestación.
 
+---
+
+## 2026-12-28 — Flujos registrados y proceso de credenciales documentado
+
+**Pedido de Natalia:** que todos los flujos existentes queden en el repositorio y que el registro de contraseñas quede documentado con lo que se hizo. — Explícito
+
+**Hecho:**
+- **Flujos:** los ocho que hay en n8n tienen copia limpia y un [índice](../laboratorio/finanzas/servicio/n8n/README.md), con una prueba que rechaza copias con correos, direcciones o claves. n8n no se modificó.
+- **Hallazgo:** el Flujo principal del repositorio y el de n8n son versiones distintas. El del repositorio es un rediseño que separa la aprobación y las millas. Se conservan los dos, rotulados. — Explícito
+- **Credenciales:** el [registro](06-orquestacion/registro-de-credenciales.md) reúne el paso a paso, el resultado de las diez cuentas, sin nombres, y la lista para una cuenta nueva.
+
+**Pendientes:**
+
+- [ ] Natalia: decidir si el rediseño reemplaza al Flujo principal que hay en n8n.
+- [ ] Natalia: cambiar la clave del servicio.
+
+---
+
+## 2026-12-28 — El laboratorio de Finanzas entra a la rama de trabajo
+
+**Pedido de Natalia:** que todo lo que ya funciona esté en la carpeta principal, con el flujo principal y la lectura de los correos. — Explícito
+
+**Qué entra** con el pull request 24, integrado con la autorización de Natalia:
+- el asistente, el servicio y el acceso a cuentas;
+- el Flujo principal de n8n, que lee el correo y la carpeta Entrada, y los otros siete flujos, con su [índice](../laboratorio/finanzas/servicio/n8n/README.md);
+- la lectura del correo de solo lectura (`laboratorio/finanzas/conectores/gmail.py`);
+- el recuento de recibos por titular, corregido: lee bien el estado, no cambia al reordenar el archivo y no cuenta dos veces una fila repetida.
+
+**Qué significa.** El prototipo funciona en pruebas. Integrarlo no lo pone en operación ni enciende flujos en n8n. La validación de los modelos sigue pendiente.
+
+**Por confirmar:**
+
+- [ ] Natalia: si la exportación de millas se sube a Drive sin pedir permiso cada vez.
+- [ ] Natalia: si el lote se detiene cuando el extracto no llega hasta la fecha del corte. En ese caso, hoy el saldo no se compara con el libro. Un extracto en PDF cuyos saldos no cuadran ya no se escribe.
+- [ ] Natalia: si se usa el ingreso automático con una cuenta personal de millas (contradicción 6 de la [alineación](04-propuesta-agentica/alineacion-por-proceso.md)).

@@ -48,8 +48,11 @@ def _leer(pagina):
     return leidos
 
 
-def leer_millas(portal, captura, acceso=None, visible=False, espera=180, al_pedir=lambda pagina, que: None):
-    """`espera` son los segundos que se da a la persona. `al_pedir` la representa en las pruebas."""
+def leer_millas(portal, captura, acceso=None, visible=False, espera=180, al_pedir=lambda pagina, que: None,
+                leer=_leer, video=None):
+    """`espera` son los segundos que se da a la persona. `al_pedir` la representa en las pruebas.
+
+    `leer` saca los datos de la cuenta abierta y `video` es la carpeta donde se graba la pantalla."""
     if urlsplit(portal).hostname != "127.0.0.1":
         return {"estado": "detenido", "motivo": "el ensayo solo admite un portal de este equipo"}
     try:
@@ -57,7 +60,7 @@ def leer_millas(portal, captura, acceso=None, visible=False, espera=180, al_pedi
             navegador = pw.chromium.launch(headless=not visible, **({"channel": "chrome"} if visible else {}))
             try:
                 # Contexto nuevo: no usa el perfil de la persona ni guarda la sesión.
-                contexto = navegador.new_context(service_workers="block")
+                contexto = navegador.new_context(service_workers="block", record_video_dir=video)
                 contexto.route("**/*", lambda ruta: ruta.continue_()
                                if _sitio(ruta.request.url) == _sitio(portal) else ruta.abort())
                 pagina = contexto.new_page()
@@ -86,12 +89,14 @@ def leer_millas(portal, captura, acceso=None, visible=False, espera=180, al_pedi
                     if time.monotonic() > limite:
                         return {"estado": "requiere_persona", "motivo": f"falta que la persona escriba: {falta}"}
                     pagina.wait_for_timeout(200)
-                datos = _leer(pagina)
+                datos = leer(pagina)
                 if datos is None:
                     return {"estado": "detenido", "motivo": "un dato no se pudo leer; no se adivina"}
                 pagina.screenshot(path=str(captura))
                 return {"estado": "leido", "datos": datos, "captura": Path(captura).name}
             finally:
+                for abierto in navegador.contexts:  # sin esto, el video queda a medias
+                    abierto.close()
                 navegador.close()
     except Error as error:
         return {"estado": "detenido", "motivo": f"el navegador se cerró o falló ({type(error).__name__})"}

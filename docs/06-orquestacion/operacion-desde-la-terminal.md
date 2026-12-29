@@ -7,7 +7,7 @@ vigencia: vigente
 
 # Operación desde la terminal
 
-Cómo encender, comprobar, correr y apagar lo que existe, en orden y sin sorpresas. Acompaña al [modelo de orquestación](README.md). Usa solo comandos que ya existen en la rama del pull request 24; donde falta uno, se dice.
+Cómo encender, comprobar, correr y apagar lo que existe, en orden y sin sorpresas. Acompaña al [modelo de orquestación](README.md). Usa solo comandos que ya existen; donde falta uno, se dice.
 
 **Regla de oro.** Hay tres niveles, de menor a mayor alcance. Se sube de nivel solo cuando el anterior quedó bien. **Todo lo que entra a una cuenta real lo corre una persona autorizada**, presente en la ventana.
 
@@ -17,7 +17,7 @@ Cómo encender, comprobar, correr y apagar lo que existe, en orden y sin sorpres
 | B · Asistente y chat en práctica | Servicio de práctica, asistente y chat en el equipo; el asistente usa el modelo de lenguaje | Encendido y comprobado |
 | C · Cuentas reales | El portal del proveedor, con la credencial del llavero | Probado por la responsable, cuenta por cuenta |
 
-En los ejemplos, `LAB` es la carpeta `laboratorio/finanzas` de la rama del pull request 24 y `CHAT` es la carpeta del repositorio del chat.
+En los ejemplos, `LAB` es la carpeta `laboratorio/finanzas` y `CHAT` es la carpeta del repositorio del chat.
 
 ## 0. Antes de empezar
 
@@ -105,7 +105,7 @@ uv run python supervisor.py informe --env prueba/.env.prueba
 uv run python supervisor.py ciclo --env prueba/.env.prueba   # NO correr sin leer esto
 ```
 
-Con el archivo de variables de prueba tal como está, un ciclo puede **pedir facturas a una cuenta real, leer el buzón y mandar correos**. El archivo solo carga variables; no existe un modo en seco.
+Con el archivo de variables de prueba tal como está, un ciclo puede **pedir facturas a una cuenta real, leer el buzón y mandar correos**. El archivo solo carga variables. Para ver qué haría sin hacerlo está `make ciclo`, que solo consulta.
 
 Si hiciera falta correrlo sin esos efectos, las variables de riesgo se dejan vacías delante de la orden, porque lo que está en la terminal gana sobre el archivo, incluso vacío:
 
@@ -114,7 +114,7 @@ FACTURAS_AGENDA= N8N_ORDENES_URL= GMAIL_ETIQUETA= SUPERVISOR_TUNEL_URL= CATEGORI
   uv run python supervisor.py ciclo --env prueba/.env.prueba
 ```
 
-— Deducido del código (`cerebro/supervisor.py`); **sin ejecutar**. Aun así, el ciclo consulta al asistente y escribe en la base de supervisión. Hasta que exista un modo en seco, el ciclo lo corre una persona que sabe qué va a pasar.
+— Deducido del código (`cerebro/supervisor.py`); **sin ejecutar**. Aun así, el ciclo consulta al asistente y escribe en la base de supervisión. El ciclo completo lo corre una persona que sabe qué va a pasar.
 
 ## Nivel C · Cuentas reales
 
@@ -144,7 +144,7 @@ Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un códi
 | Se detuvo ante un captcha | El sitio pide una comprobación humana | Resolverla en la ventana y volver a correr |
 | Pide entrar con la cuenta de un tercero | La cuenta no tiene contraseña propia del proveedor | No se automatiza; hay que darle una |
 
-Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje.
+Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje. El proceso completo, el resultado de cada cuenta y la lista para una cuenta nueva están en el [registro de credenciales](registro-de-credenciales.md).
 
 ## Apagar
 
@@ -174,7 +174,7 @@ Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje.
 | Hueco | Por qué importa |
 |---|---|
 | Un comando único para encender, comprobar y apagar | Hoy son tres terminales y comandos deducidos |
-| Un modo en seco del supervisor y un interruptor de práctica global | Hoy «prueba» puede tocar cuentas y buzones reales |
+| Un interruptor de práctica global | Hoy «prueba» puede tocar cuentas y buzones reales. El modo en seco del supervisor ya existe |
 | Una comprobación previa | Para detectar servicio apagado, variables olvidadas o puertos ocupados antes de correr |
 | Un registro único de corridas | Hoy hay varios registros que no se cruzan |
 | Un apagado limpio | Quedan ventanas de navegador y procesos abiertos |

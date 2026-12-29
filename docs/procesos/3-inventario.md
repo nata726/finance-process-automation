@@ -56,7 +56,7 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 
 ## Qué hay construido
 
-Nada: ni código ni prueba, tampoco en el PR #24. Lo que funciona hoy son las herramientas de Daniel, que todavía no se han revisado.
+Todavía nada: ni código ni prueba. Lo que funciona hoy son las herramientas de Daniel, que todavía no se han revisado.
 
 ## Siguiente paso
 

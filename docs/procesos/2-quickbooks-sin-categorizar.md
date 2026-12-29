@@ -54,7 +54,7 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 
 ## Qué hay construido
 
-- Un lote semanal que **corrige categorías** de gastos ya registrados, con aprobación. Usa **datos ficticios**, en una sola compañía, y está en el PR #24, **sin integrar**.
+- Un lote semanal que **corrige categorías** de gastos ya registrados, con aprobación. Usa **datos ficticios**, en una sola compañía, y está en `laboratorio/finanzas/`.
 - **No hace el recuento que pide el Gerente:** no lee los pendientes ni detecta un banco desconectado.
 - Si el recuento y el lote son dos productos es la contradicción 8 de la [alineación](../04-propuesta-agentica/alineacion-por-proceso.md), sin decidir.
 

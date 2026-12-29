@@ -5,7 +5,7 @@
 | Cuenta | Enlace para entrar | ¿Comprobado? |
 |---|---|---|
 | American Airlines, empresa (AAdvantage Business) | https://aadvantagebusiness.aa.com/app/login | Responde. Falta que Daniel confirme que es el programa de la empresa |
-| American Airlines, persona (AAdvantage) | https://www.aa.com/loyalty/login | Por confirmar abriéndolo: rechazó la comprobación automática |
+| American Airlines, persona (AAdvantage) | https://www.aa.com/loyalty/login | Elegido por Natalia para la revisión del 2026-12-21. Entra y mira una persona; rechazó la comprobación automática |
 | LifeMiles | https://www.lifemiles.com/account/overview | Es la página de la cuenta, vista con sesión iniciada. Por confirmar que sin sesión lleve a la entrada |
 
 ## Qué dicen las condiciones

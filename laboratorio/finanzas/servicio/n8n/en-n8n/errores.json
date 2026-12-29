@@ -1,0 +1,125 @@
+{
+  "name": "Finanzas · Errores del agente",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "fc2338fc-cfec-4701-9a82-52825eb4817b",
+      "name": "Falló un workflow",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "correo@ejemplo.test",
+        "subject": "=Falló: {{ $json.workflow.name }}",
+        "emailType": "text",
+        "message": "=Nodo: {{ $json.execution.lastNodeExecuted }}\nMotivo: {{ $json.execution.error.message }}\nEjecución: {{ $json.execution.url }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "aa34d530-1289-45e3-99a9-37cf9d1a80bf",
+      "name": "Avisar del error",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "id": "4a8ca8bb-89b3-4c9c-b17a-b5eafa8218ab",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        200
+      ],
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "agente_url",
+              "value": "https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "notes": "La misma dirección del agente que en el flujo principal.",
+      "notesInFlow": true
+    },
+    {
+      "id": "9e221064-6ffd-4147-bac4-e917947d213b",
+      "name": "Contar al agente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow: $('Falló un workflow').first().json.workflow?.name, ejecucion: String($('Falló un workflow').first().json.execution?.id ?? ''), nodo: $('Falló un workflow').first().json.execution?.lastNodeExecuted, mensaje: $('Falló un workflow').first().json.execution?.error?.message, hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "notes": "Le cuenta el error al servicio (/eventos), para que el agente lo vea. Si falla, el correo sale igual.",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Falló un workflow": {
+      "main": [
+        [
+          {
+            "node": "Avisar del error",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "Contar al agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

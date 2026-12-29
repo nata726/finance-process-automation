@@ -60,8 +60,8 @@ Es insumo, no decisión. Revisó programas de ejemplo, no el de la empresa.
 
 ## Qué hay construido
 
-- **En `dev`:** un comprobador de laboratorio. La persona entra y el programa compara. Usa datos ficticios y no está en operación.
-- **En el PR #24, sin integrar y por decidir:** una prueba de entrada automática a otro programa, hecha con una cuenta personal. Choca con la regla de no usar cuentas personales: es la contradicción 6 de la [alineación](../04-propuesta-agentica/alineacion-por-proceso.md), y la decide Natalia.
+- Un comprobador de laboratorio. La persona entra y el programa compara. Usa datos ficticios y no está en operación.
+- **Por decidir si se usa:** una prueba de entrada automática a otro programa, hecha con una cuenta personal. Choca con la regla de no usar cuentas personales: es la contradicción 6 de la [alineación](../04-propuesta-agentica/alineacion-por-proceso.md), y la decide Natalia.
 
 ## Siguiente paso
 

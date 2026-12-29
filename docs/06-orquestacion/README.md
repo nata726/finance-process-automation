@@ -9,7 +9,7 @@ vigencia: vigente
 
 Cómo se coordinan las piezas que ya existen: quién pide, quién decide, quién ejecuta y quién vigila. Sigue los cuatro modelos de la [metodología](../00-metodologia.md): proceso, datos, reglas y control. La guía para operarlo está en [operación desde la terminal](operacion-desde-la-terminal.md) y el resumen general en [qué tenemos hoy](../00-que-tenemos-hoy.md).
 
-> **Dónde vive cada cosa.** El código que orquesta está en la rama del pull request 24, **sin integrar**; en la rama principal solo está esta documentación. Por eso el código se cita como ruta y no como enlace.
+> **Dónde vive cada cosa.** El código que orquesta está en [`laboratorio/finanzas/`](../../laboratorio/finanzas/README.md), y los flujos, en su [índice](../../laboratorio/finanzas/servicio/n8n/README.md). El código se cita como ruta.
 
 **Cómo se hizo (2026-12-28).** Lectura completa del código y de la documentación previa de orquestación, con una verificación independiente que intentó refutar cada afirmación: de 21, quedaron 13 confirmadas, 6 precisadas y 2 corregidas. Después, una corrida de práctica local.
 
@@ -190,7 +190,7 @@ El modelo de lenguaje no decide ninguna recuperación. Cuando hay un aviso, el s
 ## 6. Modelo de control
 
 - **Aprobación.** Lo que se va a publicar queda en espera con una huella; el Project Manager aprueba o rechaza, y el rechazo devuelve la copia a como estaba. — Probado. El plazo de 48 horas no está en el servicio: vive en n8n. — Confirmado
-- **Contraseñas.** Están en el llavero del equipo; el código las lee al usarlas y no las imprime ni las guarda ([dónde se guardan las credenciales](../04-propuesta-agentica/acceso-del-agente.md)). — Confirmado, Probado
+- **Contraseñas.** Están en el llavero del equipo; el código las lee al usarlas y no las imprime ni las guarda ([dónde se guardan las credenciales](../04-propuesta-agentica/acceso-del-agente.md) y [cómo se registran](registro-de-credenciales.md)). — Confirmado, Probado
 - **Qué llega al modelo de lenguaje.** Nunca la pantalla de ingreso ni la contraseña. Sí llegan, en el cruce de facturas, el correo de la cuenta enmascarado y los últimos dígitos de la tarjeta. — Confirmado. Es un punto abierto de [P-03](../01-contexto/preguntas-abiertas.md).
 - **Una sola clave** protege el servicio y los puntos de entrada de n8n, en los dos sentidos. — Confirmado. Conviene separarla.
 - **Destinos permitidos.** Los avisos solo salen a una lista cerrada; la subida de archivos a Drive no pasa por esa lista. — Confirmado
@@ -203,35 +203,34 @@ Hallazgos de la revisión, todos verificados salvo donde se indica.
 |---|---|
 | Hoy **ningún reloj despierta al asistente**: los dos flujos programados de n8n están sin publicar | Nada corre solo; todo se lanza a mano |
 | Las direcciones del asistente guardadas en n8n son **túneles temporales** | Los flujos activos apuntan a direcciones que ya no existen |
-| Tres flujos vivos de n8n **no tienen copia** en el repositorio | No se pueden reconstruir ni revisar |
-| El **modo de práctica no es global**: el ciclo del supervisor, con el archivo de variables de prueba, puede pedir facturas a una cuenta real, leer el buzón y mandar correos | No hay modo en seco. Una variable real olvidada en la terminal reemplaza en silencio la de práctica |
+| Tres flujos vivos de n8n no tenían copia en el repositorio, y de otros había una versión distinta | **Resuelto el 2026-12-28:** los ocho tienen copia, con su [índice](../../laboratorio/finanzas/servicio/n8n/README.md) |
+| El **modo de práctica no es global**: el ciclo del supervisor, con el archivo de variables de prueba, puede pedir facturas a una cuenta real, leer el buzón y mandar correos | Desde el 2026-12-28 hay un modo en seco, `make ciclo`, que solo consulta. El ciclo completo sigue igual: una variable real olvidada en la terminal reemplaza en silencio la de práctica |
 | Con el servicio apagado, el ciclo y el informe **terminan con un error sin avisar** | Probado el 2026-12-28 con el informe |
 | El chat se conecta a una copia del asistente que **ningún comando documentado enciende**, y esa copia busca un servicio de práctica en otro puerto | El chat arranca pero no responde |
 | El chat conserva **piezas de la plantilla** que salen del equipo: un servidor externo de ejemplo y telemetría, activos por defecto | Abierto en P-03 |
 | La práctica de facturas desde la terminal fallaría al llegar al código | Deducido del código; sin ejecutar |
 | La imagen de contenedor del servicio no arrancaría: le falta una carpeta | Deducido del código; sin ejecutar |
 | El catálogo del laboratorio sigue con el orden de procesos anterior | Desactualizado frente al [orden vigente](../00-inicio.md) |
-| La documentación de orquestación previa, en la rama del pull request 24, no recoge el chat, el acceso por cuenta, ni las decisiones sobre Excel y Drive | Esta nota la reemplaza como vigente |
+| La documentación de orquestación previa, la del laboratorio, no recoge el chat, el acceso por cuenta, ni las decisiones sobre Excel y Drive | Esta nota la reemplaza como vigente |
 
 ## 8. Organización del proyecto
 
 | Lugar | Qué contiene | Estado |
 |---|---|---|
-| Repositorio principal, rama de integración | Documentación, investigación y una versión anterior del laboratorio | Integrado |
-| Rama del pull request 24 | El asistente, el servicio, el acceso a cuentas, los flujos de n8n en archivo y la documentación previa de orquestación | **Sin integrar** |
+| Repositorio principal, rama de integración | Documentación, investigación, el asistente, el servicio, el acceso a cuentas y los flujos de n8n en archivo | Integrado |
 | Repositorio del chat | La interfaz | Aparte, con un solo registro de cambios |
 | Instancia de n8n | Ocho flujos; cuatro publicados | Fuera del repositorio |
 
-**Para que la orquestación deje de vivir en una rama suelta**, antes de integrar el pull request 24 conviene cerrar: — Propuesto
+**Para pasar de las pruebas a la operación** conviene cerrar: — Propuesto
 
 1. Qué datos puede recibir el modelo de lenguaje (P-03), en particular el cruce de facturas.
 2. La autorización registrada para entrar a cuentas reales y para leer códigos del buzón.
-3. Un modo en seco para el supervisor y un interruptor de práctica que valga para todo.
-4. Separar la clave única y guardar en el repositorio los flujos de n8n que faltan.
+3. Un interruptor de práctica que valga para todo. El modo en seco del supervisor ya existe.
+4. Cambiar y separar la clave única del servicio. Los flujos de n8n ya tienen copia.
 5. Quitar del chat las piezas de plantilla que salen del equipo.
 6. Un servidor, para no depender de un equipo encendido ni de túneles.
 
-La decisión de integrar es de la responsable del proyecto.
+Integrar el código no lo pone en operación: eso lo decide la responsable del proyecto, con la validación de Finanzas.
 
 ## 9. Cómo se comprobó
 

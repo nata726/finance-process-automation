@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Sin red: la página no puede enviar ni traer nada. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Comprobador de puntos</title>
+<style>
+:root{--tinta:#14263d;--suave:#52637a;--linea:#c9d5e1;--cielo:#e9f1f8;--azul:#1c5fa8;--verde:#1b7249;--rojo:#b3261e;--ambar:#865300;--gris:#5c6675}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.5 "Avenir Next","Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+h2{font-size:20px;font-weight:600;margin:0 0 4px}
+p{margin:0 0 12px;max-width:72ch}
+.nota{color:var(--suave);font-size:15px}
+.paso{border-top:2px solid var(--tinta);padding:20px 0 28px}
+.paso.primero{margin-top:28px}
+textarea,input,select{font:inherit;color:inherit;border:1px solid #8595a8;border-radius:4px;padding:8px 10px;background:#fff}
+textarea{width:100%;min-height:120px;font-size:14px;resize:vertical}
+label{font-weight:500}
+.campos{display:flex;flex-wrap:wrap;gap:14px 20px;margin:12px 0}
+.campo{display:flex;flex-direction:column;gap:4px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:500;padding:0;margin-bottom:4px}
+fieldset label{font-weight:400;margin-right:14px}
+button{font:inherit;font-weight:600;border-radius:4px;border:1px solid var(--azul);background:var(--azul);color:#fff;padding:9px 16px;cursor:pointer}
+button.segundo{background:#fff;color:var(--azul)}
+button.leve{border:0;background:none;color:var(--azul);padding:2px 4px;text-decoration:underline}
+:focus-visible{outline:3px solid #f2b01e;outline-offset:2px}
+.aviso{color:var(--rojo)}
+.cuenta{background:var(--cielo);border-radius:6px;padding:12px 16px;margin-top:12px}
+table{border-collapse:collapse;font-size:14px;width:100%;margin-top:8px}
+th,td{text-align:left;padding:5px 12px 5px 0;border-bottom:1px solid var(--linea);vertical-align:top}
+.desliza{overflow-x:auto}
+/* Cada vuelo es un tramo: la línea entre las dos ciudades muestra si los puntos llegaron. */
+.vuelo{display:grid;grid-template-columns:270px 190px 1fr;gap:6px 28px;align-items:start;padding:16px 0;border-bottom:1px solid var(--linea)}
+.tramo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.tramo i{flex:1;height:0;border-top:3px solid var(--c)}
+.vuelo small{color:var(--suave);font-size:14px;display:block}
+.estado{font-weight:600;color:var(--c)}
+[data-tipo=registrado]{--c:var(--verde)}
+[data-tipo=no_registrado]{--c:var(--rojo)}
+[data-tipo=revisar]{--c:var(--ambar)}
+[data-tipo=no_se_sabe],[data-tipo=no_aplica]{--c:var(--gris)}
+[data-tipo=pronto]{--c:var(--azul)}
+[data-tipo=no_registrado] .tramo i{height:12px;border:0;background:linear-gradient(var(--c),var(--c)) left 50%/36% 3px no-repeat,linear-gradient(var(--c),var(--c)) right 50%/36% 3px no-repeat}
+[data-tipo=pronto] .tramo i,[data-tipo=revisar] .tramo i{border-top-style:dashed}
+[data-tipo=no_se_sabe] .tramo i{border-top-style:dotted}
+[data-tipo=no_aplica] .tramo i{border-top-width:1px}
+.resumen{font-size:20px;font-weight:500;max-width:60ch}
+.cabeza{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start}
+@media(max-width:760px){.vuelo{grid-template-columns:1fr}.tramo{max-width:270px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="cabeza">
+    <div>
+      <h1>¿Cada vuelo registró sus puntos?</h1>
+      <p>Compara los vuelos pagados con la actividad de LifeMiles y AAdvantage. Todo se queda en este computador: la página no tiene conexión, no pide claves y se borra al cerrarla.</p>
+    </div>
+    <button id="ejemplo" class="segundo" type="button">Ver con un ejemplo</button>
+  </div>
+
+  <section class="paso primero">
+    <h2>1. Los vuelos</h2>
+    <p class="nota">Copia la tabla desde la hoja, con sus títulos, o abre un archivo CSV. Columnas: id, viajero, programa, fecha, ruta y, si los tienes, tiquete, titular, estado y tipo.</p>
+    <label for="vuelos">Lista de vuelos</label>
+    <textarea id="vuelos" spellcheck="false"></textarea>
+    <div class="campos"><div class="campo"><label for="archivo">Abrir un archivo CSV</label><input id="archivo" type="file" accept=".csv,.txt,.tsv,.json"></div></div>
+    <p id="vuelos-leidos" class="nota" role="status"></p>
+  </section>
+
+  <section class="paso">
+    <h2>2. La actividad de cada cuenta</h2>
+    <p class="nota">Entra tú a la cuenta, elige el periodo, selecciona la actividad, cópiala y pégala aquí. Repite con cada cuenta.</p>
+    <div class="campos">
+      <div class="campo"><label for="programa">Programa</label><select id="programa"><option value="lifemiles">LifeMiles</option><option value="aadvantage">AAdvantage</option></select></div>
+      <fieldset><legend>La cuenta es de</legend>
+        <label><input type="radio" name="dueno" value="empresa" checked> La empresa</label>
+        <label><input type="radio" name="dueno" value="persona"> Una persona</label></fieldset>
+      <div class="campo"><label for="titular">Nombre del titular</label><input id="titular" list="personas" disabled><datalist id="personas"></datalist></div>
+      <div class="campo"><label for="desde">Desde</label><input id="desde" type="date"></div>
+      <div class="campo"><label for="hasta">Hasta</label><input id="hasta" type="date"></div>
+      <div class="campo"><label for="orden">Las fechas como 03/12 son</label><select id="orden"><option value="dm">día y mes</option><option value="md">mes y día</option></select></div>
+    </div>
+    <label for="actividad">Actividad copiada</label>
+    <textarea id="actividad" spellcheck="false"></textarea>
+    <p><button id="agregar" type="button">Agregar actividad</button> <span id="aviso" class="aviso" role="alert"></span></p>
+    <div id="cuentas"></div>
+  </section>
+
+  <section class="paso">
+    <div class="cabeza"><h2>3. El resultado</h2><button id="descargar" class="segundo" type="button">Descargar resultado</button></div>
+    <div class="campos">
+      <div class="campo"><label for="hoy">Fecha de la revisión</label><input id="hoy" type="date"></div>
+      <div class="campo"><label for="espera-lifemiles">Días de espera, LifeMiles</label><input id="espera-lifemiles" type="number" min="0" max="365" value="8"></div>
+      <div class="campo"><label for="espera-aadvantage">Días de espera, AAdvantage</label><input id="espera-aadvantage" type="number" min="0" max="365" value="5"></div>
+    </div>
+    <p id="resumen" class="resumen" role="status"></p>
+    <div id="resultado"></div>
+    <p class="nota" style="margin-top:20px">El resultado es una propuesta: lo confirma quien revisa. Antes de reclamar, comprueba que la tarifa acumule puntos.</p>
+  </section>
+</main>
+
+<!-- Datos inventados. El portal de práctica usa estos mismos. -->
+<script type="application/json" id="datos-ejemplo">
+{
+ "hoy": "2026-12-21",
+ "vuelos": [
+  "id;viajero;programa;fecha;ruta;tiquete;titular;estado",
+  "V-01;Viajero A;LifeMiles;2026-12-03;BOG-MDE;1340000000001;Viajero A;",
+  "V-02;Viajero A;LifeMiles;2026-12-05;MDE-BOG;;Viajero A;",
+  "V-03;Viajero A;LifeMiles;2026-11-12;BOG-CTG;1340000000003;Viajero A;",
+  "V-04;Viajero A;LifeMiles;2026-12-18;BOG-CLO;1340000000004;Viajero A;",
+  "V-05;Viajero A;LifeMiles;2026-09-10;BOG-LIM;1340000000005;Viajero A;",
+  "V-06;Viajero B;AAdvantage;2026-12-02;MIA-DFW;0010000000006;Viajero B;",
+  "V-07;Viajero B;AAdvantage;2026-11-20;DFW-ORD;0010000000007;Viajero B;",
+  "V-08;Viajero B;AAdvantage;2026-11-25;ORD-MIA;0010000000008;Viajero B;",
+  "V-09;Viajero C;AAdvantage;2026-11-28;MIA-JFK;0010000000009;Viajero C;",
+  "V-10;Viajero C;AAdvantage;2026-12-09;JFK-MIA;;Viajero C;",
+  "V-11;Viajero B;AAdvantage;2026-12-15;MIA-BOG;0010000000011;Viajero B;cancelado",
+  "V-12;Viajero A;LifeMiles;2026-12-30;BOG-MAD;1340000000012;Viajero A;"
+ ],
+ "cuentas": [
+  {"programa": "lifemiles", "dueno": "Viajero A", "desde": "2026-01-01", "hasta": "2026-12-21", "filas": [
+   "Fecha;Concepto;Ruta;Tiquete;Millas",
+   "2026-12-05;Vuelo;MDE-BOG;;410",
+   "2026-12-03;Vuelo;BOG-MDE;1340000000001;410",
+   "2026-11-30;Tarjeta de crédito;;;1200",
+   "septiembre 2026;Total del mes;;;2600"]},
+  {"programa": "aadvantage", "dueno": "empresa", "desde": "2026-01-01", "hasta": "2026-12-21", "filas": [
+   "Date;Description;Route;Ticket number;Miles",
+   "2026-12-09;American Airlines flight;JFK-MIA;;700",
+   "2026-12-09;American Airlines flight;JFK-MIA;;700",
+   "2026-12-02;American Airlines flight;MIA-DFW;0010000000006;900"]},
+  {"programa": "aadvantage", "dueno": "Viajero B", "desde": "2026-01-01", "hasta": "2026-12-21", "filas": [
+   "Date;Description;Route;Ticket number;Miles",
+   "2026-11-20;American Airlines flight;DFW-ORD;0010000000007;650"]}
+ ]
+}
+</script>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Núcleo: no toca la pantalla ni sabe de dónde vienen los datos.
+// Las reglas siguen docs/tareas/T6-millas-y-puntos/2-modelo.md, sin validar.
+// ---------------------------------------------------------------------------
+const Comprobador = (() => {
+  const NOMBRES = {lifemiles: "LifeMiles", aadvantage: "AAdvantage"};
+  const RESULTADOS = {no_registrado: "No registrado", revisar: "Revisar", no_se_sabe: "No se puede saber",
+                      pronto: "Todavía es pronto", registrado: "Registrado", no_aplica: "No aplica"};
+  const MESES = {ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12};
+  const MES = "(ene|jan|feb|mar|abr|apr|may|jun|jul|ago|aug|sep|set|oct|nov|dic|dec)[a-z]*\\.?";
+  const COLUMNAS = {
+    id: ["id", "vuelo", "cargo", "cargo_id"], viajero: ["viajero", "pasajero", "traveler", "passenger"],
+    titular: ["titular", "titular de la tarjeta", "cardholder"], programa: ["programa", "program", "aerolinea", "airline"],
+    fecha: ["fecha", "fecha del vuelo", "fecha_vuelo", "fecha de vuelo", "date", "flight date", "activity date"],
+    ruta: ["ruta", "recorrido", "trayecto", "route"], origen: ["origen", "origin", "from"], destino: ["destino", "destination", "to"],
+    tiquete: ["tiquete", "ticket", "ticket/pnr", "numero de tiquete", "ticket number"], estado: ["estado", "status"],
+    tipo: ["tipo", "type"], mes: ["mes", "month"], concepto: ["concepto", "descripcion", "detalle", "description", "details", "activity"],
+    millas: ["millas", "miles", "puntos", "points", "award miles", "total miles"]};
+
+  const llano = t => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const dos = n => String(n).padStart(2, "0");
+  const digitos = t => String(t ?? "").replace(/\D/g, "");
+
+  function armar(a, m, d) {
+    a = Number(a) < 100 ? 2000 + Number(a) : Number(a);
+    const f = new Date(Date.UTC(a, m - 1, d));
+    return f.getUTCMonth() === m - 1 && f.getUTCDate() === Number(d) ? `${a}-${dos(m)}-${dos(d)}` : null;
+  }
+
+  // Devuelve [fecha, lo que sobra de la línea] o null.
+  function buscarFecha(texto, orden) {
+    const t = llano(texto);
+    let m, f = null;
+    if ((m = t.match(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/))) f = armar(m[1], +m[2], +m[3]);
+    else if ((m = t.match(/\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/))) {
+      const alReves = +m[2] > 12 || (orden === "md" && +m[1] <= 12);
+      f = alReves ? armar(m[3], +m[1], +m[2]) : armar(m[3], +m[2], +m[1]);
+    } else if ((m = t.match(new RegExp(`\\b(\\d{1,2})[\\s-]+(?:de )?${MES}[\\s,-]+(?:de[l]? )?(\\d{4})\\b`)))) f = armar(m[3], MESES[m[2]], +m[1]);
+    else if ((m = t.match(new RegExp(`\\b${MES}\\s+(\\d{1,2}),?\\s+(\\d{4})\\b`)))) f = armar(m[3], MESES[m[1]], +m[2]);
+    if (!f) return null;
+    // Sin tildes el texto puede medir distinto: solo se recorta si la fecha está tal cual.
+    const i = String(texto).toLowerCase().indexOf(m[0]);
+    return [f, i < 0 ? "" : String(texto).slice(0, i) + " " + String(texto).slice(i + m[0].length)];
+  }
+  const leerFecha = (texto, orden) => (buscarFecha(texto, orden) || [null])[0];
+
+  function leerMes(texto) {
+    const t = llano(texto);
+    let m;
+    if ((m = t.match(/^(\d{4})-(\d{1,2})$/))) return `${m[1]}-${dos(m[2])}`;
+    if ((m = t.match(new RegExp(`^${MES}\\s+(?:de[l]? )?(\\d{4})$`)))) return `${m[2]}-${dos(MESES[m[1]])}`;
+    return null;
+  }
+
+  function leerRuta(texto) {
+    const m = String(texto ?? "").toUpperCase().match(/\b([A-Z]{3})\s*(?:-|–|—|→|>|\/| TO | A )\s*([A-Z]{3})\b/);
+    return m ? [m[1], m[2]] : null;
+  }
+
+  function leerMillas(texto) {
+    const t = String(texto ?? "").trim().replace("−", "-");
+    return /^[+-]?\s?(\d{1,3}([.,\s]\d{3})+|\d+)$/.test(t) ? Number(t.replace(/[.,\s+]/g, "")) : null;
+  }
+
+  function celdas(linea, sep) {
+    const salida = [];
+    let actual = "", comillas = false;
+    for (let i = 0; i < linea.length; i++) {
+      const c = linea[i];
+      if (comillas) {
+        if (c === '"' && linea[i + 1] === '"') { actual += '"'; i++; }
+        else if (c === '"') comillas = false;
+        else actual += c;
+      } else if (c === '"' && actual === "") comillas = true;
+      else if (c === sep) { salida.push(actual.trim()); actual = ""; }
+      else actual += c;
+    }
+    return [...salida, actual.trim()];
+  }
+
+  // Lee una tabla con títulos. Devuelve null si los títulos no están en la primera línea.
+  function leerTabla(texto, obligatorias) {
+    const lineas = String(texto).replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim());
+    if (!lineas.length) return null;
+    const sep = ["\t", ";", ","].sort((a, b) => lineas[0].split(b).length - lineas[0].split(a).length)[0];
+    const titulos = celdas(lineas[0], sep).map(llano);
+    const donde = {};
+    for (const [campo, nombres] of Object.entries(COLUMNAS)) {
+      const i = nombres.map(n => titulos.indexOf(n)).find(n => n >= 0);
+      if (i !== undefined) donde[campo] = i;
+    }
+    if (!obligatorias.every(c => c in donde)) return null;
+    return lineas.slice(1).map(linea => {
+      const partes = celdas(linea, sep);
+      return {linea, ...Object.fromEntries(Object.entries(donde).map(([c, i]) => [c, partes[i] ?? ""]))};
+    });
+  }
+
+  function cualPrograma(texto) {
+    const t = llano(texto);
+    if (/lifemiles|avianca/.test(t)) return "lifemiles";
+    return /advantage|american/.test(t) ? "aadvantage" : null;
+  }
+
+  function leerVuelos(texto, orden) {
+    let filas;
+    if (/^\s*\[/.test(texto)) {
+      try { filas = JSON.parse(texto); } catch { return {vuelos: [], problema: "El archivo no se entiende."}; }
+    } else filas = leerTabla(texto, ["programa", "fecha"]);
+    if (!filas) return {vuelos: [], problema: String(texto).trim() ? "Faltan los títulos: la primera línea debe tener, al menos, programa y fecha." : ""};
+    return {problema: "", vuelos: filas.map((f, i) => ({
+      id: String(f.id || `Vuelo ${i + 1}`).replace(/^'(?=[=+@-])/, ""), viajero: String(f.viajero ?? "").trim(), titular: String(f.titular ?? "").trim(),
+      programa: cualPrograma(f.programa), fecha: leerFecha(f.fecha, orden), ruta: leerRuta(f.ruta || `${f.origen}-${f.destino}`),
+      tiquete: digitos(f.tiquete), estado: String(f.estado ?? ""), tipo: String(f.tipo ?? "")}))};
+  }
+
+  function leerActividad(texto, orden) {
+    const filas = [], sinEntender = [], meses = {};
+    const mes = m => (meses[m] ??= {total: null, encabezado: false});
+    const tabla = leerTabla(texto, ["fecha", "millas"]);
+    if (tabla) {
+      for (const t of tabla) {
+        const fecha = leerFecha(t.fecha, orden), millas = leerMillas(t.millas), suMes = leerMes(t.fecha) || (!t.fecha && leerMes(t.mes));
+        if (fecha && millas !== null)
+          filas.push({fecha, concepto: t.concepto || t.tipo || "", ruta: leerRuta(t.ruta || t.concepto), tiquete: digitos(t.tiquete), millas});
+        else if (!fecha && suMes) mes(suMes).total = (mes(suMes).total ?? 0) + (millas ?? NaN);
+        else sinEntender.push(t.linea);
+      }
+    } else {
+      let abierta = null;
+      const cerrar = () => {
+        if (!abierta) return;
+        const {original, ...fila} = abierta;
+        if (fila.millas === null) sinEntender.push(original.join(" ")); else filas.push(fila);
+        abierta = null;
+      };
+      const sumar = resto => {
+        resto = resto.trim();
+        if (!resto) return;
+        const tiquete = resto.match(/\b\d{3}-?\d{10}\b/);
+        if (tiquete) { abierta.tiquete ||= digitos(tiquete[0]); resto = resto.replace(tiquete[0], " "); }
+        abierta.ruta ||= leerRuta(resto);
+        // Un número suelto puede ser el del vuelo: solo cuenta con «millas», con signo o solo en su línea.
+        const n = resto.match(/([+\-−]?\s?\d[\d.,]*)\s*(?:millas|miles|puntos|points)\b/i) || resto.match(/(?:^|\s)([+\-−]\d[\d.,]*)\s*$/) || resto.match(/^(\d[\d.,]*)$/);
+        if (n && abierta.millas === null) abierta.millas = leerMillas(n[1]);
+        else if (!abierta.concepto) abierta.concepto = resto;
+      };
+      for (const linea of String(texto).split(/\r?\n/).map(l => l.trim()).filter(Boolean)) {
+        const deMes = llano(linea).match(new RegExp(`^(${MES}\\s+(?:de[l]? )?\\d{4})\\s*(?:([+-]?\\d[\\d.,]*)\\s*(?:millas|miles)?)?$`));
+        const f = buscarFecha(linea, orden);
+        if (deMes && !f) { cerrar(); const m = mes(leerMes(deMes[1])); m.encabezado = true; if (deMes[3]) m.total = leerMillas(deMes[3]) ?? NaN; }
+        else if (f) { cerrar(); abierta = {fecha: f[0], concepto: "", ruta: null, tiquete: "", millas: null, original: [linea]}; sumar(f[1]); }
+        else if (abierta) { abierta.original.push(linea); sumar(linea); }
+        else sinEntender.push(linea);
+      }
+      cerrar();
+    }
+    // Un mes cuyo detalle no suma su total no sirve para decir que algo falta.
+    const mesesSinDetalle = Object.entries(meses).filter(([m, {total}]) => {
+      const suyas = filas.filter(f => f.fecha.startsWith(m)).map(f => f.millas);
+      const suma = l => l.reduce((a, b) => a + b, 0);
+      return total === null ? !suyas.length : total !== suma(suyas) && total !== suma(suyas.filter(n => n > 0));
+    }).map(([m]) => m).sort();
+    return {filas, sinEntender, mesesSinDetalle};
+  }
+
+  const sumarDias = (f, n) => { const d = new Date(f + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  function sumarMeses(f, n) {
+    const [a, m, d] = f.split("-").map(Number), total = m - 1 + n, ultimo = new Date(Date.UTC(a, total + 1, 0));
+    return `${ultimo.getUTCFullYear()}-${dos(ultimo.getUTCMonth() + 1)}-${dos(Math.min(d, ultimo.getUTCDate()))}`;
+  }
+  const distancia = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+  const igualRuta = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+  const deQuien = d => d === "empresa" ? "la cuenta de la empresa" : `la cuenta de ${d}`;
+
+  function parecido(v, f) {
+    const conocidos = v.tiquete && f.tiquete, mismo = conocidos && v.tiquete.slice(-10) === f.tiquete.slice(-10);
+    if (conocidos && !mismo) return null;
+    const ruta = igualRuta(v.ruta, f.ruta), fecha = v.fecha === f.fecha;
+    if (mismo) return ruta || !f.ruta || !v.ruta ? "tiquete" : "dudoso";
+    if (ruta && fecha) return "fecha_ruta";
+    return (ruta && distancia(v.fecha, f.fecha) <= 3) || (fecha && !f.ruta && /vuelo|flight/i.test(f.concepto)) ? "dudoso" : null;
+  }
+
+  function evaluar(vuelos, cuentas, ajustes) {
+    const {hoy} = ajustes, usadas = new Map();
+    const salida = vuelos.map(v => {
+      const di = (resultado, motivo, mas = {}) => ({id: v.id, resultado, motivo, limite: "", cuenta: "", millas: null, ...mas});
+      if (/cancel/.test(llano(v.estado))) return di("no_aplica", "Está cancelado: se sigue como reembolso.");
+      if (/hotel/.test(llano(v.tipo))) return di("no_aplica", "Es un hotel: por ahora solo se revisan vuelos.");
+      const faltan = [!v.programa && "el programa", !v.fecha && "la fecha", !v.viajero && "el viajero", !v.ruta && "la ruta"].filter(Boolean);
+      if (faltan.length) return di("revisar", `Falta ${faltan.join(" y ")} en la lista de vuelos.`);
+      if (v.fecha >= hoy) return di("pronto", `Vuela el ${v.fecha}.`);
+
+      const programa = ajustes.programas[v.programa], delPrograma = cuentas.filter(c => c.programa === v.programa);
+      const esSuya = c => c.dueno === "empresa" || llano(c.dueno) === llano(v.viajero);
+      for (const c of [...delPrograma].sort((a, b) => esSuya(b) - esSuya(a))) {
+        const halladas = c.filas.map(f => [f, parecido(v, f)]).filter(([, p]) => p);
+        const firmes = halladas.filter(([, p]) => p !== "dudoso"), enCuenta = {cuenta: c.dueno};
+        if (!esSuya(c)) {
+          if (halladas.some(([, p]) => p === "tiquete")) return di("revisar", `El tiquete aparece en ${deQuien(c.dueno)}, que no es quien viajó.`, enCuenta);
+          continue;
+        }
+        if (firmes.length) {
+          const buenas = firmes.filter(([f]) => f.millas > 0);
+          if (firmes.some(([f]) => f.millas < 0)) return di("revisar", `En ${deQuien(c.dueno)} aparece como canje de millas, no como acumulación.`, enCuenta);
+          if (!buenas.length) return di("revisar", `Aparece en ${deQuien(c.dueno)}, pero sin puntos.`, enCuenta);
+          if (buenas.length > 1 && buenas.some(([, p]) => p === "fecha_ruta")) return di("revisar", `En ${deQuien(c.dueno)} hay más de una línea con esa fecha y ruta.`, enCuenta);
+          const r = di("registrado", `Coincide ${buenas[0][1] === "tiquete" ? "el tiquete" : "la fecha y la ruta"} en ${deQuien(c.dueno)}.`,
+                       {...enCuenta, millas: buenas.reduce((a, [f]) => a + f.millas, 0)});
+          for (const [f] of buenas) usadas.set(f, [...(usadas.get(f) || []), r]);
+          return r;
+        }
+        if (halladas.length) return di("revisar", `En ${deQuien(c.dueno)} hay una línea parecida, del ${halladas[0][0].fecha}, que no coincide del todo.`, enCuenta);
+      }
+
+      const desde = sumarDias(v.fecha, programa.espera + 1);
+      if (hoy < desde) return di("pronto", `Aún no aparece. Vuelve a mirar desde el ${desde}.`);
+      if (v.titular && llano(v.titular) !== llano(v.viajero)) return di("revisar", "No aparece, y quien viajó no es el titular de la tarjeta: confirma en qué cuenta debía quedar.");
+      const necesarias = [...(programa.empresa ? ["empresa"] : []), v.viajero];
+      for (const dueno of necesarias) {
+        const suyas = delPrograma.filter(c => llano(c.dueno) === llano(dueno));
+        if (!suyas.length) return di("no_se_sabe", `Falta la actividad de ${deQuien(dueno)}.`);
+        const hasta = desde, cubren = suyas.filter(c => c.desde && c.hasta && c.desde <= v.fecha && c.hasta >= hasta);
+        if (!cubren.length) return di("no_se_sabe", `La actividad copiada de ${deQuien(dueno)} no cubre del ${v.fecha} al ${hasta}.`);
+        const huecos = c => c.mesesSinDetalle.filter(m => m >= v.fecha.slice(0, 7) && m <= hasta.slice(0, 7));
+        if (cubren.every(c => huecos(c).length)) return di("no_se_sabe", `En ${deQuien(dueno)}, el mes ${huecos(cubren[0])[0]} no trae todo el detalle.`);
+      }
+      const limite = sumarMeses(v.fecha, programa.meses), donde = necesarias.map(deQuien).join(" ni en ");
+      return di("no_registrado", hoy > limite ? `No aparece en ${donde}. El plazo para reclamar venció el ${limite}.`
+                                              : `No aparece en ${donde}. Se puede reclamar hasta el ${limite}.`, {limite});
+    });
+    for (const varios of usadas.values()) if (varios.length > 1)
+      for (const r of varios) Object.assign(r, {resultado: "revisar", millas: null, motivo: "Una misma línea de la actividad coincide con más de un vuelo."});
+    return salida;
+  }
+
+  // Un texto que empieza como fórmula se neutraliza para que la hoja de cálculo no lo ejecute.
+  const celda = t => { t = String(t ?? ""); if (/^[=+@\t\r-]/.test(t)) t = "'" + t; return /[",\n;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  function aCsv(vuelos, resultados) {
+    const titulos = ["id", "viajero", "titular", "programa", "fecha", "ruta", "tiquete", "estado", "tipo", "resultado", "motivo", "reclamar hasta", "cuenta donde aparece", "puntos"];
+    const filas = vuelos.map((v, i) => [v.id, v.viajero, v.titular, NOMBRES[v.programa], v.fecha, v.ruta?.join("-"), v.tiquete, v.estado, v.tipo,
+      RESULTADOS[resultados[i].resultado], resultados[i].motivo, resultados[i].limite, resultados[i].cuenta, resultados[i].millas]);
+    return "﻿" + [titulos, ...filas].map(f => f.map(celda).join(",")).join("\r\n") + "\r\n";
+  }
+  return {leerFecha, leerVuelos, leerActividad, evaluar, aCsv, NOMBRES, RESULTADOS};
+})();
+</script>
+
+<script>
+"use strict";
+// Pantalla. Todo texto pegado se muestra con textContent: nunca como código.
+(() => {
+  const $ = id => document.getElementById(id);
+  const crea = (etiqueta, texto, clase) => { const e = document.createElement(etiqueta); if (texto !== undefined) e.textContent = texto; if (clase) e.className = clase; return e; };
+  const {NOMBRES, RESULTADOS} = Comprobador;
+  let cuentas = [], vuelos = [], resultados = [];
+  const ahora = new Date();
+  $("hoy").value = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}-${String(ahora.getDate()).padStart(2, "0")}`;
+
+  function ajustes() {
+    const dias = id => Math.max(0, Math.trunc(Number($(id).value)) || 0);
+    return {hoy: $("hoy").value, programas: {lifemiles: {espera: dias("espera-lifemiles"), meses: 12, empresa: false},
+                                             aadvantage: {espera: dias("espera-aadvantage"), meses: 12, empresa: true}}};
+  }
+
+  function pintarCuentas() {
+    $("cuentas").replaceChildren(...cuentas.map((c, i) => {
+      const caja = crea("div", undefined, "cuenta"), cabeza = crea("div", undefined, "cabeza"), quitar = crea("button", "Quitar", "leve");
+      quitar.type = "button";
+      quitar.onclick = () => { cuentas.splice(i, 1); pintarCuentas(); pintar(); };
+      cabeza.append(crea("strong", `${NOMBRES[c.programa]}, ${c.dueno === "empresa" ? "cuenta de la empresa" : c.dueno}`), quitar);
+      caja.append(cabeza, crea("div", `Del ${c.desde} al ${c.hasta}. ${c.filas.length} ${c.filas.length === 1 ? "línea leída" : "líneas leídas"}.`));
+      if (c.mesesSinDetalle.length) caja.append(crea("div", `Meses sin todo el detalle: ${c.mesesSinDetalle.join(", ")}.`));
+      if (c.sinEntender.length) {
+        const d = crea("details");
+        d.append(crea("summary", `${c.sinEntender.length} líneas sin entender: revísalas`, "aviso"), ...c.sinEntender.map(l => crea("div", l)));
+        caja.append(d);
+      }
+      const d = crea("details"), desliza = crea("div", undefined, "desliza"), tabla = crea("table"), fila = (t, celdas) => { const r = crea("tr"); r.append(...celdas.map(x => crea(t, x))); return r; };
+      tabla.append(fila("th", ["Fecha", "Concepto", "Ruta", "Tiquete", "Puntos"]), ...c.filas.map(f => fila("td", [f.fecha, f.concepto, f.ruta?.join("-") ?? "", f.tiquete, String(f.millas)])));
+      desliza.append(tabla);
+      d.append(crea("summary", "Ver lo que se leyó"), desliza);
+      caja.append(d);
+      return caja;
+    }));
+  }
+
+  function pintar() {
+    const leido = Comprobador.leerVuelos($("vuelos").value, $("orden").value);
+    vuelos = leido.vuelos;
+    $("vuelos-leidos").textContent = leido.problema || (vuelos.length ? `${vuelos.length} ${vuelos.length === 1 ? "vuelo leído" : "vuelos leídos"}.` : "");
+    $("personas").replaceChildren(...[...new Set(vuelos.map(v => v.viajero).filter(Boolean))].map(n => { const o = crea("option"); o.value = n; return o; }));
+    resultados = $("hoy").value ? Comprobador.evaluar(vuelos, cuentas, ajustes()) : [];
+    const orden = Object.keys(RESULTADOS), cuantos = t => resultados.filter(r => r.resultado === t).length;
+    $("resumen").textContent = !resultados.length ? "Agrega la lista de vuelos para ver el resultado."
+      : `${cuantos("registrado")} de ${resultados.length} vuelos registraron sus puntos. ` +
+        [["no_registrado", "sin registrar"], ["revisar", "por revisar"], ["no_se_sabe", "sin datos suficientes"], ["pronto", "por esperar"], ["no_aplica", "fuera de la revisión"]]
+          .filter(([t]) => cuantos(t)).map(([t, n]) => `${cuantos(t)} ${n}`).join(", ") + ".";
+    $("descargar").disabled = !resultados.length;
+    $("resultado").replaceChildren(...resultados.map((r, i) => [r, vuelos[i]]).sort((a, b) => orden.indexOf(a[0].resultado) - orden.indexOf(b[0].resultado)).map(([r, v]) => {
+      const fila = crea("div", undefined, "vuelo"), izq = crea("div"), tramo = crea("div", undefined, "tramo"), centro = crea("div"), der = crea("div", r.motivo);
+      fila.dataset.id = r.id; fila.dataset.tipo = r.resultado; fila.dataset.resultado = RESULTADOS[r.resultado];
+      tramo.append(crea("span", v.ruta?.[0] ?? "?"), crea("i"), crea("span", v.ruta?.[1] ?? "?"));
+      izq.append(tramo, crea("small", [r.id, v.fecha ?? "sin fecha"].join(", ")));
+      centro.append(crea("div", RESULTADOS[r.resultado], "estado"), crea("small", [NOMBRES[v.programa] ?? "Sin programa", v.viajero].filter(Boolean).join(", ")));
+      fila.append(izq, centro, der);
+      return fila;
+    }));
+  }
+
+  for (const id of ["vuelos", "hoy", "espera-lifemiles", "espera-aadvantage", "orden"]) $(id).addEventListener("input", pintar);
+  for (const r of document.querySelectorAll("[name=dueno]")) r.addEventListener("change", () => { $("titular").disabled = r.value === "empresa"; if (r.value === "empresa") $("titular").value = ""; });
+
+  $("archivo").addEventListener("change", async e => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+    const bytes = await archivo.arrayBuffer();
+    try { $("vuelos").value = new TextDecoder("utf-8", {fatal: true}).decode(bytes); }
+    catch { $("vuelos").value = new TextDecoder("windows-1252").decode(bytes); }
+    pintar();
+  });
+
+  $("agregar").addEventListener("click", () => {
+    const empresa = document.querySelector("[name=dueno]:checked").value === "empresa", dueno = empresa ? "empresa" : $("titular").value.trim();
+    const desde = $("desde").value, hasta = $("hasta").value, texto = $("actividad").value;
+    const falta = !dueno ? "Escribe el nombre del titular." : !desde || !hasta ? "Indica el periodo que copiaste: desde y hasta."
+      : desde > hasta ? "La fecha «Desde» es posterior a «Hasta»." : !texto.trim() ? "Pega la actividad de la cuenta." : "";
+    $("aviso").textContent = falta;
+    if (falta) return;
+    const leida = Comprobador.leerActividad(texto, $("orden").value);
+    if (!leida.filas.length && !leida.mesesSinDetalle.length) { $("aviso").textContent = "No se reconoció ninguna línea. Copia la tabla con sus fechas y sus puntos."; return; }
+    cuentas.push({programa: $("programa").value, dueno, desde, hasta, ...leida});
+    $("actividad").value = "";
+    pintarCuentas(); pintar();
+  });
+
+  $("ejemplo").addEventListener("click", () => {
+    const datos = JSON.parse($("datos-ejemplo").textContent);
+    $("hoy").value = datos.hoy;
+    $("vuelos").value = datos.vuelos.join("\n");
+    cuentas = datos.cuentas.map(c => ({...c, ...Comprobador.leerActividad(c.filas.join("\n"), "dm")}));
+    pintarCuentas(); pintar();
+    $("resumen").scrollIntoView({block: "start"});
+  });
+
+  $("descargar").addEventListener("click", () => {
+    const enlace = crea("a"), url = URL.createObjectURL(new Blob([Comprobador.aCsv(vuelos, resultados)], {type: "text/csv"}));
+    enlace.href = url; enlace.download = `puntos-${$("hoy").value}.csv`;
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  pintar();
+})();
+</script>
+</body>
+</html>

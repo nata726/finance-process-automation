@@ -1,0 +1,61 @@
+{
+ "_nota": "Cargos inventados del módulo de gastos, para probar el cruce con facturas. Ningún dato es real.",
+ "gastos": [
+  {
+   "id": "g-101",
+   "fecha": "2026-11-24",
+   "comercio": "ADOBE *000-000-0000",
+   "tarjeta": "1111",
+   "importe": "-10.70",
+   "moneda": "USD",
+   "recibo": "falta"
+  },
+  {
+   "id": "g-102",
+   "fecha": "2026-12-12",
+   "comercio": "ADOBE *000-000-0000",
+   "tarjeta": "1111",
+   "importe": "-10.70",
+   "moneda": "USD",
+   "recibo": "falta"
+  },
+  {
+   "id": "g-103",
+   "fecha": "2026-12-01",
+   "comercio": "ADOBE *000-000-0000",
+   "tarjeta": "1111",
+   "importe": "-4.20",
+   "moneda": "USD",
+   "recibo": "falta"
+  },
+  {
+   "id": "g-104",
+   "fecha": "2026-12-16",
+   "comercio": "ADOBE *000-000-0000",
+   "tarjeta": "1111",
+   "importe": "-4.20",
+   "moneda": "USD",
+   "recibo": "falta"
+  },
+  {
+   "id": "g-105",
+   "fecha": "2026-10-24",
+   "comercio": "ADOBE *000-000-0000",
+   "tarjeta": "1111",
+   "importe": "-10.70",
+   "moneda": "USD",
+   "recibo": "tiene"
+  },
+  {
+   "id": "g-106",
+   "fecha": "2026-12-02",
+   "comercio": "CAFETERIA INVENTADA",
+   "tarjeta": "1111",
+   "importe": "-3.00",
+   "moneda": "USD",
+   "recibo": "falta"
+  }
+ ],
+ "ingresos": [],
+ "inventario": []
+}

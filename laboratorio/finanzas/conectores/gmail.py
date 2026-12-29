@@ -126,6 +126,22 @@ class Llavero:
         subprocess.run(["/usr/bin/security", "delete-generic-password", "-a", self.cuenta, "-s", self.servicio], capture_output=True)
 
 
+# --- Listar sin abrir -----------------------------------------------------------------------------
+
+def ids_de_etiqueta(guardado, etiqueta, dias=2, permisos=PERMISOS, correo=CORREO):
+    """Los ids de los mensajes de la etiqueta en los últimos `dias`. No abre ni descarga ningún mensaje:
+    el supervisor solo los compara con los que n8n dice que procesó."""
+    token = _pedir(f"{permisos}/token", {**guardado, "grant_type": "refresh_token"})["access_token"]
+    base = f"{correo}/gmail/v1/users/me"
+    etiquetas = {e["name"]: e["id"] for e in _pedir(f"{base}/labels", token=token).get("labels", [])}
+    if etiqueta not in etiquetas:
+        raise SinPermiso(f"el buzón no tiene la etiqueta «{etiqueta}»")
+    lista = _pedir(f"{base}/messages?" + urllib.parse.urlencode(
+        {"labelIds": etiquetas[etiqueta], "q": f"newer_than:{int(dias)}d", "maxResults": LIMITE_DE_MENSAJES}),
+        token=token)
+    return [m["id"] for m in lista.get("messages", []) if re.fullmatch(r"[0-9a-zA-Z_-]{1,64}", m.get("id", ""))]
+
+
 # --- Traer --------------------------------------------------------------------------------------
 
 def traer(guardado, etiqueta, remitentes, destino, permisos=PERMISOS, correo=CORREO):

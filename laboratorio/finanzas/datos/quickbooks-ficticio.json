@@ -1,0 +1,75 @@
+{
+ "_nota": "Datos inventados para probar la sincronización de categorías. Ningún dato es real.",
+ "cuentas": [
+  {
+   "id": "10",
+   "numero": "6100",
+   "nombre": "Comidas"
+  },
+  {
+   "id": "11",
+   "numero": "6200",
+   "nombre": "Combustible"
+  },
+  {
+   "id": "12",
+   "numero": "6300",
+   "nombre": "Estacionamiento"
+  },
+  {
+   "id": "13",
+   "numero": "6400",
+   "nombre": "Software"
+  }
+ ],
+ "gastos": [
+  {
+   "id": "q-901",
+   "version": "0",
+   "fecha": "2026-12-14",
+   "importe": "6.40",
+   "tarjeta": "1111",
+   "cuenta": "6200"
+  },
+  {
+   "id": "q-902",
+   "version": "0",
+   "fecha": "2026-12-16",
+   "importe": "9.00",
+   "tarjeta": "1111",
+   "cuenta": "6300"
+  },
+  {
+   "id": "q-903",
+   "version": "0",
+   "fecha": "2026-12-16",
+   "importe": "10.70",
+   "tarjeta": "2222",
+   "cuenta": "6100"
+  },
+  {
+   "id": "q-904",
+   "version": "0",
+   "fecha": "2026-12-17",
+   "importe": "3.00",
+   "tarjeta": "2222",
+   "cuenta": "6100"
+  },
+  {
+   "id": "q-905",
+   "version": "0",
+   "fecha": "2026-12-18",
+   "importe": "12.50",
+   "tarjeta": "1111",
+   "cuenta": "6100"
+  },
+  {
+   "id": "q-906",
+   "version": "0",
+   "fecha": "2026-12-05",
+   "importe": "8.00",
+   "tarjeta": "1111",
+   "cuenta": "6200"
+  }
+ ]
+}

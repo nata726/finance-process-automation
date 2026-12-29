@@ -31,7 +31,7 @@ Lo confidencial (transcripciones, extractos) queda fuera del repositorio: no se 
 ## El estado, en claro
 
 - Los seis procesos están en la primera fase (entender), con el modelo en borrador. **Ninguno está validado todavía** por el Project Manager.
-- Existe un prototipo técnico que funciona con datos ficticios; su versión más completa está en el pull request #24, aún sin integrar. El detalle está en [Qué tenemos hoy](00-que-tenemos-hoy.md).
+- Existe un prototipo técnico que funciona con datos ficticios, en `laboratorio/finanzas/`. El detalle está en [Qué tenemos hoy](00-que-tenemos-hoy.md).
 - Nada toca cuentas ni datos reales sin la autorización de la Gerencia.
 
 ## Qué está probado
