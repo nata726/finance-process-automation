@@ -65,6 +65,8 @@ Cada vez que se abre, la dirección cambia. Cuando exista el servidor, el túnel
 
 ## Conectarlo a n8n
 
+Todos los flujos, con lo que hace cada uno y cuáles hay hoy en n8n, están en el [índice de flujos](n8n/README.md).
+
 1. Importar en n8n los cinco workflows, desde el menú de tres puntos, «Import from File»: `n8n/agente-finanzas.json`, `n8n/agente-finanzas-aprobar.json`, `n8n/agente-finanzas-millas.json`, `n8n/agente-finanzas-errores.json` y `n8n/agente-finanzas-consultar.json`. En «Lanzar aprobación» y «Lanzar millas» del principal, elegir «Finanzas · Aprobar copia» y «Finanzas · Millas». En los ajustes del primero, elegir el segundo como «Error Workflow».
    **Para analizar la plantilla de extractos en PDF:** `n8n/agente-finanzas-extractos-pdf.json` («Finanzas · Extractos PDF») tiene la forma de la plantilla pública «Extracto bancario PDF a Google Sheets con IA». La diferencia es que n8n solo trae el PDF, y leerlo y controlar los saldos lo hace el servicio. Cada franja tiene una nota que compara la plantilla con la adaptación. No se publica junto al principal, porque los dos leen la carpeta Entrada; en operación, los PDF entran por el principal.
 2. Credenciales:

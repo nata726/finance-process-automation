@@ -1,0 +1,2366 @@
+{
+  "name": "Finanzas · Flujo principal",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "6659f4a3-45f8-43a9-aec3-e0a151d0ee2d",
+      "name": "Cada 15 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        528
+      ],
+      "notesInFlow": true,
+      "notes": "El único disparador: inicia la lectura y el reparto."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e",
+              "name": "ejecucion",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "h",
+              "name": "inicio",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dd5385c0-c2ee-412f-81f7-f967678c327f",
+      "name": "Registrar ejecución",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u",
+              "name": "agente_url",
+              "value": "https://CAMBIAR-POR-LA-DIRECCION-DEL-AGENTE",
+              "type": "string"
+            },
+            {
+              "id": "c",
+              "name": "aprueba",
+              "value": "correo@ejemplo.test",
+              "type": "string"
+            },
+            {
+              "id": "r",
+              "name": "remitentes",
+              "value": "correo@ejemplo.test",
+              "type": "string"
+            },
+            {
+              "id": "p",
+              "name": "remitentes_comprobantes",
+              "value": "uber.com,lyftmail.com,lyft.com",
+              "type": "string"
+            },
+            {
+              "id": "l",
+              "name": "etiqueta",
+              "value": "Finanzas-Prueba",
+              "type": "string"
+            },
+            {
+              "id": "d",
+              "name": "hora_diaria",
+              "value": 23,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b6b95d73-94d5-4379-ad5b-85b1a83b514f",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        720
+      ],
+      "notesInFlow": true,
+      "notes": "Dirección del agente, quién aprueba, remitentes permitidos y la hora de las rutas diarias."
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Configuración').first().json;\nconst ahora = $now.setZone('America/Bogota');\nconst tareas = [{ json: { tarea: 'correo' } }, { json: { tarea: 'carpeta' } }];\nif (ahora.hour >= Number(c.hora_diaria)) tareas.push({ json: { tarea: 'diaria', clave: 'diaria:' + ahora.toISODate() } });\nreturn tareas;"
+      },
+      "id": "9e0869eb-496a-493e-9554-1c4e4a09a3fc",
+      "name": "¿Qué toca ahora?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "correo",
+                    "leftValue": "={{ $json.tarea === \"correo\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Correo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "carpeta",
+                    "leftValue": "={{ $json.tarea === \"carpeta\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Carpeta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "diaria",
+                    "leftValue": "={{ $json.tarea === \"diaria\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Rutas diarias"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1c5657c2-202e-46d1-aa4d-ee5f1a63a91e",
+      "name": "Qué leer",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        960,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "simple": false,
+        "filters": {
+          "labelIds": [],
+          "q": "={{ 'label:' + $('Configuración').first().json.etiqueta + ' newer_than:2d from:(' + ($('Configuración').first().json.remitentes + ',' + ($('Configuración').first().json.remitentes_comprobantes || '')).split(',').map((r) => r.trim()).filter(Boolean).join(' OR ') + ')' }}"
+        },
+        "options": {
+          "dataPropertyAttachmentsPrefixName": "adjunto_",
+          "downloadAttachments": true
+        }
+      },
+      "id": "174edd9e-9df4-43a1-9f41-6a584167cbb5",
+      "name": "Leer el correo",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1200,
+        576
+      ],
+      "notesInFlow": true,
+      "notes": "Busca solo la etiqueta y los remitentes de la Configuración, de los últimos dos días. Simplify apagado."
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "ID-DE-LA-TABLA",
+          "cachedResultName": "entradas-vistas"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "clave",
+              "keyValue": "={{ $json.clave || (($json.messageId ? 'correo:' : 'archivo:') + $json.id) }}"
+            }
+          ]
+        }
+      },
+      "id": "fede316f-df06-4ac9-bc8d-0c5064dedb37",
+      "name": "¿Ya lo vimos?",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        720
+      ],
+      "notesInFlow": true,
+      "notes": "Tabla entradas-vistas, columnas clave, ruta y visto. Deja pasar solo lo nuevo."
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Configuración').first().json;\nconst permitidos = String(c.remitentes).split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);\nconst deComprobantes = String(c.remitentes_comprobantes || '').split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);\nconst salida = [];\nfor (const item of $input.all()) {\n  const j = item.json;\n  if (j.tarea === 'diaria') {\n    for (const ruta of ['millas', 'erp', 'archivos']) salida.push({ json: { ruta, origen: 'horario', clave: j.clave } });\n    continue;\n  }\n  if (!j.messageId && j.mimeType !== undefined) {\n    const nombre = String(j.name || '');\n    const extracto = /\\.(csv|pdf)$/i.test(nombre);\n    salida.push({ json: { ruta: extracto ? 'extractos' : 'revisar', motivo: extracto ? '' : 'El archivo de Entrada no es un CSV ni un PDF.',\n      origen: 'carpeta', clave: 'archivo:' + j.id, id: j.id, asunto: nombre.slice(0, 200) } });\n    continue;\n  }\n  const remitente = j.from?.value?.[0] ?? {};\n  const de = (remitente.address || '').toLowerCase();\n  const asunto = String(j.subject || '');\n  const adjuntos = Object.values(item.binary || {}).filter((b) => /\\.(csv|pdf)$/i.test(b.fileName || ''));\n  let ruta = 'revisar';\n  let motivo = '';\n  if (deComprobantes.some((r) => de === r || de.endsWith('@' + r) || de.endsWith('.' + r))) ruta = 'comprobantes';\n  else if (!permitidos.includes(de)) motivo = 'El remitente no está en la lista de permitidos.';\n  else if (adjuntos.length > 1) motivo = 'El correo trae más de un extracto (CSV o PDF).';\n  else if (adjuntos.length === 1) ruta = 'extractos';\n  else if (/cancel/i.test(asunto)) ruta = 'cancelaciones';\n  else motivo = 'No es un extracto ni un aviso de cancelación.';\n  const uno = { json: { ruta, motivo, origen: 'correo', clave: 'correo:' + j.id, gmail_id: String(j.id || ''), remitente: de,\n    mensaje_id: String(j.messageId || j.id || ''),\n    aerolinea: String(remitente.name || de).slice(0, 80), fecha: String(j.date || '').slice(0, 10), asunto: asunto.slice(0, 200) } };\n  if (ruta === 'extractos') uno.binary = { data: adjuntos[0] };\n  if (ruta === 'comprobantes') uno.json.texto = String(j.text || '').slice(0, 20000);\n  salida.push(uno);\n}\nreturn salida;"
+      },
+      "id": "dc657205-9847-48aa-b819-4d24e8a4764b",
+      "name": "Identificar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "extractos",
+                    "leftValue": "={{ $json.ruta === \"extractos\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Extractos"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cancelaciones",
+                    "leftValue": "={{ $json.ruta === \"cancelaciones\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Cancelaciones"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "erp",
+                    "leftValue": "={{ $json.ruta === \"erp\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "ERP"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "archivos",
+                    "leftValue": "={{ $json.ruta === \"archivos\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Archivos"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "millas",
+                    "leftValue": "={{ $json.ruta === \"millas\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Millas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "comprobantes",
+                    "leftValue": "={{ $json.ruta === \"comprobantes\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Comprobantes"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Revisar"
+        }
+      },
+      "id": "01591c4d-a740-4037-b2b3-63bddff2cd1c",
+      "name": "Switch por ruta",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1920,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "trae",
+              "leftValue": "={{ !!$binary.data }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "74cc9e5b-8302-41d7-90de-cbad5a69f979",
+      "name": "¿Ya trae el archivo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "ruta",
+              "value": "movimientos"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "archivo",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "ff093c18-f6bf-4c9a-8ff2-d614069e597b",
+      "name": "Enviar al agente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2880,
+        96
+      ],
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "notes": "Credencial Header Auth: nombre Authorization, valor Bearer y la clave."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "aprobar",
+                    "leftValue": "={{ $json.estado === \"esperando_aprobacion\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Para aprobar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "repetido",
+                    "leftValue": "={{ $json.repetido === true }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Ya decidido antes"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Avisar"
+        }
+      },
+      "id": "8ee13dd3-8394-43ce-a014-ccc53beff424",
+      "name": "¿Qué respondió?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3120,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos/{{ $json.trabajo }}/copia",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "34915f77-569d-4500-8c64-613f54b28c4c",
+      "name": "Bajar la copia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3360,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "name": "=Copia {{ $('Enviar al agente').item.json.trabajo }}.xlsx",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "ID-DE-LA-CARPETA",
+          "cachedResultName": "Resultado"
+        },
+        "options": {}
+      },
+      "id": "85e70778-8c85-4610-9863-ee8f1f739409",
+      "name": "Subir copia a Resultados",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3600,
+        0
+      ],
+      "notesInFlow": true,
+      "notes": "Obligatorio: elegir la carpeta Resultados. Sin carpeta la subida falla."
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Aprobar copia de movimientos {{ $('Enviar al agente').item.json.trabajo }}",
+        "message": "={{ $('Enviar al agente').item.json.mensaje }}\n\nEscritas: {{ $('Enviar al agente').item.json.resumen.escritas }}. Repetidas: {{ $('Enviar al agente').item.json.resumen.repetidas }}. Pendientes de revisar: {{ $('Enviar al agente').item.json.resumen.pendientes }}.\nLa copia está en la carpeta Resultados. El libro principal no se toca. Si no hay respuesta en 48 horas, cuenta como rechazo.",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Aprobar",
+            "disapproveLabel": "Rechazar"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 48
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "id": "6fd34863-6f44-4016-af99-ddcbfa289501",
+      "name": "Pedir aprobación",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3840,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos/{{ $('Enviar al agente').item.json.trabajo }}/decision",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ accion: $json.data?.approved === true ? 'aprobar' : 'rechazar', huella: $('Enviar al agente').item.json.huella }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "c7961af4-1cb9-4cbf-a889-f041c45785d9",
+      "name": "Enviar la decisión",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4080,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Copia de movimientos: {{ $json.estado || \"error\" }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje || $json.motivo || $json.error || \"El agente no respondió.\" }}{{ $json.falta ? \"\\n\\nFalta: \" + $json.falta : \"\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3fd5a033-8855-4824-9de6-12594df550da",
+      "name": "Avisar el resultado",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        4320,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "09ec8e8b-5366-4dde-8d70-d9f97d45befb",
+      "name": "Uno por uno",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        112
+      ],
+      "notesInFlow": true,
+      "notes": "La aprobación sale por cada archivo, no solo por el primero."
+    },
+    {
+      "parameters": {},
+      "id": "2322a9bb-a8fa-4e8e-bee5-3a1995800d00",
+      "name": "Sin acción",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Agente de Finanzas: {{ $json.estado || \"error\" }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje || $json.motivo || $json.error || \"El agente no respondió.\" }}{{ $json.falta ? \"\\n\\nFalta: \" + $json.falta : \"\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "95e77411-9dec-4761-b98d-0147a765ed9a",
+      "name": "Avisar",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3360,
+        368
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "respondio",
+              "leftValue": "={{ !!$json.estado && $json.estado !== \"espera_turno\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7dfd7b23-b0e1-4291-830d-6a11b796789c",
+      "name": "¿Respondió el agente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3120,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "ID-DE-LA-TABLA",
+          "cachedResultName": "entradas-vistas"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "clave",
+              "keyValue": "={{ $('Identificar').item.json.clave }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "clave": "={{ $('Identificar').item.json.clave }}",
+            "ruta": "={{ $('Identificar').item.json.ruta }}",
+            "visto": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "1be51741-ae59-458c-8fdb-c2cbe5c2890b",
+      "name": "Anotar como visto",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        1104
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "e2db6e5f-0d76-43a4-bb5e-7e8a4740dd4d",
+      "name": "Descargar archivo",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2640,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "ruta",
+              "value": "cancelaciones"
+            },
+            {
+              "name": "mensaje_id",
+              "value": "={{ $json.mensaje_id }}"
+            },
+            {
+              "name": "aerolinea",
+              "value": "={{ $json.aerolinea }}"
+            },
+            {
+              "name": "fecha",
+              "value": "={{ $json.fecha }}"
+            },
+            {
+              "name": "asunto",
+              "value": "={{ $json.asunto }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "22792e9c-a2a2-477f-8c5f-10dc34c09607",
+      "name": "Registrar el aviso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        576
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Aviso de cancelación: {{ $json.estado || \"error\" }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje || $json.motivo || $json.error || \"El agente no respondió.\" }}{{ $json.falta ? \"\\n\\nFalta: \" + $json.falta : \"\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "640a1825-f65b-479b-86d5-af4e66b822dd",
+      "name": "Avisar el aviso",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2400,
+        576
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://CAMBIAR-POR-EL-MCP-DE-TECNOLOGIA",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "listar_gastos"
+        },
+        "options": {}
+      },
+      "id": "d686a5a2-3a0a-4ed2-8a8d-6fd8bb717786",
+      "name": "ERP · MCP (apagado)",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        848
+      ],
+      "notesInFlow": true,
+      "disabled": true,
+      "notes": "Apagado hasta que Tecnología dé la dirección. Una herramienta de lectura por nodo."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "ruta",
+              "value": "={{ $json.ruta || \"erp\" }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "37ae1da8-8487-466b-a1ac-e199c56c8543",
+      "name": "Consultar la ruta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        848
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Ruta {{ $json.ruta }}: {{ $json.estado || \"error\" }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje || $json.motivo || $json.error || \"El agente no respondió.\" }}{{ $json.falta ? \"\\n\\nFalta: \" + $json.falta : \"\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "290781c5-b688-448f-9bac-ed400cee37b5",
+      "name": "Avisar la ruta",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2640,
+        848
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Correo para revisar: {{ $json.asunto || \"sin asunto\" }}",
+        "emailType": "text",
+        "message": "={{ $json.mensaje || $json.motivo || $json.error || \"El agente no respondió.\" }}{{ $json.falta ? \"\\n\\nFalta: \" + $json.falta : \"\" }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8526d269-60ee-4239-b666-3bcff666e3dd",
+      "name": "Avisar: revisar",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2160,
+        1104
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "=trashed = false and createdTime > '{{ $now.toUTC().minus({ days: 2 }).toISO() }}'",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "ID-DE-LA-CARPETA",
+            "cachedResultName": "Entrada"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "b0d506f8-35fe-4947-8a52-70ca18dc0396",
+      "name": "Leer la carpeta",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1200,
+        864
+      ],
+      "notesInFlow": true,
+      "notes": "Obligatorio: la carpeta Entrada. Sin carpeta buscaría en todo el Drive."
+    },
+    {
+      "parameters": {},
+      "id": "a962552f-abe7-4707-8602-581e6bca9a2b",
+      "name": "Probar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "5d1c8e3a-7b52-4f0e-9a64-2c3f8b1d7e90",
+      "name": "Cuando lo pide el asistente",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        976
+      ],
+      "notesInFlow": true,
+      "notes": "Permite al asistente de Slack lanzar una vuelta, solo con el sí de la persona."
+    },
+    {
+      "parameters": {
+        "content": "## Agente de Finanzas · Flujo principal\nDatos de prueba. Un solo disparador, cada 15 minutos: lee el correo y la carpeta Entrada, y una vez al día abre millas, ERP y archivos. El Switch reparte por ruta. Los extractos los escribe el agente en una copia, la copia se sube a Resultados y el Project Manager aprueba o rechaza por correo. Los avisos de cancelación se registran sin el cuerpo. ERP, millas y archivos responden «por habilitar» mientras no tengan conexión.\n\n**Antes de activar:** credenciales de Drive, Gmail y Header Auth; la etiqueta Finanzas-Prueba en «Leer el correo»; la Data Table entradas-vistas; las carpetas Entrada y Resultados; la Configuración; y en los ajustes, «Finanzas · Errores del agente» como Error Workflow.",
+        "height": 220,
+        "width": 1000
+      },
+      "id": "15725f98-7b9a-49f5-9910-22b2553d43c3",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Disparador\nCada 15 minutos, o a mano para probar.",
+        "height": 660,
+        "width": 460,
+        "color": 7
+      },
+      "id": "e75a782e-d966-443e-8fbd-e3d4b13ff5c1",
+      "name": "Franja 1. Disparador",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Qué toca y lectura\nLee el correo y la carpeta, deja pasar solo lo nuevo y decide la ruta.",
+        "height": 660,
+        "width": 1640,
+        "color": 7
+      },
+      "id": "2d025f4f-70e4-4b10-a507-e909483e78e8",
+      "name": "Franja 2. Qué toca y lectura",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        416,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Extractos\nEl agente escribe la copia, se sube a Resultados y se pide la aprobación.",
+        "height": 600,
+        "width": 2380,
+        "color": 5
+      },
+      "id": "c3386e98-c1f0-4108-ae5b-d40590e1e7f9",
+      "name": "Franja 3. Extractos",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Cancelaciones\nRegistra el aviso, sin el cuerpo del correo.",
+        "height": 240,
+        "width": 560,
+        "color": 4
+      },
+      "id": "5094f9c2-e8b1-4663-ab59-d4a72c2fde75",
+      "name": "Franja 4. Cancelaciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "width": 800,
+        "height": 240,
+        "color": 6,
+        "content": "## 5. Rutas diarias\nERP y archivos, una vez al día. Hoy: por habilitar."
+      },
+      "id": "69fb6f7a-2280-49f9-b7d5-86643abb26e7",
+      "name": "Franja 5. Rutas diarias",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Revisar\nLo que no se reconoce va a una persona.",
+        "height": 240,
+        "width": 560,
+        "color": 3
+      },
+      "id": "b225e9b4-528f-433e-97ef-7f3fb1db9d67",
+      "name": "Franja 6. Revisar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Marcar como visto\nSolo cuando el agente respondió; si no, se reintenta.",
+        "height": 240,
+        "width": 840,
+        "color": 2
+      },
+      "id": "dc9d82fd-c925-4248-b0c4-84c05f32ea94",
+      "name": "Franja 7. Marcar como visto",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3040,
+        1024
+      ]
+    },
+    {
+      "id": "e97b9fc6-0692-488c-9306-d40b4b271358",
+      "name": "Pedir revisión de millas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        1400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formData",
+              "name": "ruta",
+              "value": "millas"
+            },
+            {
+              "parameterType": "formData",
+              "name": "programa",
+              "value": "lifemiles"
+            },
+            {
+              "parameterType": "formData",
+              "name": "aviso_url",
+              "value": "={{ $execution.resumeUrl }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "c73c6897-dfcd-4cf6-b3c6-564ced2bf178",
+      "name": "¿Empezó?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        1400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "empezo",
+              "leftValue": "={{ $json.estado === \"en_proceso\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6053f2b1-4f76-45ed-8669-1adcc60f82fd",
+      "name": "Esperar al agente",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        1400
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 2,
+        "resumeUnit": "hours",
+        "options": {}
+      },
+      "notes": "Sigue cuando el agente avisa: falta la sesión o terminó. Máximo 2 horas.",
+      "notesInFlow": true
+    },
+    {
+      "id": "6e2b09dc-d97b-4627-93e3-5e1c7dd3df8c",
+      "name": "¿Qué pidió el agente?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2880,
+        1400
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "sesion",
+                    "leftValue": "={{ $json.body?.estado === \"esperando_inicio_sesion\" }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Falta la sesión"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Terminó"
+        }
+      }
+    },
+    {
+      "id": "3d118cf7-5fa6-4010-aea5-6b308e2014bc",
+      "name": "Pedir iniciar sesión",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3120,
+        1340
+      ],
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Millas: inicia sesión en LifeMiles",
+        "message": "={{ $json.body.mensaje }}\n\nEl agente ya entró con el acceso guardado y abre la actividad solo. Si LifeMiles pide un código de verificación, escríbelo en la ventana de Chrome del equipo donde corre el agente y pulsa Listo. Si no te pide nada, pulsa Listo. Si no respondes en una hora, el agente vuelve a mirar (hasta 3 veces).",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "single",
+            "approveLabel": "Listo"
+          }
+        },
+        "options": {
+          "appendAttribution": false,
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 1,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "8a86a16b-26a8-4447-aaa4-8ae9a0c0fa61",
+      "name": "Avisar sesión lista",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3360,
+        1340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/trabajos/{{ $json.body?.trabajo ?? $('Pedir revisión de millas').first().json.trabajo }}/sesion-lista",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ aviso_url: $execution.resumeUrl }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "ed5d9f45-9111-4b0f-88b7-8e46e95d08f9",
+      "name": "Esperar al agente otra vez",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3600,
+        1340
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 2,
+        "resumeUnit": "hours",
+        "options": {}
+      }
+    },
+    {
+      "id": "75bb4ce7-08d3-4340-9b5e-3fda58a62679",
+      "name": "Avisar el resultado de millas",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3360,
+        1540
+      ],
+      "parameters": {
+        "sendTo": "={{ $('Configuración').first().json.aprueba }}",
+        "subject": "=Millas: {{ ($('Pedir explicación al agente').isExecuted ? $('¿Qué pidió el agente?').item.json.body?.estado : ($json.body?.estado || $json.estado)) || 'sin respuesta' }}",
+        "emailType": "text",
+        "message": "={{ $('Pedir explicación al agente').isExecuted && $json.explicacion ? 'Lo que explica el agente:\\n' + $json.explicacion + '\\n\\n' : '' }}{{ (r => (r.mensaje || 'El agente no avisó en el plazo.') + ((r.resultados || []).length ? '\\n\\n' + r.resultados.map(x => x.resultado + ' · ' + x.vuelo + ' · ' + x.motivo).join('\\n') : ''))($('Pedir explicación al agente').isExecuted ? ($('¿Qué pidió el agente?').item.json.body || {}) : ($json.body || $json)) }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "7b63154f-ea31-493d-83f2-5dd4530ffa9e",
+      "name": "Franja 8. Millas · agente de login",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        1280
+      ],
+      "parameters": {
+        "width": 1640,
+        "height": 400,
+        "color": 1,
+        "content": "## 8. Millas · agente de login\nUna vez al día. El agente abre LifeMiles en el equipo; si falta la sesión, la persona entra y pulsa Listo."
+      }
+    },
+    {
+      "id": "4d61ff8d-3779-4245-9fdd-ad3240078a0f",
+      "name": "Enviar comprobante",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        1800
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/comprobantes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mensaje_id: $json.gmail_id, remitente: $json.remitente, fecha: $json.fecha, texto: $json.texto }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "notes": "Manda el texto del comprobante al servicio, que lo compara con el ERP. Sin importes de vuelta.",
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "9c052fbb-6a28-4fa7-b55f-faeae69c609e",
+      "name": "Contar ejecución",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        900
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'ejecucion', estado: 'inicio', workflow: $workflow.name, ejecucion: $execution.id, hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a706014e-043d-4f19-841a-7e5b19074c57",
+      "name": "Contar entrada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3600,
+        1104
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'entrada', ruta: $('Identificar').item.json.ruta, remitente: $('Identificar').item.json.remitente || '', mensaje_id: $('Identificar').item.json.gmail_id || $('Identificar').item.json.clave, trabajo: $json.trabajo || '', estado: $json.estado || '', ejecucion: $execution.id, hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "1c7ac473-3613-4d54-a7ec-e734f0c3ce6e",
+      "name": "Contar aviso enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4560,
+        360
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'enviada', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Enviar al agente').isExecuted ? $('Enviar al agente').first().json.trabajo || '' : ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "448224a7-3b13-4df6-bbfe-cb1f0847e294",
+      "name": "Contar aviso fallido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4560,
+        560
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/eventos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'notificacion', estado: 'fallida', nodo: $prevNode.name, workflow: $workflow.name, ejecucion: $execution.id, trabajo: ($('Enviar al agente').isExecuted ? $('Enviar al agente').first().json.trabajo || '' : ''), hora: $now.toISO() }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "e4ba3923-d1bc-4d86-ac37-a0843779d9d2",
+      "name": "Pedir explicación al agente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3120,
+        1540
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Configuración').first().json.agente_url }}/agente/explicar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ trabajo: $json.body?.trabajo ?? $('Pedir revisión de millas').first().json.trabajo, ruta: 'millas' }) }}",
+        "options": {
+          "timeout": 180000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "notes": "El agente persistente explica el resultado y lo recuerda. Si no responde, el correo sale igual.",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "82273b13-79a2-42fd-97ad-d56f4ed33e38",
+      "name": "Franja 9. Comprobantes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        1720
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 260,
+        "color": 4,
+        "content": "## 9. Comprobantes\nUber, Lyft, pagos y cobros: el servicio extrae el comprobante y lo compara con el ERP. Sin importes de vuelta."
+      }
+    },
+    {
+      "id": "30c47cd9-4ce0-4dcc-9dea-389cc1406e51",
+      "name": "Franja 10. Contar al servicio",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4480,
+        240
+      ],
+      "parameters": {
+        "width": 420,
+        "height": 480,
+        "color": 2,
+        "content": "## 10. Contar al servicio\nCada aviso enviado o fallido queda en /eventos, para que el agente y el supervisor lo vean."
+      }
+    }
+  ],
+  "connections": {
+    "Cada 15 minutos": {
+      "main": [
+        [
+          {
+            "node": "Registrar ejecución",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar ejecución": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "¿Qué toca ahora?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar ejecución",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué toca ahora?": {
+      "main": [
+        [
+          {
+            "node": "Qué leer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qué leer": {
+      "main": [
+        [
+          {
+            "node": "Leer el correo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Leer la carpeta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Ya lo vimos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer el correo": {
+      "main": [
+        [
+          {
+            "node": "¿Ya lo vimos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ya lo vimos?": {
+      "main": [
+        [
+          {
+            "node": "Identificar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identificar": {
+      "main": [
+        [
+          {
+            "node": "Switch por ruta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ya trae el archivo?": {
+      "main": [
+        [
+          {
+            "node": "Enviar al agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Descargar archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar al agente": {
+      "main": [
+        [
+          {
+            "node": "¿Qué respondió?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Respondió el agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué respondió?": {
+      "main": [
+        [
+          {
+            "node": "Bajar la copia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin acción",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bajar la copia": {
+      "main": [
+        [
+          {
+            "node": "Subir copia a Resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir copia a Resultados": {
+      "main": [
+        [
+          {
+            "node": "Pedir aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir aprobación": {
+      "main": [
+        [
+          {
+            "node": "Enviar la decisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar la decisión": {
+      "main": [
+        [
+          {
+            "node": "Avisar el resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar el resultado": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uno por uno": {
+      "main": [
+        [],
+        [
+          {
+            "node": "¿Ya trae el archivo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sin acción": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Respondió el agente?": {
+      "main": [
+        [
+          {
+            "node": "Anotar como visto",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar archivo": {
+      "main": [
+        [
+          {
+            "node": "Enviar al agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar el aviso": {
+      "main": [
+        [
+          {
+            "node": "Avisar el aviso",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Respondió el agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ERP · MCP (apagado)": {
+      "main": [
+        [
+          {
+            "node": "Consultar la ruta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar la ruta": {
+      "main": [
+        [
+          {
+            "node": "Avisar la ruta",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Respondió el agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar: revisar": {
+      "main": [
+        [
+          {
+            "node": "Anotar como visto",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar entrada",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer la carpeta": {
+      "main": [
+        [
+          {
+            "node": "¿Ya lo vimos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar a mano": {
+      "main": [
+        [
+          {
+            "node": "Registrar ejecución",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cuando lo pide el asistente": {
+      "main": [
+        [
+          {
+            "node": "Registrar ejecución",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch por ruta": {
+      "main": [
+        [
+          {
+            "node": "Uno por uno",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar el aviso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ERP · MCP (apagado)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Consultar la ruta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir revisión de millas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar comprobante",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: revisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir revisión de millas": {
+      "main": [
+        [
+          {
+            "node": "¿Empezó?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Empezó?": {
+      "main": [
+        [
+          {
+            "node": "Esperar al agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar el resultado de millas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar al agente": {
+      "main": [
+        [
+          {
+            "node": "¿Qué pidió el agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué pidió el agente?": {
+      "main": [
+        [
+          {
+            "node": "Pedir iniciar sesión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir explicación al agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir iniciar sesión": {
+      "main": [
+        [
+          {
+            "node": "Avisar sesión lista",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar sesión lista": {
+      "main": [
+        [
+          {
+            "node": "Esperar al agente otra vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar al agente otra vez": {
+      "main": [
+        [
+          {
+            "node": "¿Qué pidió el agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar comprobante": {
+      "main": [
+        [
+          {
+            "node": "¿Respondió el agente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar el aviso": {
+      "main": [
+        [
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar la ruta": {
+      "main": [
+        [
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar el resultado de millas": {
+      "main": [
+        [
+          {
+            "node": "Contar aviso enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contar aviso fallido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir explicación al agente": {
+      "main": [
+        [
+          {
+            "node": "Avisar el resultado de millas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
