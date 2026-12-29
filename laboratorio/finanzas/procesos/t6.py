@@ -1,6 +1,6 @@
 """T6, millas y puntos: lista los vuelos pagados, dice dónde mirar y sigue los pendientes.
 
-Las reglas son las del modelo (docs/tareas/T6-millas-y-puntos/2-modelo.md) y están sin
+Las reglas son las del modelo (docs/procesos/4-puntos-de-fidelidad/2-modelo.md) y están sin
 validar. No entra a ninguna cuenta: la persona mira y anota la evidencia.
 """
 

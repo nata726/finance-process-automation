@@ -1,0 +1,76 @@
+---
+tipo: proceso
+proceso: "3"
+reporte: Inventario de activos
+tareas:
+  - T1
+fase: "1. Entendimiento"
+estado: Modelo en borrador; nada construido
+espera_a: Daniel
+siguiente: Recorrer de 3 a 5 compras reales con Daniel
+fecha: 2026-12-23
+vigencia: vigente
+---
+
+# Proceso 3 · Inventario de activos
+
+**La pregunta del Gerente:** «Inventory report?». Qué equipos tiene el grupo, cuánto costaron, dónde están y quién los usa.
+
+## En dos minutos
+
+- El resultado es un PDF con los activos de tres compañías: por categoría, por país, los drones con su cobertura y los computadores con su asignación. — Explícito
+- Buena parte ya pasa por las herramientas de asistente de Daniel. — Inferido
+- A mano queda entrar a Amazon por cada cargo, corregir cada fila nueva y comprobar que ninguna compra quede sin registrar. — Explícito
+- El serial no se registra en las filas nuevas. Sin él no se sabe qué unidad tiene la garantía. — Explícito
+
+## Cómo se hace hoy
+
+1. El asistente de Daniel refresca la pestaña `Asset Purchases` con las compras de equipo del libro de gastos.
+2. Por cada cargo de Amazon, Daniel entra a la cuenta, ubica el pedido y baja la factura.
+3. El número de orden se pega en el libro y una automatización detalla los artículos. Si el pedido es para dos oficinas, Daniel lo parte.
+4. Otra herramienta de asistente escribe en el inventario una fila por unidad.
+5. Daniel corrige a mano la subcategoría, el estado y la ubicación.
+6. Comprueba que no quede ninguna compra sin registrar y pide el serial si hay garantías mezcladas.
+7. La herramienta arma el PDF y Daniel lo envía al Gerente. El medio, Por confirmar.
+
+## Qué falta y de quién
+
+| De quién | Qué | Código |
+|---|---|---|
+| Daniel | Validar el modelo | PM-3.1 |
+| Daniel | Compartir la skill de compras, la automatización de Amazon y las instrucciones del reporte | PM-3.2 |
+| Daniel | Definir las marcas «en inventario», los paquetes y las compras personales | PM-3.3 |
+| Daniel | Una copia vigente con el número de orden como llave; que Colombia registre sus compras | PM-3.4, PM-3.5 |
+| Equipo de TI | Si el ERP pedirá activo, serial y garantía, y si tendrá módulo de inventario | TI-3.1, TI-3.2 |
+| Equipo de TI | Si Amazon Business permite exportar pedidos y facturas | TI-3.3 |
+| Gerente | Si el formato le sirve y cada cuánto lo quiere | G-3.1 |
+
+## Qué encontró la investigación
+
+Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
+
+- **Cambia el rumbo:** Amazon Business une cada cargo con su orden y su factura por un reporte o una API, sin abrir pedido por pedido. Falta comprobarlo en la cuenta de la empresa (TI-3.3). — Explícito que existe
+- Sus términos prohíben los robots, así que no se recomienda automatizar el navegador. — Explícito los términos; la recomendación, Inferido
+- El serial conviene tomarlo al recibir el equipo o de la herramienta que administra los dispositivos. — Inferido
+- Una sola hoja compartida, con una clave por unidad, reemplazaría las copias con fecha. — Inferido
+
+## Qué hay construido
+
+Todavía nada: ni código ni prueba. Lo que funciona hoy son las herramientas de Daniel, que todavía no se han revisado.
+
+## Siguiente paso
+
+Recorrer con Daniel de 3 a 5 compras reales, una de ellas excepcional, y registrar su validación. A la vez, preguntar a TI si el ERP tendrá inventario (TI-3.2): de eso depende si vale la pena construir algo.
+
+## Dónde está todo
+
+| Qué | Dónde |
+|---|---|
+| Expediente | [T1, entendimiento](1-entendimiento.md) |
+| Modelo | [T1, modelo](2-modelo.md) |
+| Diseño | No existe todavía |
+| Pedidos | [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22) |
+| Investigación | [Proceso 3](../../../investigacion/automatizacion-por-proceso/proceso-3.md) |
+| Contradicciones por decidir | [Alineación por proceso](../../04-automatizacion/alineacion-por-proceso.md) |
+| Dificultad y autonomía | [Aplicabilidad por proceso](../../04-automatizacion/aplicabilidad-por-proceso.md) |
+| Lienzo, fichas y capturas (solo local) | `asistentes/procesos/3-inventario/` |

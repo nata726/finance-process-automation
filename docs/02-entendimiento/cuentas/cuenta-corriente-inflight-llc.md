@@ -42,8 +42,8 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 
 ## Agentes que la usarían
 
-- [Agente de captura y normalización](../../04-propuesta-agentica/agentes/agente-de-captura.md)
-- [Agente categorizador](../../04-propuesta-agentica/agentes/agente-categorizador.md)
-- [Agente de reembolsos de vuelos cancelados](../../04-propuesta-agentica/agentes/agente-de-reembolsos.md)
+- [Agente de captura y normalización](../../archivo/04-propuesta-agentica/agentes/agente-de-captura.md)
+- [Agente categorizador](../../archivo/04-propuesta-agentica/agentes/agente-categorizador.md)
+- [Agente de reembolsos de vuelos cancelados](../../archivo/04-propuesta-agentica/agentes/agente-de-reembolsos.md)
 
-Son parte de la [propuesta agéntica](../../04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.
+Son parte de la [propuesta agéntica](../../archivo/04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.

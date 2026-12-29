@@ -44,10 +44,10 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 
 ## Agentes que la usarían
 
-- [Agente de captura y normalización](../../04-propuesta-agentica/agentes/agente-de-captura.md)
-- [Agente categorizador](../../04-propuesta-agentica/agentes/agente-categorizador.md)
-- [Agente de millas y puntos](../../04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md)
-- [Agente de facturas y recibos](../../04-propuesta-agentica/agentes/agente-de-facturas-y-recibos.md)
-- [Agente de revisión de gastos](../../04-propuesta-agentica/agentes/agente-de-revision-de-gastos.md)
+- [Agente de captura y normalización](../../archivo/04-propuesta-agentica/agentes/agente-de-captura.md)
+- [Agente categorizador](../../archivo/04-propuesta-agentica/agentes/agente-categorizador.md)
+- [Agente de millas y puntos](../../archivo/04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md)
+- [Agente de facturas y recibos](../../archivo/04-propuesta-agentica/agentes/agente-de-facturas-y-recibos.md)
+- [Agente de revisión de gastos](../../archivo/04-propuesta-agentica/agentes/agente-de-revision-de-gastos.md)
 
-Son parte de la [propuesta agéntica](../../04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.
+Son parte de la [propuesta agéntica](../../archivo/04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.

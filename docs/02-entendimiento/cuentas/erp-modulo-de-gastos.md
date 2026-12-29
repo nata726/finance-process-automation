@@ -51,12 +51,12 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 
 ## Agentes que la usarían
 
-- [Agente de captura y normalización](../../04-propuesta-agentica/agentes/agente-de-captura.md)
-- [Agente de registro en el Excel y el ERP](../../04-propuesta-agentica/agentes/agente-de-registro.md)
-- [Agente de revisión de gastos](../../04-propuesta-agentica/agentes/agente-de-revision-de-gastos.md)
-- [Agente de facturas y recibos](../../04-propuesta-agentica/agentes/agente-de-facturas-y-recibos.md)
-- [Agente de proyectos y PO](../../04-propuesta-agentica/agentes/agente-de-proyectos-y-po.md)
-- [Agente de alertas](../../04-propuesta-agentica/agentes/agente-de-alertas.md)
-- [Agente de informes](../../04-propuesta-agentica/agentes/agente-de-informes.md)
+- [Agente de captura y normalización](../../archivo/04-propuesta-agentica/agentes/agente-de-captura.md)
+- [Agente de registro en el Excel y el ERP](../../archivo/04-propuesta-agentica/agentes/agente-de-registro.md)
+- [Agente de revisión de gastos](../../archivo/04-propuesta-agentica/agentes/agente-de-revision-de-gastos.md)
+- [Agente de facturas y recibos](../../archivo/04-propuesta-agentica/agentes/agente-de-facturas-y-recibos.md)
+- [Agente de proyectos y PO](../../archivo/04-propuesta-agentica/agentes/agente-de-proyectos-y-po.md)
+- [Agente de alertas](../../archivo/04-propuesta-agentica/agentes/agente-de-alertas.md)
+- [Agente de informes](../../archivo/04-propuesta-agentica/agentes/agente-de-informes.md)
 
-Son parte de la [propuesta agéntica](../../04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.
+Son parte de la [propuesta agéntica](../../archivo/04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.

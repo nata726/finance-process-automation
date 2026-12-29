@@ -92,7 +92,9 @@ views:
     - note.tipo == "referencia"
     - note.tipo == "verificacion"
     - and:
-      - file.inFolder("investigacion/arquitectura")
+      - or:
+        - file.inFolder("investigacion/arquitectura")
+        - file.inFolder("investigacion/archivo/arquitectura")
       - note.tipo == "nota"
   groupBy:
     property: formula.tema
@@ -106,5 +108,7 @@ views:
   - note.fecha
 formulas:
   tema: if(note.tema, note.tema, if(file.inFolder("investigacion/automatizacion-por-proceso"),
-    "automatización por proceso", if(file.inFolder("investigacion/plataformas"), "plataformas",
-    if(file.inFolder("investigacion/arquitectura"), "arquitectura", "referencias"))))
+    "automatización por proceso", if(or(file.inFolder("investigacion/plataformas"),
+    file.inFolder("investigacion/archivo/plataformas")), "plataformas",
+    if(or(file.inFolder("investigacion/arquitectura"),
+    file.inFolder("investigacion/archivo/arquitectura")), "arquitectura", "referencias"))))

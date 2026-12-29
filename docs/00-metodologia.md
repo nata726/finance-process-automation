@@ -264,7 +264,8 @@ Papeles propuestos a partir de la [reunión de arranque](01-contexto/2026-12-09-
 Cuando una tarea del [inventario](02-entendimiento/inventario-de-tareas.md) entra en la fase 1, se crea su carpeta:
 
 ```
-docs/tareas/Tn-nombre-corto/
+docs/procesos/N-nombre-corto/
+  README.md
   1-entendimiento.md
   2-modelo.md
   3-requisitos-y-diseno.md

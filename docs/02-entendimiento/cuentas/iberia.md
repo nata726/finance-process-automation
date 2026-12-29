@@ -25,7 +25,7 @@ Comprobar los puntos de los vuelos de esa aerolínea.
 
 - Daniel entra a mano [S 53:58–54:17]. — Explícito
 - Daniel dijo que el programa principal de la empresa incluye Iberia [R 48:08] ([cuenta empresarial de American Airlines](american-airlines-empresarial.md)). — Explícito
-- El programa para empresas tiene roles de consulta ([investigación](../../../investigacion/plataformas/acceso-programas-fidelidad.md)). — Por confirmar
+- El programa para empresas tiene roles de consulta ([investigación](../../../investigacion/archivo/plataformas/acceso-programas-fidelidad.md)). — Por confirmar
 
 ## Acceso
 
@@ -41,6 +41,6 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 
 ## Agentes que la usarían
 
-- [Agente de millas y puntos](../../04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md)
+- [Agente de millas y puntos](../../archivo/04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md)
 
-Son parte de la [propuesta agéntica](../../04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.
+Son parte de la [propuesta agéntica](../../archivo/04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.

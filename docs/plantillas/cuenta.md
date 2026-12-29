@@ -8,6 +8,8 @@ ola: por-confirmar
 acceso_actual: ""
 acceso_objetivo: ""
 estado: borrador
+fecha: 2026-12-10
+vigencia: vigente
 ---
 
 # {{title}}

@@ -40,7 +40,7 @@ Es la versión siguiente. Separa la aprobación y las millas en flujos propios, 
 
 | Flujo | Qué es |
 |---|---|
-| [Reparto y prueba T6](../../../../investigacion/arquitectura/n8n-prueba-t6.json) | Investigación: reparto por ruta con el caso de puntos |
+| [Reparto y prueba T6](../../../../investigacion/archivo/arquitectura/n8n-prueba-t6.json) | Investigación: reparto por ruta con el caso de puntos |
 | [Piloto de facturas](../../../facturas/n8n/invoice-pilot.json) | Laboratorio de facturas, con portales ficticios |
 | [Piloto anterior](../../../facturas/n8n/history/invoice-pilot-skyvern.json) | Se conserva como historial |
 | [Pruebas](../../../../.github/workflows/pruebas.yml) | No es de n8n: GitHub revisa el estilo y corre las pruebas en cada pull request |

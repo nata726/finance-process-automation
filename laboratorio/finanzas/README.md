@@ -7,7 +7,7 @@ vigencia: vigente
 
 # Finanzas en código
 
-> **Vigencia (2026-12-28).** Integrado en la rama principal de trabajo. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22: T4 está en pausa, T9 no está en el orden y los puntos (T6) son el proceso 4. Este documento describe el paquete con lo construido hasta el 2026-12-18; qué existe hoy y cómo se coordina está en [qué tenemos hoy](../../docs/00-que-tenemos-hoy.md) y en la [orquestación](../../docs/06-orquestacion/README.md).
+> **Vigencia (2026-12-28).** Integrado en la rama principal de trabajo. El [orden de trabajo](../../docs/00-inicio.md) cambió el 2026-12-22: T4 está en pausa, T9 no está en el orden y los puntos (T6) son el proceso 4. Este documento describe el paquete con lo construido hasta el 2026-12-18; qué existe hoy y cómo se coordina está en [qué tenemos hoy](../../docs/00-que-tenemos-hoy.md) y en la [orquestación](../../docs/05-orquestacion/README.md).
 
 **Estado:** borrador · **Fecha:** 2026-12-18 · **Ticket:** IFCORE-619 · **Datos:** de prueba, salvo LifeMiles con la cuenta personal autorizada
 
@@ -65,7 +65,7 @@ flowchart LR
 | `pruebas/` | Pruebas | Las pruebas del laboratorio (`uv run pytest`). Las del núcleo están en `cerebro/pruebas/` |
 | `salidas/` | Local | Lo que producen las ejecuciones. No se versiona |
 
-**Cómo se habla cada pieza:** n8n → servicio por HTTP con clave Bearer. El servicio → n8n con un aviso a la dirección de retorno, solo a los sitios de `AGENTE_AVISOS`. Núcleo → servicio por HTTP con la misma clave, desde el mismo equipo. Servicio → núcleo por la API del servidor de LangGraph, para explicar. [Detalle y arquitectura en el servidor](../../docs/06-propuesta-final/README.md#3-arquitectura).
+**Cómo se habla cada pieza:** n8n → servicio por HTTP con clave Bearer. El servicio → n8n con un aviso a la dirección de retorno, solo a los sitios de `AGENTE_AVISOS`. Núcleo → servicio por HTTP con la misma clave, desde el mismo equipo. Servicio → núcleo por la API del servidor de LangGraph, para explicar. [Detalle y arquitectura en el servidor](../../docs/archivo/06-propuesta-final/README.md#3-arquitectura).
 
 **Calidad:**
 - `uv run pytest` en esta carpeta y en `cerebro/`;
@@ -92,7 +92,7 @@ Una página que se abre sin instalar nada y compara los vuelos con la actividad 
 
 ## Prueba de concepto anterior: el ciclo con política
 
-Antes del núcleo, este ciclo quedaba encendido y corría solo en el horario de su política. Se conserva como referencia; el agente persistente vigente es el de [`cerebro/`](cerebro/README.md). [Qué hace, cómo se conecta y qué demostró](../../docs/05-prueba-de-concepto/README.md).
+Antes del núcleo, este ciclo quedaba encendido y corría solo en el horario de su política. Se conserva como referencia; el agente persistente vigente es el de [`cerebro/`](cerebro/README.md). [Qué hace, cómo se conecta y qué demostró](../../docs/archivo/05-prueba-de-concepto/README.md).
 
 ```bash
 ./agente.sh ensayar              # el ensayo completo, con un corte a la mitad
@@ -118,7 +118,7 @@ La persona cambia `politica-ciclo.json` (horario, modo, remitentes y límites) y
 ~/AgenteFinanzas/finanzas ahora
 ```
 
-Usa el formato supuesto de Chase, las pestañas CC y ChK y las reglas del modelo. [Guía completa](../../docs/05-prueba-de-concepto/5-instalar-y-usar.md).
+Usa el formato supuesto de Chase, las pestañas CC y ChK y las reglas del modelo. [Guía completa](../../docs/archivo/05-prueba-de-concepto/5-instalar-y-usar.md).
 
 ## Decidir y repetir
 

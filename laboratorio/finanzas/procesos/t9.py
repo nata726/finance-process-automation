@@ -1,6 +1,6 @@
 """T9, vuelos cancelados: abre casos, busca el abono y lleva la lista.
 
-Las reglas son las del modelo (docs/tareas/T9-vuelos-cancelados/2-modelo.md) y están
+Las reglas son las del modelo (docs/procesos/tareas-de-apoyo/T9-vuelos-cancelados/2-modelo.md) y están
 sin validar. No guarda estado propio: la lista se calcula cada vez desde los avisos, los
 movimientos y las decisiones de la persona, así que repetir o cortar no cambia nada.
 """

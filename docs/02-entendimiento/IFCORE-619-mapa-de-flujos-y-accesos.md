@@ -203,17 +203,17 @@ Orden propuesto según el riesgo y el uso. Es Inferido, y se confirma con Daniel
 
 | # | Cuenta | Por qué primero | Qué revisar | Con quién |
 |---|---|---|---|---|
-| 1 | **Expedia** | La usan T6 y T9, ya está automatizada con la sesión del navegador de Daniel, y sus condiciones de uso prohíben el acceso con robots o scrapers | Qué producto y qué cuenta usa la empresa; si existe una vía oficial (API de socios, informes, exportación) | Daniel, y Expedia por soporte ([investigación](../../investigacion/plataformas/acceso-reservas-expedia.md)) |
+| 1 | **Expedia** | La usan T6 y T9, ya está automatizada con la sesión del navegador de Daniel, y sus condiciones de uso prohíben el acceso con robots o scrapers | Qué producto y qué cuenta usa la empresa; si existe una vía oficial (API de socios, informes, exportación) | Daniel, y Expedia por soporte ([investigación](../../investigacion/archivo/plataformas/acceso-reservas-expedia.md)) |
 | 2 | **Bancos de los CSV** | Es la entrada de T4, la tarea de mayor frecuencia | Qué bancos son; si el módulo de gastos ya recibe esas transacciones por Plaid [R 40:24] y podría exportarlas (P-29) | Daniel y Fabián |
 | 3 | **Ubicación del Excel** | Define cómo se puede actualizar sin depender de la sesión de una persona | Si está en el equipo de Daniel, en Drive u otro; quién es su dueño | Daniel |
-| 4 | **American Airlines, cuenta empresarial** | Daniel ya es administrador, y el programa empresarial tiene un portal para gestores de viaje | Qué rol permite consultar la actividad por vuelo | Daniel ([investigación](../../investigacion/plataformas/acceso-programas-fidelidad.md)) |
+| 4 | **American Airlines, cuenta empresarial** | Daniel ya es administrador, y el programa empresarial tiene un portal para gestores de viaje | Qué rol permite consultar la actividad por vuelo | Daniel ([investigación](../../investigacion/archivo/plataformas/acceso-programas-fidelidad.md)) |
 | 5 | **Correo** | Es la fuente de las cancelaciones (T9) | Autorización de cada titular (P-11) | Miki y los titulares |
 
 ## 5. El inicio de sesión y los controles anti-bots
 
 **Principio (Explícito):** no se eluden CAPTCHA, controles anti-bots ni límites de las plataformas.
 
-- Expedia prohíbe en sus condiciones el acceso con robots, scrapers u otros medios automatizados y eludir sus límites. Ser titular de la cuenta o supervisar la herramienta no es una excepción demostrada ([investigación](../../investigacion/plataformas/acceso-reservas-expedia.md)).
+- Expedia prohíbe en sus condiciones el acceso con robots, scrapers u otros medios automatizados y eludir sus límites. Ser titular de la cuenta o supervisar la herramienta no es una excepción demostrada ([investigación](../../investigacion/archivo/plataformas/acceso-reservas-expedia.md)).
 - Es además un riesgo ya registrado: [RG-08](../03-restricciones-y-riesgos/riesgos-iniciales.md) y [RG-13](../03-restricciones-y-riesgos/riesgos-iniciales.md).
 
 **Orden de preferencia para obtener cada dato.** Es una hipótesis para la fase de diseño y se decide con Fabián:

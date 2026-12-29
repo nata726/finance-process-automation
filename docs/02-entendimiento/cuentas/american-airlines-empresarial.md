@@ -28,7 +28,7 @@ Comprobar que cada vuelo de la empresa generó puntos en el programa de Inflight
 - Daniel es administrador de la cuenta [S 38:16]. — Explícito
 - Para entrar, la página de la empresa siempre pide un código, y ese código llega al correo de la persona [S 31:01–31:26]. — Explícito. Daniel no sabía cómo lo resolvería otra persona o un agente [S 31:01]. — Explícito
 - Se empieza solo con el programa de Inflight LLC [R 51:19]. — Explícito
-- El programa para empresas tiene un portal para gestores de viaje ([investigación](../../../investigacion/plataformas/acceso-programas-fidelidad.md)). — Por confirmar
+- El programa para empresas tiene un portal para gestores de viaje ([investigación](../../../investigacion/archivo/plataformas/acceso-programas-fidelidad.md)). — Por confirmar
 
 ## Acceso
 
@@ -41,10 +41,10 @@ Los niveles están definidos en la sección 5 del [mapa de flujos y accesos](../
 ## Por confirmar
 
 - Qué rol permite consultar la actividad por vuelo sin usar la identidad de Daniel ([P-30](../../01-contexto/preguntas-abiertas.md)).
-- A qué correo llega el código y si un rol de consulta puede entrar sin código en cada ingreso (P-T6-08 en el [modelo de T6](../../tareas/T6-millas-y-puntos/2-modelo.md); [P-30](../../01-contexto/preguntas-abiertas.md)).
+- A qué correo llega el código y si un rol de consulta puede entrar sin código en cada ingreso (P-T6-08 en el [modelo de T6](../../procesos/4-puntos-de-fidelidad/2-modelo.md); [P-30](../../01-contexto/preguntas-abiertas.md)).
 
 ## Agentes que la usarían
 
-- [Agente de millas y puntos](../../04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md)
+- [Agente de millas y puntos](../../archivo/04-propuesta-agentica/agentes/agente-de-millas-y-puntos.md)
 
-Son parte de la [propuesta agéntica](../../04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.
+Son parte de la [propuesta agéntica](../../archivo/04-propuesta-agentica/propuesta-agentica.md), que es una hipótesis.

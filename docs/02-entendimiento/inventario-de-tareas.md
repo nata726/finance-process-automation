@@ -19,8 +19,8 @@ Los archivos de Daniel (2026-12-11) describen nueve procesos. El [mapa de proces
 
 | ID | Tarea | Frecuencia | Prioridad tentativa | Cruce con el equipo técnico | Fase |
 |----|-------|-----------|---------------------|-----------------------------|------|
-| T1 | Informe de inventario — [expediente](../tareas/T1-inventario/1-entendimiento.md) y [modelo](../tareas/T1-inventario/2-modelo.md) | semanal (lunes) | Alta | Sí: conexión del inventario al ERP | 1; modelo en borrador |
-| T2 | Informe de flujo de caja — [expediente](../tareas/T2-flujo-de-caja/1-entendimiento.md) | semanal (martes) y pedidos puntuales | Alta | Medio: exportación de las pestañas del banco ya categorizadas (TI-6.1) | 1, expediente en borrador |
+| T1 | Informe de inventario — [expediente](../procesos/3-inventario/1-entendimiento.md) y [modelo](../procesos/3-inventario/2-modelo.md) | semanal (lunes) | Alta | Sí: conexión del inventario al ERP | 1; modelo en borrador |
+| T2 | Informe de flujo de caja — [expediente](../procesos/6-caja-semanal/1-entendimiento.md) | semanal (martes) y pedidos puntuales | Alta | Medio: exportación de las pestañas del banco ya categorizadas (TI-6.1) | 1, expediente en borrador |
 | T3 | Plan de negocio | anual | Media (comparte lógicas con T2) | Bajo | 1 |
 | T4 | Registro manual de movimientos bancarios en Excel | cada pocos días, según los archivos de Daniel; por confirmar | Por definir (depende de [P-04](../01-contexto/preguntas-abiertas.md)) | Alto: módulo de gastos | 1 |
 | T5 | Revisión de gastos y detección de anomalías | diaria | Media (depende de P-04 y P-13) | Alto: agentes del módulo de gastos | 1 |
@@ -35,14 +35,14 @@ Los archivos de Daniel (2026-12-11) describen nueve procesos. El [mapa de proces
 | T14 | Registro de seguros (candidata) | cuando hace falta y en cada renovación | Por definir | Por confirmar | 1, por confirmar |
 | T15 | Libro mayor de 36PP (candidata) | mensual | Por definir | Por confirmar | 1, por confirmar |
 | T16 | Resumen semanal de ventas (candidata) | semanal | Por definir; ya está automatizado | Por confirmar | 1, por confirmar |
-| T17 | Categorías al día en QuickBooks (candidata; número provisional) — [expediente](../tareas/T17-categorias-quickbooks/1-entendimiento.md) y [modelo](../tareas/T17-categorias-quickbooks/2-modelo.md) | semanal (lunes) | Alta según el Gerente; por confirmar ([P-39](../01-contexto/preguntas-abiertas.md)) | Sí: accesos al módulo y a QuickBooks | 1; modelo en borrador |
-| T18 | Reporte de gastos de TI (candidata; número provisional) — [expediente](../tareas/T18-gastos-de-ti/1-entendimiento.md) | por confirmar | Por definir; está en la lista del Gerente | Sí: tableros de costos, qué agente es cada API key (TI-5.1) y módulo de gastos | 1, expediente en borrador |
+| T17 | Categorías al día en QuickBooks (candidata; número provisional) — [expediente](../procesos/2-quickbooks-sin-categorizar/1-entendimiento.md) y [modelo](../procesos/2-quickbooks-sin-categorizar/2-modelo.md) | semanal (lunes) | Alta según el Gerente; por confirmar ([P-39](../01-contexto/preguntas-abiertas.md)) | Sí: accesos al módulo y a QuickBooks | 1; modelo en borrador |
+| T18 | Reporte de gastos de TI (candidata; número provisional) — [expediente](../procesos/5-gastos-de-ti/1-entendimiento.md) | por confirmar | Por definir; está en la lista del Gerente | Sí: tableros de costos, qué agente es cada API key (TI-5.1) y módulo de gastos | 1, expediente en borrador |
 
 ### La lista de reportes del Gerente (2026-12-21)
 
 El Gerente recibe seis reportes del Project Manager. La [sesión del 2026-12-21](sesiones/2026-12-21-reportes-del-gerente.md) los revisó uno por uno, y [Qué necesitamos de cada reporte](requisitos-por-reporte.md) dice qué hace falta para cada uno y de quién.
 
-**Orden de trabajo (decisión de Natalia, 2026-12-22).** Los cinco primeros van en el orden del correo del Gerente [15:39–15:40] y se trabajan uno a la vez, de arriba abajo. El análisis de caja no está en ese correo: lo pidió aparte y va al final. — Explícito. Corrección (2026-12-23): el pedido está en la reunión de arranque del 9 [R 01:01:00]; a las 16:59 del 21 el Project Manager lo recuerda ([T2](../tareas/T2-flujo-de-caja/1-entendimiento.md)).
+**Orden de trabajo (decisión de Natalia, 2026-12-22).** Los cinco primeros van en el orden del correo del Gerente [15:39–15:40] y se trabajan uno a la vez, de arriba abajo. El análisis de caja no está en ese correo: lo pidió aparte y va al final. — Explícito. Corrección (2026-12-23): el pedido está en la reunión de arranque del 9 [R 01:01:00]; a las 16:59 del 21 el Project Manager lo recuerda ([T2](../procesos/6-caja-semanal/1-entendimiento.md)).
 
 | Reporte | Tarea | Qué cambia en la tarea |
 |---|---|---|
@@ -54,7 +54,7 @@ El Gerente recibe seis reportes del Project Manager. La [sesión del 2026-12-21]
 | Análisis de caja semanal | T2 | Depende de que la categorización esté al día |
 
 **Estado al 2026-12-23.** Los seis siguen en la fase 1 y ninguno está validado. — Explícito
-- **Procesos 1 a 4:** tienen en `docs/tareas/` su expediente, con el modelo de cómo se hacen hoy, en borrador.
+- **Procesos 1 a 4:** tienen en `docs/procesos/` su expediente, con el modelo de cómo se hacen hoy, en borrador.
 - **Procesos 5 y 6:** tienen un modelo en borrador, solo en la carpeta local `asistentes/procesos/`. Falta abrir su expediente.
 - **Qué falta para cerrar la fase 1:** que Daniel recorra de 3 a 5 casos reales, uno de ellos excepcional, y valide.
 
@@ -105,7 +105,7 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Fuentes, pasos, formato del informe y tiempo que lleva.
 - Ver P-12.
 
-**Expediente** (2026-12-23): [entendimiento](../tareas/T1-inventario/1-entendimiento.md) y [modelo](../tareas/T1-inventario/2-modelo.md), en borrador y sin validar. Recogen lo que se vio el 2026-12-21, que responde parte de lo anterior. — Explícito
+**Expediente** (2026-12-23): [entendimiento](../procesos/3-inventario/1-entendimiento.md) y [modelo](../procesos/3-inventario/2-modelo.md), en borrador y sin validar. Recogen lo que se vio el 2026-12-21, que responde parte de lo anterior. — Explícito
 
 ## T2 — Informe de flujo de caja
 
@@ -157,7 +157,7 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Lo que quiere Daniel: categorizar y revisar dentro del ERP, y exportar de ahí al Excel ya categorizado [S 14:29–15:37]. — Explícito
 - Forma parte de [IFCORE-619](IFCORE-619-levantamiento.md). — Inferido
 
-**Lo que dicen los archivos de Daniel** (2026-12-11; detalle en el [expediente de T4](../tareas/T4-categorizacion/1-entendimiento.md) y su [modelo](../tareas/T4-categorizacion/2-modelo.md))
+**Lo que dicen los archivos de Daniel** (2026-12-11; detalle en el [expediente de T4](../procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md) y su [modelo](../procesos/tareas-de-apoyo/T4-categorizacion/2-modelo.md))
 - En Inflight LLC, Daniel exporta cada pocos días los CSV de dos cuentas de Chase, una tarjeta y una cuenta corriente [LLC L109]. — Explícito
 - Desde el 2026-12-11, la tarea corre como una *skill* del asistente: un motor común y un archivo de reglas por entidad, `rules/inflight.json`, que manda sobre el blueprint [LLC L60–L68]. — Explícito
 - El asistente escribe en un archivo de trabajo, copia del libro maestro; después, Daniel copia los datos al libro maestro [LLC L116], [LLC L309]. — Explícito
@@ -167,7 +167,7 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 - Frecuencia real, las cuentas de Colombia ([P-26](../01-contexto/preguntas-abiertas.md)), el Excel para confirmar su estructura ([P-27](../01-contexto/preguntas-abiertas.md)) y tiempo que lleva.
 - Las reglas exactas: están en `rules/inflight.json`, que no llegó ([P-34](../01-contexto/preguntas-abiertas.md)).
 - Cómo se hace la copia al libro maestro ([P-38](../01-contexto/preguntas-abiertas.md)) y si la cuenta corriente se categoriza también en 36PP ([P-37](../01-contexto/preguntas-abiertas.md)).
-- Las 22 dudas del [expediente](../tareas/T4-categorizacion/1-entendimiento.md), sección 11.
+- Las 22 dudas del [expediente](../procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md), sección 11.
 
 ## T5 — Revisión de gastos y detección de anomalías
 
@@ -197,13 +197,13 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 **Lo observado en la sesión** (detalle en la [nota de la sesión](sesiones/2026-12-09-observacion.md))
 - Expedia ya está en un proyecto del asistente de IA: abre el navegador de Daniel, con la sesión iniciada, y revisa las reservas línea por línea (ticket, itinerario, viajero, recorrido) para asociar cada cargo a su vuelo [S 27:15–30:32]. — Explícito
 - Las cuentas de las aerolíneas (American Airlines, Iberia y otras) se revisan a mano [S 53:58–54:17]. — Explícito
-- Criterio inicial: vuelo pagado con la tarjeta del socio → su cuenta personal; con otra tarjeta del equipo → la cuenta de la empresa [S 41:18]. — Explícito. Si decide por el viajero o por la tarjeta: Por confirmar ([expediente de T6](../tareas/T6-millas-y-puntos/1-entendimiento.md))
+- Criterio inicial: vuelo pagado con la tarjeta del socio → su cuenta personal; con otra tarjeta del equipo → la cuenta de la empresa [S 41:18]. — Explícito. Si decide por el viajero o por la tarjeta: Por confirmar ([expediente de T6](../procesos/4-puntos-de-fidelidad/1-entendimiento.md))
 - Lo prioritario es confirmar que se generaron puntos; la cantidad es opcional [S 44:35]. — Explícito
 - La cuenta empresarial de American Airlines siempre pide un código, que llega al correo de una persona [S 31:01–31:26]. — Explícito
 - Forma parte de [IFCORE-619](IFCORE-619-levantamiento.md). — Inferido
 
 **Lo que dicen los archivos de Daniel** (2026-12-11)
-- Ninguno trae esta tarea. Se pide el material y dos casos grabados; la validación es por mensajes ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../tareas/T6-millas-y-puntos/1-entendimiento.md), y el modelo propuesto, sin validar, en su [modelo](../tareas/T6-millas-y-puntos/2-modelo.md) (2026-12-14). — Explícito
+- Ninguno trae esta tarea. Se pide el material y dos casos grabados; la validación es por mensajes ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../procesos/4-puntos-de-fidelidad/1-entendimiento.md), y el modelo propuesto, sin validar, en su [modelo](../procesos/4-puntos-de-fidelidad/2-modelo.md) (2026-12-14). — Explícito
 
 **Qué falta saber**
 - Con qué frecuencia lo hace y cuánto tiempo le lleva.
@@ -239,13 +239,13 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 ## T9 — Vuelos cancelados y reembolsos
 
 **Qué sabemos**
-- Cuando quien compró cancela un vuelo pagado, Daniel lo da como muy probable reembolso. Se detecta en los itinerarios de Expedia, en los avisos que el socio envía a Finanzas, solo algunas veces, y en las notificaciones de Expedia [S 45:01–46:56]. — Explícito. Corregido el 2026-12-14 ([expediente de T9](../tareas/T9-vuelos-cancelados/1-entendimiento.md))
+- Cuando quien compró cancela un vuelo pagado, Daniel lo da como muy probable reembolso. Se detecta en los itinerarios de Expedia, en los avisos que el socio envía a Finanzas, solo algunas veces, y en las notificaciones de Expedia [S 45:01–46:56]. — Explícito. Corregido el 2026-12-14 ([expediente de T9](../procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md))
 - El control es que el importe cancelado coincida con el abono registrado [S 47:31]. — Explícito
 - Daniel propuso que un agente revise esos correos y concilie el cargo con el reembolso [S 47:16]. — Explícito
 - Es lo que el ticket llama «retornos de dinero»: lo dijo Daniel en la sesión, según recuerda Natalia (2026-12-10). — Explícito ([P-25](../01-contexto/preguntas-abiertas.md))
 
 **Lo que dicen los archivos de Daniel** (2026-12-11)
-- Ninguno trae esta tarea; la conciliación con el ERP ignora los reembolsos [LLC L244]. Se pide el material y dos casos grabados; la validación es por mensajes ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../tareas/T9-vuelos-cancelados/1-entendimiento.md), y el modelo propuesto, sin validar, en su [modelo](../tareas/T9-vuelos-cancelados/2-modelo.md) (2026-12-14). — Explícito
+- Ninguno trae esta tarea; la conciliación con el ERP ignora los reembolsos [LLC L244]. Se pide el material y dos casos grabados; la validación es por mensajes ([P-35](../01-contexto/preguntas-abiertas.md)). Lo observado está en su [expediente](../procesos/tareas-de-apoyo/T9-vuelos-cancelados/1-entendimiento.md), y el modelo propuesto, sin validar, en su [modelo](../procesos/tareas-de-apoyo/T9-vuelos-cancelados/2-modelo.md) (2026-12-14). — Explícito
 
 **Qué falta saber**
 - Cuántas cancelaciones hay al mes y cuánto tarda en llegar un reembolso.
@@ -264,9 +264,9 @@ T10, T11 y T12 quedan fuera, salvo que se decida otra cosa. El detalle está en 
 **Qué falta saber**
 - Si el propio módulo de gastos ya ofrece este listado (P-04).
 
-**Expediente** (2026-12-21): [entendimiento](../tareas/T10-informe-sin-recibo/1-entendimiento.md) y [propuesta de modelo](../tareas/T10-informe-sin-recibo/2-modelo.md), en borrador. Una parte grande del cruce ya la hace el asistente de Daniel; falta la regla del falso pendiente, un acceso que no dependa de su sesión y la exportación del módulo. — Inferido
+**Expediente** (2026-12-21): [entendimiento](../procesos/1-recibos-pendientes/1-entendimiento.md) y [propuesta de modelo](../procesos/1-recibos-pendientes/2-modelo.md), en borrador. Una parte grande del cruce ya la hace el asistente de Daniel; falta la regla del falso pendiente, un acceso que no dependa de su sesión y la exportación del módulo. — Inferido
 
-**Incremento en el laboratorio** (2026-12-22): el recuento de recibos pendientes por titular, con datos inventados. Sus [requisitos y diseño](../tareas/T10-informe-sin-recibo/3-requisitos-y-diseno.md) están en borrador, sin aprobar, y el modelo sigue sin validar. La tarea no cambia de fase. — Explícito ([bitácora](../00-bitacora.md), 2026-12-22)
+**Incremento en el laboratorio** (2026-12-22): el recuento de recibos pendientes por titular, con datos inventados. Sus [requisitos y diseño](../procesos/1-recibos-pendientes/3-requisitos-y-diseno.md) están en borrador, sin aprobar, y el modelo sigue sin validar. La tarea no cambia de fase. — Explícito ([bitácora](../00-bitacora.md), 2026-12-22)
 
 ## T11 — Asignación de PO y reembolso de viajes por proyecto
 

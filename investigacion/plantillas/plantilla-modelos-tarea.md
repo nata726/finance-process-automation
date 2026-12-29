@@ -13,7 +13,7 @@ vigencia: vigente
 
 **Inferido — hipótesis de organización:** guardar la copia en investigacion/modelos/, con nombre en minúsculas y guiones; completar tarea y enlaces. Fuente: [protocolo](../README.md). No usar la plantilla como prueba de validación.
 
-Para ver un ejemplo enlazado: [borradores de T4](../modelos/t4-borradores.md).
+Para ver un ejemplo enlazado: [borradores de T4](../archivo/modelos/t4-borradores.md).
 
 ## Pedido y objetivo del conjunto de modelos
 
@@ -60,4 +60,4 @@ Etiquetas: Explícito, Inferido o Por confirmar. El estado editorial de una nota
 
 **Explícito:** el complemento nativo Templates inserta fragmentos y sustituye variables de título y fecha. Fuente: [documentación de plantillas](https://obsidian.md/help/plugins/templates), consultada el 2026-12-10. No se modifica la configuración de Obsidian al crear este archivo.
 
-El nombre de la copia debe describir borradores o modelos. El expediente formal se reserva a docs/tareas/. [Abrir tablero de investigación](../tablero.base).
+El nombre de la copia debe describir borradores o modelos. El expediente formal se reserva a docs/procesos/. [Abrir tablero de investigación](../tablero.base).
