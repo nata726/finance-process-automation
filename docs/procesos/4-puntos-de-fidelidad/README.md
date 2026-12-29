@@ -75,6 +75,7 @@ Daniel recorre de 3 a 5 casos reales, uno de ellos excepcional, y valida el mode
 |---|---|
 | Cómo se hace hoy, con sus fuentes | [Entendimiento de T6](1-entendimiento.md) |
 | Modelo de proceso, datos, reglas y control | [Modelo de T6](2-modelo.md) |
+| Cómo quedaría automatizado, propuesto | [Modelo automatizado](modelo-automatizado.md) |
 | Investigación | [Proceso 4](../../../investigacion/automatizacion-por-proceso/proceso-4.md) |
 | Qué se automatizaría y qué no | [Aplicabilidad por proceso](../../04-automatizacion/aplicabilidad-por-proceso.md) |
 | Lo que decide Natalia | [Alineación por proceso](../../04-automatizacion/alineacion-por-proceso.md) |

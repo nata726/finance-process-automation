@@ -75,6 +75,7 @@ Recorrer con Daniel de 3 a 5 casos reales, uno de ellos excepcional, y registrar
 | Próxima sesión con Daniel | [Guía para hacerlo a mano](guia-sesion-a-mano.md) |
 | Modelo (tablas A–G, integraciones, trazabilidad, línea base) | [T10, modelo](2-modelo.md) |
 | Diseño, sin aprobar | [T10, requisitos y diseño](3-requisitos-y-diseno.md) |
+| Cómo quedaría automatizado, propuesto | [Modelo automatizado](modelo-automatizado.md) |
 | Pedidos | [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22) |
 | Investigación | [Proceso 1](../../../investigacion/automatizacion-por-proceso/proceso-1.md) |
 | Contradicciones por decidir | [Alineación por proceso](../../04-automatizacion/alineacion-por-proceso.md) |

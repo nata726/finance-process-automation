@@ -29,6 +29,7 @@ Decisiones vigentes del proyecto y decisiones abiertas que esperan resolución. 
 | Hermes descartado como motor del asistente | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | Se sigue con la interfaz de chat probada, conectada al asistente, al servicio de reglas y al acceso a cuentas | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | Excel, por reporte y por etapas: recibos, QuickBooks, inventario y puntos sin abrir Excel; gastos de TI después; la caja sigue en Excel hasta demostrar equivalencia | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
+| La fuente común de los reportes se busca primero en el ERP; una base propia, solo si no alcanza | 2026-12-28 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) y [plataforma de datos](04-automatizacion/plataforma-de-datos/README.md) |
 | Las facturas descargadas van al Drive compartido de Finanzas | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | Los informes al Project Manager van con copia a la contraparte técnica y a la Gerencia | 2026-12-28 | Project Manager | [Bitácora, 28 de dic.](00-bitacora.md) |
 | La documentación de orquestación vive en la rama principal | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
@@ -61,6 +62,16 @@ Registradas en la [bitácora, entrada del laboratorio de Finanzas](00-bitacora.m
 | ¿La exportación de millas se sube a Drive sin pedir permiso cada vez? | Pedir permiso al menos la primera vez por periodo; después, automático si el Project Manager lo aprueba |
 | ¿El lote se detiene cuando el extracto no llega hasta la fecha del corte? | Sí: sin el extracto completo, el saldo no se puede comparar con el libro |
 | ¿Se usa el ingreso automático con una cuenta personal de millas? | No, por coherencia con la contradicción 6: la persona entra y el programa lee |
+
+### De la plataforma de datos
+
+La lista completa, con quién decide cada punto, está en la [plataforma de datos](04-automatizacion/plataforma-de-datos/README.md#decisiones-abiertas). Estas esperan a la responsable del proyecto:
+
+| Decisión pendiente | Recomendación |
+|---|---|
+| ¿El libro de Excel con Power Query es solo para revisar? | Sí: el reporte final sale sin abrirlo, como se decidió el 28 de diciembre |
+| ¿Quién lleva el calendario, el supervisor o n8n? | El supervisor; n8n, para avisos y entregas. Cambia la recomendación de la contradicción 3. Se decide con Tecnología |
+| ¿Se reabre la exportación real del módulo de gastos? | Sí, para un corte y en modo de lectura: sin ella no se puede comparar con el reporte del Project Manager |
 
 ### Flujos de n8n
 

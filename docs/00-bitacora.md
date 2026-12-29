@@ -1932,3 +1932,25 @@ El modelo sigue en borrador. **Siguiente paso:** la sesión con el Project Manag
 - [ ] Equipo de TI: si existe la sincronización de gastos con QuickBooks.
 
 El modelo sigue en borrador. El laboratorio no cambió.
+
+---
+
+## 2026-12-29 — Plataforma de datos y modelo automatizado de los procesos 1 a 4
+
+**Participantes:** Natalia
+
+**Qué se hizo:**
+
+- **Plataforma de datos** ([README](04-automatizacion/plataforma-de-datos/README.md)): capas, lista única de tablas, sincronización, y Excel con Power Query. Parte de la propuesta de modelamiento que entregó la responsable del proyecto. — Explícito
+- **Modelo automatizado** de [recibos](procesos/1-recibos-pendientes/modelo-automatizado.md), [QuickBooks](procesos/2-quickbooks-sin-categorizar/modelo-automatizado.md), [inventario](procesos/3-inventario/modelo-automatizado.md) y [puntos](procesos/4-puntos-de-fidelidad/modelo-automatizado.md), con los mismos nueve puntos.
+- **Contraste con el código:** la plataforma lista los comportamientos que hay que corregir antes de usar datos reales. Cuatro del cruce de facturas y las fechas se reprodujeron con datos ficticios. El código no cambió.
+
+**Decisión registrada.** El 2026-12-28 la responsable del proyecto decidió buscar la fuente común primero en el ERP. Faltaba en el [registro de decisiones](00-decisiones.md). — Explícito (Natalia)
+
+**Qué falta:**
+
+- [ ] Responsable del proyecto: papel del libro de Excel, calendario y exportación real de gastos ([abiertas](00-decisiones.md#de-la-plataforma-de-datos)).
+- [ ] Preguntas nuevas: P-65 a P-69 ([preguntas abiertas](01-contexto/preguntas-abiertas.md)).
+- [ ] Project Manager y Tecnología: validar.
+
+Todo queda como propuesta. Ningún proceso cambia de fase.

@@ -74,6 +74,7 @@ Que el Gerente responda G-2.1: ¿cuenta lo que está en la bandeja de pendientes
 | Expediente | [T17, entendimiento](1-entendimiento.md) |
 | Próxima sesión con Daniel | [Guía de validación](guia-sesion-validacion.md) |
 | Modelo (tablas A–D, integraciones, trazabilidad, línea base) | [T17, modelo](2-modelo.md) |
+| Cómo quedaría automatizado, propuesto | [Modelo automatizado](modelo-automatizado.md) |
 | Diseño | No existe. La [propuesta anterior](1-entendimiento.md#3-propuesta-anterior-el-lote-semanal-sin-aprobar) del lote queda para después |
 | Pedidos | [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22) |
 | Investigación | [Proceso 2](../../../investigacion/automatizacion-por-proceso/proceso-2.md) |
