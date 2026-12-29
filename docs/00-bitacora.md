@@ -1831,3 +1831,16 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 
 **Verificación:** `verificar-docs.sh` correcto (0 cifras, 0 menciones de IA, 0 enlaces rotos). Pruebas del laboratorio: 570 + 120 pasan (las 36 de la analítica de Adobe no van en este commit).
 
+## 2026-12-28 — Continuidad de Adobe: normalización y CSV controlado
+
+**Pedido de la responsable del proyecto:** reconstruir contexto y ampliar los ensayos existentes hasta Power Query y Excel, usando localmente la información de Adobe ya descargada sin modificar originales (apartados 6, 15 y 25 del pedido adjunto). — Explícito
+
+**Probado:** auditoría de los PDF con lectores existentes, con los mismos recuentos del corte anterior; reproducción de los ensayos de normalización y del agente con servicios simulados. La [vista nueva](../laboratorio/finanzas/analitica/README.md) publica el CSV fuera del repositorio y una segunda ejecución no duplica ni reescribe el mismo corte. La huella del SQLite original se conservó durante la repetición. Pasan las pruebas nuevas y la regresión seleccionada; no se afirma que sea toda la suite. — Explícito, ejecución local del 2026-12-28
+
+**Documentado:** [diagnóstico e inventario](../investigacion/arquitectura/continuidad-datos-2026-12-28.md), [matriz documental de campos](../investigacion/arquitectura/trazabilidad-excel-2026-12-28.csv), [matriz de pruebas](../investigacion/arquitectura/matriz-pruebas-adobe-2026-12-28.md) y [modelo candidato para la siguiente etapa](../investigacion/arquitectura/postgresql-siguiente-etapa-2026-12-28.md). Se conciliaron las rutas reorganizadas durante esta sesión sin revertir cambios ajenos. — Explícito
+
+**Pendiente:** Excel instalado en versión 16.118.1, pero la herramienta de control no tiene permisos para inspeccionarlo. Las consultas M están preparadas, sin ejecutar; libro, dashboard y actualización efectiva pendientes. PostgreSQL es un diseño propuesto: no se desplegó ni migró. Gastos sigue sin exportación real, y la validación con Finanzas continúa abierta. — Explícito / Por confirmar según componente
+
+No se abrieron cuentas ni buzones, no se modificó n8n o el servicio productivo y no se ejecutó Git. La revisión automática permitió la salida local después de acreditar la autorización específica del pedido; no se cambió la política general de confidencialidad.
+
+**Verificación de este incremento:** lint correcto; pruebas de la selección correctas; comprobación propia de los enlaces sin rotos. El verificador oficial no se ejecutó porque internamente usa Git; no se modificó ese verificador.
