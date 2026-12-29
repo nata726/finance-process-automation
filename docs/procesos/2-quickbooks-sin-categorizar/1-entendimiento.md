@@ -20,7 +20,7 @@ Expediente de la fase 1 de la [metodología](../../00-metodologia.md). Desde el 
 4. **Qué quiere el Project Manager.** Que un agente tome las categorías ya aprobadas en el módulo de gastos o en el Excel y las aplique en QuickBooks [V 02:23], [V 05:35]. — Explícito
 5. **Lo que proponía este expediente.** Llevar a QuickBooks, cada semana, la categoría que cada gasto ya tiene en el módulo de gastos. El Gerente quiere las categorías al día en QuickBooks los lunes a primera hora. — Explícito (Natalia, 2026-12-21). Ese día Natalia decidió que la automatización proponga un lote, que una persona lo apruebe y que solo se escriba lo aprobado ([sección 3](#3-propuesta-anterior-el-lote-semanal-sin-aprobar)).
 6. **Por qué se propuso.** Hoy se le paga cada mes a una empresa externa para que categorice en QuickBooks [01:07:11]. Lo hace sin el recibo, por el nombre del comercio [01:09:33]. — Explícito. Por eso puede clasificar mal: el Project Manager lo explicó con un ejemplo, no mostró un error real [01:07:19–01:08:02]. — Inferido
-7. **Discrepancia a decidir.** Los puntos 1 y 5 no piden lo mismo: un recuento de pendientes por compañía frente a dejar las categorías al día con un lote. Está en la [sección 2](#2-lo-que-cambió-con-el-paso-a-paso-del-21). Este expediente no la resuelve.
+7. **Alcance.** Los puntos 1 y 5 no piden lo mismo: un recuento de pendientes por compañía frente a dejar las categorías al día con un lote. Está en la [sección 2](#2-lo-que-cambió-con-el-paso-a-paso-del-21). **Decidido (Natalia, 2026-12-29):** primero el reporte, solo de lectura; el lote queda para después. Qué se cuenta lo define el Gerente (G-2.1).
 8. **Dónde duele más.** Con un aviso de conexión el recuento no vale, y el 21 cinco de las seis compañías tenían uno [H 2], [H 12], [H 15], [H 19], [H 21]. — Explícito (pantalla)
 9. **El Project Manager confirma:** el [paso a paso](#11-paso-a-paso-de-hoy) y las [preguntas](#5-preguntas).
 
@@ -209,7 +209,7 @@ Lo que el paso a paso del 21 corrige, matiza o contradice de lo que ya estaba es
 
 | # | Lo que decía el expediente | Lo que muestra el paso a paso del 21 | Fuente | Qué queda |
 |---|---|---|---|---|
-| 1 | El objetivo es tener las categorías al día en QuickBooks: llevar la categoría del módulo con un lote que aprueba una persona ([Para validar](#para-validar), punto 5; [sección 3](#3-propuesta-anterior-el-lote-semanal-sin-aprobar)) | El Gerente pregunta cuántas transacciones sin categorizar hay por compañía, a la fecha. Hoy se le entrega ese recuento, con la categoría de referencia anotada, y nada se escribe en QuickBooks: categorizar es del contador externo. El Project Manager, aparte, quiere que un agente aplique las categorías aprobadas | [V 02:23], [V 05:35], [V 07:21], [V 22:45]; [H 22] | **Discrepancia a decidir**, por el Gerente con Natalia: el recuento, las categorías al día o las dos cosas por etapas. Se relaciona con G-2.1 y P-51. No se resuelve aquí |
+| 1 | El objetivo es tener las categorías al día en QuickBooks: llevar la categoría del módulo con un lote que aprueba una persona ([Para validar](#para-validar), punto 5; [sección 3](#3-propuesta-anterior-el-lote-semanal-sin-aprobar)) | El Gerente pregunta cuántas transacciones sin categorizar hay por compañía, a la fecha. Hoy se le entrega ese recuento, con la categoría de referencia anotada, y nada se escribe en QuickBooks: categorizar es del contador externo. El Project Manager, aparte, quiere que un agente aplique las categorías aprobadas | [V 02:23], [V 05:35], [V 07:21], [V 22:45]; [H 22] | **Alcance decidido (Natalia, 2026-12-29):** el recuento, solo de lectura. El lote queda para después. El Gerente define qué se cuenta (G-2.1); la vía técnica sigue abierta (P-51) |
 | 2 | No lo trataba | «Sin categorizar» puede ser lo que está en Pending, que es lo que se cuenta hoy, o lo ya asentado en cuentas sin categorizar, que es lo único que entrega la API | Documentación del proveedor, leída el 2026-12-22 | Lo decide el Gerente (G-2.1). Afecta a la discrepancia 1 |
 | 3 | Las categorías están en el «libro de cada compañía» (datos del lote) | Un solo Excel, el 36PP, reúne las cuatro de propiedades; su columna Acc PIC dice a qué compañía se imputa cada movimiento. Grupo Somos tiene el suyo, y la principal usa el módulo | [V 22:05]; [H 17]; [36PP L16, L70] | El modelo actual usa tres fuentes. Los datos del lote quedan como estaban |
 | 4 | El plan de cuentas de QuickBooks coincide con el del módulo (datos del lote, Explícito) | Se dijo el 18 solo para la principal. El 21 el módulo marcaba una subcuenta de comidas y en QuickBooks el cursor quedó sobre otra. Las categorías del Excel 36PP son texto, sin código | [01:10:23]; [H 3], [H 5], [H 17] | Por confirmar en cada compañía |
@@ -219,6 +219,7 @@ Lo que el paso a paso del 21 corrige, matiza o contradice de lo que ya estaba es
 | 8 | Cada cuánto categoriza la empresa externa no se dijo | Sigue sin decirse. El 21 había pocas pendientes porque el contador externo lleva casi todo al día | [V 11:06] | Dato para la discrepancia 1 |
 | 9 | Son seis compañías (Corrección del 21) | QuickBooks muestra seis, pero el Project Manager habló de siete compañías y el módulo tiene además Inflight SAS | [V 1:33:16]; [H 21] | Por confirmar (P-52) |
 | 10 | Grupo Somos tiene sus categorías en el Excel (Corrección del 21) | El 21 se pusieron de memoria: su Excel no se abrió | [V 20:02], [V 21:58] | Que tiene Excel, confirmado; dónde está, por confirmar (PM-2.2) |
+| 11 | No lo trataba | La respuesta de Natalia del 23 da por hecho que el equipo de TI ya sincroniza el registro de gastos con QuickBooks. El 21, una categoría corregida en el módulo no se vio llegar | [Bitácora, 2026-12-23](../../00-bitacora.md); [H 10] | Por confirmar con Tecnología: si esa sincronización existe, qué lleva y cada cuánto |
 
 **Frente a la [nota de la sesión del 21](../../02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md)**, en la que se apoya la corrección de arriba:
 
@@ -228,7 +229,7 @@ Lo que el paso a paso del 21 corrige, matiza o contradice de lo que ya estaba es
 
 ## 3. Propuesta anterior: el lote semanal (sin aprobar)
 
-Es lo que este expediente proponía antes del paso a paso del 21: un modelo futuro, no el proceso de hoy. Se conserva sin cambios hasta que se decida la discrepancia 1. Todo es Propuesto.
+Es lo que este expediente proponía antes del paso a paso del 21: un modelo futuro, no el proceso de hoy. **Queda para después (Natalia, 2026-12-29)** y se conserva sin cambios. Todo es Propuesto.
 
 ### 3.1 Recorrido propuesto
 
@@ -308,7 +309,6 @@ Los pedidos del modelo del proceso 2, con su código, están en [Qué necesitamo
 | Gerente y Tecnología | Los pendientes del banco no se pueden leer por la API: ¿qué camino se toma para el reporte de los lunes? (P-51) |
 | Project Manager y Tecnología | ¿Cada compañía tiene su propia conexión? ¿Cuáles siguen en el Excel? (P-52) |
 | Gerente | ¿Autoriza escribir en la contabilidad real después de las semanas de comparación? ¿La empresa externa sigue mientras tanto? |
-| Gerente y Natalia | ¿Qué se busca: el recuento de pendientes por compañía, las categorías al día en QuickBooks o las dos cosas por etapas? (discrepancia 1) |
 | Gerente | ¿Qué cuenta como «sin categorizar», qué periodo cubre el reporte, a qué hora del lunes lo quiere y con qué formato? (G-2.1) |
 | Gerente | ¿Quién tiene la clave de cada banco y si varias compañías comparten una? |
 | Project Manager | ¿Cuándo anota un aviso de conexión y cuándo no? En la principal y en 36Land no lo anotó |
@@ -319,11 +319,12 @@ Los pedidos del modelo del proceso 2, con su código, están en [Qué necesitamo
 | Project Manager | ¿Dónde está el Excel de Grupo Somos? ¿Qué categorías cuentan como genéricas? ¿Qué cuenta como «aprobada» en el Excel 36PP? |
 | Project Manager | Para la principal, ¿manda el módulo, como el 21, o el Excel, como pidió el 18 [01:10:59]? |
 | Contador externo | ¿Cuál es la equivalencia entre las categorías del Excel 36PP, que son texto, y las cuentas de QuickBooks? ¿Hay reglas que ya categorizan solas? ¿Qué son las «Policy reviews»? ¿Por qué un cargo queda bajo una tarjeta que ya no se usa? |
+| Tecnología | ¿Los gastos del módulo se sincronizan hoy con QuickBooks? ¿Qué datos lleva y cada cuánto? (discrepancia 11) |
 | Tecnología | ¿Por qué falta en el módulo la tarjeta vieja? ¿El módulo pone una tarjeta por defecto cuando el cargo no trae ninguna? ¿Cuándo pasan al módulo las de propiedades y Grupo Somos? |
 
 ## 6. Estado de la construcción
 
-La lógica está construida y probada con un módulo y un QuickBooks inventados (laboratorio de Finanzas). No hay ningún acceso real. Construir antes de validar el modelo fue una decisión de Natalia, para tener algo que mostrar al pedir los accesos; el modelo sigue sin validar.
+La lógica del lote, no la del reporte, está construida y probada con un módulo y un QuickBooks inventados (laboratorio de Finanzas). No hay ningún acceso real. Construir antes de validar el modelo fue una decisión de Natalia, para tener algo que mostrar al pedir los accesos; el modelo sigue sin validar.
 
 ## 7. Registro de validación
 

@@ -14,6 +14,7 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 - **Orden de trabajo:** los reportes del correo del Gerente, uno a la vez. La caja semanal va al final, porque se pidió aparte ([decisión del 2026-12-22](00-bitacora.md)).
 - **Fase:** los seis están en la fase 1, entendimiento. Para salir de ella, el Project Manager recorre de 3 a 5 casos reales, uno excepcional, y valida; también hacen falta la línea base y las incidencias abiertas aceptadas por escrito ([metodología](00-metodologia.md)).
 - **Lo logrado:** los seis modelos están en borrador; existe un prototipo técnico que funciona con datos ficticios, y el acceso a las cuentas de un proveedor se probó con cuentas reales (siete de diez entran y descargan). Las decisiones vigentes y las abiertas están en [decisiones](00-decisiones.md).
+- **Lo propuesto (2026-12-29):** cómo quedarían automatizados los procesos 1 a 4 sobre una [plataforma de datos](04-automatizacion/plataforma-de-datos/README.md) común. Espera la validación del Project Manager y de Tecnología.
 - **Lo que frena:** ninguna validación del Project Manager está registrada todavía. Los modelos de los procesos 1 a 4 se compartieron en el grupo el 2026-12-22; no consta respuesta.
 - **Lo que sigue:** validar el proceso 1 con el Project Manager.
 
@@ -21,10 +22,10 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 
 | Proceso | Tareas | Cómo está | Expediente |
 |---|---|---|---|
-| [1. Recibos pendientes](procesos/1-recibos-pendientes/README.md) | T10, T7 | Modelo y diseño en borrador | [Cómo se hace hoy](procesos/1-recibos-pendientes/1-entendimiento.md) · [Modelo](procesos/1-recibos-pendientes/2-modelo.md) · [Diseño](procesos/1-recibos-pendientes/3-requisitos-y-diseno.md) |
-| [2. QuickBooks sin categorizar](procesos/2-quickbooks-sin-categorizar/README.md) | T17 | Modelo en borrador | [Cómo se hace hoy](procesos/2-quickbooks-sin-categorizar/1-entendimiento.md) · [Modelo](procesos/2-quickbooks-sin-categorizar/2-modelo.md) |
-| [3. Inventario](procesos/3-inventario/README.md) | T1 | Modelo en borrador | [Cómo se hace hoy](procesos/3-inventario/1-entendimiento.md) · [Modelo](procesos/3-inventario/2-modelo.md) |
-| [4. Puntos de fidelidad](procesos/4-puntos-de-fidelidad/README.md) | T6 | Modelo en borrador | [Cómo se hace hoy](procesos/4-puntos-de-fidelidad/1-entendimiento.md) · [Modelo](procesos/4-puntos-de-fidelidad/2-modelo.md) |
+| [1. Recibos pendientes](procesos/1-recibos-pendientes/README.md) | T10, T7 | Modelo y diseño en borrador | [Cómo se hace hoy](procesos/1-recibos-pendientes/1-entendimiento.md) · [Modelo](procesos/1-recibos-pendientes/2-modelo.md) · [Diseño](procesos/1-recibos-pendientes/3-requisitos-y-diseno.md) · [Automatizado](procesos/1-recibos-pendientes/modelo-automatizado.md) |
+| [2. QuickBooks sin categorizar](procesos/2-quickbooks-sin-categorizar/README.md) | T17 | Modelo en borrador | [Cómo se hace hoy](procesos/2-quickbooks-sin-categorizar/1-entendimiento.md) · [Modelo](procesos/2-quickbooks-sin-categorizar/2-modelo.md) · [Automatizado](procesos/2-quickbooks-sin-categorizar/modelo-automatizado.md) |
+| [3. Inventario](procesos/3-inventario/README.md) | T1 | Modelo en borrador | [Cómo se hace hoy](procesos/3-inventario/1-entendimiento.md) · [Modelo](procesos/3-inventario/2-modelo.md) · [Automatizado](procesos/3-inventario/modelo-automatizado.md) |
+| [4. Puntos de fidelidad](procesos/4-puntos-de-fidelidad/README.md) | T6 | Modelo en borrador | [Cómo se hace hoy](procesos/4-puntos-de-fidelidad/1-entendimiento.md) · [Modelo](procesos/4-puntos-de-fidelidad/2-modelo.md) · [Automatizado](procesos/4-puntos-de-fidelidad/modelo-automatizado.md) |
 | [5. Gastos de TI](procesos/5-gastos-de-ti/README.md) | T18 | Modelo en borrador | [Cómo se hace hoy](procesos/5-gastos-de-ti/1-entendimiento.md) · [Modelo](procesos/5-gastos-de-ti/2-modelo.md) |
 | [6. Caja semanal](procesos/6-caja-semanal/README.md) | T2 | Modelo en borrador | [Cómo se hace hoy](procesos/6-caja-semanal/1-entendimiento.md) · [Modelo](procesos/6-caja-semanal/2-modelo.md) |
 
@@ -43,6 +44,7 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 | Qué está sin responder | [Preguntas abiertas](01-contexto/preguntas-abiertas.md) |
 | Qué se decidió y cuándo | [Decisiones](00-decisiones.md) (vigentes y abiertas) · [Bitácora](00-bitacora.md) (lo último, al final) |
 | Qué tiene que decidir la responsable | [Decisiones, sección «Abiertas»](00-decisiones.md#abiertas) · [Alineación por proceso](04-automatizacion/alineacion-por-proceso.md) |
+| Cómo quedarían los reportes automatizados | [Plataforma de datos](04-automatizacion/plataforma-de-datos/README.md) (propuesta) y el «modelo automatizado» de los procesos 1 a 4 |
 | Qué tan automatizable es cada proceso | [Aplicabilidad por proceso](04-automatizacion/aplicabilidad-por-proceso.md) |
 | Qué dice la investigación externa | [Automatización por proceso](../investigacion/automatizacion-por-proceso/README.md) |
 | Las dieciocho tareas | [Inventario de tareas](02-entendimiento/inventario-de-tareas.md) |

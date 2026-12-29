@@ -7,7 +7,7 @@ vigencia: vigente
 
 # Alineación por proceso: lo que existe, medido contra un mismo objetivo
 
-> **Vigencia (2026-12-29).** Los PR #19 y #25 se cerraron sin integrar. Los PR #24 (código del laboratorio) y #26 (bóveda con los seis procesos y su investigación) están integrados en `dev`. Los PR #28 (README, prueba de Adobe y guía de recibos), #29 (carpeta por proceso) y #30 (Adobe) también están integrados. Las referencias a «PR #24» de abajo apuntan ahora a código que está en `dev`. La contradicción 1 quedó resuelta el 2026-12-29 (LangGraph es el coordinador). Las contradicciones 3, 4, 6 y 8 siguen abiertas; las demás están resueltas por decisiones anteriores. Las [decisiones](../00-decisiones.md) juntan las vigentes y las abiertas.
+> **Vigencia (2026-12-29).** Los PR #19 y #25 se cerraron sin integrar. Los PR #24 (código del laboratorio) y #26 (bóveda con los seis procesos y su investigación) están integrados en `dev`. Los PR #28 (README, prueba de Adobe y guía de recibos), #29 (carpeta por proceso) y #30 (Adobe) también están integrados. Las referencias a «PR #24» de abajo apuntan ahora a código que está en `dev`. Las contradicciones 1 (LangGraph es el coordinador) y 8 (primero el reporte de QuickBooks; el lote, después) quedaron resueltas el 2026-12-29. Las contradicciones 3, 4 y 6 siguen abiertas; las demás están resueltas por decisiones anteriores. Las [decisiones](../00-decisiones.md) juntan las vigentes y las abiertas.
 
 **Estado:** borrador. Nada de lo que sigue está decidido. Natalia fija el objetivo y resuelve cada contradicción; los modelos los valida el Project Manager. **Fecha:** 2026-12-23.
 
@@ -55,7 +55,7 @@ Las columnas «Se mantiene», «Se ajusta», «Archivo» y «Decidir» son una p
 | Pieza | Dónde | Qué paso cubre | Propuesta |
 |---|---|---|---|
 | Expediente T17, entendimiento y modelo del proceso actual | esta rama | Todo el proceso de hoy | **Se mantiene** |
-| Lote semanal que deja las categorías al día | T17, sección «Propuesta anterior»; PR #24 (sincronización de categorías) | Ninguno de los pasos del reporte: corrige gastos ya registrados | **Decidir** (contradicción 8) |
+| Lote semanal que deja las categorías al día | T17, sección «Propuesta anterior»; PR #24 (sincronización de categorías) | Ninguno de los pasos del reporte: corrige gastos ya registrados | **Queda para después** (contradicción 8, 2026-12-29) |
 | Conector de QuickBooks (versión ficticia) | PR #24 | Paso 1 | **Se ajusta:** la API no tiene permiso de solo lectura y no da la bandeja de pendientes |
 | T4, categorización del banco en el libro | `dev`, [expediente T4](../procesos/tareas-de-apoyo/T4-categorizacion/1-entendimiento.md) y laboratorio | Es el paso «Antes» de los procesos 1, 3 y 4 | **Se mantiene,** como tarea que alimenta a las demás |
 
@@ -128,7 +128,7 @@ Cada una lleva una propuesta de resolución, pero **la decide Natalia**.
 | 5 | **Aprobación:** lote por lote en la [arquitectura mínima](../archivo/04-propuesta-agentica/arquitectura-minima.md), frente a operar sin aprobar cada lote en la operación automática del diseño | `dev` | Mantener el lote aprobado, que es parte del objetivo. La autonomía sube por tipo de caso, como dice la [metodología](../00-metodologia.md) |
 | 6 | **Accesos:** «entra el titular, nunca cuentas personales, los códigos no se reenvían» en la [arquitectura mínima](../archivo/04-propuesta-agentica/arquitectura-minima.md), frente a la entrada automática con una cuenta personal y el código tomado del correo en el PR #24 | `dev`, PR #24 | Alinear el PR #24 con la regla: la persona entra y el programa lee. Lo revisa TI (TI-4.1) |
 | 7 | **Método:** modelo validado antes de construir, frente a lo construido en el PR #24, el #25 y T17 | `dev`, PR #24, #25 | Ya decidido por Natalia el 22 para el proceso 1. Nada pasa a operación sin la validación |
-| 8 | **Proceso 2:** el Gerente pide un recuento de pendientes por compañía; lo construido corrige la categoría de gastos ya registrados | T17, PR #24 | Separar dos productos: el reporte que pide el Gerente y el lote de categorías, que es otra tarea. Lo decide el Gerente (G-2.1) |
+| 8 | **Proceso 2:** el Gerente pide un recuento de pendientes por compañía; lo construido corrige la categoría de gastos ya registrados | T17, PR #24 | Separar dos productos: el reporte que pide el Gerente y el lote de categorías, que es otra tarea. **Resuelta (2026-12-29):** primero el reporte; el lote queda para después |
 | 9 | **Prioridad:** T4 como producto mínimo, T6 primero o el orden del correo | `dev`, PR #24, #25 | El orden del correo, decidido el 22 |
 | 10 | **Canal:** Slack, WhatsApp o correo | `dev`, PR #19, PR #24 | Lo decide el Gerente (P-55) |
 | 11 | **Escritura en el Excel:** el agente escribe según el montaje de n8n, pero la prueba de escritura no se ha ejecutado | nota sin commit, [laboratorio de viabilidad](../../laboratorio/viabilidad/README.md) | No escribir en los libros hasta pasar esa prueba |
@@ -152,6 +152,6 @@ El PR #24 se revisa contra los pasos de cada expediente, no al revés. — Infer
 ## 6. Qué decide Natalia
 
 1. El objetivo común, tal como está o con cambios.
-2. Las contradicciones 3, 4, 6 y 8. La 1 quedó resuelta el 2026-12-29 (LangGraph). Las demás ya están resueltas por decisiones anteriores o las decide otra persona.
+2. Las contradicciones 3, 4 y 6. La 1 (LangGraph) y la 8 (primero el reporte) quedaron resueltas el 2026-12-29. Las demás ya están resueltas por decisiones anteriores o las decide otra persona.
 3. ~~Si el PR #24 se integra como está, se ajusta antes o se divide.~~ Integrado el 2026-12-28.
 4. Cuándo empieza el modelo futuro de cada proceso. Según la metodología, se aprueba después de que el Project Manager valide cómo se hace hoy.

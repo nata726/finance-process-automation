@@ -1909,3 +1909,48 @@ Se revisó lo registrado en la entrada anterior y se corrigió lo siguiente:
 - **Datos internos:** se quitaron dos direcciones web y un volumen de filas.
 
 El modelo sigue en borrador. **Siguiente paso:** la sesión con el Project Manager. — Explícito
+
+---
+
+## 2026-12-29 — Proceso 2: modelo listo para validar
+
+**Participantes:** Natalia
+
+**Decisión de alcance.** El proceso 2 es solo el reporte de los lunes, de lectura. El lote que escribe categorías en QuickBooks queda para después y se conserva. Resuelve la contradicción 8 de la [alineación](04-automatizacion/alineacion-por-proceso.md). — Explícito (Natalia)
+
+**Qué se hizo:**
+
+- **Contraste** del entendimiento y el modelo con las 38 fichas del documento de capturas. Están todas recogidas. Las capturas y la grabación no se volvieron a abrir.
+- **Modelo** ([2-modelo.md](procesos/2-quickbooks-sin-categorizar/2-modelo.md)): siete integraciones (sección 7), trazabilidad de cada paso (sección 8), y línea base y criterios de aceptación (sección 9).
+- **Guía** de 45 minutos para la [sesión de validación](procesos/2-quickbooks-sin-categorizar/guia-sesion-validacion.md).
+- **Discrepancia nueva** (la 11 del entendimiento): no está confirmado que los gastos del módulo se sincronicen con QuickBooks.
+
+**Qué falta:**
+
+- [ ] Gerente: qué cuenta como «sin categorizar» (G-2.1).
+- [ ] Project Manager: la sesión de validación, con casos reales.
+- [ ] Equipo de TI: si existe la sincronización de gastos con QuickBooks.
+
+El modelo sigue en borrador. El laboratorio no cambió.
+
+---
+
+## 2026-12-29 — Plataforma de datos y modelo automatizado de los procesos 1 a 4
+
+**Participantes:** Natalia
+
+**Qué se hizo:**
+
+- **Plataforma de datos** ([README](04-automatizacion/plataforma-de-datos/README.md)): capas, lista única de tablas, sincronización, y Excel con Power Query. Parte de la propuesta de modelamiento que entregó la responsable del proyecto. — Explícito
+- **Modelo automatizado** de [recibos](procesos/1-recibos-pendientes/modelo-automatizado.md), [QuickBooks](procesos/2-quickbooks-sin-categorizar/modelo-automatizado.md), [inventario](procesos/3-inventario/modelo-automatizado.md) y [puntos](procesos/4-puntos-de-fidelidad/modelo-automatizado.md), con los mismos nueve puntos.
+- **Contraste con el código:** la plataforma lista los comportamientos que hay que corregir antes de usar datos reales. Cuatro del cruce de facturas y las fechas se reprodujeron con datos ficticios. El código no cambió.
+
+**Decisión registrada.** El 2026-12-28 la responsable del proyecto decidió buscar la fuente común primero en el ERP. Faltaba en el [registro de decisiones](00-decisiones.md). — Explícito (Natalia)
+
+**Qué falta:**
+
+- [ ] Responsable del proyecto: papel del libro de Excel, calendario y exportación real de gastos ([abiertas](00-decisiones.md#de-la-plataforma-de-datos)).
+- [ ] Preguntas nuevas: P-65 a P-69 ([preguntas abiertas](01-contexto/preguntas-abiertas.md)).
+- [ ] Project Manager y Tecnología: validar.
+
+Todo queda como propuesta. Ningún proceso cambia de fase.

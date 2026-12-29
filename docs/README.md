@@ -53,7 +53,7 @@ El laboratorio trae un conjunto amplio de pruebas automáticas —sobre las regl
 - [`01-contexto/`](01-contexto/preguntas-abiertas.md) — reunión de arranque, actores, glosario y preguntas abiertas.
 - [`02-entendimiento/`](02-entendimiento/inventario-de-tareas.md) — inventario de tareas, mapa de procesos, requisitos por reporte, notas de sesiones y una ficha por cuenta.
 - [`03-restricciones-y-riesgos/`](03-restricciones-y-riesgos/restricciones-y-criterios.md) — restricciones, criterios y riesgos.
-- [`04-automatizacion/`](04-automatizacion/alineacion-por-proceso.md) — alineación, aplicabilidad, conceptos y criterios de viabilidad.
+- [`04-automatizacion/`](04-automatizacion/alineacion-por-proceso.md) — alineación, aplicabilidad, conceptos, criterios de viabilidad y la [plataforma de datos](04-automatizacion/plataforma-de-datos/README.md) propuesta.
 - [`05-orquestacion/`](05-orquestacion/README.md) — operación desde la terminal y acceso del agente.
 - `procesos/` — una carpeta por proceso, con su expediente (entendimiento, modelo y lo que siga).
 - [`archivo/`](archivo/README.md) — notas de respaldo: propuesta agéntica, prueba de concepto y propuesta final.

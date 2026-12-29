@@ -70,6 +70,7 @@ Recorrer con Daniel de 3 a 5 compras reales, una de ellas excepcional, y registr
 |---|---|
 | Expediente | [T1, entendimiento](1-entendimiento.md) |
 | Modelo | [T1, modelo](2-modelo.md) |
+| Cómo quedaría automatizado, propuesto | [Modelo automatizado](modelo-automatizado.md) |
 | Diseño | No existe todavía |
 | Pedidos | [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22) |
 | Investigación | [Proceso 3](../../../investigacion/automatizacion-por-proceso/proceso-3.md) |

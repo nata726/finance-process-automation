@@ -22,18 +22,20 @@ Decisiones vigentes del proyecto y decisiones abiertas que esperan resolución. 
 | Comprobador de puntos como demostración con datos ficticios | 2026-12-16 | Responsable del proyecto | [Bitácora, 16 de dic.](00-bitacora.md) |
 | El reporte de gastos sale de las transacciones del módulo; mientras no haya API, se exporta el CSV a mano | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
 | Skills para el agente persistente, empezando por tres | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
-| Categorías al día: lote aprobado por una persona | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
+| Categorías al día: lote aprobado por una persona. **Aplazado el 2026-12-29** | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
 | Exportación real de gastos del ERP: no por ahora | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
 | El proceso 1 se construye antes de que el Project Manager valide; nada pasa a operación sin validar | 2026-12-22 | Responsable del proyecto | [Bitácora, 22 de dic.](00-bitacora.md) |
 | Orden de trabajo: los reportes del correo del Gerente, uno a la vez; la caja al final | 2026-12-22 | Responsable del proyecto | [Bitácora, 22 de dic.](00-bitacora.md) |
 | Hermes descartado como motor del asistente | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | Se sigue con la interfaz de chat probada, conectada al asistente, al servicio de reglas y al acceso a cuentas | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | Excel, por reporte y por etapas: recibos, QuickBooks, inventario y puntos sin abrir Excel; gastos de TI después; la caja sigue en Excel hasta demostrar equivalencia | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
+| La fuente común de los reportes se busca primero en el ERP; una base propia, solo si no alcanza | 2026-12-28 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) y [plataforma de datos](04-automatizacion/plataforma-de-datos/README.md) |
 | Las facturas descargadas van al Drive compartido de Finanzas | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | Los informes al Project Manager van con copia a la contraparte técnica y a la Gerencia | 2026-12-28 | Project Manager | [Bitácora, 28 de dic.](00-bitacora.md) |
 | La documentación de orquestación vive en la rama principal | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | Una carpeta por proceso, archivo sin borrar nada | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | LangGraph es el coordinador del agente | 2026-12-29 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) |
+| Proceso 2: solo el reporte de los lunes, de lectura. El lote que escribe categorías en QuickBooks queda para después | 2026-12-29 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) |
 
 ## Abiertas
 
@@ -49,7 +51,7 @@ Vienen de las [contradicciones](04-automatizacion/alineacion-por-proceso.md) ent
 | 3 | **n8n:** «condicionado» en documentos pero entrada central ya construida | Mantenerlo como disparador y aviso; la aprobación no va por su enlace de correo |
 | 4 | **Dónde corre:** nube, servidor propio, ERP, equipo local o AWS | Depende de P-03 y P-61. Descartar el equipo del Project Manager como lugar fijo |
 | 6 | **Accesos:** «nunca cuentas personales» frente a entrada automática con cuenta personal y código del correo | Alinear con la regla: la persona entra y el programa lee. Lo revisa Tecnología (TI-4.1) |
-| 8 | **Proceso 2:** el Gerente pide recuento de pendientes; lo construido corrige categorías ya registradas | Separar dos productos: el reporte del Gerente y el lote de categorías (otra tarea). Lo decide el Gerente (G-2.1) |
+| ~~8~~ | ~~**Proceso 2:** el Gerente pide recuento de pendientes; lo construido corrige categorías ya registradas~~ | **Resuelta (2026-12-29):** son dos productos; primero el reporte, y el lote queda para después. Sigue abierto qué cuenta como «sin categorizar», que lo define el Gerente (G-2.1) |
 
 ### Del 28 de diciembre
 
@@ -60,6 +62,16 @@ Registradas en la [bitácora, entrada del laboratorio de Finanzas](00-bitacora.m
 | ¿La exportación de millas se sube a Drive sin pedir permiso cada vez? | Pedir permiso al menos la primera vez por periodo; después, automático si el Project Manager lo aprueba |
 | ¿El lote se detiene cuando el extracto no llega hasta la fecha del corte? | Sí: sin el extracto completo, el saldo no se puede comparar con el libro |
 | ¿Se usa el ingreso automático con una cuenta personal de millas? | No, por coherencia con la contradicción 6: la persona entra y el programa lee |
+
+### De la plataforma de datos
+
+La lista completa, con quién decide cada punto, está en la [plataforma de datos](04-automatizacion/plataforma-de-datos/README.md#decisiones-abiertas). Estas esperan a la responsable del proyecto:
+
+| Decisión pendiente | Recomendación |
+|---|---|
+| ¿El libro de Excel con Power Query es solo para revisar? | Sí: el reporte final sale sin abrirlo, como se decidió el 28 de diciembre |
+| ¿Quién lleva el calendario, el supervisor o n8n? | El supervisor; n8n, para avisos y entregas. Cambia la recomendación de la contradicción 3. Se decide con Tecnología |
+| ¿Se reabre la exportación real del módulo de gastos? | Sí, para un corte y en modo de lectura: sin ella no se puede comparar con el reporte del Project Manager |
 
 ### Flujos de n8n
 

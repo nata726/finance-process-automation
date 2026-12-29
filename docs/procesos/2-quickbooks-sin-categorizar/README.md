@@ -5,7 +5,7 @@ reporte: QuickBooks sin categorizar por compañía
 tareas:
   - T17
 fase: "1. Entendimiento"
-estado: Modelo en borrador; falta definir qué se cuenta
+estado: Modelo en borrador, listo para validar; falta definir qué se cuenta
 espera_a: Gerente y Daniel
 siguiente: Que el Gerente defina qué cuenta como «sin categorizar»
 fecha: 2026-12-29
@@ -16,7 +16,9 @@ vigencia: vigente
 
 **La pregunta del Gerente:** «How many uncategorized QB transactions by company as of today». Cuántas transacciones sin categorizar hay en QuickBooks, por compañía, a hoy.
 
-**Fase:** 1 · Entendimiento. Modelo en borrador; falta definir qué se cuenta. Espera a: Gerente y Daniel.
+**Fase:** 1 · Entendimiento. Modelo en borrador, listo para validar; falta definir qué se cuenta. Espera a: Gerente y Daniel.
+
+**Alcance (2026-12-29):** solo el reporte de los lunes, de lectura. Escribir categorías en QuickBooks queda para después.
 
 ## En dos minutos
 
@@ -44,6 +46,7 @@ vigencia: vigente
 | Daniel | Formato fijo del Excel: título, fecha de corte y total | PM-2.4 |
 | Equipo de TI | API de QuickBooks, con seis autorizaciones | TI-2.1 |
 | Equipo de TI | MCP del ERP con los cargos del banco | TI-2.2 |
+| Equipo de TI | Si los gastos del módulo ya se sincronizan con QuickBooks, y qué datos llevan | P-49 |
 
 ## Qué encontró la investigación
 
@@ -58,19 +61,21 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 
 - Un lote semanal que **corrige categorías** de gastos ya registrados, con aprobación. Usa **datos ficticios**, en una sola compañía, y está en `laboratorio/finanzas/`.
 - **No hace el recuento que pide el Gerente:** no lee los pendientes ni detecta un banco desconectado.
-- Si el recuento y el lote son dos productos es la contradicción 8 de la [alineación](../../04-automatizacion/alineacion-por-proceso.md), sin decidir.
+- Son dos productos distintos: el lote queda para después ([decisiones](../../00-decisiones.md)).
 
 ## Siguiente paso
 
-Que el Gerente responda G-2.1: ¿cuenta lo que está en la bandeja de pendientes o lo ya registrado sin categoría? De eso depende la vía técnica. En paralelo, recorrer con Daniel de 3 a 5 casos reales, uno excepcional.
+Que el Gerente responda G-2.1: ¿cuenta lo que está en la bandeja de pendientes o lo ya registrado sin categoría? De eso depende la vía técnica. En paralelo, la [sesión de validación](guia-sesion-validacion.md) con Daniel: de 3 a 5 casos reales, uno excepcional.
 
 ## Dónde está todo
 
 | Qué | Dónde |
 |---|---|
 | Expediente | [T17, entendimiento](1-entendimiento.md) |
-| Modelo | [T17, modelo](2-modelo.md) |
-| Diseño | No existe. La [propuesta anterior](1-entendimiento.md#3-propuesta-anterior-el-lote-semanal-sin-aprobar) del lote sigue sin aprobar |
+| Próxima sesión con Daniel | [Guía de validación](guia-sesion-validacion.md) |
+| Modelo (tablas A–D, integraciones, trazabilidad, línea base) | [T17, modelo](2-modelo.md) |
+| Cómo quedaría automatizado, propuesto | [Modelo automatizado](modelo-automatizado.md) |
+| Diseño | No existe. La [propuesta anterior](1-entendimiento.md#3-propuesta-anterior-el-lote-semanal-sin-aprobar) del lote queda para después |
 | Pedidos | [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22) |
 | Investigación | [Proceso 2](../../../investigacion/automatizacion-por-proceso/proceso-2.md) |
 | Contradicciones por decidir | [Alineación por proceso](../../04-automatizacion/alineacion-por-proceso.md) |

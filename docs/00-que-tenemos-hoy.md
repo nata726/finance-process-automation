@@ -38,6 +38,10 @@ Hay una prueba técnica armada, pensada para demostrar que el camino funciona, s
 
 El 2026-12-28 la responsable del proyecto probó el acceso con cuentas reales de un proveedor, una por una: de diez cuentas, siete entran y descargan las facturas. El resultado completo y cómo se coordinan las piezas están en la [orquestación](05-orquestacion/README.md). Ningún proceso está validado todavía por el Project Manager; esa validación es el paso que separa las pruebas de la operación.
 
+## Qué está propuesto
+
+La [plataforma de datos](04-automatizacion/plataforma-de-datos/README.md) describe cómo saldrían los reportes: extraer por cuenta, guardar el original, normalizar, decidir con reglas y publicar un corte revisado. Los procesos 1 a 4 tienen además su modelo automatizado. Es un diseño: no adelanta la fase de ningún proceso.
+
 ## Cómo encaja
 
 ```mermaid
