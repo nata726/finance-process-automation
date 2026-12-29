@@ -5,6 +5,7 @@ El servicio hace el trabajo de forma determinista (navegador, reglas, Excel). Aq
 
 import json
 import os
+import re
 import sqlite3
 import time
 from datetime import datetime
@@ -96,6 +97,9 @@ def estado_finanzas() -> str:
     return json.dumps(_pedir("GET", "/estado"), ensure_ascii=False)
 
 
+IDENTIFICADOR = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+
+
 @tool
 def listar_trabajos(estado: str = "") -> str:
     """Lista los últimos trabajos del servicio. `estado` filtra (por ejemplo «esperando_aprobacion»); vacío, todos."""
@@ -106,6 +110,9 @@ def listar_trabajos(estado: str = "") -> str:
 def ver_trabajo(trabajo: str) -> str:
     """Muestra un trabajo del servicio por su identificador (millas empiezan con «m-»; extractos en PDF, con «p-»;
     facturas de proveedores, con «f-»; lotes de categorías para QuickBooks, con «c-»)."""
+    if not IDENTIFICADOR.fullmatch(trabajo):  # solo un identificador: así no alcanza otras rutas del servicio
+        return json.dumps({"error": "Eso no es un identificador de trabajo. Usa uno de los que da `listar_trabajos`."},
+                          ensure_ascii=False)
     return json.dumps(_pedir("GET", f"/trabajos/{trabajo}"), ensure_ascii=False)
 
 

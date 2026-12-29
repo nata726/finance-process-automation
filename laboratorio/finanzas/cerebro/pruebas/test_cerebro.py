@@ -134,3 +134,14 @@ def test_el_agente_tiene_la_herramienta_para_exportar():
     agente.construir(model=Mira(messages=iter([AIMessage(content="ok")])), store=InMemoryStore()).invoke(
         {"messages": [{"role": "user", "content": "hola"}]})
     assert "exportar_millas" in nombres
+
+
+def test_ver_trabajo_solo_acepta_un_identificador_y_no_alcanza_otras_rutas(monkeypatch):
+    llamadas = []
+    monkeypatch.setattr(herramientas, "_pedir", lambda *a, **k: llamadas.append(a) or {"estado": "completado"})
+    for malo in ("p-0a1b2c3d4e5f/texto", "../estado", "m-1?x=1", "p-0a1b/../../salud", "", "P-0A1B"):
+        assert "error" in json.loads(herramientas.ver_trabajo.invoke({"trabajo": malo}))
+    assert llamadas == []
+    assert json.loads(herramientas.ver_trabajo.invoke({"trabajo": "p-0a1b2c3d4e5f"})) == {"estado": "completado"}
+    assert llamadas == [("GET", "/trabajos/p-0a1b2c3d4e5f")]
+
