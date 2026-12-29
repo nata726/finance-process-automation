@@ -1909,3 +1909,26 @@ Se revisó lo registrado en la entrada anterior y se corrigió lo siguiente:
 - **Datos internos:** se quitaron dos direcciones web y un volumen de filas.
 
 El modelo sigue en borrador. **Siguiente paso:** la sesión con el Project Manager. — Explícito
+
+---
+
+## 2026-12-29 — Proceso 2: modelo listo para validar
+
+**Participantes:** Natalia
+
+**Decisión de alcance.** El proceso 2 es solo el reporte de los lunes, de lectura. El lote que escribe categorías en QuickBooks queda para después y se conserva. Resuelve la contradicción 8 de la [alineación](04-automatizacion/alineacion-por-proceso.md). — Explícito (Natalia)
+
+**Qué se hizo:**
+
+- **Contraste** del entendimiento y el modelo con las 38 fichas del documento de capturas. Están todas recogidas. Las capturas y la grabación no se volvieron a abrir.
+- **Modelo** ([2-modelo.md](procesos/2-quickbooks-sin-categorizar/2-modelo.md)): siete integraciones (sección 7), trazabilidad de cada paso (sección 8), y línea base y criterios de aceptación (sección 9).
+- **Guía** de 45 minutos para la [sesión de validación](procesos/2-quickbooks-sin-categorizar/guia-sesion-validacion.md).
+- **Discrepancia nueva** (la 11 del entendimiento): no está confirmado que los gastos del módulo se sincronicen con QuickBooks.
+
+**Qué falta:**
+
+- [ ] Gerente: qué cuenta como «sin categorizar» (G-2.1).
+- [ ] Project Manager: la sesión de validación, con casos reales.
+- [ ] Equipo de TI: si existe la sincronización de gastos con QuickBooks.
+
+El modelo sigue en borrador. El laboratorio no cambió.

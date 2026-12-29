@@ -1,18 +1,18 @@
 ---
 tipo: modelo
 estado: borrador
-fecha: 2026-12-23
+fecha: 2026-12-29
 tarea: T17
 vigencia: vigente
 ---
 
 # T17 — Categorías al día en QuickBooks: modelo del proceso actual
 
-**Estado:** borrador — modelo del proceso actual, sin validar · **Creado:** 2026-12-23
+**Estado:** borrador — modelo del proceso actual, sin validar · **Creado:** 2026-12-23 · **Integraciones, trazabilidad y línea base:** 2026-12-29
 
 Propuesta de los cuatro modelos del **proceso actual** para la fase 2 de la [metodología](../../00-metodologia.md): el reporte de los lunes con las transacciones sin categorizar en QuickBooks, por compañía, tal como lo hizo el Project Manager el 2026-12-21. No es un diseño ni propone una solución. Se apoya en el [entendimiento](1-entendimiento.md), que el Project Manager todavía no ha validado: hasta entonces todo es provisional. Las fuentes y las etiquetas se leen igual que allí.
 
-El lote semanal que proponía el expediente es un modelo futuro y sigue en la sección 3 del entendimiento. Qué objetivo manda, el recuento o las categorías al día, es la discrepancia 1 del entendimiento, sin decidir.
+**Alcance (Natalia, 2026-12-29):** este proceso es solo el reporte, de lectura. El lote semanal que proponía el expediente queda para después y se conserva en la sección 3 del entendimiento. Falta que el Gerente defina qué se cuenta (G-2.1).
 
 ## 1. Modelo de proceso
 
@@ -322,7 +322,7 @@ Es trabajo del contador externo. El 21 se mostró con la primera pendiente y se 
 
 ## 6. Qué falta para validar este modelo
 
-- [ ] El Project Manager valida el [entendimiento](1-entendimiento.md) y este modelo (PM-2.1). Lo hace recorriendo de 3 a 5 lunes reales, con al menos uno excepcional: una cuenta desconectada, una compañía de propiedades con su Excel y Grupo Somos.
+- [ ] El Project Manager valida el [entendimiento](1-entendimiento.md) y este modelo (PM-2.1). Lo hace recorriendo de 3 a 5 casos reales, con al menos uno excepcional, en la [sesión de validación](guia-sesion-validacion.md).
 - [ ] El Project Manager completa las tablas A y B: cuándo anota un aviso y cuándo «clear».
 - [ ] El Project Manager aclara los casos abiertos del 21:
   - tres cuentas o dos en IFS;
@@ -331,9 +331,217 @@ Es trabajo del contador externo. El 21 se mostró con la primera pendiente y se 
   - dónde está el Excel de Grupo Somos (PM-2.2);
   - la lista de tarjetas en desuso (PM-2.3);
   - qué categorías son genéricas.
-- [ ] El Gerente decide qué cuenta como «sin categorizar», el periodo, la hora y el formato (G-2.1). Con Natalia, la discrepancia 1 del entendimiento.
+- [ ] El Gerente decide qué cuenta como «sin categorizar», el periodo, la hora y el formato (G-2.1). El alcance ya está decidido: solo el reporte.
 - [ ] El contador externo da la equivalencia entre las categorías del Excel 36PP y las cuentas de QuickBooks.
 - [ ] Se audita la skill de categorización del Project Manager ([P-34](../../01-contexto/preguntas-abiertas.md)), primer paso de la fase 2.
-- [ ] Se arma el conjunto de referencia con reportes de lunes pasados, fuera del repositorio. Lleva un periodo reservado y umbrales anotados antes en la bitácora ([P-19](../../01-contexto/preguntas-abiertas.md)).
+- [ ] Se arma el conjunto de referencia, fuera del repositorio, con un periodo reservado y umbrales anotados antes en la bitácora ([sección 9](#9-línea-base-y-criterios-de-aceptación)) ([P-19](../../01-contexto/preguntas-abiertas.md)).
 
 **Validación:** pendiente. La hace el Project Manager y queda en la bitácora.
+
+## 7. Integraciones del proceso actual
+
+Siete puntos donde un sistema o una persona entrega datos a otro. Describen lo que se sabe hoy, no un diseño. Lo que falta va como «Por confirmar», con su responsable.
+
+### I-1 · Banco → QuickBooks
+
+| Campo | Valor |
+|---|---|
+| Origen | Banco de cada compañía |
+| Destino | QuickBooks Online, Bank transactions |
+| Dueño | El Gerente, que tiene la cuenta maestra del banco [V 20:02]. — Explícito |
+| Disparador y frecuencia | Descarga automática cada noche. — Explícito (documentación del proveedor) |
+| Medio | Conexión bancaria de QuickBooks |
+| Campos y clave | Fecha, descripción bancaria, importe y cuenta [H 2], [H 7]. Identificador único: Por confirmar |
+| Estados | Pendiente (Pending), asentada o excluida [H 2]. — Explícito (pantalla) |
+| Repetido | Por confirmar (contador externo) |
+| Tarde o incompleto | Con un aviso faltan los movimientos posteriores a la última descarga. — Inferido de [H 21] |
+| Falla | Error 324 o 105. La cuenta puede marcar cero y verse al día [H 7], [H 15]. — Explícito (pantalla) |
+| Permisos | Reconectar pide la clave del banco. — Explícito (documentación del proveedor) |
+| Comprobación | La fecha de la última actualización de cada cuenta [H 2]. — Explícito (pantalla) |
+| Fuente | [V ≈16:00], [V 20:02]; [H 2], [H 7], [H 12], [H 15], [H 19], [H 21] |
+| Qué falta | Quién tiene la clave de cada banco y si varias compañías comparten una. — Por confirmar (Gerente) |
+
+### I-2 · QuickBooks → Excel del reporte
+
+| Campo | Valor |
+|---|---|
+| Origen | QuickBooks Online, pestaña Pending de cada cuenta |
+| Destino | Excel del reporte, columnas B y C |
+| Dueño | Project Manager |
+| Disparador y frecuencia | Manual, cada lunes [V 23:43]. — Explícito |
+| Medio | Lectura de pantalla y escritura a mano [V 08:40]. — Explícito |
+| Campos y clave | Compañía, tipo de cuenta con sus últimos dígitos, mes y recuento [H 8], [H 22]. — Explícito (pantalla) |
+| Estados | Con pendientes, «clear» o sin anotar (tablas A y B) |
+| Repetido | El libro es nuevo cada vez [H 8]. Si se compara con el del lunes anterior: Por confirmar (Project Manager) |
+| Tarde o incompleto | No queda la hora del corte ni la lista de cuentas miradas [H 22]. — Inferido |
+| Falla | Una cuenta con aviso se anotó como «clear», con el número visible o no se anotó (tabla A). — Explícito (pantalla) |
+| Permisos | La cuenta de usuario del Project Manager, que ve las seis compañías [V 03:46]. — Explícito |
+| Comprobación | Ninguna: el libro no lleva total [H 22]. — Explícito (pantalla) |
+| Fuente | [V 03:46], [V 08:40], [V 23:43]; [H 8], [H 22] |
+| Qué falta | Una vía para leer Pending y los avisos: la API pública no los entrega (P-51). — Por confirmar (Gerente y Tecnología) |
+
+### I-3 · Módulo de gastos → Excel del reporte
+
+| Campo | Valor |
+|---|---|
+| Origen | Módulo de gastos, organización Inflight LLC |
+| Destino | Excel del reporte, columna D |
+| Dueño | Tecnología, la plataforma; el Project Manager, la búsqueda |
+| Disparador y frecuencia | Manual, por cada pendiente de la principal [V 05:35]. — Explícito |
+| Medio | Búsqueda en pantalla por una palabra del comercio [H 3]. — Explícito (pantalla) |
+| Campos y clave | Se lee el código y el nombre de la categoría. No hay clave común: la tarjeta puede no coincidir y la fecha puede variar un día ([sección 2.4](#24-claves-de-cruce-de-hoy)) |
+| Estados | «Matched» indica recibo y cargo cruzados, no categoría revisada [H 3], [H 9]. — Inferido |
+| Repetido | Si salen varios gastos del mismo comercio, cómo se elige: Por confirmar (Project Manager) |
+| Tarde o incompleto | Si el gasto no aparece en el módulo, qué se anota: Por confirmar (Project Manager) |
+| Falla | Tarjeta que no está en el módulo o categoría genérica (tabla D, R-D1 y R-D2). — Explícito |
+| Permisos | Hoy, la sesión del Project Manager. Un usuario de solo lectura: Por confirmar (Tecnología, TI-2.2) |
+| Comprobación | El Project Manager revisa la categoría a ojo [V 12:56]. — Explícito |
+| Fuente | [V 05:35], [V 08:39], [V 12:56]; [H 3], [H 9], [H 10] |
+| Qué falta | Qué categorías son genéricas (Project Manager); si el módulo pone una tarjeta por defecto (Tecnología). — Por confirmar |
+
+### I-4 · Excel 36PP → Excel del reporte
+
+| Campo | Valor |
+|---|---|
+| Origen | Excel 36PP, pestaña de transacciones bancarias |
+| Destino | Excel del reporte, columna D |
+| Dueño | Project Manager |
+| Disparador y frecuencia | Manual, por cada pendiente de propiedades. El libro se actualiza cada mes [36PP L76]. — Explícito |
+| Medio | Se abre el archivo y se busca la fila [H 17]. — Explícito (pantalla) |
+| Campos y clave | Se busca por descripción bancaria, fecha e importe, y se lee Category, que es texto [H 17]. — Explícito (pantalla) |
+| Estados | Fila con categoría, sin categoría o marcada para revisar [H 17]. — Explícito (pantalla) |
+| Repetido | El mismo comercio aparece con categorías distintas: el nombre solo no basta [H 17]. — Inferido |
+| Tarde o incompleto | Una pendiente reciente puede no tener fila todavía. — Inferido de [36PP L76] |
+| Falla | El 21, en 36Land no se abrió y se anotó la misma categoría que sugería QuickBooks [H 12]. — Explícito (pantalla) |
+| Permisos | Dónde está guardado y quién puede leerlo: Por confirmar (PM-2.2) |
+| Comprobación | Ninguna vista. Una fila marcada para revisar se anotó igual [H 17]. — Explícito (pantalla) |
+| Fuente | [V ≈14:00], [V ≈18:00]; [H 12], [H 17]; [36PP L16, L70, L76] |
+| Qué falta | Qué cuenta como «aprobada» (Project Manager); la equivalencia con las cuentas de QuickBooks (contador externo). — Por confirmar |
+
+### I-5 · Fuente de Grupo Somos → Excel del reporte
+
+| Campo | Valor |
+|---|---|
+| Origen | Su Excel, según lo dicho; el 21, la memoria del Project Manager [V 20:02], [V 22:05]. — Explícito |
+| Destino | Excel del reporte, columna D |
+| Dueño | Project Manager |
+| Disparador y frecuencia | Manual, por cada pendiente [V 20:02]. — Explícito |
+| Medio | De memoria [V 20:02]. — Explícito |
+| Campos y clave | Los del Excel: Por confirmar, no se ha visto |
+| Estados | Por confirmar |
+| Repetido | Por confirmar |
+| Tarde o incompleto | Sin fuente escrita no se puede comprobar. — Inferido |
+| Falla | Si falta el Project Manager, no hay de dónde sacar la categoría. — Inferido |
+| Permisos | Por confirmar (PM-2.2) |
+| Comprobación | Ninguna vista |
+| Fuente | [V 20:02], [V 21:58], [V 22:05], [V 22:45]; [H 21] |
+| Qué falta | Dónde está el Excel (Project Manager); cuándo tendrá datos el módulo de Grupo Somos (Tecnología). — Por confirmar |
+
+### I-6 · Reporte y avisos → Gerente
+
+| Campo | Valor |
+|---|---|
+| Origen | Excel del reporte, con las notas de desconexión |
+| Destino | Gerente |
+| Dueño | Project Manager |
+| Disparador y frecuencia | Cada lunes [V 23:43]. — Explícito. La hora: Por confirmar (G-2.1) |
+| Medio | Por confirmar (P-55) |
+| Campos y clave | Un bloque por compañía: cuenta, mes, recuento, categoría y nota de conexión [H 22]. — Explícito (pantalla) |
+| Estados | Guardado en Descargas [V 23:46]. — Explícito. Enviado o recibido: no se vio |
+| Repetido | No lleva fecha ni versión: dos reportes no se distinguen por su contenido [H 22]. — Inferido |
+| Tarde o incompleto | Qué pasa si no llega el lunes: Por confirmar (Gerente) |
+| Falla | Dos de los cinco avisos del 21 no llegaron al reporte [H 2], [H 12]. — Explícito (pantalla) |
+| Permisos | Quién más debe recibirlo: Por confirmar (P-55) |
+| Comprobación | No se vio seguimiento de la reconexión. — Inferido |
+| Fuente | [V 20:02], [V 22:45], [V 23:43], [V 23:46]; [H 2], [H 12], [H 22] |
+| Qué falta | Hora, medio, formato y qué hace el Gerente con cada nota. — Por confirmar (Gerente) |
+
+### I-7 · Categoría → QuickBooks (fuera del recorrido)
+
+| Campo | Valor |
+|---|---|
+| Origen | El contador externo, que categoriza y publica [V 07:21]. — Explícito. Si el módulo también envía gastos a QuickBooks: Por confirmar (Tecnología) |
+| Destino | QuickBooks Online |
+| Dueño | Contador externo |
+| Disparador y frecuencia | Por confirmar (contador externo) |
+| Medio | Panel Match o Categorize, y Post [H 4], [H 5]. — Explícito (pantalla) |
+| Campos y clave | Proveedor y cuenta contable [H 4], [H 5]. — Explícito (pantalla) |
+| Estados | Al publicarse, sale de Pending. — Inferido |
+| Repetido | Riesgo si dos vías registran el mismo gasto. — Inferido |
+| Tarde o incompleto | Mientras no se publica, sigue contando como pendiente. — Inferido |
+| Falla | La corrección hecha en el módulo no se vio llegar a QuickBooks [H 10]. — Explícito (pantalla) |
+| Permisos | El Project Manager no publica [V 07:21]. — Explícito |
+| Comprobación | El historial de QuickBooks. — Inferido |
+| Fuente | [V 07:21], [V 11:06]; [H 4], [H 5], [H 10] |
+| Qué falta | Si hay sincronización de gastos, qué lleva y cada cuánto (Tecnología); reglas automáticas y cadencia (contador externo). — Por confirmar |
+
+## 8. Trazabilidad: paso → regla → dolor → pedido
+
+Usa la numeración del [entendimiento](1-entendimiento.md#11-paso-a-paso-de-hoy). Todavía no hay columna de requisito ni de prueba: se añaden en la fase 3, con el diseño.
+
+| Paso | Qué pasa | Regla o integración | Dolor | Pedido o pregunta |
+|---|---|---|---|---|
+| Inicio | El Gerente pide el reporte | — | — | G-2.1 |
+| 1 | Entrar con una cuenta que ve las seis compañías | I-2 | — | TI-2.1, P-49 |
+| 2 | Elegir la compañía | Sección 2.2 | D7 | P-52 |
+| 3 | Leer los avisos de conexión | Tabla A, I-1 | D1 | P-51 |
+| 3a | Dejar la nota para reconectar | Tabla A, I-6 | D1 | PM-2.1 |
+| 4 | Abrir cada cuenta en Pending | I-2 | D1, D7 | G-2.1, P-51 |
+| 4a | Anotar «clear», no siempre | Tabla B | D6 | PM-2.1 |
+| 5 | Anotar cuenta, mes y recuento | Tabla B (R-B1), I-2 | D6, D7 | PM-2.4 |
+| 6a | Buscar la categoría en el Excel 36PP | Tablas C (R-C2) y D (R-D3 a R-D5), I-4 | — | PM-2.2 |
+| 6b | Buscar la categoría en el módulo | Tablas C (R-C1) y D (R-D1, R-D2), I-3 | D2, D3 | TI-2.2, PM-2.3 |
+| 6c | Poner la categoría de memoria | Tabla C (R-C3), I-5 | D5 | PM-2.2 |
+| — | El contador externo categoriza y publica | «Lo mostrado y no hecho», I-7 | D2, D4 | P-49 |
+| 7 | Anotar la categoría | Tablas C y D | D6 | PM-2.4 |
+| 8 | Guardar el libro y cerrar la sesión | I-6 | D6 | PM-2.4 |
+| Fin | El Gerente recibe el reporte | I-6 | — | G-2.1, P-55 |
+
+**Huecos**
+- **Paso 3a:** no hay regla escrita de cuándo se anota un aviso, ni seguimiento de la reconexión.
+- **Paso 4:** no queda constancia de qué cuentas se miraron.
+- **Paso 4a:** la misma entrada da resultados distintos según la compañía.
+- **Paso 6c:** no hay fuente escrita.
+- **Contador externo:** no se sabe cada cuánto categoriza ni si otra vía registra gastos.
+
+## 9. Línea base y criterios de aceptación
+
+### Qué se mide depende de G-2.1
+
+| Definición posible | ¿Es lo que se cuenta hoy? | ¿La entrega la API pública? |
+|---|---|---|
+| Movimientos del banco en Pending | Sí | No |
+| Gastos ya asentados en cuentas sin categorizar | No | Sí |
+
+Son medidas distintas y no tienen por qué coincidir. Si el Gerente elige la segunda, el reporte de hoy no sirve como referencia y hay que armar otra. — Explícito lo que entrega la API (documentación del proveedor); la consecuencia, Inferido
+
+### Línea base: cómo está hoy
+
+Se mide antes de automatizar. La demostración del 21 no sirve, porque el Project Manager explicaba mientras trabajaba ([metodología](../../00-metodologia.md#línea-base)).
+
+| Medida | Cómo se obtiene | Valor de hoy |
+|---|---|---|
+| Tiempo de trabajo por reporte, separado del de espera | Registro breve del Project Manager en lunes normales | Por confirmar |
+| Lunes entregados y hora de entrega | Reportes y mensajes guardados | Por confirmar |
+| Cuentas con aviso que no llegan al reporte | Comparar la pantalla con el reporte, el mismo día | Por confirmar |
+| Tiempo que una cuenta sigue desconectada | Fecha de la última descarga y fecha de reconexión | Por confirmar |
+| Categorías sin fuente escrita | Recuento en cada reporte | Por confirmar |
+| Correcciones después de entregar | Historial de reportes y mensajes | Por confirmar |
+
+Se anotan la mediana, el rango, el número de lunes, la procedencia y la confianza. Los valores se guardan fuera del repositorio.
+
+### Aceptación del recuento
+
+| Medida | Cómo se calcula | Umbral |
+|---|---|---|
+| Coincidencia por cuenta | Cuentas sin aviso con el mismo recuento / cuentas sin aviso, con el mismo corte | Por confirmar (P-19) |
+| Cobertura | Cuentas que aparecen en el reporte / cuentas que muestra QuickBooks, en las seis compañías | Todas — Propuesto |
+| Ceros falsos | Cuentas con aviso que salen en cero o como «clear» | Ninguno — Propuesto |
+| Diferencias explicadas | Diferencias con causa identificada / total de diferencias | Todas — Propuesto |
+| Solo lectura | Cambios hechos en QuickBooks, el módulo o los Excel de origen | Ninguno — Propuesto |
+
+**Quién fija los umbrales.** El Gerente ([P-19](../../01-contexto/preguntas-abiertas.md)). Quedan en la bitácora **antes** de medir.
+
+**Conjunto de referencia.** Reportes de lunes reales, cada uno con lo que mostraba QuickBooks en el mismo corte, separados en un periodo de desarrollo y uno reservado. Un reporte viejo sin ese corte no se puede comprobar, porque las pendientes cambian. Se guarda fuera del repositorio. — Por confirmar (P-03, autorización del Gerente)
+
+**Qué se decide con esto.** Si el recuento es fiel. Pasar a operación exige además la validación en paralelo de la fase 5.

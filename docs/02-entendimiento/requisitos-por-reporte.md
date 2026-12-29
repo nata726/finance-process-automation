@@ -48,6 +48,8 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 
 ## 2. Transacciones sin categorizar en QuickBooks
 
+**Alcance (2026-12-29).** Primero, solo el reporte, de lectura. Los pedidos sobre el lote y la escritura contable quedan para después.
+
 **Qué es.** Cada lunes el Gerente recibe los movimientos del banco que QuickBooks tiene pendientes de categorizar, por compañía y por mes, con la categoría sugerida. Muestra lo que les falta a los contadores externos [15:40]. Hoy se arma a mano, en seis compañías. El objetivo es que un agente aplique las categorías ya aprobadas en el ERP, o en el Excel donde todavía no hay módulo [R1].
 
 **Límite que hay que resolver primero.** QuickBooks no deja leer ni aceptar esos pendientes por su API: solo entrega lo ya registrado. El proveedor propone crear el gasto por la API y que una persona descarte la copia del banco ([fuente](sesiones/2026-12-21-reportes-del-gerente.md)). — Explícito (documentación del proveedor)

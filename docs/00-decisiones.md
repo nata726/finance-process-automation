@@ -22,7 +22,7 @@ Decisiones vigentes del proyecto y decisiones abiertas que esperan resolución. 
 | Comprobador de puntos como demostración con datos ficticios | 2026-12-16 | Responsable del proyecto | [Bitácora, 16 de dic.](00-bitacora.md) |
 | El reporte de gastos sale de las transacciones del módulo; mientras no haya API, se exporta el CSV a mano | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
 | Skills para el agente persistente, empezando por tres | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
-| Categorías al día: lote aprobado por una persona | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
+| Categorías al día: lote aprobado por una persona. **Aplazado el 2026-12-29** | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
 | Exportación real de gastos del ERP: no por ahora | 2026-12-21 | Responsable del proyecto | [Bitácora, 21 de dic.](00-bitacora.md) |
 | El proceso 1 se construye antes de que el Project Manager valide; nada pasa a operación sin validar | 2026-12-22 | Responsable del proyecto | [Bitácora, 22 de dic.](00-bitacora.md) |
 | Orden de trabajo: los reportes del correo del Gerente, uno a la vez; la caja al final | 2026-12-22 | Responsable del proyecto | [Bitácora, 22 de dic.](00-bitacora.md) |
@@ -34,6 +34,7 @@ Decisiones vigentes del proyecto y decisiones abiertas que esperan resolución. 
 | La documentación de orquestación vive en la rama principal | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | Una carpeta por proceso, archivo sin borrar nada | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | LangGraph es el coordinador del agente | 2026-12-29 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) |
+| Proceso 2: solo el reporte de los lunes, de lectura. El lote que escribe categorías en QuickBooks queda para después | 2026-12-29 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) |
 
 ## Abiertas
 
@@ -49,7 +50,7 @@ Vienen de las [contradicciones](04-automatizacion/alineacion-por-proceso.md) ent
 | 3 | **n8n:** «condicionado» en documentos pero entrada central ya construida | Mantenerlo como disparador y aviso; la aprobación no va por su enlace de correo |
 | 4 | **Dónde corre:** nube, servidor propio, ERP, equipo local o AWS | Depende de P-03 y P-61. Descartar el equipo del Project Manager como lugar fijo |
 | 6 | **Accesos:** «nunca cuentas personales» frente a entrada automática con cuenta personal y código del correo | Alinear con la regla: la persona entra y el programa lee. Lo revisa Tecnología (TI-4.1) |
-| 8 | **Proceso 2:** el Gerente pide recuento de pendientes; lo construido corrige categorías ya registradas | Separar dos productos: el reporte del Gerente y el lote de categorías (otra tarea). Lo decide el Gerente (G-2.1) |
+| ~~8~~ | ~~**Proceso 2:** el Gerente pide recuento de pendientes; lo construido corrige categorías ya registradas~~ | **Resuelta (2026-12-29):** son dos productos; primero el reporte, y el lote queda para después. Sigue abierto qué cuenta como «sin categorizar», que lo define el Gerente (G-2.1) |
 
 ### Del 28 de diciembre
 
