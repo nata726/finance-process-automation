@@ -73,7 +73,7 @@ Recorrer con Daniel de 3 a 5 casos reales, uno de ellos excepcional, y registrar
 |---|---|
 | Expediente | [T10, entendimiento](1-entendimiento.md) |
 | Próxima sesión con Daniel | [Guía para hacerlo a mano](guia-sesion-a-mano.md) |
-| Modelo | [T10, modelo](2-modelo.md) |
+| Modelo (tablas A–G, integraciones, trazabilidad, línea base) | [T10, modelo](2-modelo.md) |
 | Diseño, sin aprobar | [T10, requisitos y diseño](3-requisitos-y-diseno.md) |
 | Pedidos | [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22) |
 | Investigación | [Proceso 1](../../../investigacion/automatizacion-por-proceso/proceso-1.md) |

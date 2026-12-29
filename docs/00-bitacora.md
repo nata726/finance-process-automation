@@ -1875,3 +1875,21 @@ No se abrieron cuentas ni buzones, no se modificó n8n o el servicio productivo 
 - **Quitar los recuentos reales de facturas de `adobe-conciliacion.md`.** El repositorio es público; se conserva «siete de diez cuentas». — Explícito (2026-12-29)
 
 **Verificación:** `verificar-docs.sh` correcto (0 cifras, 0 menciones de IA, 0 enlaces rotos). Pruebas del laboratorio: 726 pasan, 107 se saltan.
+
+---
+
+## 2026-12-29 — Proceso 1: modelo listo para validar (ficha 4)
+
+**Participantes:** Natalia
+
+**Qué se hizo:**
+
+- **Contraste completo** del entendimiento y el modelo con las fuentes originales (documento de 15 hojas, 24 capturas, modelo local de 18 fichas, mecanismo del Project Manager, verificación del enjambre). Resultado: 13 hallazgos, 0 contradicciones, 2 fricciones menores.
+- **Correcciones al modelo** (`1-entendimiento.md` y `2-modelo.md`): se incorporaron los 13 hallazgos y las 2 fricciones, con fuente y etiqueta. Los principales: estados del agente del módulo (puntaje 0.87, margen de 2 días), discrepancia de fecha entre el CSV del banco y el ERP, el botón «Fix a match», seis skills publicadas, paquete de categorización, árbol de carpetas del Drive, y la actualización del supuesto 1 (de 2 a al menos 6 diferencias).
+- **Seis fichas de integración** en la nueva sección 8 de `2-modelo.md`: banco→módulo, banco→libro, módulo→libro, recibo→módulo, libro→reporte→Gerente, aviso→equipo de TI. Cada una con origen, destino, dueño, disparador, medio, campos, estados, falla, permisos, comprobación, fuente y qué falta.
+- **Tabla de trazabilidad** (sección 9): paso → regla → requisito R1–R10 → prueba. Huecos listados explícitamente (pasos 5–9a son decisiones humanas; R10 necesita exportación real; tabla D incompleta).
+- **Línea base y aceptación** (sección 11): tres medidas (coincidencia por titular, diferencias explicadas, sin datos sensibles), umbrales «Por confirmar», conjunto de referencia pendiente de P-03.
+- **Guía de la sesión** (`guia-sesion-a-mano.md`) ampliada: cinco bloques imprescindibles (casos reales, tabla D, tabla G, D6/D8) marcados con ★; lo que puede ir después por mensaje se separa; criterios de éxito actualizados.
+- **README del proceso** actualizado con las nuevas secciones del modelo.
+
+**Lo que no cambió:** el diseño (`3-requisitos-y-diseno.md`) no se amplió ni aprobó. El lienzo y los PDF no se tocaron. Ningún archivo del laboratorio cambió.

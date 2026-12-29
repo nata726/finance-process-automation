@@ -8,7 +8,7 @@ vigencia: vigente
 
 # T10 — Informe de transacciones sin recibo: entendimiento
 
-**Estado:** borrador · **Creado:** 2026-12-21 · **Contrastado con las transcripciones:** 2026-12-22 · **Actualizado con el paso a paso:** 2026-12-23
+**Estado:** borrador · **Creado:** 2026-12-21 · **Contrastado con las transcripciones:** 2026-12-22 · **Actualizado con el paso a paso:** 2026-12-23 · **Contrastado con las fichas y el modelo local:** 2026-12-29
 
 Expediente de la fase 1 de la [metodología](../../00-metodologia.md) para la tarea T10 del [inventario](../../02-entendimiento/inventario-de-tareas.md), dentro del ticket [IFCORE-619](../../02-entendimiento/IFCORE-619-levantamiento.md). Es el proceso 1 de la lista del Gerente, «recibos pendientes por titular» ([sesión del 21](../../02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md), [R2]). Lo valida Daniel. La propuesta de los cuatro modelos está en [2-modelo.md](2-modelo.md).
 
@@ -82,13 +82,13 @@ La versión anterior de esta sección, del 2026-12-22, tenía nueve pasos y pon�
 | 4b | Equipo de TI | Recibe la lista «For IT»: la columna PO de la exportación trae un identificador interno en lugar del número, hay cargos unidos a recibos de otro importe y partidas dadas por emparejadas sin recibo | Sección «For IT» del chat | [V 31:00–32:00] ([16:08–16:09]), [H 9]; ficha 1.9 | Explícito la lista. Quién la envía y por qué canal, Por confirmar |
 | 5 | Project Manager | Abre el libro desde el Drive de escritorio y busca el caso que el asistente cambió | Excel del libro de categorización | [V 33:18]–[V 34:09], [H 8], [H 9]; ficha 1.9 | Explícito |
 | 5a | Project Manager | Mira si queda un importe en naranja sin revisar | Celda del importe (H) | [V 34:09]–[V 36:00], [H 9]; ficha 2.2 | Explícito el caso. Que repase todos los naranjas de la corrida, Inferido |
-| 6 | Project Manager | Lo busca en el módulo. El recibo está «Waiting for the charge». Más abajo está el cargo del banco, ya publicado y «Waiting for the receipt». Abre la ficha del gasto y busca por importe para ver los dos juntos | Tablero «Inflight Tools», Expenses, bandeja en la pestaña «All»; «Open expense»; buscador | [V 36:00–38:00], [H 10–13]; ficha 2.3 | Explícito |
-| 6a | Project Manager | Decide si el recibo y el cargo son el mismo gasto, que el módulo no emparejó | Ficha del gasto, con el motivo por el que el módulo no lo emparejó | [V 37:00–38:00], [H 11], [H 12]; ficha 2.4 | Explícito el caso. El criterio (mismo importe, misma tarjeta, fechas cercanas), Inferido |
+| 6 | Project Manager | Lo busca en el módulo en tres comprobaciones: (a) abre la ficha del recibo con «Open expense» y ve «Waiting for the charge»; la ficha muestra la regla del agente del módulo; (b) busca por importe en el buscador del Inbox; (c) encuentra el cargo del banco, ya publicado y «Waiting for the receipt», con el mismo importe y la misma tarjeta. El caso del 21 ya había pasado por la categorización, donde entró como 6330 Fairs & Events y el Project Manager lo confirmó; en el ERP el cargo tiene fecha del 19 de diciembre, pero en el CSV del banco es del 20 | Tablero «Inflight Tools», Expenses, bandeja en la pestaña «All»; «Open expense»; buscador | [V 36:00–38:00], [H 10–13], [H 5.1]; fichas 2.3, 2.4 y 1.6 | Explícito. La discrepancia de fechas entre las fuentes, Explícito (capturas) |
+| 6a | Project Manager | Decide si el recibo y el cargo son el mismo gasto, que el módulo no emparejó. La ficha del recibo explica que el agente no encontró un gasto dentro de dos días con el puntaje mínimo (0.87), y la fecha con que el módulo recibió el recibo no coincide con la del cargo del banco | Ficha del gasto, con el motivo por el que el módulo no lo emparejó | [V 37:00–38:00], [H 11], [H 12]; ficha 2.4 | Explícito el caso y la regla del agente. El criterio de Daniel (mismo importe, misma tarjeta, fechas cercanas), Inferido |
 | 7 | Project Manager | Si son el mismo gasto, devuelve a mano la celda del importe a verde | Excel, color de relleno | [V 38:00], [H 12], [H 13]; ficha 2.4 | Explícito |
 | 8 | Equipo de TI | Recibe el mensaje de Daniel: el módulo da por faltante un recibo que él ya subió. El módulo no se corrige durante la sesión | Mensaje de Daniel; el canal no se ve ([P-55](../../01-contexto/preguntas-abiertas.md)) | [V 38:00–39:00], [V 39:53]–[V 41:15]; ficha 2.4 | Explícito. El canal, Por confirmar |
 | 7n | Resultado en el libro | Si no aparecen los dos, la celda queda en naranja. Como el reporte cuenta solo lo rosado, ese cargo no le llega al Gerente | Celda del importe (H) | [H 14]; ficha 2 | Por confirmar: el 21 no se vio este caso |
 | ↺ | Project Manager | Vuelve a 5a con el siguiente naranja | — | Modelo de carriles | Inferido |
-| 9a | Project Manager | Decide si algo cambió en la revisión | — | [V 41:15], [H 14]; ficha 2.5 | Por confirmar: el 21 escribió el pedido de actualizar el reporte, pero el reporte ya existía |
+| 9a | Project Manager | Decide si algo cambió en la revisión. El 21, después de devolver un naranja a verde, escribió en el chat el pedido de actualizar el reporte, pero el reporte de la corrida ya existía desde las 4:05 PM. El pedido estaba escrito en el campo de mensaje con el botón de enviar activo; si lo envió, no se ve | — | [V 41:15], [H 14]; ficha 2.5 | Por confirmar: se vio el pedido pero no que se enviara |
 | 9 | Asistente del Project Manager | Actualiza el reporte del día y conserva las notas que Daniel escribió a mano: «Under Review», «No in IT» e «IT reviewing» | La misma tarea; carpeta `Missing Receipts` | [V 41:15], [H 9], [H 14]; ficha 2.5 | Explícito que el reporte de la corrida conserva las notas. Que se actualice después de la revisión, Por confirmar |
 | 10 | Project Manager | Lee el reporte por titular y por mes, y se lo envía al Gerente | Reporte de Excel; el medio no se ve | [V 41:15], [V 43:00], [H 14], [H 15]; ficha 2.6 | Explícito el destinatario. El medio, Por confirmar. Al final se ve el hilo del correo del Gerente: que responda por ahí, Inferido |
 | Fin | Gerente | Recibe los recibos faltantes por titular | — | ficha 2.6 | Explícito |
@@ -205,6 +205,8 @@ Es el centro del trabajo manual.
   - El asistente, en cambio, acepta tres días de margen [LLC L246]. Esa diferencia explicaría que el libro dijera verde y el módulo, faltante. — Inferido
   - Los recibos que no pasaron al migrar el módulo [12:27] son otra causa posible (P-56). — Inferido
 - **«Sin cargo del banco» no quiere decir que el banco no lo reportó.** La ficha decía que no había cargo, aunque el cargo, con fecha de dos días antes, ya estaba publicado [H 11], [H 12]. Quiere decir que el módulo no le encontró pareja. — Explícito lo que se ve; la lectura, Inferido. En la conversación se leyó como si el banco no lo hubiera reportado [V 39:21].
+- **La fecha del cargo no siempre coincide entre las fuentes.** En el caso del 21, el cargo del comercio A tiene fecha del 19 de diciembre en el ERP y del 20 en el CSV del banco [H 12], [H 5.1]. Esa diferencia, además de la del nombre del comercio, entra en juego cuando el módulo o el asistente intentan emparejar. — Explícito (capturas)
+- **El módulo tiene un botón «Fix a match» y un desplegable MATCH STATUS en la ficha de cada gasto** [H 12]. No se usaron durante la sesión. Permitirían, en principio, que el Project Manager o el equipo de TI enlacen a mano un recibo con su cargo. — Por confirmar con Tecnología
 - **La fecha del recibo tiene una trampa.** La única fecha visible en el recibo era la del evento, no la de la compra [H 11]. Para «usar la fecha del documento» hay que saber cuál de sus fechas. — Por confirmar
 - **El caso al revés.** La lista «For IT» trae partidas que el módulo da por emparejadas sin recibo adjunto, y cargos unidos a recibos de otro importe [V 31:00–32:00] ([16:08–16:09]). — Explícito (pantalla)
 - **El peso que le da Daniel.** Llama a esta revisión «momentánea»: sirve para afinar el módulo, y no le dedicaría mucho. Pidió verlo con el Líder técnico [V 35:00], [V 38:00]. — Explícito
@@ -230,7 +232,41 @@ Es el centro del trabajo manual.
 
 **Cambio (2026-12-23):** la tabla anterior no tenía las filas de la categorización, del emparejamiento del módulo ni de los avisos. Decía que el asistente cruza el módulo con el libro, sin aclarar que esa lógica no es una skill [H 7].
 
+**Skills publicadas.** El Project Manager tiene seis skills activas ([V 28:56], [H 7.2]). Tres marcadas «Nuevo»: Asset purchases sync, Bank transaction categorization y Expedia reconciliation. Las otras tres: Inflight email drafting, Inflight financial consultant y Partner financial report. Ninguna se llama conciliación de recibos. El Project Manager dijo «creo que este hace parte también de ese skill… no estoy seguro» ([V 28:56]). La lógica de la conciliación vive en las instrucciones o la memoria de la tarea, no en una skill. — Explícito. Dónde vive la lógica: Por confirmar (pedido PM-1.2)
+
+La categorización es la skill `bank-transaction-categorization`, con un motor (`engine/engine.py`, `engine/build_rows.py`) y reglas por compañía (`rules/inflight.json`) en la carpeta `Categorization Engine/` del proyecto [LLC L65]. Si el blueprint y las reglas no coinciden, gana el archivo de reglas [LLC L66]. — Explícito
+
 **Lectura:** una parte grande de T10 ya está automatizada por Daniel. Rehacer el cruce duplicaría su trabajo. «Automatizar una parte» o «no automatizar» son resultados posibles para esta tarea. — Inferido
+
+## 5b. Dónde están los archivos
+
+El Project Manager trabaja en `Finance & Accounting / 1.4 Reporting / 1.4.11 Financial and Expenses Reports` [LLC L32], con la versión de escritorio de Google Drive [V 33:49–34:09]. La estructura que se ve en pantalla y en el blueprint:
+
+```
+1.4.11 Financial and Expenses Reports/
+└── [carpeta del proyecto]/                          [LLC L38]
+    ├── [libro de categorización].xlsx                libro de trabajo [LLC L74]
+    ├── CSV Files/
+    │   ├── CC transactions/   CSV del banco, tarjeta [LLC L115]
+    │   └── ChK Transactions/  CSV del banco, cuenta corriente [LLC L115]
+    ├── JSON Files/
+    │   └── ds_vendors.json    lista de comercios de suscripciones [LLC L159]
+    ├── MD Files/              guías de las tareas [LLC L38]
+    ├── Python Files/          lugar propuesto para los scripts [LLC L103]
+    ├── Categorization Engine/ skill de categorización [LLC L65]
+    │   ├── engine/            engine.py, build_rows.py
+    │   └── rules/             inflight.json (gana sobre el blueprint) [LLC L66]
+    ├── Categorization Comparison/
+    │   ├── ERP CSV/           CSV exportado del módulo [H 3.2]; ausente del blueprint
+    │   └── Deliverables/      libros de revisión para el equipo de TI [LLC L281]
+    ├── Excel Files/
+    │   └── Missing Receipts/  reportes por titular, con fecha [H 3.1], [H 14.1]
+    └── Backups/               [H 3.1]; ausente del blueprint
+```
+
+Lo que se vio el 21 y el blueprint no nombra: `ERP CSV/`, `Missing Receipts/` como subcarpeta, `Backups/`, y la subcarpeta `state/backups` dentro de `Categorization Engine` [H 3.1], [H 3.2], [H 7.1], [H 9.1]. — Explícito (pantalla); ausente del blueprint
+
+Los scripts `categorize.py` y `build3.py` del blueprint [LLC L103] evolucionaron a `engine.py` y `build_rows.py` [LLC L65]. Si quedaron guardados en `Python Files/`: Por confirmar.
 
 ## 6. Lo que Daniel propuso
 
@@ -262,6 +298,9 @@ Falta confirmar si son las columnas que quiere para la exportación ([P-T10-01](
 | — | ¿Cómo distingues el naranja de una fila nueva del naranja en la celda del importe? ¿Los «moraditos» son el rosado de la columna H ([P-54](../../01-contexto/preguntas-abiertas.md))? | Leer bien los colores |
 | — | ¿Qué significan «Under Review», «No in IT» e «IT reviewing»? | Saber qué casos están con el equipo de TI |
 | — | ¿La categorización corre siempre antes de la conciliación? ¿En qué tarea se corre la conciliación, si el 21 se pidió en las dos? | Fijar el orden y el disparador |
+| — | El blueprint apunta a `erp.inflightllc.com`, pero en pantalla el trabajo se hace en `expenses.inflightllc.com` [H 3.2], [LLC L244]. ¿Son el mismo sistema, comparten datos, o el viejo se va a apagar? | Saber qué ERP automatizar; cerrar con Tecnología |
+| — | El módulo tiene un botón «Fix a match» y un desplegable MATCH STATUS en la ficha de cada gasto [H 12]. ¿Permite enlazar a mano un recibo con su cargo? ¿Lo usa Tecnología? | Saber si hay un camino sin colores para corregir el emparejamiento |
+| — | Los scripts `categorize.py` y `build3.py` del blueprint [LLC L103] ¿quedaron guardados en `Python Files/`? ¿Cuáles se usan hoy: esos o `engine.py` y `build_rows.py`? | Saber qué código vive en Drive |
 
 ## 8. Lo que cambió con el paso a paso del 21
 
