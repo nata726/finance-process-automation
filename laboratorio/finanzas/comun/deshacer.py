@@ -11,9 +11,8 @@ import re
 import zipfile
 from itertools import islice
 
-from lxml import etree
-
 from inventario import PRINCIPAL, localizar_hoja, parte_relacionada
+from lxml import etree
 
 FILA_DE_INSERCION = 2
 FILA_MAXIMA = 1048576

@@ -22,6 +22,7 @@ for carpeta in (".", "comun", "procesos", "conectores", "registro"):
 
 from caso_llc import crear_caso, extractos  # noqa: E402
 from comprobar_registro import comprobar  # noqa: E402
+
 from finanzas import Caso  # noqa: E402
 
 lector = argparse.ArgumentParser()

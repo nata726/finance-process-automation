@@ -1,10 +1,12 @@
 """Un programa de millas inventado, en este equipo: usuario, clave, código y cuenta.
 
 Situaciones: normal, sin_codigo, bloqueado, pagina_cambiada, dato_ilegible y otro_formulario
-(el formulario envía la clave a otro sitio). Todo es ficticio.
+(el formulario envía la clave a otro sitio). Con `actividad` (líneas separadas por punto y
+coma, la primera con los títulos), la cuenta muestra además esa tabla. Todo es ficticio.
 """
 
 import secrets
+from html import escape
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
@@ -18,9 +20,9 @@ class Portal(BaseHTTPRequestHandler):
 
     def _pagina(self, cuerpo, codigo=200, **cabeceras):
         datos = ('<!doctype html><html lang="es"><meta charset="utf-8"><title>Millas ficticias</title>'
-                 "<style>body{font:18px system-ui;max-width:460px;margin:60px auto}input,button{font:inherit;"
+                 "<style>body{font:18px system-ui;max-width:640px;margin:60px auto}input,button{font:inherit;"
                  "display:block;margin:8px 0 18px;padding:10px;width:100%;box-sizing:border-box}"
-                 f"</style><p>Sitio de prueba: todo es inventado.</p>{cuerpo}").encode()
+                 f"</style><p>Sitio de prueba: todo es inventado. {escape(self.server.nombre)}</p>{cuerpo}").encode()
         self.send_response(codigo)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(datos)))
@@ -28,6 +30,13 @@ class Portal(BaseHTTPRequestHandler):
             self.send_header(nombre.replace("_", "-"), valor)
         self.end_headers()
         self.wfile.write(datos)
+
+    def _tabla(self):
+        if not self.server.actividad:
+            return ""
+        filas = "".join("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in linea.split(";")) + "</tr>"
+                        for linea in self.server.actividad)
+        return f'<h2>Actividad</h2><table data-prueba="actividad" cellpadding="6">{filas}</table>'
 
     def _ir(self, destino, sesion=None):
         extra = {"Set_Cookie": f"sesion={sesion}; HttpOnly; SameSite=Strict; Path=/"} if sesion else {}
@@ -50,7 +59,8 @@ class Portal(BaseHTTPRequestHandler):
             return self._pagina(
                 f'<h1 data-prueba="cuenta">Tu cuenta</h1><p>Saldo <b data-prueba="saldo">{saldo}</b></p>'
                 '<p>Millas calificables totales <b data-prueba="calificables-totales">6,500</b> de 20,000</p>'
-                '<p>Millas calificables con la aerolínea <b data-prueba="calificables-aerolinea">8,000</b> de 8,000</p>')
+                '<p>Millas calificables con la aerolínea <b data-prueba="calificables-aerolinea">8,000</b> de 8,000</p>'
+                + self._tabla())
         if self.path == "/codigo" and etapa == "codigo":
             return self._pagina('<h1>Escribe el código</h1><form method="post" action="/codigo">'
                                 '<label>Código<input name="codigo" data-prueba="codigo" autofocus></label>'
@@ -67,7 +77,7 @@ class Portal(BaseHTTPRequestHandler):
         if self.path == "/entrar":
             self.server.intentos += 1
             if (valor("usuario"), valor("clave")) != (USUARIO, CLAVE):
-                return self._pagina('<h1 data-prueba="rechazado">Usuario o clave incorrectos</h1>')
+                return self._pagina('<h1 data-prueba="rechazado">Usuario o clave incorrectos</h1><p><a href="/entrar">Intentar de nuevo</a></p>')
             nueva = secrets.token_hex(8)
             self.server.sesiones[nueva] = "dentro" if self.server.situacion == "sin_codigo" else "codigo"
             return self._ir("/cuenta" if self.server.situacion == "sin_codigo" else "/codigo", nueva)
@@ -75,10 +85,11 @@ class Portal(BaseHTTPRequestHandler):
         if self.path == "/codigo" and etapa == "codigo" and valor("codigo") == CODIGO:
             self.server.sesiones[galleta] = "dentro"
             return self._ir("/cuenta")
-        self._pagina('<h1 data-prueba="rechazado">Código incorrecto</h1>')
+        self._pagina('<h1 data-prueba="rechazado">Código incorrecto</h1><p><a href="/entrar">Intentar de nuevo</a></p>')
 
 
-def crear_portal(situacion="normal"):
-    servidor = ThreadingHTTPServer(("127.0.0.1", 0), Portal)
+def crear_portal(situacion="normal", actividad=None, nombre="", puerto=0):
+    servidor = ThreadingHTTPServer(("127.0.0.1", puerto), Portal)
     servidor.situacion, servidor.sesiones, servidor.intentos = situacion, {}, 0
+    servidor.actividad, servidor.nombre = actividad, nombre
     return servidor

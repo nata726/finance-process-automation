@@ -1,0 +1,60 @@
+# Pruebas y lint del laboratorio de Finanzas y de su núcleo, en cada pull request.
+# No usa secretos: las pruebas trabajan con datos inventados, un modelo falso y servicios falsos.
+# Las pruebas que abren un navegador real se saltan aquí (SIN_NAVEGADOR=1) y corren en el equipo.
+name: Pruebas
+
+on:
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - "laboratorio/finanzas/**"
+      - ".github/workflows/pruebas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  laboratorio:
+    name: Laboratorio (servicio, puntos y procesos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: laboratorio/finanzas
+    env:
+      SIN_NAVEGADOR: "1"
+      TZ: America/Bogota
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Lint
+        run: uvx ruff check .
+      - name: Pruebas
+        run: uv run --frozen pytest -q
+
+  nucleo:
+    name: Núcleo (agente persistente)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: laboratorio/finanzas/cerebro
+    env:
+      TZ: America/Bogota
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Lint
+        run: uvx ruff check .
+      - name: Pruebas
+        # Sin uv.lock versionado en esta carpeta: las versiones clave están fijadas en pyproject.toml.
+        run: uv run pytest -q

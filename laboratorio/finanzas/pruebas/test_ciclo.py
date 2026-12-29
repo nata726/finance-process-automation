@@ -1,7 +1,6 @@
 """El ciclo autónomo: correo ficticio, política, modos, cortes y registro encadenado."""
 
 import json
-import os
 import shutil
 import subprocess
 import sys

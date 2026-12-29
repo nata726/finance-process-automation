@@ -42,7 +42,7 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 | Tecnología | Qué estados tiene un gasto y dónde se adjunta un recibo ([P-47](../01-contexto/preguntas-abiertas.md)) | Leer bien el archivo y devolver el recibo |
 | Gerente | Autorizar los buzones de las cuentas de proveedores ([P-11](../01-contexto/preguntas-abiertas.md)) | El código de verificación llega ahí |
 
-**Ya hay.** Un lector de la exportación, un reporte por tarjeta y mes, el cruce de cargos con facturas por importe exacto y fecha del documento, y la descarga de facturas de un proveedor. Desde el 2026-12-22 también cuenta por titular y mes, con datos ficticios (PR 24, sin integrar). No se ha probado con la exportación real.
+**Ya hay.** Un lector de la exportación, un reporte por tarjeta y mes, el cruce de cargos con facturas por importe exacto y fecha del documento, y la descarga de facturas de un proveedor. Desde el 2026-12-22 también cuenta por titular y mes, con datos ficticios (laboratorio de Finanzas). No se ha probado con la exportación real.
 
 **Para Tecnología.** Aparecieron cinco fallos en el cruce del ERP: usa la fecha de carga, no reconoce el comercio por la descripción, acepta importes distintos, pone un identificador interno donde va el PO y marca como cruzados gastos sin recibo [R2].
 
@@ -94,7 +94,7 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 | Tecnología | Un equipo encendido que no sea solo el del Project Manager | Que no dependa de su portátil |
 | Gerente | Aceptar que en la aerolínea entra una persona, o gestionar su permiso escrito | Sus condiciones no permiten programas sin permiso |
 
-**Ya hay.** Un comprobador en el que la persona entra a la cuenta y el programa compara, y un agente que lee otro programa de puntos con una cuenta de práctica, probado después con una cuenta personal (PR 24, sin integrar y por decidir).
+**Ya hay.** Un comprobador en el que la persona entra a la cuenta y el programa compara, y un agente que lee otro programa de puntos con una cuenta de práctica, probado después con una cuenta personal (laboratorio de Finanzas; usarlo está por decidir).
 
 ## 5. Gastos de TI
 

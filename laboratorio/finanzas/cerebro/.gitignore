@@ -1,0 +1,7 @@
+uv.lock
+.venv/
+.env
+datos/
+.langgraph_api/
+__pycache__/
+.env.prueba

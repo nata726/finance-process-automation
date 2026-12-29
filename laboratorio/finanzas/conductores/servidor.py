@@ -15,9 +15,10 @@ RAIZ = Path(__file__).resolve().parent.parent
 for carpeta in ("comun", "procesos", "portales", "."):
     sys.path.insert(0, str(RAIZ / carpeta))
 
-from finanzas import Caso  # noqa: E402
 from anyio import to_thread  # noqa: E402
 from mcp.server.fastmcp import FastMCP  # noqa: E402
+
+from finanzas import Caso  # noqa: E402
 
 CAMPOS = ("cuenta", "id", "fecha", "descripcion", "importe", "disposicion", "motivo", "categoria")
 HERRAMIENTAS = ("traer_extracto", "leer_lote", "preparar_propuesta", "conciliar_propuesta", "publicar_copia",

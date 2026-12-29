@@ -56,7 +56,7 @@ flowchart LR
 
 El detalle está en [qué tenemos hoy](docs/00-que-tenemos-hoy.md) y en la [orquestación](docs/06-orquestacion/README.md); cómo encenderlo y probarlo, en la [operación desde la terminal](docs/06-orquestacion/operacion-desde-la-terminal.md).
 
-**Dónde está el código.** Las pruebas técnicas viven en [`laboratorio/`](laboratorio/README.md). La versión más completa del prototipo está en revisión en el pull request 24; en esta rama, `laboratorio/finanzas/` es la versión anterior. Cada pieza pasa a ser producto cuando su proceso esté validado y su diseño aprobado.
+**Dónde está el código.** Las pruebas técnicas viven en [`laboratorio/`](laboratorio/README.md). La versión más completa del prototipo está en `laboratorio/finanzas/`. Cada pieza pasa a ser producto cuando su proceso esté validado y su diseño aprobado.
 
 ## Qué falta y de quién depende
 
@@ -146,16 +146,23 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 | [Criterios de viabilidad](docs/04-propuesta-agentica/criterios-de-viabilidad.md) y [conceptos](docs/04-propuesta-agentica/conceptos-de-la-arquitectura.md) | Cómo se revisa un diseño y qué significa cada término técnico | vigente |
 | [Propuesta agéntica](docs/04-propuesta-agentica/propuesta-agentica.md) | Hipótesis del 11 de diciembre, con T4 primero. La acompañan la [arquitectura mínima](docs/04-propuesta-agentica/arquitectura-minima.md), las [herramientas por proceso](docs/04-propuesta-agentica/herramientas-por-proceso.md), el [acceso del agente](docs/04-propuesta-agentica/acceso-del-agente.md), la [tecnología del agente](docs/04-propuesta-agentica/viabilidad/2026-12-17-tecnologia-agente-persistente.md) y la [viabilidad por proceso](docs/04-propuesta-agentica/viabilidad/2026-12-14-propuesta-por-proceso.md) | respaldo |
 | [Prueba de concepto](docs/05-prueba-de-concepto/README.md) | Agente persistente con datos ficticios, del 16 de diciembre, y [comparativa de alternativas](docs/05-prueba-de-concepto/6-comparativa.md) | respaldo |
+| [Propuesta final](docs/06-propuesta-final/README.md) | Propuesta del 17 de diciembre con lo que ya funcionaba: estado de los procesos, arquitectura, controles y su [orquestación](docs/06-propuesta-final/orquestacion.md). La visión actual está en «Qué tenemos hoy» y en «Orquestación» | respaldo |
 | [Informe de procesos](docs/02-entendimiento/IFCORE-619-informe-de-procesos.md) | Lo que se sabía el 14 de diciembre, con el orden anterior | histórico |
 | [Cómo contribuir](CONTRIBUTING.md) | Flujo de git: ramas, commits, pull requests, revisores y confidencialidad, y el modo actual de una sola responsable | vigente |
 
 ## Estructura
 
+| Carpeta | Qué tiene | Se versiona |
+|---|---|---|
+| `docs/` | **El expediente con el método:** contexto, entendimiento, restricciones, propuesta agéntica, prueba de concepto (`05`) y propuesta final con su orquestación (`06`) | Sí |
+| `laboratorio/finanzas/` | **El producto en prueba.** El núcleo en `cerebro/`, el servicio y los workflows de n8n en `servicio/`, el agente de login en `puntos/`, las reglas en `procesos/`, y sus pruebas | Sí |
+| `laboratorio/facturas/` | Exploración técnica separada: recuperación de facturas (T7), con datos ficticios | Sí |
+| `laboratorio/viabilidad/` | Pruebas de viabilidad con datos ficticios: escritura en el Excel, pausa y reanudación | Sí |
+| `investigacion/` | Insumo de la investigación: plataformas, diseño, modelos y referencias. Lo que se valida pasa a `docs/` | Sí |
+| `.github/` | Plantilla de pull request y pruebas automáticas (`workflows/pruebas.yml`) | Sí |
+| `fuentes/` | Originales confidenciales: transcripciones y extractos | **Nunca** |
+
 ```
-README.md
-CONTRIBUTING.md                 flujo de git y de pull requests
-.github/                        plantilla de pull request
-fuentes/                        originales confidenciales (transcripciones, extractos); nunca se versiona
 docs/
   00-inicio.md                  punto de entrada en Obsidian
   00-tablero.base               tableros de Obsidian (Obsidian Bases)
@@ -168,6 +175,7 @@ docs/
   04-propuesta-agentica/        alineación y aplicabilidad por proceso; de respaldo, la propuesta agéntica, sus agentes y sus revisiones
   05-prueba-de-concepto/        agente persistente con datos ficticios (respaldo)
   06-orquestacion/              modelo de la orquestación del asistente y guía de operación desde la terminal
+  06-propuesta-final/           propuesta del 17 de diciembre y su orquestación (respaldo)
   plantillas/                   plantillas de nota de cuenta, de agente y de revisión de viabilidad
   procesos/                     una nota guía por cada uno de los seis procesos
   tareas/Tn-nombre/             expediente por tarea: los seis en orden (T10, T17, T1, T6, T18, T2) y, de respaldo, T4 y T9; en la fase 1 (borrador)
@@ -178,6 +186,7 @@ laboratorio/                    pruebas técnicas con datos ficticios: facturas 
 ## Investigación y laboratorio
 
 - [Investigación](investigacion/README.md): material de trabajo que sostiene el modelado. Lo que se valida pasa a `docs/` por pull request. Lo más reciente es la [automatización por proceso](investigacion/automatizacion-por-proceso/README.md).
+- [Laboratorio de Finanzas](laboratorio/finanzas/README.md): el producto en prueba, con su núcleo.
 - [Laboratorio de facturas](laboratorio/facturas/README.md): prueba técnica con cuentas y documentos ficticios. No es una implementación aprobada ni valida los procesos de Finanzas.
 - La carpeta del proyecto es también una bóveda de Obsidian. Se entra por el [inicio](docs/00-inicio.md); el [mapa del proyecto](investigacion/mapa-del-proyecto.canvas) recorre la investigación, el [tablero de la investigación](investigacion/tablero.base) agrupa pedidos, modelos y temas, y el [canvas de la propuesta](docs/04-propuesta-agentica/propuesta-agentica.canvas) une cuentas y agentes.
 

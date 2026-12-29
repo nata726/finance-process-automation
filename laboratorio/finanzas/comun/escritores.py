@@ -16,10 +16,9 @@ import re
 import zipfile
 from pathlib import Path
 
+from inventario import PRINCIPAL, localizar_hoja, parte_relacionada
 from lxml import etree
 from openpyxl import load_workbook
-
-from inventario import PRINCIPAL, localizar_hoja, parte_relacionada
 
 FILA_DE_INSERCION = 2
 FILA_MAXIMA = 1048576

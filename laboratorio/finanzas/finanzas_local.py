@@ -23,10 +23,11 @@ for carpeta in ("comun", "procesos", "conectores", "conductores", "registro", "p
 import gmail  # noqa: E402
 import t6  # noqa: E402
 from ciclo import PoliticaIncompleta, leer_politica  # noqa: E402
-from finanzas import Caso  # noqa: E402
 from prioridad import ordenar  # noqa: E402
 from salida_unica import abrir as abrir_salida  # noqa: E402
 from t4 import LoteDetenido  # noqa: E402
+
+from finanzas import Caso  # noqa: E402
 
 BASE = Path(os.environ.get("AGENTE_FINANZAS", Path.home() / "AgenteFinanzas"))
 MOTOR, CASO, BANDEJA = BASE / "motor", BASE / "caso", BASE / "bandeja"
