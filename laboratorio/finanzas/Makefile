@@ -1,0 +1,110 @@
+# Órdenes del laboratorio de Finanzas, para trabajar desde la terminal.
+# Se corre desde esta carpeta:  make <orden>     ·     make  (sin nada) muestra la lista.
+# Ninguna orden entra a una cuenta real ni corre el ciclo del supervisor.
+SHELL := /bin/bash
+.DEFAULT_GOAL := ayuda
+
+PUERTO_SERVICIO ?= 8781
+PUERTO_AGENTE   ?= 2025
+PUERTO_CHAT     ?= 3000
+# Carpeta del chat. Mientras viva en otro repositorio:  make practica CHAT=/ruta/al/chat
+CHAT            ?= ../chat
+NAVEGADORES     ?= $(HOME)/hermes-ensayo-t4/navegadores
+CORRIDA         := salidas/practica
+# Variables que, exportadas en la terminal, pisan a las de práctica y hacen que algo actúe sobre servicios reales.
+RIESGO          := N8N_ORDENES_URL GMAIL_ETIQUETA SUPERVISOR_TUNEL_URL FACTURAS_AGENDA CATEGORIAS_LUNES_HORA AGENTE_MODELO
+
+.PHONY: ayuda preparar lint pruebas demo practica salud informe apagar _terminal-limpia _servicio _agente _chat _esperar
+
+ayuda: ## Muestra esta lista
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
+
+preparar: ## Instala las dependencias del laboratorio y del asistente
+	uv sync --frozen
+	cd cerebro && uv sync
+
+lint: ## Revisa el estilo y los errores comunes, como la integración continua
+	uvx ruff check .
+	cd cerebro && uvx ruff check .
+
+pruebas: _terminal-limpia ## Corre las pruebas automáticas: modelo falso, sin red y sin cuentas
+	SIN_NAVEGADOR=1 uv run pytest -q --ignore=pruebas/test_hermes.py
+	cd cerebro && uv run pytest -q
+
+demo: ## Demostración completa con un caso inventado; no usa modelo, red ni cuentas
+	./finanzas.sh demo directo
+
+practica: _terminal-limpia ## Enciende servicio de práctica, asistente y chat, y comprueba que respondan
+	@mkdir -p $(CORRIDA)
+	@$(MAKE) --no-print-directory _servicio _agente _chat _esperar
+	@$(MAKE) --no-print-directory salud
+
+salud: ## Comprueba que servicio, asistente y chat respondan, y que la terminal esté limpia
+	@mal=""; \
+	piezas="servicio:$(PUERTO_SERVICIO)/salud asistente:$(PUERTO_AGENTE)/ok"; \
+	if [ -f "$(CHAT)/package.json" ]; then piezas="$$piezas chat:$(PUERTO_CHAT)/"; else echo "  (sin chat: no está en $(CHAT))"; fi; \
+	for par in $$piezas; do \
+	  nombre=$${par%%:*}; ruta=$${par#*:}; \
+	  codigo=$$(curl -s -o /dev/null -m 5 -w '%{http_code}' "http://127.0.0.1:$$ruta"); \
+	  if [ "$$codigo" = 200 ]; then echo "  bien    $$nombre"; else echo "  FALLA   $$nombre (respondió $$codigo)"; mal=1; fi; \
+	done; \
+	for v in $(RIESGO); do if [ -n "$${!v:-}" ]; then echo "  AVISO   $$v está exportada en esta terminal"; mal=1; fi; done; \
+	[ -z "$$mal" ] && echo "Todo responde." || { echo "Hay algo por revisar."; exit 1; }
+
+informe: _terminal-limpia ## Informe del supervisor: solo lee, no actúa
+	@curl -s -o /dev/null -m 5 "http://127.0.0.1:$(PUERTO_SERVICIO)/salud" || { echo "El servicio de práctica no responde en $(PUERTO_SERVICIO). Corre primero: make practica"; exit 1; }
+	cd cerebro && uv run python supervisor.py informe --env prueba/.env.prueba
+
+apagar: ## Apaga servicio, asistente y chat, y comprueba que los puertos queden libres
+	@for nombre in chat agente servicio; do \
+	  if [ -f $(CORRIDA)/$$nombre.pid ]; then p=$$(cat $(CORRIDA)/$$nombre.pid); pkill -P $$p 2>/dev/null; kill $$p 2>/dev/null; rm -f $(CORRIDA)/$$nombre.pid; fi; \
+	done; sleep 1; \
+	for puerto in $(PUERTO_CHAT) $(PUERTO_AGENTE) $(PUERTO_SERVICIO); do \
+	  p=$$(lsof -ti tcp:$$puerto 2>/dev/null); [ -z "$$p" ] || kill $$p 2>/dev/null; \
+	done; sleep 1; \
+	queda=""; for puerto in $(PUERTO_CHAT) $(PUERTO_AGENTE) $(PUERTO_SERVICIO); do \
+	  if lsof -ti tcp:$$puerto >/dev/null 2>&1; then echo "  sigue ocupado el puerto $$puerto"; queda=1; fi; \
+	done; \
+	[ -z "$$queda" ] && echo "Apagado: los tres puertos quedaron libres." || exit 1
+
+# --- piezas internas ---
+
+_terminal-limpia:
+	@malas=""; for v in $(RIESGO); do if [ -n "$${!v:-}" ]; then malas="$$malas $$v"; fi; done; \
+	if [ -n "$$malas" ]; then echo "Esta terminal tiene variables que pisan a las de práctica:$$malas"; echo "Abre una terminal nueva o quítalas con: unset$$malas"; exit 1; fi
+
+_servicio:
+	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; \
+	elif [ ! -f servicio/.env ]; then echo "Falta servicio/.env. Créalo con: ./servicio/clave.sh"; exit 1; \
+	else \
+	  ( set -a; . servicio/.env; set +a; \
+	    export AGENTE_PUERTO=$(PUERTO_SERVICIO) AGENTE_DATOS="$$PWD/salidas/agente-prueba" FACTURAS_PRACTICA=1 AGENTE_MILLAS_MODO=practica PLAYWRIGHT_BROWSERS_PATH="$(NAVEGADORES)"; \
+	    nohup uv run python -m servicio > $(CORRIDA)/servicio.log 2>&1 < /dev/null & echo $$! > $(CORRIDA)/servicio.pid ); \
+	  echo "  servicio: encendiendo en $(PUERTO_SERVICIO)"; fi
+
+_agente:
+	@if lsof -ti tcp:$(PUERTO_AGENTE) >/dev/null 2>&1; then echo "  asistente: ya hay algo escuchando en $(PUERTO_AGENTE)"; \
+	elif [ ! -f cerebro/prueba/.env.prueba ]; then echo "Falta cerebro/prueba/.env.prueba (variables de la copia de práctica)."; exit 1; \
+	else \
+	  registro="$$PWD/$(CORRIDA)"; \
+	  ( cd cerebro/prueba || exit 1; \
+	    nohup uv run langgraph dev --no-browser --port $(PUERTO_AGENTE) > "$$registro/agente.log" 2>&1 < /dev/null & echo $$! > "$$registro/agente.pid" ); \
+	  echo "  asistente: encendiendo en $(PUERTO_AGENTE)"; fi
+
+_chat:
+	@if lsof -ti tcp:$(PUERTO_CHAT) >/dev/null 2>&1; then echo "  chat: ya hay algo escuchando en $(PUERTO_CHAT)"; \
+	elif [ ! -f "$(CHAT)/package.json" ]; then echo "  chat: no está en $(CHAT). Indica su carpeta con: make practica CHAT=/ruta/al/chat"; \
+	else \
+	  registro="$$PWD/$(CORRIDA)"; \
+	  ( cd "$(CHAT)" || exit 1; \
+	    nohup npm run dev:ui -- --port $(PUERTO_CHAT) > "$$registro/chat.log" 2>&1 < /dev/null & echo $$! > "$$registro/chat.pid" ); \
+	  echo "  chat: encendiendo en $(PUERTO_CHAT)"; fi
+
+_esperar:
+	@for intento in $$(seq 1 60); do \
+	  listo=1; \
+	  curl -s -o /dev/null -m 2 "http://127.0.0.1:$(PUERTO_SERVICIO)/salud" || listo=""; \
+	  curl -s -o /dev/null -m 2 "http://127.0.0.1:$(PUERTO_AGENTE)/ok" || listo=""; \
+	  if [ -f "$(CHAT)/package.json" ]; then curl -s -o /dev/null -m 2 "http://127.0.0.1:$(PUERTO_CHAT)/" || listo=""; fi; \
+	  [ -n "$$listo" ] && break; sleep 2; \
+	done
