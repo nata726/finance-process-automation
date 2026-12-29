@@ -17,7 +17,11 @@ Cada ciclo (lo lanza el programador del Mac cada 15 minutos, o el agente cuando 
 Guarda cada ciclo en `supervision.sqlite`: es la memoria operativa con la que el agente responde
 «¿cómo va todo hoy?».
 
+En seco (`--en-seco`) el ciclo solo consulta el servicio local: no ordena nada a n8n, no pide descargas ni lotes,
+no avisa, no consulta Gmail ni el túnel, no usa el modelo y no deja registro. Lo que habría hecho sale en `haria`.
+
     uv run python supervisor.py ciclo [--env prueba/.env.prueba]
+    uv run python supervisor.py ciclo --en-seco [--env …]   mira y dice lo que haría, sin hacerlo
     uv run python supervisor.py vigilar [--env …]     un ciclo cada 15 minutos (SUPERVISOR_CADA, en segundos)
     uv run python supervisor.py informe [--env …]
     uv run python supervisor.py autorizar-gmail RUTA_DE_LA_CREDENCIAL.json
@@ -93,29 +97,42 @@ class Supervisor:
 
     # --- Un ciclo ----------------------------------------------------------------------------------
 
-    def ciclo(self, recuperar=True, avisar=True):
-        """`recuperar` y `avisar` son falsos cuando pregunta el modelo: entonces solo se mira."""
+    def _servicio_responde(self):
+        try:
+            return bool(self.pedir("GET", "/salud").get("ok"))
+        except Exception:  # noqa: BLE001 - un servicio apagado es un hallazgo, no una caída del supervisor
+            return False
+
+    def ciclo(self, recuperar=True, avisar=True, en_seco=False):
+        """`recuperar` y `avisar` son falsos cuando pregunta el modelo: entonces solo se mira.
+
+        `en_seco` tampoco actúa, pero además anota en `haria` lo que un ciclo real habría hecho, no sale del
+        servicio local (ni Gmail, ni túnel, ni n8n, ni modelo) y no guarda el ciclo."""
         ahora = self.ahora()
         hallazgos, acciones = [], []
+        haria = [] if en_seco else None
+        if en_seco:
+            recuperar = avisar = False
         correos = {"estado": "sin_revisar"}
 
         def hallar(clave, texto, nivel="atencion"):
             hallazgos.append({"clave": clave, "texto": texto, "nivel": nivel})
 
-        servicio_ok = bool(self.pedir("GET", "/salud").get("ok"))
+        servicio_ok = self._servicio_responde()
         if not servicio_ok:
             hallar("servicio", "El servicio de Finanzas no responde: n8n y el agente no pueden pedirle nada.", "falla")
         else:
-            if self.tunel is not None and not self.tunel():
+            if not en_seco and self.tunel is not None and not self.tunel():
                 hallar("tunel", "El túnel no responde: n8n no llega al servicio. Hay que revisar su dirección.", "falla")
             desde = (ahora - timedelta(hours=VENTANA_HORAS)).date().isoformat()
             eventos = self.pedir("GET", "/eventos", params={"desde": desde}).get("eventos") or []
-            correos = self._revisar_correos(eventos, ahora, hallar, acciones, recuperar)
-            self._revisar_avisos(eventos, hallar, acciones, recuperar)
+            if not en_seco:
+                correos = self._revisar_correos(eventos, ahora, hallar, acciones, recuperar)
+            self._revisar_avisos(eventos, hallar, acciones, recuperar, haria)
             self._revisar_trabajos(ahora, hallar)
-            if recuperar:
-                self._cumplir_agenda(ahora, acciones)
-                self._cumplir_semanal(ahora, acciones)
+            if recuperar or en_seco:
+                self._cumplir_agenda(ahora, acciones, haria)
+                self._cumplir_semanal(ahora, acciones, haria)
             hoy = ahora.date().isoformat()
             for e in eventos:
                 if e.get("tipo", "error") == "error" and str(e.get("hora", "")).startswith(hoy):
@@ -133,6 +150,9 @@ class Supervisor:
         informe = {"hora": ahora.isoformat(timespec="seconds"), "estado": estado, "hallazgos": hallazgos,
                    "acciones": acciones, "correos": correos,
                    "chrome": None if self.chrome is None else ("abierto" if self.chrome() else "cerrado")}
+        if en_seco:
+            informe.update(en_seco=True, haria=haria)
+            return informe
         if avisar and hallazgos:
             informe["aviso"] = self._avisar(hallazgos, servicio_ok, ahora)
         self._sql("INSERT INTO ciclos (hora, estado, hallazgos, acciones, correos) VALUES (?, ?, ?, ?, ?)",
@@ -166,7 +186,7 @@ class Supervisor:
         return {"estado": "conectado", "en_etiqueta": len(ids), "procesados": len([i for i in ids if i in procesados]),
                 "pendientes": pendientes}
 
-    def _revisar_avisos(self, eventos, hallar, acciones, recuperar):
+    def _revisar_avisos(self, eventos, hallar, acciones, recuperar, haria=None):
         avisos = [e for e in eventos if e.get("tipo") == "notificacion"]
         enviados = {(e.get("trabajo"), e.get("hora")) for e in avisos if e.get("estado") == "enviada"}
         for e in avisos:
@@ -178,6 +198,8 @@ class Supervisor:
                 continue
             if recuperar and e.get("trabajo"):
                 acciones.append(self._hacer("reenviar", e.get("trabajo"), clave))
+            elif haria is not None and e.get("trabajo"):
+                haria.append({"accion": "reenviar", "trabajo": e.get("trabajo")})
             else:  # sin trabajo no se sabe qué reenviar: lo ve una persona
                 hallar(clave, f"n8n no pudo enviar el aviso «{e.get('nodo') or 'sin nombre'}» del trabajo "
                        f"{e.get('trabajo') or '(sin trabajo)'} a las {e.get('hora')}.")
@@ -195,13 +217,16 @@ class Supervisor:
                 hallar(f"colgado:{t.get('trabajo')}", f"El trabajo {t.get('trabajo')} lleva {int(minutos)} minutos "
                        f"en «{t.get('estado')}» (plazo: {plazo}). No se reintenta solo.")
 
-    def _cumplir_agenda(self, ahora, acciones):
+    def _cumplir_agenda(self, ahora, acciones, haria=None):
         """Una descarga por cuenta y por día, desde su hora. Una vez pedida, no se repite ese día pase lo que pase;
         si otra descarga estaba en curso, se pide en el siguiente ciclo."""
         hoy = ahora.date()
         for proveedor, hora in self.agenda:
             ultima = self._ultima_accion("facturas", proveedor)
             if ahora.hour < hora or (ultima is not None and ultima.date() == hoy):
+                continue
+            if haria is not None:
+                haria.append({"accion": "facturas", "proveedor": proveedor})
                 continue
             respuesta = self.pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": proveedor})
             if respuesta.get("estado") == "espera_turno":
@@ -212,7 +237,7 @@ class Supervisor:
             acciones.append({"accion": "facturas", "trabajo": respuesta.get("trabajo", ""),
                              "ok": "error" not in respuesta})
 
-    def _cumplir_semanal(self, ahora, acciones):
+    def _cumplir_semanal(self, ahora, acciones, haria=None):
         """El lote de categorías para QuickBooks: una vez por semana, desde el lunes a su hora.
 
         Si el equipo estuvo apagado el lunes, se prepara cuando vuelve esa misma semana. Solo prepara y avisa:
@@ -223,6 +248,9 @@ class Supervisor:
                                                                    microsecond=0)
         ultima = self._ultima_accion("categorias")
         if ahora < lunes or (ultima is not None and ultima >= lunes):
+            return
+        if haria is not None:
+            haria.append({"accion": "categorias"})
             return
         respuesta = self.pedir("POST", "/trabajos", data={"ruta": "categorias"})
         trabajo = respuesta.get("trabajo", "")
@@ -261,11 +289,16 @@ class Supervisor:
         """Lo que responde el agente a «¿cómo va todo hoy?». Solo datos registrados."""
         hoy = self.ahora().date().isoformat()
         ultimo = self._sql("SELECT hora, estado, hallazgos, acciones, correos FROM ciclos ORDER BY id DESC LIMIT 1")
-        eventos = self.pedir("GET", "/eventos", params={"desde": hoy}).get("eventos") or []
+        try:
+            respuesta = self.pedir("GET", "/eventos", params={"desde": hoy})
+        except Exception:  # noqa: BLE001 - con el servicio apagado se responde con lo que hay guardado
+            respuesta = {"error": "El servicio no responde."}
+        eventos = respuesta.get("eventos") or []
 
         def cuantos(tipo, estado=None):
             return sum(1 for e in eventos if e.get("tipo", "error") == tipo and (estado is None or e.get("estado") == estado))
         return {
+            "servicio": "no responde" if "error" in respuesta else "responde",
             "ultimo_ciclo": None if not ultimo else {
                 "hora": ultimo[0][0], "estado": ultimo[0][1], "hallazgos": json.loads(ultimo[0][2]),
                 "acciones": json.loads(ultimo[0][3]), "correos": json.loads(ultimo[0][4])},
@@ -360,8 +393,27 @@ def lunes_del_entorno():
     return int(hora) if hora else None
 
 
-def desde_el_entorno():
+def _solo_consulta(pedir):
+    """En seco, al servicio solo se le pregunta: cualquier otra petición se rechaza antes de salir."""
+    def pedir_sin_cambiar_nada(metodo, ruta, **opciones):
+        if metodo != "GET":
+            raise RuntimeError(f"En seco no se pide {metodo} {ruta} al servicio.")
+        return pedir(metodo, ruta, **opciones)
+    return pedir_sin_cambiar_nada
+
+
+def _sin_ordenes(accion, *_resto, **_opciones):
+    raise RuntimeError(f"En seco no se ordena «{accion}» a n8n.")
+
+
+def desde_el_entorno(en_seco=False):
     import herramientas
+    if en_seco:  # sin Gmail, sin túnel, sin modelo, sin avisos y sin órdenes: no hay con qué actuar
+        return Supervisor(
+            Path(os.environ.get("SUPERVISION_DB", AQUI / "datos" / "supervision.sqlite")),
+            pedir=_solo_consulta(herramientas._pedir), ordenar=_sin_ordenes, chrome=herramientas._chrome_abierto,
+            n8n_programado=os.environ.get("N8N_PROGRAMADO") == "1",
+            agenda=agenda_del_entorno(), lunes_categorias=lunes_del_entorno())
     return Supervisor(
         Path(os.environ.get("SUPERVISION_DB", AQUI / "datos" / "supervision.sqlite")),
         pedir=herramientas._pedir, ordenar=herramientas._ordenar, gmail_ids=_ids_de_gmail(),
@@ -393,7 +445,15 @@ def main(argumentos):
         i = argumentos.index("--env")
         _cargar_env(AQUI / argumentos[i + 1])
         del argumentos[i:i + 2]
+    en_seco = "--en-seco" in argumentos
+    if en_seco:
+        argumentos.remove("--en-seco")
     orden = argumentos[0] if argumentos else "ciclo"
+    if en_seco:
+        if orden != "ciclo":
+            raise SystemExit("--en-seco solo vale con «ciclo».")
+        print(json.dumps(desde_el_entorno(en_seco=True).ciclo(en_seco=True), ensure_ascii=False, indent=1))
+        return
     if orden == "autorizar-gmail":
         gmail = _gmail()
         permiso = gmail.autorizar(gmail.leer_credencial(Path(argumentos[1]).expanduser()),

@@ -1,6 +1,6 @@
 # Órdenes del laboratorio de Finanzas, para trabajar desde la terminal.
 # Se corre desde esta carpeta:  make <orden>     ·     make  (sin nada) muestra la lista.
-# Ninguna orden entra a una cuenta real ni corre el ciclo del supervisor.
+# Ninguna orden entra a una cuenta real. El ciclo del supervisor solo se corre en seco: mira y no actúa.
 SHELL := /bin/bash
 .DEFAULT_GOAL := ayuda
 
@@ -14,7 +14,7 @@ CORRIDA         := salidas/practica
 # Variables que, exportadas en la terminal, pisan a las de práctica y hacen que algo actúe sobre servicios reales.
 RIESGO          := N8N_ORDENES_URL GMAIL_ETIQUETA SUPERVISOR_TUNEL_URL FACTURAS_AGENDA CATEGORIAS_LUNES_HORA AGENTE_MODELO
 
-.PHONY: ayuda preparar lint pruebas demo practica salud informe apagar _terminal-limpia _servicio _agente _chat _esperar
+.PHONY: ayuda preparar lint pruebas demo practica salud informe ciclo apagar _terminal-limpia _servicio _agente _chat _esperar
 
 ayuda: ## Muestra esta lista
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -54,6 +54,10 @@ salud: ## Comprueba que servicio, asistente y chat respondan, y que la terminal 
 informe: _terminal-limpia ## Informe del supervisor: solo lee, no actúa
 	@curl -s -o /dev/null -m 5 "http://127.0.0.1:$(PUERTO_SERVICIO)/salud" || { echo "El servicio de práctica no responde en $(PUERTO_SERVICIO). Corre primero: make practica"; exit 1; }
 	cd cerebro && uv run python supervisor.py informe --env prueba/.env.prueba
+
+ciclo: _terminal-limpia ## Un ciclo del supervisor en seco: dice lo que haría, sin hacerlo
+	@curl -s -o /dev/null -m 5 "http://127.0.0.1:$(PUERTO_SERVICIO)/salud" || { echo "El servicio de práctica no responde en $(PUERTO_SERVICIO). Corre primero: make practica"; exit 1; }
+	cd cerebro && uv run python supervisor.py ciclo --en-seco --env prueba/.env.prueba
 
 apagar: ## Apaga servicio, asistente y chat, y comprueba que los puertos queden libres
 	@for nombre in chat agente servicio; do \

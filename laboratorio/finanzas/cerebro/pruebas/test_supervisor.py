@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta
 
+import pytest
+
 import supervisor
 
 AHORA = datetime(2026, 12, 18, 10, 0, 0)
@@ -163,3 +165,114 @@ def test_vigilar_repite_el_ciclo_y_un_fallo_no_lo_detiene(tmp_path):
     s.ciclo = ciclo_que_falla_una_vez
     supervisor.vigilar(s, cada=900, veces=3, dormir=esperas.append)
     assert len(llamadas) == 3 and esperas == [900, 900]
+
+
+# --- En seco: mira y dice lo que haría, sin hacerlo --------------------------------------------------------------
+
+class Anota(Servicio):
+    """Como `Servicio`, pero guarda cada llamada para comprobar que no se pidió nada."""
+
+    def __init__(self, **datos):
+        super().__init__(**datos)
+        self.llamadas = []
+
+    def __call__(self, metodo, ruta, **opciones):
+        self.llamadas.append((metodo, ruta))
+        return super().__call__(metodo, ruta, **opciones)
+
+
+def _no_debe_llamarse(*_a, **_k):
+    raise AssertionError("en seco no se consulta nada fuera del servicio local")
+
+
+def test_en_seco_no_ordena_no_pide_no_avisa_y_no_deja_registro(tmp_path):
+    # Viernes a las 10: la agenda de facturas (desde las 7) y el lote semanal (lunes a las 6) ya tocarían.
+    servicio = Anota(eventos=[{"tipo": "notificacion", "estado": "fallida", "trabajo": "m-1", "hora": "2026-12-18T09:00:00",
+                               "nodo": "Avisar"}])
+    n8n = N8n()
+    s, avisos, analisis = _supervisor(tmp_path, servicio=servicio, n8n=n8n, gmail=_no_debe_llamarse,
+                                      tunel=_no_debe_llamarse, ahora=lambda: AHORA, agenda=(("adobe", 7),),
+                                      lunes_categorias=6)
+    informe = s.ciclo(en_seco=True)
+    assert informe["en_seco"] is True
+    assert n8n.ordenes == [] and avisos == [] and analisis == [] and "aviso" not in informe
+    assert all(metodo == "GET" for metodo, _ruta in servicio.llamadas)
+    assert {"accion": "facturas", "proveedor": "adobe"} in informe["haria"]
+    assert {"accion": "categorias"} in informe["haria"]
+    assert {"accion": "reenviar", "trabajo": "m-1"} in informe["haria"]
+    assert informe["acciones"] == [] and informe["correos"] == {"estado": "sin_revisar"}
+    resumen = s.informe()
+    assert resumen["ultimo_ciclo"] is None and resumen["hoy"]["ciclos"] == 0 and resumen["hoy"]["acciones"] == 0
+
+
+def test_el_mismo_ciclo_sin_el_modo_en_seco_si_actua(tmp_path):
+    servicio, n8n = Anota(), N8n()
+    s, _avisos, _analisis = _supervisor(tmp_path, servicio=servicio, n8n=n8n, ahora=lambda: AHORA, agenda=(("adobe", 7),))
+    informe = s.ciclo()
+    assert ("POST", "/trabajos") in servicio.llamadas and "en_seco" not in informe
+
+
+# --- Servicio apagado: es un hallazgo, no una caída del supervisor ---------------------------------------------
+
+def _apagado(*_a, **_k):
+    raise ConnectionError("conexión rechazada")
+
+
+def test_si_el_servicio_esta_apagado_el_ciclo_lo_informa_y_no_se_cae(tmp_path):
+    n8n = N8n(responde=False)
+    s, avisos, _ = _supervisor(tmp_path, servicio=_apagado, n8n=n8n, ahora=lambda: AHORA)
+    informe = s.ciclo()
+    assert informe["estado"] == "falla" and informe["hallazgos"][0]["clave"] == "servicio"
+    assert avisos and "servicio" in avisos[0]
+
+
+def test_el_informe_responde_aunque_el_servicio_este_apagado(tmp_path):
+    s, _avisos, _ = _supervisor(tmp_path, servicio=_apagado, ahora=lambda: AHORA)
+    resumen = s.informe()
+    assert resumen["servicio"] == "no responde" and resumen["hoy"]["ciclos"] == 0
+
+
+# --- Armado en seco: sin las piezas que actúan -------------------------------------------------------------------
+
+def test_en_seco_el_supervisor_se_arma_sin_nada_que_pueda_actuar(tmp_path, monkeypatch):
+    import herramientas
+    monkeypatch.setenv("SUPERVISION_DB", str(tmp_path / "supervision.sqlite"))
+    monkeypatch.setenv("GMAIL_ETIQUETA", "Finanzas-Prueba")
+    monkeypatch.setenv("SUPERVISOR_TUNEL_URL", "https://tunel.invalid")
+    monkeypatch.setenv("FACTURAS_AGENDA", "adobe@7")
+    monkeypatch.setattr(herramientas, "_pedir", lambda metodo, ruta, **_k: {"ok": True, "pidio": (metodo, ruta)})
+    s = supervisor.desde_el_entorno(en_seco=True)
+    assert s.gmail_ids is None and s.tunel is None and s.analizar is None and s.avisar_mac is None
+    assert s.agenda == (("adobe", 7),)
+    assert s.pedir("GET", "/salud")["ok"] is True
+    with pytest.raises(RuntimeError):
+        s.pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": "adobe"})
+    with pytest.raises(RuntimeError):
+        s.ordenar("notificar", "", "hola")
+
+
+# --- La orden de terminal ----------------------------------------------------------------------------------------
+
+def test_la_orden_ciclo_en_seco_arma_y_corre_el_ciclo_en_seco(monkeypatch, capsys):
+    pedido = {}
+
+    class Falso:
+        def ciclo(self, **opciones):
+            pedido["ciclo"] = opciones
+            return {"en_seco": True}
+
+    def armar(**opciones):
+        pedido["armado"] = opciones
+        return Falso()
+
+    monkeypatch.setattr(supervisor, "desde_el_entorno", armar)
+    supervisor.main(["ciclo", "--en-seco"])
+    assert pedido == {"armado": {"en_seco": True}, "ciclo": {"en_seco": True}}
+    assert '"en_seco": true' in capsys.readouterr().out
+
+
+def test_en_seco_solo_vale_para_un_ciclo_no_para_vigilar(monkeypatch):
+    monkeypatch.setattr(supervisor, "desde_el_entorno", _no_debe_llamarse)
+    with pytest.raises(SystemExit):
+        supervisor.main(["vigilar", "--en-seco"])
+

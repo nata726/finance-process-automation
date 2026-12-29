@@ -139,11 +139,17 @@ Las pruebas comprueban que:
 ## Supervisión
 
 ```bash
-uv run python supervisor.py ciclo --env prueba/.env.prueba     # un ciclo ahora
+make ciclo                                                      # desde laboratorio/finanzas: un ciclo en seco
+uv run python supervisor.py ciclo --en-seco --env prueba/.env.prueba   # lo mismo, a mano
+uv run python supervisor.py ciclo --env prueba/.env.prueba     # un ciclo ahora, de verdad
 uv run python supervisor.py vigilar --env prueba/.env.prueba   # cada 15 minutos
 uv run python supervisor.py informe --env prueba/.env.prueba   # lo del día
 uv run python supervisor.py autorizar-gmail CREDENCIAL.json    # permiso de solo lectura de Gmail, al Llavero
 ```
+
+**En seco** el ciclo solo consulta el servicio local y devuelve en `haria` lo que un ciclo de verdad habría hecho: no ordena nada a n8n, no pide descargas ni lotes, no avisa, no consulta Gmail ni el túnel, no usa el modelo y no deja registro. Es la forma de probar la supervisión.
+
+El archivo `prueba/.env.prueba` **no es un modo aislado**: define la agenda de facturas, la etiqueta de Gmail y la dirección de n8n. Un ciclo de verdad con ese archivo puede pedir descargas reales y enviar avisos; por eso `make` solo ofrece el ciclo en seco.
 
 La política de recuperación y el ciclo están en la [orquestación](../../../docs/06-propuesta-final/orquestacion.md#10-el-núcleo-como-orquestador-con-un-supervisor-que-no-depende-de-n8n).
 
