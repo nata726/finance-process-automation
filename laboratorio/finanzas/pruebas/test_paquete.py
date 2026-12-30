@@ -72,7 +72,7 @@ def test_entrada_mala_se_dice_y_no_se_adivina(caso):
     assert resultado["t9"]["estado"] == "detenido" and resultado["t6"]["estado"] == "hecho"
 
 
-@pytest.mark.parametrize("cual", ["pr-02", "pr-04", "pr-09", "inventado"])
+@pytest.mark.parametrize("cual", ["recibos", "caja", "pr-09", "inventado"])
 def test_un_proceso_sin_modelo_se_niega_y_dice_que_falta(caso, cual):
     with pytest.raises(NoDisponible) as error:
         caso.correr(cual)
@@ -80,15 +80,16 @@ def test_un_proceso_sin_modelo_se_niega_y_dice_que_falta(caso, cual):
     assert not caso.salida.exists()
 
 
-def test_catalogo_tiene_los_once():
-    assert len(catalogo()) == 11 and sum(p["estado"] == "funciona con datos ficticios" for p in catalogo()) == 3
+def test_catalogo_empieza_por_los_seis_reportes_y_conserva_lo_demas():
+    assert [p["grupo"] for p in catalogo()] == ["reporte"] * 6 + ["en_pausa"] * (len(catalogo()) - 6)
+    assert {"t4", "t9"} <= {p["id"] for p in catalogo()}
 
 
 @pytest.mark.skipif(not INSTALADO.exists(), reason="Necesita la instalación local del laboratorio")
 def test_linea_de_comandos(caso, tmp_path):
     orden = [LAB / "finanzas.sh"]
     assert "Recibos" in subprocess.run([*orden, "catalogo"], capture_output=True, text=True, check=True).stdout
-    assert subprocess.run([*orden, "correr", "pr-02", "--caso", tmp_path], capture_output=True).returncode == 2
+    assert subprocess.run([*orden, "correr", "inventario", "--caso", tmp_path], capture_output=True).returncode == 2
     bien = subprocess.run([*orden, "correr", "todo", "--caso", tmp_path, "--hoy", "2026-12-15"], capture_output=True, text=True)
     assert bien.returncode == 0 and "V-06" in bien.stdout
 

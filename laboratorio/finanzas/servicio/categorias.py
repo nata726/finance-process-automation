@@ -6,8 +6,8 @@
               una y con la versión que se leyó. Si un registro cambió entretanto, no se fuerza: queda pendiente.
               Cada cambio se anota con la cuenta anterior, la nueva, quién aprobó y cuándo.
 
-El agente nunca aprueba. Hoy el módulo y QuickBooks son inventados; lo real entra cuando Tecnología dé los accesos,
-primero en la empresa de prueba de QuickBooks.
+El agente nunca aprueba. Sin accesos reales responde `sin_fuente`; el módulo y el QuickBooks inventados solo se usan en
+el modo de práctica (`origen.py`). Lo real entra cuando Tecnología dé los accesos, primero en la empresa de prueba.
 """
 
 import csv
@@ -22,6 +22,8 @@ from pathlib import Path
 
 from openpyxl import Workbook
 from sincronizar_categorias import MARGEN, armar_lote
+
+from .origen import REAL, SIN_FUENTE, marca
 
 _CONECTORES = str(Path(__file__).resolve().parents[1] / "conectores")
 if _CONECTORES not in sys.path:
@@ -38,6 +40,7 @@ MENSAJES = {
     "aplicado": "Se escribieron en QuickBooks todos los cambios aprobados.",
     "aplicado_con_pendientes": "Se escribió una parte. Algunos registros cambiaron en QuickBooks después de preparar "
                                "el lote y no se forzaron: entran en el lote siguiente.",
+    "sin_fuente": "No hay acceso al módulo de gastos ni a QuickBooks. No se armó ningún lote.",
     "sin_datos": "No se pudieron leer los gastos del módulo o de QuickBooks. No se armó ningún lote.",
 }
 
@@ -66,7 +69,8 @@ def quickbooks_ficticio(base, semilla):
 
 
 class Categorias:
-    def __init__(self, base, leer_gastos, quickbooks, carpeta, hoy=date.today, margen_dias=MARGEN):
+    def __init__(self, base, leer_gastos, quickbooks, carpeta, hoy=date.today, margen_dias=MARGEN, origen=REAL):
+        self.origen = origen
         Path(base).mkdir(parents=True, exist_ok=True)
         self._ruta, self._leer_gastos, self._qb = str(Path(base) / "categorias.sqlite"), leer_gastos, quickbooks
         self._carpeta, self._hoy, self._margen, self._cerrojo = Path(carpeta), hoy, margen_dias, threading.RLock()
@@ -74,6 +78,9 @@ class Categorias:
                   "huella TEXT, resumen TEXT, filas TEXT, detalle TEXT, solo_qb INTEGER, creado TEXT, actualizado TEXT)")
         self._sql("CREATE TABLE IF NOT EXISTS cambios (trabajo TEXT, qb TEXT, gasto TEXT, anterior TEXT, nueva TEXT, "
                   "resultado TEXT, quien TEXT, hora TEXT)")
+        if "origen" not in {c["name"] for c in self._sql("PRAGMA table_info(lotes)")}:
+            # Los lotes anteriores a esta columna se armaron todos con datos inventados.
+            self._sql("ALTER TABLE lotes ADD COLUMN origen TEXT DEFAULT 'practica'")
 
     def _sql(self, consulta, *valores):
         with closing(sqlite3.connect(self._ruta)) as c, c:
@@ -88,7 +95,8 @@ class Categorias:
                  "huella": fila["huella"], "resumen": json.loads(fila["resumen"]), "solo_en_quickbooks": fila["solo_qb"],
                  "aplicados": sum(1 for c in cambios if c["resultado"] == "aplicado"),
                  "pendientes": sum(1 for c in cambios if c["resultado"] != "aplicado"),
-                 "detalle": json.loads(fila["detalle"] or "{}"), "creado": fila["creado"], "actualizado": fila["actualizado"]}
+                 "detalle": json.loads(fila["detalle"] or "{}"), "creado": fila["creado"], "actualizado": fila["actualizado"],
+                 **marca(fila["origen"])}
         if completo:
             sobre["cambios"] = cambios
             sobre["filas"] = [{k: (f"••{f[k]}" if k == "tarjeta" and f.get(k) else f.get(k)) for k in VISIBLES}
@@ -122,9 +130,11 @@ class Categorias:
     def preparar(self, desde=None, hasta=None):
         if desde is None or hasta is None:
             desde, hasta = semana_anterior(self._hoy())
+        if self.origen == SIN_FUENTE:
+            return {"ruta": "categorias", "estado": "sin_fuente", "mensaje": MENSAJES["sin_fuente"], **marca(self.origen)}
         with self._cerrojo:
-            abierto = self._sql("SELECT * FROM lotes WHERE desde = ? AND hasta = ? AND estado = 'esperando_aprobacion'",
-                                desde.isoformat(), hasta.isoformat())
+            abierto = self._sql("SELECT * FROM lotes WHERE desde = ? AND hasta = ? AND estado = 'esperando_aprobacion' "
+                                "AND origen = ?", desde.isoformat(), hasta.isoformat(), self.origen)
             if abierto:
                 return {**self._sobre(abierto[0]), "repetido": True}
             try:
@@ -138,10 +148,10 @@ class Categorias:
             trabajo, ahora = f"c-{uuid.uuid4().hex[:12]}", _ahora()
             estado = "esperando_aprobacion" if lote["resumen"].get("cambiar") else "sin_cambios"
             detalle = self._exportar(trabajo, lote["filas"])
-            self._sql("INSERT INTO lotes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", trabajo, desde.isoformat(),
+            self._sql("INSERT INTO lotes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", trabajo, desde.isoformat(),
                       hasta.isoformat(), estado, lote["huella"], json.dumps(lote["resumen"]),
                       json.dumps(lote["filas"], ensure_ascii=False), json.dumps(detalle), lote["solo_en_quickbooks"],
-                      ahora, ahora)
+                      ahora, ahora, self.origen)
             return self.ver(trabajo)
 
     def decidir(self, trabajo, accion, huella, quien=""):
@@ -156,6 +166,8 @@ class Categorias:
                 return 409, {"error": "ese lote ya no espera una decisión", "estado": lote["estado"]}
             if huella != lote["huella"]:
                 return 409, {"error": "la huella no es la de este lote: hay que mirarlo otra vez antes de decidir"}
+            if accion == "aprobar" and lote["origen"] != self.origen:  # un lote de práctica nunca se escribe en lo real
+                return 409, {"error": "ese lote se armó con otra fuente de datos: hay que prepararlo otra vez"}
             estado = "rechazado"
             if accion == "aprobar":
                 pendientes = 0

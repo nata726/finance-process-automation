@@ -63,11 +63,12 @@ def _hora(texto):
 
 class Supervisor:
     def __init__(self, db, pedir, ordenar, gmail_ids=None, avisar_mac=None, analizar=None, chrome=None,
-                 tunel=None, ahora=datetime.now, n8n_programado=False, agenda=(), lunes_categorias=None):
+                 tunel=None, ahora=datetime.now, n8n_programado=False, agenda=(), lunes_categorias=None,
+                 reportes=()):
         self.db, self.pedir, self.ordenar = Path(db), pedir, ordenar
         self.gmail_ids, self.avisar_mac, self.analizar = gmail_ids, avisar_mac, analizar
         self.chrome, self.tunel, self.ahora, self.n8n_programado = chrome, tunel, ahora, n8n_programado
-        self.agenda, self.lunes_categorias = tuple(agenda), lunes_categorias
+        self.agenda, self.lunes_categorias, self.reportes = tuple(agenda), lunes_categorias, tuple(reportes)
         self.db.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.db)) as c, c:
             c.execute("CREATE TABLE IF NOT EXISTS ciclos (id INTEGER PRIMARY KEY, hora TEXT, estado TEXT, "
@@ -133,6 +134,7 @@ class Supervisor:
             if recuperar or en_seco:
                 self._cumplir_agenda(ahora, acciones, haria)
                 self._cumplir_semanal(ahora, acciones, haria)
+                self._cumplir_reportes(ahora, acciones, haria)
             hoy = ahora.date().isoformat()
             for e in eventos:
                 if e.get("tipo", "error") == "error" and str(e.get("hora", "")).startswith(hoy):
@@ -208,7 +210,7 @@ class Supervisor:
         from herramientas import PLAZOS, _minutos_desde
         lista = self.pedir("GET", "/trabajos")
         for t in lista.get("facturas") or []:
-            if t.get("estado") in ("detenido", "bloqueado"):
+            if t.get("estado") in ("detenido", "bloqueado", "incompleto"):
                 hallar(f"facturas:{t.get('trabajo')}", f"La descarga de facturas de {t.get('proveedor')} no terminó "
                        f"({t.get('trabajo')}): {t.get('mensaje')} No se repite sola hoy.")
         for t in (lista.get("trabajos") or []) + (lista.get("millas") or []) + (lista.get("facturas") or []):
@@ -228,7 +230,13 @@ class Supervisor:
             if haria is not None:
                 haria.append({"accion": "facturas", "proveedor": proveedor})
                 continue
-            respuesta = self.pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": proveedor})
+            # Primero se anota la intención. Si el equipo se corta después de pedir, el siguiente ciclo repite el pedido
+            # con la misma clave y el servicio responde con el mismo trabajo: nunca hay dos ingresos por un corte.
+            clave = f"{proveedor}:{hoy.isoformat()}"
+            if self._ultima_accion("facturas_intencion", clave) is None:
+                self._sql("INSERT INTO acciones (hora, accion, trabajo, clave, resultado) VALUES (?, ?, ?, ?, ?)",
+                          ahora.isoformat(timespec="seconds"), "facturas_intencion", "", clave, "{}")
+            respuesta = self.pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": proveedor, "clave": clave})
             if respuesta.get("estado") == "espera_turno":
                 continue  # hay otra descarga en curso (una sola ventana a la vez): se intenta en el siguiente ciclo
             self._sql("INSERT INTO acciones (hora, accion, trabajo, clave, resultado) VALUES (?, ?, ?, ?, ?)",
@@ -257,11 +265,40 @@ class Supervisor:
         self._sql("INSERT INTO acciones (hora, accion, trabajo, clave, resultado) VALUES (?, ?, ?, ?, ?)",
                   ahora.isoformat(timespec="seconds"), "categorias", trabajo, lunes.date().isoformat(),
                   json.dumps({k: respuesta.get(k) for k in ("trabajo", "estado", "resumen")}, ensure_ascii=False)[:500])
-        acciones.append({"accion": "categorias", "trabajo": trabajo, "ok": "error" not in respuesta})
+        acciones.append({"accion": "categorias", "trabajo": trabajo, "ok": bool(trabajo)})
         if respuesta.get("estado") == "esperando_aprobacion":
             cambios = (respuesta.get("resumen") or {}).get("cambiar", 0)
             self.ordenar("notificar", trabajo, f"El lote de categorías para QuickBooks de la semana está listo: {cambios} "
                          "gasto(s) por cambiar. Falta aprobarlo o rechazarlo; hasta entonces no se escribe nada.")
+
+    def _cumplir_reportes(self, ahora, acciones, haria=None):
+        """Cada reporte, una vez al día desde su hora. Si se están bajando facturas espera al ciclo siguiente, para
+        contarlas. Solo lo prepara y avisa: darlo por bueno es de una persona."""
+        hoy = ahora.date()
+        for reporte, hora in self.reportes:
+            ultima = self._ultima_accion("reporte", reporte)
+            if ahora.hour < hora or (ultima is not None and ultima.date() == hoy):
+                continue
+            facturas = self.pedir("GET", "/trabajos").get("facturas") or []
+            if any(f.get("estado") in ("en_proceso", "esperando_codigo") for f in facturas):
+                continue
+            if haria is not None:
+                haria.append({"accion": "reporte", "reporte": reporte})
+                continue
+            respuesta = self.pedir("POST", "/trabajos", data={"ruta": "reporte", "reporte": reporte,
+                                                              "clave": f"{reporte}:{hoy.isoformat()}"})
+            trabajo, estado = respuesta.get("trabajo", ""), respuesta.get("estado")
+            self._sql("INSERT INTO acciones (hora, accion, trabajo, clave, resultado) VALUES (?, ?, ?, ?, ?)",
+                      ahora.isoformat(timespec="seconds"), "reporte", trabajo, reporte,
+                      json.dumps({k: respuesta.get(k) for k in ("trabajo", "estado", "mensaje", "error")},
+                                 ensure_ascii=False)[:500])
+            acciones.append({"accion": "reporte", "trabajo": trabajo, "ok": bool(trabajo)})
+            if estado == "sin_cambios":
+                continue
+            como = "está listo para revisar" if estado == "por_revisar" else "no se pudo preparar"
+            texto = f"El reporte «{reporte}» {como}. {respuesta.get('mensaje') or respuesta.get('error') or ''}".strip()
+            if "error" in self.ordenar("notificar", trabajo, texto) and self.avisar_mac is not None:
+                self.avisar_mac(texto)
 
     def _avisar(self, hallazgos, servicio_ok, ahora):
         dia = ahora.date().isoformat()
@@ -306,7 +343,8 @@ class Supervisor:
                     "entradas": cuantos("entrada"), "notificaciones_enviadas": cuantos("notificacion", "enviada"),
                     "notificaciones_fallidas": cuantos("notificacion", "fallida"),
                     "ejecuciones": cuantos("ejecucion"), "errores": cuantos("error"),
-                    "acciones": self._sql("SELECT COUNT(*) FROM acciones WHERE hora LIKE ?", hoy + "%")[0][0]},
+                    "acciones": self._sql("SELECT COUNT(*) FROM acciones WHERE accion != 'facturas_intencion' "
+                                          "AND hora LIKE ?", hoy + "%")[0][0]},
         }
 
 
@@ -377,14 +415,23 @@ def _analizar_con_el_nucleo(hallazgos):
         return ""
 
 
-def agenda_del_entorno():
-    """FACTURAS_AGENDA="adobe@7, otro@9": proveedor y hora del día (0 a 23) de su descarga."""
+def _agenda(variable):
     agenda = []
-    for parte in os.environ.get("FACTURAS_AGENDA", "").split(","):
+    for parte in os.environ.get(variable, "").split(","):
         if "@" in parte:
-            proveedor, hora = parte.strip().split("@", 1)
-            agenda.append((proveedor.strip(), int(hora)))
+            nombre, hora = parte.strip().split("@", 1)
+            agenda.append((nombre.strip(), int(hora)))
     return tuple(agenda)
+
+
+def agenda_del_entorno():
+    """FACTURAS_AGENDA="adobe:todas@7, otro@9": proveedor o cuenta, y hora del día (0 a 23) de su descarga."""
+    return _agenda("FACTURAS_AGENDA")
+
+
+def reportes_del_entorno():
+    """REPORTES_AGENDA="recibos@8": reporte y hora del día en que se prepara. Vacío: apagado."""
+    return _agenda("REPORTES_AGENDA")
 
 
 def lunes_del_entorno():
@@ -413,13 +460,13 @@ def desde_el_entorno(en_seco=False):
             Path(os.environ.get("SUPERVISION_DB", AQUI / "datos" / "supervision.sqlite")),
             pedir=_solo_consulta(herramientas._pedir), ordenar=_sin_ordenes, chrome=herramientas._chrome_abierto,
             n8n_programado=os.environ.get("N8N_PROGRAMADO") == "1",
-            agenda=agenda_del_entorno(), lunes_categorias=lunes_del_entorno())
+            agenda=agenda_del_entorno(), lunes_categorias=lunes_del_entorno(), reportes=reportes_del_entorno())
     return Supervisor(
         Path(os.environ.get("SUPERVISION_DB", AQUI / "datos" / "supervision.sqlite")),
         pedir=herramientas._pedir, ordenar=herramientas._ordenar, gmail_ids=_ids_de_gmail(),
         avisar_mac=_avisar_mac, analizar=_analizar_con_el_nucleo, chrome=herramientas._chrome_abierto,
         tunel=_tunel(), n8n_programado=os.environ.get("N8N_PROGRAMADO") == "1",
-        agenda=agenda_del_entorno(), lunes_categorias=lunes_del_entorno())
+        agenda=agenda_del_entorno(), lunes_categorias=lunes_del_entorno(), reportes=reportes_del_entorno())
 
 
 def vigilar(supervisor, cada=900, veces=None, dormir=None):

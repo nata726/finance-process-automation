@@ -212,7 +212,7 @@ def informe(resultado, caso):
 def main():
     lector = argparse.ArgumentParser(prog="finanzas.sh", description="Procesos de Finanzas con datos ficticios.")
     ordenes = lector.add_subparsers(dest="orden", required=True)
-    ordenes.add_parser("catalogo", help="qué existe y qué falta en los once procesos")
+    ordenes.add_parser("catalogo", help="qué existe y qué falta en cada reporte y en lo que está en pausa")
     correr = ordenes.add_parser("correr", help="t4, t9, t6 o todo")
     correr.add_argument("proceso")
     ver = ordenes.add_parser("informe", help="muestra el último informe")

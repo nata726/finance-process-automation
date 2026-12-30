@@ -5,8 +5,8 @@
   aprende en qué tarjeta y qué día cobra cada cuenta.
 - `exportar`: el archivo de trabajo del Project Manager, en CSV y Excel, con importes. No pasa por el modelo.
 
-Los cargos llegan por `leer_cargos`. Hoy es un ERP inventado, por el cliente de solo lectura; cuando Tecnología
-dé la lectura del módulo de gastos, cambia solo esa función.
+Los cargos llegan por `leer_cargos`: hoy, la exportación del módulo de gastos. Sin exportación responde
+`sin_fuente`. El ERP inventado solo se usa en el modo de práctica, y la respuesta lo dice (`origen.py`).
 """
 
 import csv
@@ -18,6 +18,10 @@ from pathlib import Path
 from cruce_facturas import ALIAS, MARGEN, cruzar
 from openpyxl import Workbook
 
+from .origen import REAL, SIN_FUENTE, marca
+
+FALTA_FUENTE = ("No hay cargos con qué cruzar: falta la exportación del módulo de gastos. En el módulo, usar «Export "
+                "CSV» y dejar el archivo en la carpeta de gastos del equipo.")
 VISIBLES = ("tipo", "estado", "motivo", "cargo", "fecha_cargo", "comercio", "tarjeta", "cuenta", "numero",
             "fecha_factura", "enlace", "candidatas", "cuenta_sugerida")
 COLUMNAS = ("fecha_cargo", "comercio", "tarjeta", "importe", "moneda", "estado", "cuenta", "numero", "fecha_factura",
@@ -40,7 +44,8 @@ def _ultimos4(tarjeta):
 
 
 class Cruce:
-    def __init__(self, registro, leer_cargos, carpeta, margen_dias=MARGEN):
+    def __init__(self, registro, leer_cargos, carpeta, margen_dias=MARGEN, origen=lambda: REAL):
+        self.origen = origen
         self._registro, self._leer_cargos, self._carpeta, self._margen = registro, leer_cargos, Path(carpeta), margen_dias
 
     @staticmethod
@@ -58,6 +63,13 @@ class Cruce:
         return self._calcular(proveedor)[1]
 
     def ver(self, proveedor):
+        origen = self.origen()
+        if origen == SIN_FUENTE:
+            return {"proveedor": proveedor, "estado": "sin_fuente", "resumen": {}, "filas": [], "mensaje": FALTA_FUENTE,
+                    **marca(origen)}
+        return {**self._ver(proveedor), **marca(origen)}
+
+    def _ver(self, proveedor):
         try:
             registro, filas = self._calcular(proveedor)
         except Exception as error:  # noqa: BLE001 - si el módulo de gastos no responde, se dice; no se inventa

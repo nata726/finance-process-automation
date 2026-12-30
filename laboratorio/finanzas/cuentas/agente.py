@@ -8,8 +8,10 @@ Se detiene, sin insistir, ante un captcha o una clave que el sitio no acepta. El
 La clave y el código no se imprimen, no se guardan y no van en el resultado.
 """
 
+import hashlib
 import re
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,7 +23,8 @@ from playwright.sync_api import Error
 from playwright.sync_api import TimeoutError as Tarda
 from validar_factura import validar
 
-from .factura_pdf import leer_adobe
+from .amazon import bajar_pedidos
+from .factura_pdf import leer_adobe, leer_amazon
 
 CORREO = "#EmailPage-EmailField, input[type=email], input[name=username]"
 CLAVE = "#PasswordPage-PasswordField, input[type=password]"
@@ -40,11 +43,20 @@ class Proveedor:
     cuenta: str        # comienzo de la dirección cuando ya está dentro
     leer: Callable     # texto de la factura → datos
     llavero: str = ""  # ítem del Llavero con el acceso
+    reto: str = ""     # señales propias de una comprobación de seguridad: ahí se detiene
+    factura: str = ""  # dirección de la factura de un pedido, cuando se abre por su número
+    bajar: Callable | None = None  # cómo lista y guarda lo que falta, si no es con botones de descarga
 
 
 ADOBE = Proveedor("adobe", "https://account.adobe.com/", "https://account.adobe.com/orders/billing-history",
                   ("auth.services.adobe.com", "adobelogin.com"), "https://account.adobe.com", leer_adobe, "finanzas-adobe")
-PROVEEDORES = {"adobe": ADOBE}
+# La dirección de la factura es la del resumen para imprimir de cada pedido. Por confirmar con la primera corrida real.
+AMAZON = Proveedor("amazon", "https://www.amazon.com/your-orders/orders?timeFilter=months-3",
+                   "https://www.amazon.com/your-orders/orders?timeFilter=months-3", ("/ap/", "/ax/"),
+                   "https://www.amazon.com/your-orders", leer_amazon, "finanzas-amazon",
+                   reto="#captchacharacters, form[action*=validateCaptcha], iframe[id*=aamation], iframe[id*=aa-challenge]",
+                   factura="https://www.amazon.com/gp/css/summary/print.html?orderID={pedido}", bajar=bajar_pedidos)
+PROVEEDORES = {"adobe": ADOBE, "amazon": AMAZON}
 
 
 def enmascarar(correo):
@@ -61,7 +73,7 @@ def _texto(pagina):
 
 def pantalla(pagina, proveedor):
     """Qué muestra la ventana ahora: captcha, codigo, clave, correo, enviar_codigo, dentro o cargando."""
-    if _visible(pagina, CAPTCHA):
+    if _visible(pagina, CAPTCHA + (f", {proveedor.reto}" if proveedor.reto else "")):
         return "captcha"
     if _visible(pagina, CODIGO):
         return "codigo"
@@ -171,12 +183,14 @@ def _bajar(pagina, proveedor, cuenta, registro, carpeta, pausa, ocr=None):
             continue
         with pagina.expect_download(timeout=60000) as espera:
             uno.click()
-        temporal = carpeta / ".descarga.pdf"
+        temporal = carpeta / f".descarga-{uuid.uuid4().hex}.pdf"  # propio: puede haber otra cuenta bajando a la vez
         espera.value.save_as(temporal)
         leido = leer_documento(temporal.read_bytes(), "factura.pdf", ocr)  # texto directo; OCR solo si no lo trae
         datos = proveedor.leer(leido["texto"])
         validacion = validar(datos)
-        nombre = f"{proveedor.nombre}-{datos['fecha'] or 'sin-fecha'}-{datos['numero'] or i}.pdf"
+        # Sin número legible, el nombre sale de la cuenta y la factura: así no pisa la de otra cuenta.
+        numero = datos["numero"] or f"sin-numero-{hashlib.sha256(f'{cuenta}|{clave}'.encode()).hexdigest()[:8]}"
+        nombre = f"{proveedor.nombre}-{datos['fecha'] or 'sin-fecha'}-{numero}.pdf"
         temporal.replace(carpeta / nombre)
         registro.guardar(proveedor.nombre, cuenta, clave, datos, nombre, leido["lectura"], validacion)
         nuevas.append({"fecha": str(datos["fecha"] or ""), "numero": datos["numero"], "archivo": nombre,
@@ -191,10 +205,15 @@ def obtener(pagina, proveedor, acceso, registro, carpeta, pedir_codigo=lambda: N
 
     Cada factura se lee y se valida al bajarla. `por_revisar` cuenta las que no cuadran o se leyeron con OCR."""
     estado, vistas = _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir)
-    nuevas, ya_estaban = ([], 0)
+    nuevas, ya_estaban, demas = [], 0, {}
     if estado == "dentro":
-        nuevas, ya_estaban = _bajar(pagina, proveedor, enmascarar(acceso[0]), registro, carpeta, pausa, ocr)
+        cuenta = enmascarar(acceso[0])
+        if proveedor.bajar:
+            nuevas, ya_estaban, demas = proveedor.bajar(pagina, proveedor, cuenta, registro, carpeta, pausa, ocr,
+                                                        lambda: pantalla(pagina, proveedor))
+        else:
+            nuevas, ya_estaban = _bajar(pagina, proveedor, cuenta, registro, carpeta, pausa, ocr)
         estado = "completado"
     return {"proveedor": proveedor.nombre, "estado": estado, "nuevas": len(nuevas), "ya_estaban": ya_estaban,
             "por_revisar": sum(1 for f in nuevas if f["validacion"] != "consistente" or f["lectura"] != "texto"),
-            "pantallas": vistas, "facturas": nuevas}
+            "pantallas": vistas, "facturas": nuevas, **demas}

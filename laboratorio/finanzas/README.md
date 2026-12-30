@@ -17,7 +17,8 @@ Laboratorio de la automatización de Finanzas. **El núcleo es el agente persist
 - aprende con aprobación.
 
 Las demás piezas son sus entradas o sus manos:
-- **n8n** trae el trabajo: correo, carpeta y horario.
+- **El supervisor** (`cerebro/supervisor.py`) lleva el único horario.
+- **n8n** conecta el correo, los códigos, los avisos y Drive.
 - **El [servicio](servicio/README.md)** lo hace con reglas fijas.
 - **[`puntos/`](puntos/README.md)** entra a LifeMiles.
 
@@ -28,7 +29,8 @@ Las reglas son una propuesta sin validar por el Project Manager.
 ```mermaid
 flowchart LR
     subgraph gateway ["Entradas"]
-        n8nFlujos["n8n: correo, carpeta, horario"]
+        supervisorHorario["Supervisor: horario"]
+        n8nFlujos["n8n: correo, códigos, Drive"]
     end
     subgraph service ["Núcleo y manos"]
         nucleo["Núcleo: agente persistente"]
@@ -41,7 +43,8 @@ flowchart LR
         trabajosEventos["Trabajos y eventos"]
         memoriaMillas["Memoria de millas"]
     end
-    n8nFlujos -->|"Pide trabajos y avisa errores"| servicioFinanzas
+    supervisorHorario -->|"Pide a su hora y vigila"| servicioFinanzas
+    n8nFlujos -->|"Entrega correos y errores"| servicioFinanzas
     nucleo <-->|"Vigila, consulta y explica"| servicioFinanzas
     servicioFinanzas -->|"Encarga la revisión"| agenteLogin
     servicioFinanzas -->|"Aplica las reglas"| procesosReglas
@@ -55,6 +58,9 @@ flowchart LR
 | [`cerebro/`](cerebro/README.md) | **Núcleo** | El agente persistente: plan, subagente de millas, herramientas sobre el servicio, vigilancia, mapa del proceso, memoria y panel |
 | [`servicio/`](servicio/README.md) | Manos | API HTTP que llama n8n: trabajos, aprobación, millas, eventos y explicación. Incluye los workflows de n8n (`servicio/n8n/`) |
 | [`puntos/`](puntos/README.md) | Manos | Agente de login de LifeMiles, lector de la actividad, memoria sin duplicados, normalizador y comprobador de puntos |
+| `cuentas/` | Manos | Entra a la cuenta de un proveedor en una ventana propia, baja las facturas que faltan y las registra una sola vez |
+| [`analitica/`](analitica/README.md) | Reportes | El archivo que lee Excel, sus consultas de Power Query y la prueba del reporte de recibos |
+| `ocr/` | Apoyo | Lectura de facturas que llegan como imagen; lo leído así va siempre a revisión |
 | `procesos/` | Reglas | Las reglas de cada proceso (T4, T6, T9), con su identificador del modelo, y la lectura de extractos en PDF con su control de saldos |
 | `comun/` | Apoyo | Escritura y comparación del Excel, tablas de entrada y datos ficticios |
 | `conectores/` | Apoyo | Lectura del ERP ficticio por MCP, fichas de acceso, Gmail y servidor de consulta del registro |
@@ -78,7 +84,7 @@ flowchart LR
 ```bash
 ./finanzas.sh demo            # todo el recorrido en un par de segundos
 ./finanzas.sh demo hermes     # lo mismo, conducido por Hermes
-./finanzas.sh catalogo        # los once procesos: qué existe y qué falta
+./finanzas.sh catalogo        # los seis reportes y lo que está en pausa: qué existe y qué falta
 ./finanzas.sh login           # iniciar sesión en un sitio inventado
 ```
 
@@ -168,7 +174,7 @@ flowchart TB
 | `conectores/` | Lectura del ERP ficticio por MCP, fichas de acceso y servidor de consulta del registro |
 | `registro/` | Comprobador del historial, que no necesita instalar nada, y orden de los pendientes |
 | `portales/` | Inicio de sesión, descarga del extracto y sitios inventados. [Enlaces y condiciones reales](portales/ENLACES.md) |
-| `catalogo.json` | Los once procesos |
+| `catalogo.json` | La lista única de los seis reportes, con su pregunta, su guía y lo que falta, y de lo que está en pausa |
 
 **Un conductor solo pide pasos.** No recibe rutas, reglas, importes, autorizaciones ni decisiones. Por eso se puede cambiar Hermes por LangGraph sin tocar las reglas. LangGraph se justifica cuando un mismo flujo necesite varias aprobaciones o esperas.
 
@@ -182,21 +188,36 @@ flowchart TB
 | El código | Reglas, cálculos, Excel, registro e informe |
 | El conductor | Iniciar, abrir enlaces y mostrar el informe |
 
-## Los once procesos
+## Los seis reportes
 
-| Proceso | Nombre | Estado | Existe | Falta | Lo resuelve | Preguntas |
-|---|---|---|---|---|---|---|
-| PR-01 | Categorización del banco | funciona con datos ficticios | Modelo, reglas de selección, escritura en una copia, registro e informe | Las reglas reales y el Excel de Daniel; validar el modelo; elegir la ruta | Daniel; Fabián y Miki | P-34, P-27, P-26, P-40 |
-| T9 | Vuelos cancelados | funciona con datos ficticios | Modelo, búsqueda del abono y lista de casos | Saber si hay casos suficientes; plazo y tolerancia; permiso para leer los avisos | Daniel y Miki | P-T9-01, P-T9-05, P-11 |
-| T6 | Millas y puntos | funciona con datos ficticios | Modelo, lista de vuelos, enlace de cada cuenta y seguimiento | Una vía permitida para ver los puntos; el margen de espera; un caso real de la cuenta de la empresa | Miki y Fabián; Daniel | P-31, P-T6-M03, P-T6-01 |
-| PR-02 | Recibos y órdenes de compra | falta el modelo | La ficha del proceso actual | Qué cubre el módulo de gastos y cómo leer el ERP sin la sesión de Daniel | Fabián | P-04, P-05 |
-| PR-03 | Comparación con TI | quizá no haga falta | La ficha del proceso actual | Saber si todavía se usa | Fabián | P-36 |
-| PR-04 | Flujo de caja semanal | falta el modelo | Cómo se construyó la hoja | Observar la rutina semanal y la copia al archivo principal | Daniel | P-38, P-10, P-15 |
-| PR-05 | Registro de seguros | falta decidir el alcance | La ficha del proceso actual | Saber si entra y qué documentos se pueden procesar | Miki | P-39, P-03 |
-| PR-06 | Movimientos de Droneview | falta decidir el alcance | La guía de Daniel | Saber si entra; tiene reglas propias | Miki | P-39 |
-| PR-07 | Gastos de 36PP | falta decidir el alcance | La guía de Daniel | Saber si entra; una cuenta se registra dos veces | Miki y Daniel | P-39, P-37 |
-| PR-08 | Libro mayor de 36PP | falta decidir el alcance | La guía de Daniel | Saber si entra | Miki | P-39 |
-| PR-09 | Resumen semanal de ventas | ya funciona fuera de este paquete | La automatización que usa Daniel | Nada: no se propone cambiarla | — | — |
+La lista vive en `catalogo.json`; el asistente la lee con la herramienta `ver_reportes`, que además dice si hoy hay una fuente real. Ningún modelo está validado.
+
+| # | Reporte | Pregunta | Estado | Falta | Lo resuelve |
+|---|---|---|---|---|---|
+| 1 | Recibos pendientes | ¿Cuántos recibos faltan por titular, a hoy? | construido, por validar | Leer el módulo sin exportar a mano; la regla del falso pendiente; frecuencia, columnas y meses del reporte; comparar con el reporte del Project Manager del mismo día; validar los controles de la preparación | Tecnología, Project Manager y Gerente |
+| 2 | QuickBooks sin categorizar | ¿Cuántas transacciones sin categorizar tiene cada compañía, a hoy? | falta la fuente | Qué cuenta como «sin categorizar»; una vía para leer la bandeja de pendientes, que la API contable no entrega; el archivo de categorías de cada compañía | Gerente, Tecnología y Project Manager |
+| 3 | Inventario | ¿Qué equipos hay, cuánto costaron, dónde están y quién los usa? | falta la fuente | Saber si el ERP llevará el inventario; una copia vigente del registro; formato y frecuencia del reporte; una vía permitida para los pedidos de Amazon | Tecnología, Project Manager y Gerente |
+| 4 | Puntos de fidelidad | ¿Qué vuelos de la empresa generaron puntos y cuáles no? | construido en parte, por validar | Saber si el reporte es vuelo por vuelo o de saldos; una vía permitida para cada programa; el margen de espera antes de decir «sin puntos» | Gerente y Project Manager |
+| 5 | Gastos de TI | ¿Cuánto se paga en nube, servicios de IA, licencias y suscripciones? | espera al reporte de recibos | Validar primero el reporte de recibos; confirmar el alcance y los datos que identifican cada gasto | Gerente y Project Manager |
+| 6 | Caja semanal | ¿Habrá caja suficiente para los gastos de las próximas semanas? | espera al reporte de recibos | Validar primero el reporte de recibos; confirmar el día y la vigencia del reporte; demostrar que da lo mismo que el Excel | Gerente y Project Manager |
+
+**En pausa o fuera de los seis:**
+
+| Tarea | Estado | Falta | Lo resuelve |
+|---|---|---|---|
+| Categorización del banco | funciona con datos ficticios | Las reglas reales y el Excel del Project Manager; validar el modelo; elegir la ruta | Project Manager; Tecnología y Gerente |
+| Lote de categorías para QuickBooks | funciona con datos ficticios | Validar antes el reporte de sin categorizar; los accesos al módulo y a QuickBooks | Gerente y Tecnología |
+| Vuelos cancelados | funciona con datos ficticios | Saber si hay casos suficientes; plazo y tolerancia; permiso para leer los avisos | Project Manager y Gerente |
+| Comparación con TI | quizá no haga falta | Saber si todavía se usa | Tecnología |
+| Registro de seguros | falta decidir el alcance | Saber si entra y qué documentos se pueden procesar | Gerente |
+| Movimientos de Droneview | falta decidir el alcance | Saber si entra; tiene reglas propias | Gerente |
+| Gastos de 36PP | falta decidir el alcance | Saber si entra; una cuenta se registra dos veces | Gerente y Project Manager |
+| Libro mayor de 36PP | falta decidir el alcance | Saber si entra | Gerente |
+| Resumen semanal de ventas | ya funciona fuera de este paquete | Nada: no se propone cambiarla | — |
+
+**Práctica y datos reales.** Sin una fuente real, el servicio responde `sin_fuente`. Los datos inventados se usan solo con `AGENTE_PRACTICA=1`, que `make practica` enciende, y cada respuesta lo dice.
+
+Para encenderla desde cero: `make configurar-practica MODELO=<proveedor:modelo>` una sola vez y después `make practica`. `make datos-practica CORTE=2` cambia la exportación inventada. Los pasos están en la [guía de la terminal](../../docs/05-orquestacion/operacion-desde-la-terminal.md).
 
 Pedir uno que no tiene modelo no ejecuta nada: responde qué falta y quién lo resuelve.
 

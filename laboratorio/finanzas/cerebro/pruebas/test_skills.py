@@ -14,7 +14,9 @@ import agente
 import herramientas
 
 CARPETA = agente.AQUI / "skills"
-ESPERADAS = {"recibos-de-proveedores", "recibos-y-po-contra-el-erp", "categorizacion-bancaria", "categorias-en-quickbooks"}
+ESPERADAS = {"recibos-de-proveedores", "recibos-y-po-contra-el-erp", "categorizacion-bancaria", "categorias-en-quickbooks",
+            "quickbooks-sin-categorizar", "inventario", "puntos-de-fidelidad"}
+EN_PAUSA = {"categorizacion-bancaria", "categorias-en-quickbooks"}
 ESTADOS = {"completa", "parcial", "incompleta"}
 # Los nombres de herramientas de IA van partidos para que este archivo no los contenga escritos.
 _MARCAS = ("cl" + "aude", "anth" + "ropic", "co" + "work", "co" + "dex", "chat" + "gpt")
@@ -64,6 +66,18 @@ def test_las_herramientas_que_nombra_existen_en_el_agente(nombre):
 def test_lo_incompleto_lo_dice_y_no_inventa_reglas():
     texto, _ = _skill("categorizacion-bancaria")
     assert "**Estado:** incompleta" in texto and "P-34" in texto and "por confirmar" in texto.lower()
+
+
+@pytest.mark.parametrize("nombre", sorted(EN_PAUSA))
+def test_lo_que_esta_en_pausa_lo_dice_desde_la_descripcion(nombre):
+    texto, campos = _skill(nombre)
+    assert campos["description"].startswith("En pausa.") and "**Vigencia:** en pausa" in texto
+
+
+@pytest.mark.parametrize("nombre", ["quickbooks-sin-categorizar", "inventario", "puntos-de-fidelidad"])
+def test_las_guias_sin_validar_lo_dicen(nombre):
+    texto, _ = _skill(nombre)
+    assert "**Estado:** incompleta" in texto and "## Lo que falta para que esté completa" in texto and "Por confirmar" in texto
 
 
 def test_el_modelo_recibe_el_nombre_y_la_descripcion_de_cada_skill():

@@ -4,7 +4,8 @@ Es un trabajo largo: el servicio responde enseguida y el navegador corre en un h
 Si el sitio pide un código de verificación, el trabajo queda en `esperando_codigo` y el servicio avisa una vez a n8n
 (`pedir_codigo_a`), que lo busca en el correo de la cuenta. Espera hasta que alguien lo entrega por
 `POST /trabajos/{id}/codigo`, o hasta que la persona lo escribe en la ventana. El código vive solo en memoria,
-se usa una vez y no se guarda en ninguna tabla ni registro. Un solo trabajo a la vez: hay una sola ventana.
+se usa una vez y no se guarda en ninguna tabla ni registro. Un solo trabajo a la vez. Con «<proveedor>:todas», ese
+trabajo recorre varias cuentas a la vez, cada una en su ventana, y dice qué pasó con cada una.
 """
 
 import json
@@ -35,6 +36,9 @@ FINALES = {
     "sin_terminar": ("detenido", "El ingreso no terminó a tiempo. Se puede pedir otra vez."),
     "ventana_cerrada": ("detenido", "La ventana del agente se cerró antes de terminar. Lo ya bajado queda guardado."),
     "sin_acceso": ("detenido", "No hay acceso guardado en el Llavero para esta cuenta."),
+    "sin_cuentas": ("detenido", "No hay cuentas en la lista del servicio (FACTURAS_CUENTAS)."),
+    "ninguna": ("detenido", "Ninguna cuenta terminó. No se subió nada."),
+    "fallo": ("detenido", "La descarga falló en esta cuenta."),
     "sin_ventana": ("detenido", "No se pudo abrir la ventana de Chrome del agente."),
 }
 
@@ -60,6 +64,8 @@ class Facturas:
         self._cerrojo, self._codigos, self._pedir_codigo_a = threading.RLock(), {}, pedir_codigo_a
         self._sql("CREATE TABLE IF NOT EXISTS trabajos (trabajo TEXT PRIMARY KEY, proveedor TEXT, estado TEXT, "
                   "mensaje TEXT, resumen TEXT, creado TEXT, actualizado TEXT)")
+        if "clave" not in {c["name"] for c in self._sql("PRAGMA table_info(trabajos)")}:
+            self._sql("ALTER TABLE trabajos ADD COLUMN clave TEXT")
         # Un trabajo que quedó a medias por un reinicio no puede seguir: su ventana y su código ya no existen.
         self._sql(f"UPDATE trabajos SET estado = 'detenido', mensaje = ?, actualizado = ? WHERE estado IN "
                   f"({', '.join('?' * len(ACTIVOS))})", "El servicio se reinició antes de terminar. Se puede pedir "
@@ -90,16 +96,22 @@ class Facturas:
                   "WHERE trabajo = ?", estado, mensaje, json.dumps(resumen) if resumen is not None else None,
                   _ahora(), trabajo)
 
-    def iniciar(self, proveedor):
+    def iniciar(self, proveedor, clave=None):
+        """`clave` identifica el pedido (la agenda usa cuenta y día): repetirla devuelve el mismo trabajo, haya
+        terminado como haya terminado. Sin clave, como cuando lo pide una persona, siempre es un trabajo nuevo."""
         with self._cerrojo:
+            previo = clave and self._sql("SELECT * FROM trabajos WHERE clave = ? AND proveedor = ?", clave, proveedor)
+            if previo:
+                return {**self._sobre(previo[0]), "repetido": True}
             activos = self._sql(f"SELECT trabajo FROM trabajos WHERE estado IN ({', '.join('?' * len(ACTIVOS))})",
                                 *ACTIVOS)
             if activos:
                 return {"ruta": "facturas", "estado": "espera_turno", "trabajo": activos[0]["trabajo"],
                         "mensaje": MENSAJES["espera_turno"]}
             trabajo, ahora = f"f-{uuid.uuid4().hex[:12]}", _ahora()
-            self._sql("INSERT INTO trabajos VALUES (?, ?, 'en_proceso', ?, '{}', ?, ?)", trabajo, proveedor,
-                      MENSAJES["en_proceso"], ahora, ahora)
+            self._sql("INSERT INTO trabajos (trabajo, proveedor, estado, mensaje, resumen, creado, actualizado, clave) "
+                      "VALUES (?, ?, 'en_proceso', ?, '{}', ?, ?, ?)", trabajo, proveedor, MENSAJES["en_proceso"], ahora,
+                      ahora, clave)
             sobre = self.ver(trabajo)  # la respuesta se arma antes de lanzar: siempre dice «en_proceso»
         threading.Thread(target=self._correr, args=(trabajo, proveedor), daemon=True).start()
         return sobre
@@ -141,19 +153,32 @@ class Facturas:
         finally:
             with self._cerrojo:
                 self._codigos.pop(trabajo, None)
-        if resultado.get("estado") != "completado":
+        cuentas = [c if c["estado"] == "completado" else {**c, "motivo": FINALES.get(c["estado"], FINALES["fallo"])[1]}
+                   for c in resultado.get("cuentas") or []]
+        if resultado.get("estado") not in ("completado", "incompleto"):
             estado, mensaje = FINALES.get(resultado.get("estado"), ("detenido", "La descarga no terminó."))
-            self._anotar(trabajo, estado, mensaje)
+            self._anotar(trabajo, estado, mensaje, {"cuentas": cuentas} if cuentas else None)
             return
         drive = resultado.get("drive") or {}
         resumen = {"nuevas": resultado.get("nuevas", 0), "ya_estaban": resultado.get("ya_estaban", 0),
                    "drive": drive.get("drive", "pendiente"), "subidas": drive.get("subidas", 0)}
         mensaje = (f"{_plural(resumen['nuevas'], 'factura nueva', 'facturas nuevas')}; "
                    f"{resumen['ya_estaban']} ya estaban. Drive: {resumen['drive']}.")
+        if cuentas:
+            resumen["cuentas"] = cuentas
+            faltan = [c["cuenta"] for c in cuentas if c["estado"] != "completado"]
+            mensaje = f"{len(cuentas) - len(faltan)} de {len(cuentas)} cuentas terminaron. {mensaje}"
+            if faltan:
+                mensaje += f" No terminaron: {', '.join(faltan)}."
         if resultado.get("por_revisar"):  # no cuadran o se leyeron con OCR: las mira una persona antes de usarlas
             resumen["por_revisar"] = resultado["por_revisar"]
             mensaje += f" Por revisar: {resultado['por_revisar']}."
-        self._anotar(trabajo, "completado", mensaje, resumen)
+        vista = resultado.get("vista")
+        if vista:  # el archivo que lee Excel; si se bloqueó, aquí queda anotado por qué
+            resumen["vista"] = vista
+            motivo = f" ({vista['motivo']}). Se conserva el anterior." if vista["estado"] == "bloqueado" else "."
+            mensaje += f" Archivo para Excel: {vista['estado'].replace('_', ' ')}{motivo}"
+        self._anotar(trabajo, resultado["estado"], mensaje, resumen)
 
     def entregar_codigo(self, trabajo, codigo):
         """El código que llegó al correo de la cuenta. Solo se acepta si el trabajo lo está esperando."""

@@ -186,6 +186,7 @@ Es la ruta de millas. **Corre en el equipo, no en Docker,** porque usa una venta
 | `GET /trabajos/{p-id}/texto` | El texto de un PDF de un banco sin reglas fijas, en trozos que repiten unas líneas. Lo pide el núcleo para que el modelo lo transcriba |
 | `POST /trabajos/{p-id}/movimientos` | `{"partes": [...], "cuenta": "corriente"}`: lo que transcribió el modelo, trozo por trozo. Se lee con el mismo lector de números y pasa por el mismo control de saldos |
 | `GET /estado` | Si la copia cuadra con lo registrado |
+| `GET /fuentes` | De qué fuentes hay datos reales, cuáles son de práctica (`AGENTE_PRACTICA=1`) y cuáles faltan |
 | `GET /salud` | Si está encendido; no pide clave |
 
 Las respuestas llevan recuentos, identificadores y motivos, nunca importes ni descripciones, porque n8n las reenvía por correo.

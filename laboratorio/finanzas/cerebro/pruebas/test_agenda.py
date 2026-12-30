@@ -5,6 +5,7 @@ Si la descarga no termina, no se repite ese día (nunca se reintenta un ingreso 
 
 from datetime import datetime
 
+import pytest
 from test_supervisor import N8n, Servicio
 
 import supervisor
@@ -37,7 +38,7 @@ def test_a_su_hora_pide_las_facturas_una_sola_vez_al_dia(tmp_path):
     s, _ = _con_agenda(tmp_path, servicio, datetime(2026, 12, 22, 7, 5))
     informe = s.ciclo()
     s.ciclo()
-    assert servicio.pedidos == [{"ruta": "facturas", "proveedor": "adobe"}]
+    assert servicio.pedidos == [{"ruta": "facturas", "proveedor": "adobe", "clave": "adobe:2026-12-22"}]
     assert {"accion": "facturas", "trabajo": "f-1", "ok": True} in informe["acciones"]
     otro_dia, _ = _con_agenda(tmp_path, servicio, datetime(2026, 12, 23, 7, 1))
     otro_dia.ciclo()
@@ -116,6 +117,23 @@ def test_si_otra_descarga_esta_en_curso_la_cuenta_espera_al_siguiente_ciclo(tmp_
     s.ciclo()
     s.ciclo()
     assert [p["proveedor"] for p in servicio.pedidos] == ["adobe", "adobe:teamadmin"]
+
+
+def test_si_se_corta_despues_de_pedir_vuelve_con_la_misma_clave(tmp_path):
+    class SeCorta(ConFacturas):
+        def __call__(self, metodo, ruta, **opciones):
+            respuesta = super().__call__(metodo, ruta, **opciones)
+            if metodo == "POST" and len(self.pedidos) == 1:
+                raise ConnectionError("se cortó después de recibir el pedido")
+            return respuesta
+
+    servicio = SeCorta()
+    s, _ = _con_agenda(tmp_path, servicio, datetime(2026, 12, 22, 7, 5))
+    with pytest.raises(ConnectionError):
+        s.ciclo()
+    s.ciclo()
+    s.ciclo()
+    assert [p["clave"] for p in servicio.pedidos] == ["adobe:2026-12-22"] * 2  # el servicio responde con el mismo trabajo
 
 
 # --- La agenda semanal: el lote de categorías para QuickBooks, los lunes -----------------------------------------

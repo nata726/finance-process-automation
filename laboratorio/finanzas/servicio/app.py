@@ -20,6 +20,9 @@
     POST /gastos/reporte/exportar     el detalle en CSV y Excel, con importes, en una carpeta del equipo
     GET  /gastos/pendientes           los recibos pendientes por titular, a la fecha de la exportación; sin nombres
     POST /gastos/pendientes/exportar  el Excel de trabajo: resumen por titular, recibos listos para subir y detalle
+    POST /trabajos (ruta=reporte)     recorre los pasos de un reporte y lo deja por revisar
+    POST /trabajos/{r-id}/decision    una persona da por bueno el reporte que vio, o lo rechaza con un motivo
+    GET  /fuentes                     de qué fuentes hay datos reales, cuáles son de práctica y cuáles faltan
     GET  /estado                      si la copia cuadra con lo registrado
     POST /eventos                     n8n cuenta una entrada, una notificación, una ejecución o un error
     GET  /eventos?tipo=…&desde=…      la actividad de n8n, para el agente persistente
@@ -46,6 +49,8 @@ from .agente import MENSAJES, Agente
 from .categorias import MENSAJES as MENSAJES_CATEGORIAS
 from .categorias import Categorias, leer_categorizados_ficticios, quickbooks_ficticio
 from .comprobantes import Comprobantes, leer_erp_ficticio
+from .corridas import MENSAJES as MENSAJES_CORRIDAS
+from .corridas import REPORTES, Corridas
 from .cruce import Cruce, leer_cargos_ficticios
 from .eventos import Eventos, TipoDesconocido
 from .explicar import explicar, valido
@@ -56,20 +61,33 @@ from .facturas import Facturas
 from .gastos import Gastos
 from .millas import COPIAR_AADVANTAGE, FALTA_AADVANTAGE, LectorPuntos, Millas, avisar_por_http, aviso_permitido
 from .millas import MENSAJES as MENSAJES_MILLAS
+from .origen import AVISO, PRACTICA, REAL, SIN_FUENTE, SinFuente, practica_del_entorno
 from .rutas import CAMPOS_AVISO, CUENTAS, POR_HABILITAR, cuenta_por_nombre
 
 LIMITE = 5 * 1024 * 1024
 CODIGO = re.compile(r"\d{4,8}")
+CLAVE_PEDIDO = re.compile(r"[A-Za-z0-9][A-Za-z0-9:._-]{0,99}")
 EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | set(MENSAJES_PDF) | set(MENSAJES_FACTURAS) | set(MENSAJES_CATEGORIAS) | {"completado", "detenido", "bloqueado"}
+ESTADOS = set(MENSAJES) | set(MENSAJES_MILLAS) | set(MENSAJES_PDF) | set(MENSAJES_FACTURAS) | set(MENSAJES_CATEGORIAS) | set(MENSAJES_CORRIDAS) | {"completado", "incompleto", "detenido", "bloqueado"}
 
 
 def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avisos_permitidos=None, leer_erp=None,
               correr_facturas=None, registro_facturas=None, pedir_codigo_a=None, leer_cargos=None,
-              carpeta_cruce=None, gastos_csv=None, leer_categorizados=None, quickbooks=None):
-    """`avisos_permitidos`: sitios a los que el agente puede avisar, como la instancia de n8n (AGENTE_AVISOS)."""
+              carpeta_cruce=None, gastos_csv=None, leer_categorizados=None, quickbooks=None,
+              practica=None):
+    """`avisos_permitidos`: sitios a los que el agente puede avisar, como la instancia de n8n (AGENTE_AVISOS).
+
+    `practica`: usa los datos inventados donde falte una fuente (AGENTE_PRACTICA=1). Apagada, se responde sin fuente."""
     if not clave or len(clave) < 16:
         raise ValueError("Falta la clave del agente, o tiene menos de 16 caracteres.")
+    practica = practica_del_entorno() if practica is None else practica
+    datos_prueba = Path(__file__).resolve().parents[1] / "datos"
+
+    def origen_de(*conectadas):
+        return PRACTICA if practica else REAL if all(c is not None for c in conectadas) else SIN_FUENTE
+
+    def sin_fuente():
+        raise SinFuente
     agente = Agente(base, hoy)
     extractos = ExtractosPdf(base, agente)
     millas = Millas(Path(base) / "millas", lector_millas or LectorPuntos(os.environ.get("AGENTE_MILLAS_MODO") or None),
@@ -77,10 +95,11 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
     if avisos_permitidos is None:
         avisos_permitidos = tuple(s.strip() for s in os.environ.get("AGENTE_AVISOS", "").split(",") if s.strip())
     eventos = Eventos(base)
-    if leer_erp is None:
-        ruta_erp = os.environ.get("ERP_COMPROBANTES") or Path(__file__).resolve().parents[1] / "datos/erp-ficticio-comprobantes.json"
+    origen_erp = origen_de(leer_erp)
+    if leer_erp is None and practica:
+        ruta_erp = os.environ.get("ERP_COMPROBANTES") or datos_prueba / "erp-ficticio-comprobantes.json"
         leer_erp = lambda: leer_erp_ficticio(ruta_erp)  # noqa: E731 - el ERP real entra por MCP cuando exista (P-05)
-    comprobantes = Comprobantes(base, leer_erp)
+    comprobantes = Comprobantes(base, leer_erp or sin_fuente, origen_erp)
     url_codigos = os.environ.get("N8N_CODIGOS_URL", "")
     if pedir_codigo_a is None and url_codigos and aviso_permitido(url_codigos, avisos_permitidos):
         def pedir_codigo_a(aviso):
@@ -105,25 +124,34 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             return await manejar(request)
         return envuelto
 
-    if carpeta_cruce is None:
-        carpeta_cruce = Path(os.environ.get("FACTURAS_BASE") or Path.home() / "Documents/Finanzas/Facturas") / "cruce"
-    # Los gastos reales llegan de la exportación del módulo (GASTOS_CSV); sin ella, los cargos son los inventados.
+    if carpeta_cruce is None:  # lo que se exporta en práctica no se mezcla con los archivos de trabajo
+        carpeta_cruce = (Path(base) / "practica" if practica else
+                         Path(os.environ.get("FACTURAS_BASE") or Path.home() / "Documents/Finanzas/Facturas")) / "cruce"
+    # Los gastos reales llegan de la exportación del módulo (GASTOS_CSV).
     gastos = Gastos(gastos_csv or os.environ.get("GASTOS_CSV") or None, carpeta_cruce)
-    if leer_cargos is None and gastos.configurado:
+    de_la_exportacion = leer_cargos is None and gastos.configurado
+    if de_la_exportacion:
         leer_cargos = gastos.cargos
-    if leer_cargos is None:
-        ruta_cargos = os.environ.get("ERP_CARGOS") or Path(__file__).resolve().parents[1] / "datos/erp-ficticio-cargos.json"
+    if leer_cargos is None and practica:
+        ruta_cargos = os.environ.get("ERP_CARGOS") or datos_prueba / "erp-ficticio-cargos.json"
         leer_cargos = lambda: leer_cargos_ficticios(ruta_cargos)  # noqa: E731 - el módulo real, cuando haya lectura
-    cruce = Cruce(bajadas, leer_cargos, carpeta_cruce)
-    datos_prueba = Path(__file__).resolve().parents[1] / "datos"
-    if leer_categorizados is None:  # el módulo real entra por su MCP cuando Tecnología dé el acceso (P-05)
+    conectados = leer_cargos
+
+    def origen_cargos():
+        if de_la_exportacion and not practica:
+            return gastos.fuente()["estado"]
+        return origen_de(conectados)
+    cruce = Cruce(bajadas, leer_cargos or sin_fuente, carpeta_cruce, origen=origen_cargos)
+    origen_lote = origen_de(leer_categorizados, quickbooks)
+    if leer_categorizados is None and practica:  # el módulo real entra por su MCP cuando Tecnología dé el acceso (P-05)
         ruta_categorias = os.environ.get("ERP_CATEGORIAS") or datos_prueba / "erp-ficticio-categorias.json"
         leer_categorizados = lambda: leer_categorizados_ficticios(ruta_categorias)  # noqa: E731
-    if quickbooks is None:  # el QuickBooks real entra por su API, primero en la empresa de prueba (P-49)
+    if quickbooks is None and practica:  # el QuickBooks real entra por su API, primero en la empresa de prueba (P-49)
         quickbooks = quickbooks_ficticio(base, datos_prueba / "quickbooks-ficticio.json")
-    categorias = Categorias(Path(base) / "categorias", leer_categorizados, quickbooks,
-                            Path(carpeta_cruce).parent / "categorias", hoy)
+    categorias = Categorias(Path(base) / "categorias", leer_categorizados or sin_fuente, quickbooks,
+                            Path(carpeta_cruce).parent / "categorias", hoy, origen=origen_lote)
     gastos.conectar(cruce)
+    corridas = Corridas(Path(base) / "corridas", gastos, bajadas, practica)
 
     async def salud(request):
         return JSONResponse({"ok": True})
@@ -157,8 +185,21 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             if not valido(proveedor):
                 return JSONResponse({"error": f"proveedor desconocido; hay: {', '.join(PROVEEDORES)}, y otra cuenta "
                                               "del mismo va como <proveedor>:<nombre>"}, status_code=422)
-            respuesta = await run_in_threadpool(facturas.iniciar, proveedor)
+            if practica and correr_facturas is None and proveedor not in ("practica", "practica:todas"):  # en práctica no se entra a una cuenta real
+                return JSONResponse({"error": "en práctica solo se usa el portal inventado: proveedor «practica», con cuenta "
+                                              "vacía o «todas»"}, status_code=409)
+            pedido = str(formulario.get("clave") or "") or None
+            if pedido and not CLAVE_PEDIDO.fullmatch(pedido):
+                return JSONResponse({"error": "la clave del pedido lleva letras, números y «:._-»"}, status_code=422)
+            respuesta = await run_in_threadpool(facturas.iniciar, proveedor, pedido)
             return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
+        if ruta == "reporte":
+            reporte, pedido = str(formulario.get("reporte") or ""), str(formulario.get("clave") or "") or None
+            if reporte not in REPORTES:
+                return JSONResponse({"error": f"ese reporte todavía no se prepara; hoy: {', '.join(REPORTES)}"}, status_code=422)
+            if pedido and not CLAVE_PEDIDO.fullmatch(pedido):
+                return JSONResponse({"error": "la clave del pedido lleva letras, números y «:._-»"}, status_code=422)
+            return JSONResponse(await run_in_threadpool(corridas.preparar, reporte, pedido))
         if ruta == "categorias":
             desde, hasta = formulario.get("desde"), formulario.get("hasta")
             fechas = _rango({"desde": desde, "hasta": hasta}) if (desde or hasta) else (None, None)
@@ -205,6 +246,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         respuesta["extractos_pdf"] = await run_in_threadpool(extractos.listar, estado)
         respuesta["facturas"] = await run_in_threadpool(facturas.listar, estado)
         respuesta["categorias"] = await run_in_threadpool(categorias.listar, estado)
+        respuesta["reportes"] = await run_in_threadpool(corridas.listar, estado)
         return JSONResponse(respuesta)
 
     async def rutas(request):
@@ -212,7 +254,8 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
 
     async def ver(request):
         trabajo = request.path_params["trabajo"]
-        ver_uno = {"m-": millas.ver, "p-": extractos.ver, "f-": facturas.ver, "c-": categorias.ver}.get(trabajo[:2], agente.ver)
+        ver_uno = {"m-": millas.ver, "p-": extractos.ver, "f-": facturas.ver, "c-": categorias.ver,
+                   "r-": corridas.ver}.get(trabajo[:2], agente.ver)
         respuesta = await run_in_threadpool(ver_uno, trabajo)
         return JSONResponse(respuesta or {"error": "no existe ese trabajo"}, status_code=200 if respuesta else 404)
 
@@ -227,6 +270,10 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         if trabajo.startswith("c-"):  # el lote de categorías: aprobar es lo único que escribe en QuickBooks
             codigo, respuesta = await run_in_threadpool(categorias.decidir, trabajo, cuerpo.get("accion"),
                                                         cuerpo.get("huella"), cuerpo.get("quien") or "")
+            return JSONResponse(respuesta, status_code=codigo)
+        if trabajo.startswith("r-"):
+            codigo, respuesta = await run_in_threadpool(corridas.decidir, trabajo, cuerpo.get("accion"), cuerpo.get("huella"),
+                                                        cuerpo.get("motivo") or "", cuerpo.get("quien") or "")
             return JSONResponse(respuesta, status_code=codigo)
         codigo, respuesta = await run_in_threadpool(agente.decidir, trabajo,
                                                     cuerpo.get("accion"), cuerpo.get("huella"))
@@ -279,12 +326,17 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         proveedor = await _proveedor_del_cuerpo(request)
         if proveedor is None:
             return JSONResponse({"error": "proveedor desconocido para el cruce"}, status_code=422)
+        if cruce.origen() != REAL:  # confirmar escribe en el registro real de facturas
+            return JSONResponse({"error": "solo se confirma un cruce hecho con cargos reales", "origen": cruce.origen()},
+                                status_code=409)
         return JSONResponse(await run_in_threadpool(cruce.confirmar, proveedor))
 
     async def exportar_cruce(request):
         proveedor = await _proveedor_del_cuerpo(request)
         if proveedor is None:
             return JSONResponse({"error": "proveedor desconocido para el cruce"}, status_code=422)
+        if cruce.origen() == SIN_FUENTE:
+            return JSONResponse({"error": "no hay cargos con qué cruzar", "origen": SIN_FUENTE}, status_code=409)
         return JSONResponse(await run_in_threadpool(cruce.exportar, proveedor))
 
     def _rango(datos):
@@ -294,11 +346,14 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             return None
         return (desde, hasta) if desde <= hasta else None
 
+    def _marcado(respuesta):
+        return {**respuesta, "origen": PRACTICA, "practica": AVISO} if practica else respuesta
+
     async def reporte_gastos(request):
         rango = _rango(request.query_params)
         if rango is None:
             return JSONResponse({"error": "desde y hasta van como AAAA-MM-DD, en orden"}, status_code=422)
-        return JSONResponse(await run_in_threadpool(gastos.reporte, *rango))
+        return JSONResponse(_marcado(await run_in_threadpool(gastos.reporte, *rango)))
 
     async def exportar_gastos(request):
         try:
@@ -311,7 +366,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         return JSONResponse(await run_in_threadpool(gastos.exportar, *rango))
 
     async def pendientes_gastos(request):
-        return JSONResponse(await run_in_threadpool(gastos.pendientes))
+        return JSONResponse(_marcado(await run_in_threadpool(gastos.pendientes)))
 
     async def exportar_pendientes(request):
         return JSONResponse(await run_in_threadpool(gastos.exportar_pendientes))
@@ -379,6 +434,20 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
     async def ver_comprobantes(request):
         return JSONResponse(await run_in_threadpool(comprobantes.listar, request.query_params.get("estado") or None))
 
+    def _fuentes():
+        del_modulo = gastos.fuente()
+        if practica and del_modulo["estado"] == REAL:
+            del_modulo = {**del_modulo, "estado": PRACTICA, "mensaje": AVISO}
+        return {"practica": practica, "fuentes": {
+            "gastos": del_modulo,
+            "millas": {"estado": PRACTICA if practica else SIN_FUENTE,
+                       "mensaje": AVISO if practica else "Falta una vía aprobada para leer la cuenta de la empresa."},
+            "comprobantes": {"estado": comprobantes.origen},
+            "categorias": {"estado": categorias.origen}}, "corridas": corridas.ultimas()}
+
+    async def ver_fuentes(request):
+        return JSONResponse(await run_in_threadpool(_fuentes))
+
     async def estado(request):
         return JSONResponse(await run_in_threadpool(agente.estado))
 
@@ -403,6 +472,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         Route("/trabajos/{trabajo}/texto", con_clave(texto_pdf)),
         Route("/trabajos/{trabajo}/movimientos", con_clave(transcrito), methods=["POST"]),
         Route("/estado", con_clave(estado)),
+        Route("/fuentes", con_clave(ver_fuentes)),
         Route("/comprobantes", con_clave(nuevo_comprobante), methods=["POST"]),
         Route("/comprobantes", con_clave(ver_comprobantes), methods=["GET"]),
         Route("/eventos", con_clave(nuevo_evento), methods=["POST"]),

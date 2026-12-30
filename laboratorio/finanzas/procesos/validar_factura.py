@@ -3,6 +3,7 @@
 - el neto más los impuestos da el total;
 - cada línea suma su total, y cantidad por precio (menos el descuento) da su valor;
 - las líneas suman el neto y el total;
+- si viene por envíos, los artículos suman cada envío y los envíos suman el total;
 - el periodo no está al revés y no faltan el número, la fecha, la moneda ni el total.
 
 Si algo no cuadra, la factura queda en `requiere_revision` con el motivo, sin importes. Un OCR puede confundir un
@@ -37,6 +38,16 @@ def validar(factura):
                 motivos.append("Las líneas no suman el neto.")
             if sum(linea["total"] for linea in completas) != total:
                 motivos.append("Las líneas no suman el total.")
+        for i, envio in enumerate(factura.get("envios") or [], start=1):
+            articulos = envio["articulos"]
+            if not articulos or None in (envio["subtotal"], envio["neto"], envio["impuestos"], envio["total"],
+                                         *(a["precio"] for a in articulos)):
+                motivos.append(f"El envío {i} tiene un valor que no se pudo leer.")
+                continue
+            if sum(a["cantidad"] * a["precio"] for a in articulos) != envio["subtotal"]:
+                motivos.append(f"Los artículos del envío {i} no suman su subtotal.")
+            if envio["neto"] + envio["impuestos"] != envio["total"]:
+                motivos.append(f"El envío {i} no suma su total.")
         if not lineas and neto is None:
             motivos.append("No hay neto ni líneas para comprobar el total.")
     return {"estado": "requiere_revision" if motivos else "consistente", "motivos": motivos}

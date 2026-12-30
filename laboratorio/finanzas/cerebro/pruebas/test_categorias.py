@@ -49,4 +49,6 @@ def test_preparar_pide_permiso_y_llama_al_servicio(monkeypatch):
 def test_el_agente_no_tiene_ninguna_herramienta_para_aprobar_el_lote():
     nombres = {h.name for h in (*herramientas.GENERALES, *herramientas.DE_MILLAS)}
     assert {"ver_categorias_quickbooks", "preparar_categorias_quickbooks"} <= nombres
-    assert not [n for n in nombres if "aprobar" in n or "decidir" in n]
+    # `decidir_reporte` solo acepta corridas de reportes («r-…») y pide permiso: ver test_corridas.py.
+    assert [n for n in nombres if "aprobar" in n or "decidir" in n] == ["decidir_reporte"]
+    assert "error" in herramientas.decidir_reporte.invoke({"trabajo": "c-1", "huella": "x", "accion": "aprobar"})

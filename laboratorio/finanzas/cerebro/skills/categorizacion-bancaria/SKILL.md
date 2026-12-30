@@ -1,11 +1,12 @@
 ---
 name: categorizacion-bancaria
-description: Explicar y seguir la categorización de los movimientos del banco de Inflight (tarjeta y cuenta corriente) - qué filas entran, cómo se categoriza, qué significa cada color y qué decide el Project Manager. Úsala cuando pregunten por un extracto, por un trabajo de movimientos o uno que empieza con «p-», por la copia de Excel que espera aprobación o por una regla de categorización.
+description: En pausa. Explicar y seguir la categorización de los movimientos del banco de Inflight (tarjeta y cuenta corriente) - qué filas entran, cómo se categoriza, qué significa cada color y qué decide el Project Manager. Úsala cuando pregunten por un extracto, por un trabajo de movimientos o uno que empieza con «p-», por la copia de Excel que espera aprobación o por una regla de categorización.
 ---
 
 # Categorización de movimientos bancarios
 
 **Estado:** incompleta
+**Vigencia:** en pausa. No es uno de los seis reportes; si preguntan, dilo primero.
 **Herramientas:** `listar_trabajos`, `ver_trabajo`, `estado_finanzas`, `leer_extracto_con_modelo`
 
 Los movimientos del banco se llevan a un archivo de trabajo, se categorizan y el Project Manager los revisa y los copia al libro principal. La guía del Project Manager describe el método a fondo, pero **las reglas vigentes viven en un archivo que todavía no llegó (P-34)**. Sin ese archivo no se puede categorizar con sus reglas: toda categoría, lista o umbral que dependa de él queda por confirmar y va a revisión.

@@ -76,3 +76,25 @@ def test_obtener_facturas_de_otra_cuenta_de_adobe(monkeypatch):
     monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: pedidos.append(o) or {"trabajo": "f-9", "estado": "espera_turno"})
     herramientas.obtener_facturas.invoke({"proveedor": "adobe", "cuenta": "teamadmin"})
     assert pedidos[0] == {"data": {"ruta": "facturas", "proveedor": "adobe:teamadmin"}}
+
+
+def test_todas_las_cuentas_en_un_solo_pedido_y_dice_cuales_no_terminaron(monkeypatch):
+    pedidos = []
+    final = {"trabajo": "f-9", "estado": "incompleto", "mensaje": "2 de 3 cuentas terminaron.",
+             "resumen": {"nuevas": 6, "cuentas": [{"cuenta": "ventas", "estado": "clave_rechazada", "motivo": "clave"}]}}
+    monkeypatch.setattr(herramientas, "_pedir", lambda metodo, ruta, **o: pedidos.append(o) or final)
+    salida = json.loads(herramientas.obtener_facturas.invoke({"proveedor": "adobe", "cuenta": "todas"}))
+    assert pedidos[0]["data"]["proveedor"] == "adobe:todas"
+    assert salida["resumen"]["cuentas"][0]["cuenta"] == "ventas" and "motivo" in salida["siguiente"]
+
+
+def test_el_supervisor_avisa_si_alguna_cuenta_no_termino(tmp_path):
+    from datetime import datetime
+
+    from supervisor import Supervisor
+    trabajo = {"trabajo": "f-9", "proveedor": "adobe:todas", "estado": "incompleto", "creado": "2026-12-30T12:00:00",
+               "mensaje": "2 de 3 cuentas terminaron. No terminaron: ventas."}
+    s, hallados = Supervisor.__new__(Supervisor), []
+    s.pedir = lambda *a, **k: {"facturas": [trabajo]}
+    s._revisar_trabajos(datetime(2026, 12, 30, 12, 5), lambda clave, texto, *_: hallados.append(texto))
+    assert len(hallados) == 1 and "ventas" in hallados[0]

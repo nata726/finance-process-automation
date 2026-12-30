@@ -22,6 +22,8 @@ from gastos_csv import leer, mas_reciente
 from openpyxl import Workbook
 from reporte_gastos import en_rango, nombre_del_titular, pendientes_por_titular, reportar
 
+from .origen import REAL, SIN_FUENTE
+
 DETALLE = ("id", "fecha", "comercio", "tarjeta", "persona", "categoria", "po", "importe", "moneda", "estado", "falta",
            "cruce", "factura", "cuenta_proveedor", "enlace")
 RESUMEN = ("#", "Titular", "Tarjetas", "Sin recibo", "Con recibo ya bajado", "Espera cargo")
@@ -63,8 +65,20 @@ class Gastos:
     def configurado(self):
         return self._ruta is not None
 
+    def archivo(self):
+        """La exportación más reciente, o `None`."""
+        return mas_reciente(self._ruta) if self._ruta else None
+
+    def fuente(self):
+        """Si hay una exportación que leer y de cuándo es. Sin importes ni nombres de personas."""
+        archivo = self.archivo()
+        if archivo is None:
+            return {"estado": SIN_FUENTE, "mensaje": SIN_EXPORTACION}
+        return {"estado": REAL, "archivo": archivo.name,
+                "exportado": datetime.fromtimestamp(archivo.stat().st_mtime).isoformat(timespec="minutes")}
+
     def _leidos(self):
-        archivo = mas_reciente(self._ruta) if self._ruta else None
+        archivo = self.archivo()
         return (archivo, leer(archivo)) if archivo else (None, None)
 
     def cargos(self):
@@ -81,6 +95,10 @@ class Gastos:
                 resumen[proveedor] = dict(sorted(Counter(f["estado"] for f in propias).items()))
             filas.update({f["cargo"]: f for f in propias})
         return filas, resumen
+
+    def cruzado(self):
+        """Cuántos cargos hay en cada estado del cruce, por proveedor."""
+        return self._del_cruce()[1]
 
     def reporte(self, desde, hasta):
         archivo, leido = self._leidos()
@@ -150,7 +168,7 @@ class Gastos:
             salida["aviso"] = SIN_TITULAR
         return salida
 
-    def exportar_pendientes(self, ahora=None):
+    def exportar_pendientes(self, ahora=None, corrida=None):
         archivo, leido, listos, cuenta = self._pendientes()
         if fallo := _sin_leer(archivo, leido):
             return fallo
@@ -194,7 +212,8 @@ class Gastos:
             for fila in tabla:
                 hoja.append(fila)
         self._carpeta.mkdir(parents=True, exist_ok=True)
-        ruta = self._carpeta / f"recibos-pendientes-por-titular-{(ahora or datetime.now()).strftime('%Y-%m-%d-%H%M')}.xlsx"
+        sello = "-".join(p for p in ((ahora or datetime.now()).strftime("%Y-%m-%d-%H%M"), corrida) if p)
+        ruta = self._carpeta / f"recibos-pendientes-por-titular-{sello}.xlsx"
         libro.save(ruta)
         return {"estado": "listo", "excel": str(ruta), "titulares": total["titulares"], "sin_recibo": total["sin_recibo"],
                 "listos_para_subir": len(tabla_listos) - 1}

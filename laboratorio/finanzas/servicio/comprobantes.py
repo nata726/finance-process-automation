@@ -21,6 +21,9 @@ from contextlib import closing
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from .origen import REAL, SIN_FUENTE, marca
+
+SIN_ERP = "No hay lectura del ERP: el comprobante queda guardado, sin comparar."
 PROVEEDORES = {"uber": "uber", "lyft": "lyft"}
 IMPORTE = re.compile(r"(?i)\b(?:total(?: charged)?|valor|monto|importe)\b\s*:?\s*(US\$|USD|COP|\$)?\s?(\d[\d.,]*)")
 REFERENCIA = re.compile(r"(?i)\b(?:referencia|ref\.|recibo|id del viaje)\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,})")
@@ -86,7 +89,8 @@ def leer_erp_ficticio(ruta):
 
 
 class Comprobantes:
-    def __init__(self, base, leer_erp):
+    def __init__(self, base, leer_erp, origen=REAL):
+        self.origen = origen
         self._tabla = Path(base) / "comprobantes.sqlite"
         self._tabla.parent.mkdir(parents=True, exist_ok=True)
         self._leer_erp, self._cerrojo = leer_erp, threading.Lock()
@@ -117,11 +121,17 @@ class Comprobantes:
         return {**fila, "repetido": False}
 
     def listar(self, estado=None):
+        if self.origen == SIN_FUENTE:  # lo que se comparó antes pudo ser contra el ERP inventado: no se afirma
+            filas = [] if estado not in (None, "sin_erp") else self._filas()
+            return {"comprobantes": [{**f, "estado": "sin_erp", "motivo": SIN_ERP} for f in filas], **marca(self.origen)}
+        return {"comprobantes": self._filas(estado), **marca(self.origen)}
+
+    def _filas(self, estado=None):
         consulta = f"SELECT {', '.join(CAMPOS)} FROM comprobantes"
         valores = ()
         if estado:
             consulta, valores = consulta + " WHERE estado = ?", (estado,)
         with closing(sqlite3.connect(self._tabla)) as c:
             filas = c.execute(consulta + " ORDER BY fecha DESC", valores).fetchall()
-        return {"comprobantes": [dict(zip(CAMPOS, f, strict=True)) for f in filas]}
+        return [dict(zip(CAMPOS, f, strict=True)) for f in filas]
 

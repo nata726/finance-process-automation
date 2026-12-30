@@ -97,6 +97,110 @@ def estado_finanzas() -> str:
     return json.dumps(_pedir("GET", "/estado"), ensure_ascii=False)
 
 
+ESTADO_POR_FUENTE = {"practica": "en_practica", "real": "por_validar"}
+QUE_SIGNIFICA = {"listo": "Responde con datos reales y el Project Manager validó el modelo.",
+                 "por_validar": "Hay datos reales, pero el Project Manager no ha validado el modelo.",
+                 "en_practica": "Responde con datos inventados o de ensayo: no sirve para informar.",
+                 "sin_fuente": "Todavía no hay de dónde leer los datos.",
+                 "sin_comprobar": "El servicio no respondió: no se sabe qué fuentes hay."}
+
+
+def _catalogo():
+    return json.loads((AQUI.parent / "catalogo.json").read_text(encoding="utf-8"))
+
+
+@tool
+def ver_reportes() -> str:
+    """Cómo va cada reporte del Gerente, en su orden: qué pregunta responde, si hoy tiene datos (`listo`,
+    `por_validar`, `en_practica`, `sin_fuente` o `sin_comprobar`), qué falta, quién lo resuelve, qué guía seguir y
+    cómo terminó la última vez que se preparó (`ultima_corrida`). Si trae `datos_nuevos`, hay datos más recientes
+    que nadie ha preparado.
+    También lista lo que está en pausa. Solo lee; no calcula ningún reporte ni trae importes."""
+    try:
+        respuesta = _pedir("GET", "/fuentes")
+    except httpx.HTTPError as error:
+        respuesta = {"error": type(error).__name__}
+    fuentes = respuesta.get("fuentes")
+    fichas, reportes = _catalogo(), []
+    for ficha in (f for f in fichas if f["grupo"] == "reporte"):
+        fuente = (fuentes or {}).get(ficha["fuente"], {})
+        estado = "sin_comprobar" if fuentes is None else ESTADO_POR_FUENTE.get(fuente.get("estado"), "sin_fuente")
+        if estado == "por_validar" and ficha["validado"]:
+            estado = "listo"
+        reporte = {k: ficha[k] for k in ("id", "nombre", "pregunta", "existe", "falta", "resuelve", "fase", "guia",
+                                         "herramientas") if ficha[k]}
+        reporte.update(estado=estado, significa=QUE_SIGNIFICA[estado])
+        if fuente.get("exportado"):
+            reporte["a_fecha_de"] = fuente["exportado"]
+        if corrida := (respuesta.get("corridas") or {}).get(ficha["id"]):
+            reporte["ultima_corrida"] = corrida
+        reportes.append(reporte)
+    return json.dumps({"servicio": "responde" if fuentes is not None else "no responde",
+                       "practica": bool(respuesta.get("practica")), "reportes": reportes,
+                       "en_pausa": [f["nombre"] for f in fichas if f["grupo"] == "en_pausa"]}, ensure_ascii=False)
+
+
+CORRIDA = re.compile(r"r-[a-z0-9]{1,32}")
+NO_ES_CORRIDA = json.dumps({"error": "Eso no es la corrida de un reporte: empiezan con «r-»."}, ensure_ascii=False)
+SE_PREPARAN = ("recibos",)
+SIGUIENTE_CORRIDA = {
+    "por_revisar": "Di los recuentos, de qué fecha es la exportación y dónde está el Excel. Falta que una persona lo abra y "
+                   "decida. Tú no decides.",
+    "detenido": "Di en qué paso se detuvo y por qué, con el mensaje tal cual. El mensaje también dice qué pasa con el corte anterior.",
+    "sin_cambios": "No hay datos nuevos desde el reporte revisado: es el que vale.",
+    "rechazado": "Di el motivo del rechazo. Con otra exportación se puede preparar de nuevo.",
+}
+
+
+def _corrida(sobre):
+    salida = {k: v for k, v in sobre.items() if k != "ruta" and v not in (None, "", [])}
+    if siguiente := SIGUIENTE_CORRIDA.get(sobre.get("estado")):
+        salida["siguiente"] = siguiente
+    if sobre.get("resumen"):
+        salida["segun_el_modulo"] = SEGUN_EL_MODULO
+    return json.dumps(salida, ensure_ascii=False)
+
+
+@tool
+def preparar_reporte(reporte: str = "recibos") -> str:
+    """Prepara un reporte de principio a fin: busca la exportación, la controla, la cruza con las facturas bajadas,
+    cuenta por titular, crea el Excel y lo deja por revisar. Si algo no cuadra se detiene y dice qué. No repite un
+    reporte si los datos son los mismos. Hoy solo `recibos`; de los demás (`quickbooks`, `inventario`, `puntos`,
+    `gastos-ti`, `caja`) dice qué les falta. Sin importes ni nombres de personas."""
+    ficha = next((f for f in _catalogo() if f["grupo"] == "reporte" and f["id"] == reporte), None)
+    if ficha is None:
+        return json.dumps({"error": f"No existe el reporte «{reporte}». Mira `ver_reportes`."}, ensure_ascii=False)
+    if reporte not in SE_PREPARAN:
+        return json.dumps({"reporte": reporte, "estado": "no_disponible", "falta": ficha["falta"], "resuelve": ficha["resuelve"],
+                           "mensaje": f"El reporte «{ficha['nombre']}» todavía no se puede preparar."}, ensure_ascii=False)
+    return _corrida(_pedir("POST", "/trabajos", data={"ruta": "reporte", "reporte": reporte}))
+
+
+@tool
+def ver_corrida(trabajo: str = "") -> str:
+    """La preparación de un reporte («r-…»): en qué paso va, qué control no pasó, los recuentos, dónde está el Excel y
+    la `huella` de lo que se vio. Sin `trabajo`, la más reciente."""
+    if not trabajo:
+        corridas = _pedir("GET", "/trabajos").get("reportes") or []
+        if not corridas:
+            return json.dumps({"estado": "sin_corridas", "mensaje": "Todavía no se ha preparado ningún reporte."},
+                              ensure_ascii=False)
+        trabajo = corridas[0]["trabajo"]
+    if not CORRIDA.fullmatch(trabajo):
+        return NO_ES_CORRIDA
+    return _corrida(_pedir("GET", f"/trabajos/{trabajo}"))
+
+
+@tool
+def decidir_reporte(trabajo: str, huella: str, accion: Literal["aprobar", "rechazar"], motivo: str = "") -> str:
+    """Anota la decisión de la persona sobre un reporte por revisar. Pide permiso siempre. Solo cuando ella lo pide
+    después de verlo; nunca por tu cuenta. `huella` es la que dio la corrida que ella vio: si los datos cambiaron, no
+    vale. Para rechazar hace falta el `motivo`, con las palabras de la persona. No escribe en ningún libro ni en el módulo."""
+    if not CORRIDA.fullmatch(trabajo):
+        return NO_ES_CORRIDA
+    return _corrida(_pedir("POST", f"/trabajos/{trabajo}/decision", json={"accion": accion, "huella": huella, "motivo": motivo}))
+
+
 IDENTIFICADOR = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 
 
@@ -109,7 +213,7 @@ def listar_trabajos(estado: str = "") -> str:
 @tool
 def ver_trabajo(trabajo: str) -> str:
     """Muestra un trabajo del servicio por su identificador (millas empiezan con «m-»; extractos en PDF, con «p-»;
-    facturas de proveedores, con «f-»; lotes de categorías para QuickBooks, con «c-»)."""
+    facturas de proveedores, con «f-»; lotes de categorías para QuickBooks, con «c-»; preparaciones de un reporte, con «r-»)."""
     if not IDENTIFICADOR.fullmatch(trabajo):  # solo un identificador: así no alcanza otras rutas del servicio
         return json.dumps({"error": "Eso no es un identificador de trabajo. Usa uno de los que da `listar_trabajos`."},
                           ensure_ascii=False)
@@ -283,12 +387,14 @@ VISIBLES_COMPROBANTE = ("proveedor", "tipo", "fecha", "referencia", "estado", "m
 def ver_comprobantes(estado: str = "") -> str:
     """Comprobantes de pago y cobro que llegaron por correo (Uber, Lyft, pagos, cobros) y si están en el ERP.
     `estado`: en_erp, falta_en_erp, por_revisar o sin_erp; vacío, todos. Sin importes: para las cifras, el archivo."""
-    lista = _pedir("GET", "/comprobantes", params={"estado": estado} if estado else None).get("comprobantes") or []
+    respuesta = _pedir("GET", "/comprobantes", params={"estado": estado} if estado else None)
+    lista = respuesta.get("comprobantes") or []
     resumen = {}
     for c in lista:
         resumen[c.get("estado")] = resumen.get(c.get("estado"), 0) + 1
     return json.dumps({"comprobantes": [{k: c.get(k) for k in VISIBLES_COMPROBANTE} for c in lista],
-                       "resumen": resumen}, ensure_ascii=False)
+                       "resumen": resumen, **{k: respuesta[k] for k in ("origen", "aviso") if respuesta.get(k)}},
+                      ensure_ascii=False)
 
 
 @tool
@@ -379,6 +485,8 @@ VISIBLES_FACTURA = ("proveedor", "fecha", "numero", "desde", "hasta", "archivo",
                     "motivo")
 SIGUIENTE_FACTURAS = {
     "completado": "Cuenta cuántas facturas nuevas hubo y si quedaron en Drive. Para el detalle, `ver_facturas`.",
+    "incompleto": "Unas cuentas terminaron y otras no. Di cuántas facturas nuevas hubo, si quedaron en Drive y, por cada "
+                  "cuenta que no terminó, su motivo tal cual. No vuelvas a pedirlas: primero la persona revisa.",
     "esperando_codigo": "El sitio pidió un código de verificación. Llega al correo de la cuenta y se entrega al "
                         "servicio sin pasar por ti; la persona también puede escribirlo en la ventana de Chrome del "
                         "agente. Nunca pidas el código en el chat. Vuelve a mirar el trabajo con `ver_trabajo`.",
@@ -394,7 +502,8 @@ def obtener_facturas(proveedor: str = "adobe", cuenta: str = "") -> str:
     """Baja las facturas que faltan de la cuenta de un proveedor: el servicio entra con el acceso guardado, descarga
     el PDF de cada pago, lo anota en el registro sin repetir y lo sube a Drive. Espera el resultado y lo devuelve,
     sin importes. Proveedores: `adobe`. `cuenta` vacía es la cuenta de siempre; otra cuenta del mismo proveedor va
-    por su nombre corto (por ejemplo `teamadmin`), si su acceso está guardado."""
+    por su nombre corto (por ejemplo `teamadmin`), si su acceso está guardado. Con `cuenta="todas"` corre a la vez las
+    cuentas de la lista del servicio y dice qué pasó con cada una: úsala cuando pidan todas, en un solo pedido."""
     destino = f"{proveedor}:{cuenta}" if cuenta else proveedor
     inicio = _pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": destino})
     if not inicio.get("trabajo"):
@@ -435,7 +544,7 @@ def ver_cruce_facturas(proveedor: str = "adobe", exportar: bool = False) -> str:
     if "filas" not in cruce:
         return json.dumps(cruce, ensure_ascii=False)
     salida = {k: cruce.get(k) for k in ("proveedor", "estado", "mensaje", "margen_dias", "resumen",
-                                       "vinculos_antiguos") if cruce.get(k) is not None}
+                                       "vinculos_antiguos", "origen", "aviso") if cruce.get(k) is not None}
     salida["filas"] = [{k: f.get(k) for k in VISIBLES_CRUCE if f.get(k) not in (None, [], "")} for f in cruce["filas"]]
     if exportar and cruce.get("estado") == "listo":
         archivos = _pedir("POST", "/cruce/exportar", json={"proveedor": proveedor})
@@ -471,6 +580,7 @@ def ver_reporte_gastos(desde: str, hasta: str, exportar: bool = False) -> str:
     salida = {k: reporte.get(k) for k in ("estado", "archivo", "exportado", "desde", "hasta", "ilegibles",
                                           "columnas_que_faltan", "total", "descartados", "otros_estados", "cruce", *AVISOS_DE_LECTURA)
               if k not in AVISOS_DE_LECTURA or reporte.get(k)}
+    salida.update({k: reporte[k] for k in ("origen", "practica") if reporte.get(k)})
     salida["por_tarjeta_y_mes"] = [{**c, "tarjeta": f"••{c.get('tarjeta')}" if c.get("tarjeta") else "sin tarjeta"}
                                    for c in reporte.get("por_tarjeta_y_mes") or []]
     salida["comercios_distintos_sin_recibo"] = len(reporte.get("comercios_sin_recibo") or [])
@@ -500,7 +610,8 @@ def ver_recibos_pendientes(exportar: bool = False) -> str:
         return json.dumps({k: pendientes.get(k) for k in ("estado", "mensaje", "archivo", "faltan", "error")
                            if pendientes.get(k)}, ensure_ascii=False)
     salida = {k: pendientes.get(k) for k in ("estado", "archivo", "exportado", "ilegibles", "columnas_que_faltan", "aviso",
-                                             "total", "por_mes", "titulares", "sin_titular", "otros_estados", *AVISOS_DE_LECTURA)
+                                             "total", "por_mes", "titulares", "sin_titular", "otros_estados", "origen",
+                                             "practica", *AVISOS_DE_LECTURA)
               if pendientes.get(k) is not None}
     salida["segun_el_modulo"] = SEGUN_EL_MODULO
     if exportar:
@@ -524,9 +635,9 @@ SIGUIENTE_CATEGORIAS = {
 
 def _lote_de_categorias(sobre):
     if not sobre.get("trabajo"):
-        return {k: sobre.get(k) for k in ("estado", "mensaje", "error") if sobre.get(k)}
+        return {k: sobre.get(k) for k in ("estado", "mensaje", "error", "origen", "aviso") if sobre.get(k)}
     salida = {k: sobre.get(k) for k in ("trabajo", "estado", "mensaje", "desde", "hasta", "resumen", "solo_en_quickbooks",
-                                        "aplicados", "pendientes", "detalle") if sobre.get(k) is not None}
+                                        "aplicados", "pendientes", "detalle", "origen", "aviso") if sobre.get(k) is not None}
     salida["filas"] = [{k: f.get(k) for k in VISIBLES_CATEGORIA if f.get(k) not in (None, "")} for f in sobre.get("filas") or []]
     salida["siguiente"] = SIGUIENTE_CATEGORIAS.get(sobre.get("estado"), "")
     return salida
@@ -555,7 +666,7 @@ def preparar_categorias_quickbooks(desde: str = "", hasta: str = "") -> str:
     return json.dumps(_lote_de_categorias(_pedir("POST", "/trabajos", data=datos)), ensure_ascii=False)
 
 
-GENERALES = [informe_operativo, estado_finanzas, revisar_salud, verificar_correos, ver_actividad_n8n, ver_eventos,
+GENERALES = [ver_reportes, preparar_reporte, ver_corrida, decidir_reporte, informe_operativo, estado_finanzas, revisar_salud, verificar_correos, ver_actividad_n8n, ver_eventos,
              ordenar_a_n8n, ver_comprobantes, listar_trabajos, ver_trabajo, leer_extracto_con_modelo, movimientos_millas,
              exportar_millas, revisar_aadvantage, obtener_facturas, ver_facturas,
              ver_cruce_facturas, confirmar_cruce_facturas, ver_reporte_gastos, ver_recibos_pendientes,

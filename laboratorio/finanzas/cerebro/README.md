@@ -81,6 +81,7 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 | `ordenar_a_n8n` | Webhook `N8N_ORDENES_URL` | `leer_correo`, `notificar` o `reenviar` | **Sí**, pausa |
 | `ver_comprobantes` | `GET /comprobantes?estado=` | Comprobantes de pago o cobro y si están en el ERP, **sin importes** | No |
 | `ver_eventos` | `GET /eventos?desde=` | Igual que `ver_actividad_n8n`; se mantiene por compatibilidad | No |
+| `ver_reportes` | `catalogo.json` y `GET /fuentes` | Cómo va cada reporte: si tiene datos, qué falta y quién lo resuelve | No |
 | `estado_finanzas` | `GET /estado` | Comprobaciones de la copia y trabajos | No |
 | `listar_trabajos` | `GET /trabajos?estado=` | `trabajos[]` (movimientos), `millas[]` y `extractos_pdf[]` | No |
 | `ver_trabajo` | `GET /trabajos/{id}` | Un trabajo; los de millas empiezan con `m-` y los extractos en PDF, con `p-` | No |

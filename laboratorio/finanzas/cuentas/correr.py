@@ -3,6 +3,9 @@
 La usan la terminal (`python -m cuentas adobe:teamadmin`) y el servicio (trabajo `facturas`).
 «adobe» es la cuenta de siempre; «adobe:<nombre>» es otra cuenta del mismo proveedor, con su ítem del Llavero
 (`finanzas-adobe-<nombre>`), su perfil de Chrome y su puerto. Así cada sitio la reconoce y casi nunca pide código.
+
+«adobe:todas» corre las cuentas de `FACTURAS_CUENTAS`, varias a la vez (`FACTURAS_SIMULTANEAS`, 3 si no se dice). Cada
+una va en su ventana; si una falla, las demás siguen. La subida a Drive es una sola, al final: así nada sube dos veces.
 """
 
 import json
@@ -13,6 +16,7 @@ import socket
 import subprocess
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from agente import SinAcceso, acceso_guardado
@@ -28,6 +32,9 @@ from .registro import Registro
 PUERTO = int(os.environ.get("CUENTAS_PUERTO", "9224"))
 PRIMER_PUERTO_EXTRA = 9230
 PRACTICA = "practica"  # el portal inventado: solo con FACTURAS_PRACTICA=1, para simular el código por correo
+TODAS = "todas"
+# Las cuentas inventadas de la práctica: nombre y si su clave es la correcta. Una falla a propósito.
+CUENTAS_PRACTICA = (("marketing", True), ("diseno", True), ("ventas", False))
 NOMBRE_CUENTA = re.compile(r"[a-z0-9][a-z0-9-]{0,29}")
 
 
@@ -37,10 +44,18 @@ def separar(texto):
 
 
 def valido(texto):
-    if texto == PRACTICA:
+    if texto in (PRACTICA, f"{PRACTICA}:{TODAS}"):
         return os.environ.get("FACTURAS_PRACTICA") == "1"
     nombre, cuenta = separar(texto)
     return nombre in PROVEEDORES and (":" not in str(texto) or bool(NOMBRE_CUENTA.fullmatch(cuenta)))
+
+
+def cuentas_de(nombre):
+    """Las cuentas de ese proveedor en FACTURAS_CUENTAS ("adobe:uno, adobe:dos"), en orden y sin repetir.
+
+    La lista se escribe a mano: no se deduce del Llavero, para no insistir en cuentas que todavía no funcionan."""
+    lista = [parte.strip() for parte in os.environ.get("FACTURAS_CUENTAS", "").split(",")]
+    return list(dict.fromkeys(c for c in lista if valido(c) and separar(c)[0] == nombre and separar(c)[1] != TODAS))
 
 
 def _libre(puerto):
@@ -52,17 +67,18 @@ def ventana(texto):
     """El ítem del Llavero, el perfil de Chrome y el puerto de esa cuenta. El puerto se anota la primera vez."""
     nombre, cuenta = separar(texto)
     proveedor, casa = PROVEEDORES[nombre], Path.home() / f"hermes-{nombre}"
-    if not cuenta:
+    if nombre == "adobe" and not cuenta:  # la ventana de siempre
         return {"llavero": proveedor.llavero, "perfil": casa / "chrome", "puerto": PUERTO}
     anotado = casa / cuenta / "puerto"
     if anotado.exists():
         puerto = int(anotado.read_text().strip())
     else:
-        usados = {int(a.read_text().strip()) for a in casa.glob("*/puerto")}
+        usados = {int(a.read_text().strip()) for otro in PROVEEDORES  # de todos los proveedores: no se comparten ventanas
+                  for a in (Path.home() / f"hermes-{otro}").glob("**/puerto") if a.parent.name != "chrome"}
         puerto = next(p for p in range(PRIMER_PUERTO_EXTRA, PRIMER_PUERTO_EXTRA + 200) if p not in usados and _libre(p))
         anotado.parent.mkdir(parents=True, exist_ok=True)
         anotado.write_text(str(puerto))
-    return {"llavero": f"{proveedor.llavero}-{cuenta}", "perfil": casa / cuenta / "chrome", "puerto": puerto}
+    return {"llavero": f"{proveedor.llavero}-{cuenta}".rstrip("-"), "perfil": casa / cuenta / "chrome", "puerto": puerto}
 
 
 def base():
@@ -145,12 +161,23 @@ def _correr_practica(pedir_codigo, decir):
     return resultado
 
 
-def correr(texto, pedir_codigo=lambda: None, decir=print):
-    """Devuelve el resultado de `obtener`, más `drive` si terminó. Sin clave, sin código y sin importes."""
-    if texto == PRACTICA:
-        return _correr_practica(pedir_codigo, decir)
+def _publicar_vista(carpeta):
+    """Actualiza el archivo que lee Excel. Un fallo aquí se informa, pero no cambia el resultado de la descarga."""
+    from analitica import adobe_csv
+
+    try:
+        hecho = adobe_csv.publicar_registro(base() / "facturas.sqlite", carpeta, Path(os.environ["FACTURAS_VISTA"]))
+    except adobe_csv.ControlError as error:  # sus mensajes no traen valores ni nombres del origen
+        return {"estado": "bloqueado", "motivo": str(error)}
+    except Exception as error:  # noqa: BLE001 - otros mensajes pueden traer rutas o datos: solo se dice el tipo
+        return {"estado": "bloqueado", "motivo": type(error).__name__}
+    return {c: hecho[c] for c in ("estado", "nuevas", "modificadas")}
+
+
+def _una_cuenta(texto, propia, anotado, pedir_codigo, decir):
+    """Entra a una cuenta y baja lo que falta. No sube nada."""
     nombre, _ = separar(texto)
-    proveedor, propia = PROVEEDORES[nombre], ventana(texto)
+    proveedor = PROVEEDORES[nombre]
     vacio = {"proveedor": texto, "nuevas": 0, "ya_estaban": 0}
     try:
         acceso = acceso_guardado(propia["llavero"])
@@ -158,21 +185,108 @@ def correr(texto, pedir_codigo=lambda: None, decir=print):
         return {**vacio, "estado": "sin_acceso"}
     if not abrir_ventana(propia["perfil"], propia["puerto"]):
         return {**vacio, "estado": "sin_ventana"}
-    anotado, carpeta = registro(), base() / nombre
     with sync_playwright() as pw:
         pagina = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{propia['puerto']}").contexts[0].new_page()
         pagina.bring_to_front()  # una pestaña propia: no depende de las que haya abiertas
         try:
-            resultado = obtener(pagina, proveedor, acceso, anotado, carpeta, pedir_codigo, decir=decir,
+            resultado = obtener(pagina, proveedor, acceso, anotado, base() / nombre, pedir_codigo, decir=decir,
                                 ocr=ocr_del_entorno())
         except Error as error:
             if "closed" not in str(error):
                 raise
             resultado = {**vacio, "estado": "ventana_cerrada"}
     resultado["proveedor"] = texto
+    return resultado
+
+
+def _guardar(nombre, anotado):
+    """Sube a Drive lo pendiente y actualiza el archivo que lee Excel, si están encendidos."""
+    carpeta = base() / nombre
+    hecho = {"drive": subir_pendientes(anotado, nombre, carpeta, os.environ.get("FACTURAS_SUBIR_URL", ""), _clave())}
+    if nombre == "adobe" and os.environ.get("FACTURAS_VISTA"):  # después de Drive: así el corte lleva el enlace
+        hecho["vista"] = _publicar_vista(carpeta)
+    return hecho
+
+
+def _a_la_vez(texto, tareas):
+    """Corre cada cuenta en su hilo, con un límite, y reúne lo que pasó. `tareas`: pares de nombre y función."""
+    def una(tarea):
+        nombre, hacer = tarea
+        try:
+            r = hacer()
+        except Exception:  # noqa: BLE001 - una cuenta que falla no frena a las demás; el detalle puede traer datos
+            r = {"estado": "fallo"}
+        return {"cuenta": nombre, "estado": r["estado"], "nuevas": r.get("nuevas", 0),
+                "ya_estaban": r.get("ya_estaban", 0)}, r.get("por_revisar", 0)
+    limite = max(1, int(os.environ.get("FACTURAS_SIMULTANEAS") or 3))
+    with ThreadPoolExecutor(max_workers=limite) as hilos:
+        filas = list(hilos.map(una, tareas))
+    cuentas = [fila for fila, _ in filas]
+    bien = sum(1 for c in cuentas if c["estado"] == "completado")
+    return {"proveedor": texto, "estado": "completado" if bien == len(cuentas) else "incompleto" if bien else "ninguna",
+            "nuevas": sum(c["nuevas"] for c in cuentas), "ya_estaban": sum(c["ya_estaban"] for c in cuentas),
+            "por_revisar": sum(revisar for _, revisar in filas), "cuentas": cuentas}
+
+
+def _correr_todas(nombre, decir):
+    texto, cuentas = f"{nombre}:{TODAS}", cuentas_de(nombre)
+    if not cuentas:
+        return {"proveedor": texto, "estado": "sin_cuentas", "nuevas": 0, "ya_estaban": 0}
+    anotado = registro()
+    propias = {c: ventana(c) for c in cuentas}  # los puertos se reparten antes, uno por uno
+    # Sin buscar el código en el correo: con varias a la vez podría llegar a la cuenta equivocada. Va en la ventana.
+    resultado = _a_la_vez(texto, [
+        (separar(c)[1] or "principal",
+         lambda c=c: _una_cuenta(c, propias[c], anotado, lambda: None, lambda aviso, c=c: decir(f"{c} · {aviso}")))
+        for c in cuentas])
+    if resultado["estado"] != "ninguna":
+        resultado |= _guardar(nombre, anotado)
+    return resultado
+
+
+def _practicar_todas(decir):
+    """Las cuentas inventadas, a la vez, cada una con su portal. Nada sale del equipo."""
+    from . import portal_practica
+
+    carpeta = Path(os.environ.get("FACTURAS_PRACTICA_BASE") or Path(__file__).resolve().parents[1] / "salidas"
+                   / "facturas-practica") / time.strftime("%Y%m%d-%H%M%S-todas")
+    carpeta.mkdir(parents=True, exist_ok=True)
+    anotado, oculta = Registro(carpeta / "facturas.sqlite"), os.environ.get("FACTURAS_PRACTICA_OCULTA") == "1"
+
+    def una(cuenta, serie, clave_buena):
+        portal = portal_practica.encender(serie=serie, reconocida=True)
+        try:
+            with sync_playwright() as pw:
+                navegador = pw.chromium.launch() if oculta else pw.chromium.launch(channel="chrome", headless=False)
+                pagina = navegador.new_context(accept_downloads=True).new_page()
+                acceso = (f"{cuenta}@practica.test", portal_practica.CLAVE if clave_buena else "clave-vieja-inventada")
+                resultado = obtener(pagina, portal.proveedor, acceso, anotado, carpeta, limite=60, pausa=700,
+                                    decir=lambda aviso: decir(f"{cuenta} · {aviso}"))
+                navegador.close()
+                return resultado
+        finally:
+            portal.apagar()
+    resultado = _a_la_vez(f"{PRACTICA}:{TODAS}", [
+        (cuenta, lambda cuenta=cuenta, serie=serie, buena=buena: una(cuenta, serie, buena))
+        for serie, (cuenta, buena) in enumerate(CUENTAS_PRACTICA, start=1)])
+    resultado["drive"] = subir_pendientes(anotado, PRACTICA, carpeta, os.environ.get("FACTURAS_PRACTICA_SUBIR_URL", ""),
+                                          _clave())
+    return resultado
+
+
+def correr(texto, pedir_codigo=lambda: None, decir=print):
+    """Devuelve el resultado de `obtener`, más `drive` y `vista` si terminó. Sin clave, sin código y sin importes.
+
+    Con «:todas» devuelve además `cuentas`: qué pasó con cada una."""
+    if texto == PRACTICA:
+        return _correr_practica(pedir_codigo, decir)
+    nombre, cuenta = separar(texto)
+    if cuenta == TODAS:
+        return _practicar_todas(decir) if nombre == PRACTICA else _correr_todas(nombre, decir)
+    anotado = registro()
+    resultado = _una_cuenta(texto, ventana(texto), anotado, pedir_codigo, decir)
     if resultado["estado"] == "completado":
-        resultado["drive"] = subir_pendientes(anotado, nombre, carpeta, os.environ.get("FACTURAS_SUBIR_URL", ""),
-                                              _clave())
+        resultado |= _guardar(nombre, anotado)
     return resultado
 
 

@@ -30,6 +30,12 @@ class Registro:
                   "tarjeta TEXT NOT NULL, dia INTEGER, veces INTEGER NOT NULL DEFAULT 0, "
                   "PRIMARY KEY (proveedor, cuenta, tarjeta))")
 
+        # Lo que trae cada pedido: sus envíos y sus artículos, unidos a la factura por proveedor y clave.
+        self._sql("CREATE TABLE IF NOT EXISTS envios (proveedor TEXT NOT NULL, clave TEXT NOT NULL, envio INTEGER NOT NULL, "
+                  "fecha TEXT, neto TEXT, impuestos TEXT, total TEXT, PRIMARY KEY (proveedor, clave, envio))")
+        self._sql("CREATE TABLE IF NOT EXISTS articulos (proveedor TEXT NOT NULL, clave TEXT NOT NULL, linea INTEGER NOT NULL, "
+                  "envio INTEGER, descripcion TEXT, cantidad INTEGER, precio TEXT, PRIMARY KEY (proveedor, clave, linea))")
+
     def _sql(self, consulta, *valores):
         with closing(sqlite3.connect(self._ruta)) as c, c:
             c.row_factory = sqlite3.Row
@@ -43,6 +49,7 @@ class Registro:
         if self.tiene(proveedor, clave):
             return False
         texto = lambda v: None if v is None else str(v)
+        self.guardar_detalle(proveedor, clave, datos)  # antes que la factura: si algo se corta, el pedido se vuelve a bajar
         self._sql("INSERT INTO facturas (proveedor, clave, cuenta, fecha, numero, pedido, desde, hasta, moneda, total, "
                   "archivo, bajada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", proveedor, clave, cuenta,
                   texto(datos.get("fecha")), datos.get("numero"), datos.get("pedido"), texto(datos.get("desde")),
@@ -51,6 +58,28 @@ class Registro:
         if lectura or validacion:
             self.anotar_validacion(proveedor, clave, lectura, validacion or {})
         return True
+
+    def guardar_detalle(self, proveedor, clave, datos):
+        """Los envíos y artículos de un pedido. Repetirlo deja lo mismo."""
+        texto, linea = lambda v: None if v is None else str(v), 0
+        for i, envio in enumerate(datos.get("envios") or [], start=1):
+            self._sql("INSERT OR REPLACE INTO envios VALUES (?, ?, ?, ?, ?, ?, ?)", proveedor, clave, i, texto(envio["fecha"]),
+                      texto(envio["neto"]), texto(envio["impuestos"]), texto(envio["total"]))
+            for articulo in envio["articulos"]:
+                linea += 1
+                self._sql("INSERT OR REPLACE INTO articulos VALUES (?, ?, ?, ?, ?, ?, ?)", proveedor, clave, linea, i,
+                          articulo["descripcion"], articulo["cantidad"], texto(articulo["precio"]))
+
+    def pedidos(self, proveedor):
+        """Los pedidos con sus envíos y artículos, para el cruce y el inventario. Trae importes: no es para el modelo."""
+        salida = [dict(f) for f in self._sql("SELECT clave AS pedido, cuenta, fecha, moneda, total, enlace, archivo, lectura, validacion "
+                                             "FROM facturas WHERE proveedor = ? ORDER BY fecha, clave", proveedor)]
+        for pedido in salida:
+            pedido["envios"] = [dict(f) for f in self._sql("SELECT envio, fecha, neto, impuestos, total FROM envios WHERE proveedor = ? "
+                                                          "AND clave = ? ORDER BY envio", proveedor, pedido["pedido"])]
+            pedido["articulos"] = [dict(f) for f in self._sql("SELECT linea, envio, descripcion, cantidad, precio FROM articulos WHERE "
+                                                             "proveedor = ? AND clave = ? ORDER BY linea", proveedor, pedido["pedido"])]
+        return salida
 
     def anotar_validacion(self, proveedor, clave, lectura, validacion):
         self._sql("UPDATE facturas SET lectura = ?, validacion = ?, motivo = ? WHERE proveedor = ? AND clave = ?",

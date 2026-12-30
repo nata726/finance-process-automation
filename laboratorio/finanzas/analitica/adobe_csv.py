@@ -96,7 +96,7 @@ def normalize(rows, verify_pdf):
 
 def pdf_checker(folder, lab):
     """Reutiliza lector y validador del laboratorio, sin modelos externos."""
-    sys.path[:0] = [str(lab), str(lab / "procesos"), str(lab / "comun")]
+    sys.path[:0] = [r for r in (str(lab), str(lab / "procesos"), str(lab / "comun")) if r not in sys.path]
     from lector_documentos import leer
     from validar_factura import validar
 
@@ -245,6 +245,24 @@ def publish(rows, output, *, before_commit=None):
         return dict(estado="publicado", facturas=len(rows), nuevas=added, modificadas=changed, sin_cambios=identical)
 
 
+def publish_accounts(names, output):
+    """Nombre enmascarado de cada cuenta, aparte del corte: solo sirve para leer el reporte."""
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream)
+    writer.writerow(("cuenta_id", "cuenta"))
+    writer.writerows(sorted((digest(["adobe", name]), name) for name in set(names)))
+    _atomic(output.resolve() / "cuentas.csv", stream.getvalue().encode("utf-8-sig"))
+
+
+def publicar_registro(source, folder, output):
+    """Del registro a la carpeta que lee Excel. Lanza ControlError si el corte no pasa; queda el anterior."""
+    result = publish(lambda: extract(source, folder, Path(__file__).resolve().parents[1]), output)
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        names = [r[0] for r in db.execute("SELECT DISTINCT cuenta FROM facturas WHERE proveedor = ?", ("adobe",))]
+    publish_accounts(names, output)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origen", type=Path, required=True)
@@ -253,8 +271,7 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     try:
-        reader = lambda: extract(args.origen, args.pdf, Path(__file__).resolve().parents[1])
-        result = publish(reader, args.salida)
+        result = publicar_registro(args.origen, args.pdf, args.salida)
         print(json.dumps(result, ensure_ascii=False))
     except (ControlError, sqlite3.Error, OSError):
         # Las excepciones de bibliotecas pueden incluir datos o rutas del origen.

@@ -20,7 +20,7 @@ No la uses para saber de qué cuenta es un cargo ni para el reporte de gastos: e
 
 ## Pasos
 
-1. **Para bajar:** `obtener_facturas(proveedor, cuenta)`. Pide permiso a la persona. Sin `cuenta` es la cuenta de siempre; otra cuenta del mismo proveedor va por su nombre corto.
+1. **Para bajar:** `obtener_facturas(proveedor, cuenta)`. Pide permiso a la persona. Sin `cuenta` es la cuenta de siempre; otra cuenta del mismo proveedor va por su nombre corto. **Si piden todas, un solo pedido con `cuenta="todas"`:** el servicio corre varias a la vez. No las pidas una por una.
 2. **Espera el resultado** que devuelve la herramienta. Si sigue en curso o espera un código, míralo después con `ver_trabajo`.
 3. **Para ver lo bajado:** `ver_facturas(proveedor)`. No pide permiso.
 4. **Cuenta el resultado:** cuántas facturas nuevas, cuántas ya estaban, si quedaron en Drive y cuántas quedaron por revisar.
@@ -37,7 +37,9 @@ No la uses para saber de qué cuenta es un cargo ni para el reporte de gastos: e
 | El portal muestra una comprobación de seguridad | El trabajo queda `bloqueado` | Avisar. No pedirlo otra vez | Regla del proyecto — Explícito |
 | El portal no acepta la clave | El trabajo queda `detenido`. No se reintenta | Decir que la persona debe revisar la clave guardada | Regla del proyecto — Explícito |
 | No hay acceso guardado para esa cuenta | El trabajo queda `detenido` | Decir que la persona debe guardar la clave en el Llavero de su equipo | Código — Explícito |
-| Ya hay otra descarga en curso | Responde `espera_turno` | Mirar ese trabajo; hay una sola ventana a la vez | Código — Explícito |
+| Ya hay otra descarga en curso | Responde `espera_turno` | Mirar ese trabajo; se atiende un pedido a la vez | Código — Explícito |
+| Con «todas», alguna cuenta no termina | Las demás siguen. El trabajo queda `incompleto` y trae el motivo de cada una | Decir cuántas terminaron y el motivo de las que no. No repetir el pedido | Código y pruebas — Explícito |
+| Con «todas», un portal pide un código | No se busca en el correo, para no dárselo a otra cuenta. La persona lo escribe en la ventana de esa cuenta | Decir en qué cuenta falta | Código y pruebas — Explícito |
 | La subida a Drive falla | La factura queda pendiente y sube en la corrida siguiente | Decir cuántas quedaron pendientes | Código — Explícito |
 
 Cada día, a su hora, el supervisor pide solo la descarga de las cuentas de su agenda. Si no termina, no la repite ese día y avisa una vez.

@@ -7,17 +7,19 @@ SHELL := /bin/bash
 PUERTO_SERVICIO ?= 8781
 PUERTO_AGENTE   ?= 2025
 PUERTO_CHAT     ?= 3000
-# Carpeta del chat. Mientras viva en otro repositorio:  make practica CHAT=/ruta/al/chat
-CHAT            ?= ../chat
+# Carpeta del chat, que vive en otro repositorio. Se busca en estos lugares; si está en otro:  make practica CHAT=/ruta/al/chat
+CHAT            ?= $(patsubst %/package.json,%,$(firstword $(wildcard ../chat/package.json $(HOME)/Documents/GitHub/copilotkit-finanzas/package.json) ../chat/package.json))
+# La terminal no convierte el «~» de CHAT=~/ruta: se convierte aquí.
+override CHAT   := $(patsubst ~/%,$(HOME)/%,$(CHAT))
 NAVEGADORES     ?= $(HOME)/hermes-ensayo-t4/navegadores
 CORRIDA         := salidas/practica
 # Variables que, exportadas en la terminal, pisan a las de práctica y hacen que algo actúe sobre servicios reales.
-RIESGO          := N8N_ORDENES_URL GMAIL_ETIQUETA SUPERVISOR_TUNEL_URL FACTURAS_AGENDA CATEGORIAS_LUNES_HORA AGENTE_MODELO
+RIESGO          := N8N_ORDENES_URL GMAIL_ETIQUETA SUPERVISOR_TUNEL_URL FACTURAS_AGENDA REPORTES_AGENDA CATEGORIAS_LUNES_HORA AGENTE_MODELO
 
-.PHONY: ayuda preparar lint pruebas demo practica salud informe ciclo apagar _terminal-limpia _servicio _agente _chat _esperar
+.PHONY: ayuda preparar lint pruebas demo configurar-practica datos-practica practica salud informe ciclo apagar _terminal-limpia _servicio _agente _chat _esperar
 
 ayuda: ## Muestra esta lista
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-20s %s\n", $$1, $$2}'
 
 preparar: ## Instala las dependencias del laboratorio y del asistente
 	uv sync --frozen
@@ -34,10 +36,18 @@ pruebas: _terminal-limpia ## Corre las pruebas automáticas: modelo falso, sin r
 demo: ## Demostración completa con un caso inventado; no usa modelo, red ni cuentas
 	./finanzas.sh demo directo
 
+configurar-practica: ## Crea la configuración local de práctica, sin mostrar claves ni pisar la que haya: MODELO=proveedor:modelo
+	@uv run python practica.py configurar "$(MODELO)"
+
+datos-practica: ## Deja una exportación de gastos inventada: CORTE=1, 2 (más nueva) o danado (incompleta)
+	@uv run python practica.py datos "$(CORTE)"
+
 practica: _terminal-limpia ## Enciende servicio de práctica, asistente y chat, y comprueba que respondan
 	@mkdir -p $(CORRIDA)
+	@ls $(CORRIDA)/gastos/*.csv >/dev/null 2>&1 || $(MAKE) --no-print-directory datos-practica
 	@$(MAKE) --no-print-directory _servicio _agente _chat _esperar
 	@$(MAKE) --no-print-directory salud
+	@[ ! -f "$(CHAT)/package.json" ] || echo "Chat: http://localhost:$(PUERTO_CHAT)  (con «localhost»: en 127.0.0.1 abre, pero no responde)"
 
 salud: ## Comprueba que servicio, asistente y chat respondan, y que la terminal esté limpia
 	@mal=""; \
@@ -79,16 +89,19 @@ _terminal-limpia:
 
 _servicio:
 	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; \
-	elif [ ! -f servicio/.env ]; then echo "Falta servicio/.env. Créalo con: ./servicio/clave.sh"; exit 1; \
+	elif [ ! -f servicio/.env ]; then echo "Falta servicio/.env. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
 	else \
 	  ( set -a; . servicio/.env; set +a; \
-	    export AGENTE_PUERTO=$(PUERTO_SERVICIO) AGENTE_DATOS="$$PWD/salidas/agente-prueba" FACTURAS_PRACTICA=1 AGENTE_MILLAS_MODO=practica PLAYWRIGHT_BROWSERS_PATH="$(NAVEGADORES)"; \
+	    export AGENTE_PUERTO=$(PUERTO_SERVICIO) AGENTE_DATOS="$$PWD/salidas/agente-prueba" AGENTE_PRACTICA=1 FACTURAS_PRACTICA=1 AGENTE_MILLAS_MODO=practica PLAYWRIGHT_BROWSERS_PATH="$(NAVEGADORES)"; \
+	    export FACTURAS_BASE="$$PWD/$(CORRIDA)/facturas" GASTOS_CSV="$$PWD/$(CORRIDA)/gastos" PUNTOS_BASE="$$PWD/$(CORRIDA)/puntos"; \
+	    export AGENTE_AVISOS= N8N_CODIGOS_URL= FACTURAS_SUBIR_URL= FACTURAS_CUENTAS= FACTURAS_PRACTICA_SUBIR_URL= FACTURAS_VISTA= AGENTE_CEREBRO_URL="http://127.0.0.1:$(PUERTO_AGENTE)"; \
 	    nohup uv run python -m servicio > $(CORRIDA)/servicio.log 2>&1 < /dev/null & echo $$! > $(CORRIDA)/servicio.pid ); \
 	  echo "  servicio: encendiendo en $(PUERTO_SERVICIO)"; fi
 
 _agente:
 	@if lsof -ti tcp:$(PUERTO_AGENTE) >/dev/null 2>&1; then echo "  asistente: ya hay algo escuchando en $(PUERTO_AGENTE)"; \
-	elif [ ! -f cerebro/prueba/.env.prueba ]; then echo "Falta cerebro/prueba/.env.prueba (variables de la copia de práctica)."; exit 1; \
+	elif [ ! -f cerebro/prueba/.env.prueba ]; then echo "Falta cerebro/prueba/.env.prueba. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
+	elif ! grep -qE '^AGENTE_MODELO=.+:.+' cerebro/prueba/.env.prueba; then echo "Falta el modelo: escribe AGENTE_MODELO=proveedor:modelo en cerebro/prueba/.env.prueba"; exit 1; \
 	else \
 	  registro="$$PWD/$(CORRIDA)"; \
 	  ( cd cerebro/prueba || exit 1; \
@@ -97,10 +110,11 @@ _agente:
 
 _chat:
 	@if lsof -ti tcp:$(PUERTO_CHAT) >/dev/null 2>&1; then echo "  chat: ya hay algo escuchando en $(PUERTO_CHAT)"; \
-	elif [ ! -f "$(CHAT)/package.json" ]; then echo "  chat: no está en $(CHAT). Indica su carpeta con: make practica CHAT=/ruta/al/chat"; \
+	elif [ ! -f "$(CHAT)/package.json" ]; then echo "  chat: no está en $(CHAT). Indica su carpeta con: make practica CHAT=/ruta/al/chat"; exit 1; \
 	else \
 	  registro="$$PWD/$(CORRIDA)"; \
 	  ( cd "$(CHAT)" || exit 1; \
+	    export CPK_INTELLIGENCE_API_KEY= COPILOTKIT_TELEMETRY_DISABLED=true FINANZAS_AGENT_URL="http://127.0.0.1:$(PUERTO_AGENTE)"; \
 	    nohup npm run dev:ui -- --port $(PUERTO_CHAT) > "$$registro/chat.log" 2>&1 < /dev/null & echo $$! > "$$registro/chat.pid" ); \
 	  echo "  chat: encendiendo en $(PUERTO_CHAT)"; fi
 

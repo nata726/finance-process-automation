@@ -31,12 +31,14 @@ SKILLS = "/skills/"
 
 # Herramientas que piden permiso a la persona antes de ejecutarse.
 PERMISOS = {"revisar_millas": True, "ordenar_a_n8n": True, "leer_extracto_con_modelo": True, "obtener_facturas": True,
-            "confirmar_cruce_facturas": True, "preparar_categorias_quickbooks": True}
+            "confirmar_cruce_facturas": True, "preparar_categorias_quickbooks": True,
+            "decidir_reporte": True}
 
 MILLAS = {
     "name": "millas",
-    "description": "Revisa las millas de LifeMiles: lanza la revisión real, espera, y trae el resultado vuelo por vuelo "
-                   "y los movimientos guardados. Úsalo para cualquier pedido sobre millas o puntos.",
+    "description": "Lanza una revisión de LifeMiles, espera y trae el resultado vuelo por vuelo y los movimientos "
+                   "guardados. Antes de usarlo, sigue la guía `puntos-de-fidelidad`: para preguntar cómo va ese reporte "
+                   "o qué le falta no hace falta lanzar nada.",
     "system_prompt": (
         "Eres el subagente de millas. Lanza la revisión con `revisar_millas` (pide aprobación), espera su resultado "
         "y devuélvelo completo: estado, mensaje, resumen y cada vuelo con su resultado y motivo. Si el resultado pide "

@@ -1,16 +1,19 @@
 ---
 name: categorias-en-quickbooks
-description: Llevar a QuickBooks, cada semana, la categoría que cada gasto tiene en el módulo de gastos - preparar el lote de cambios, explicar qué trae y en qué estado está, y decir qué falta aprobar. Úsala cuando pregunten por QuickBooks, por las categorías de la semana, por el lote de los lunes o por un trabajo que empieza con «c-».
+description: En pausa. Llevar a QuickBooks, cada semana, la categoría que cada gasto tiene en el módulo de gastos - preparar el lote de cambios, explicar qué trae y en qué estado está, y decir qué falta aprobar. Úsala cuando pregunten por QuickBooks, por las categorías de la semana, por el lote de los lunes o por un trabajo que empieza con «c-».
 ---
 
 # Categorías al día en QuickBooks
 
 **Estado:** incompleta
+**Vigencia:** en pausa. No es uno de los seis reportes; si preguntan, dilo primero.
 **Herramientas:** `ver_categorias_quickbooks`, `preparar_categorias_quickbooks`, `ver_trabajo`
 
 El Gerente quiere que cada lunes a primera hora los gastos de la semana estén en QuickBooks con la categoría correcta. La categoría buena es la del módulo de gastos, porque ahí está el recibo; QuickBooks es la contabilidad. Las dos partes usan las mismas cuentas contables, con el mismo número. Tú preparas y explicas el lote; **una persona lo aprueba, y solo entonces se escribe.**
 
-Hoy el módulo y QuickBooks son inventados: los accesos reales están pedidos a Tecnología. Dilo siempre que pregunten por datos reales.
+Los accesos reales están pedidos a Tecnología. Sin ellos, el servicio responde `sin_fuente` y no arma ningún lote. En el modo de práctica usa un módulo y un QuickBooks inventados: la respuesta trae `origen: practica`, y tú lo dices siempre.
+
+Esto no responde cuántas transacciones hay sin categorizar. Para eso está `quickbooks-sin-categorizar`.
 
 **Límite que debes decir si preguntan por los pendientes del banco:** este lote cambia la categoría de gastos **ya registrados** en QuickBooks. Los movimientos del banco que QuickBooks todavía tiene pendientes no se pueden leer ni aceptar por su API. El reporte de pendientes por compañía que recibe el Gerente los lunes no sale de aquí.
 

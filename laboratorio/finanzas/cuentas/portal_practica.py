@@ -21,15 +21,24 @@ FACTURAS = [("23 dic 2026", "23-DEC-2026", "22-JAN-2027", "9990000004"),  # solo
 PEDIDO = "AB00000000000CUS"
 
 
-def _pdf(indice):
+def _numero(numero, serie):
+    return str(int(numero) + serie * 100)
+
+
+def _pedido(serie):
+    return f"{PEDIDO[:2]}{serie:02d}{PEDIDO[4:]}"
+
+
+def _pdf(indice, serie=0):
     from fpdf import FPDF  # solo para pruebas
 
     _, fecha, hasta, numero = FACTURAS[indice]
+    numero = _numero(numero, serie)
     pdf = FPDF()
     pdf.add_page()
     pdf.set_font("Helvetica", size=10)
     for linea in ("INVOICE", f"Service Term: {fecha} to {hasta}", f"{numero}Número de factura",
-                  f"{fecha}Fecha de la factura", f"{PEDIDO}Orden de compra",
+                  f"{fecha}Fecha de la factura", f"{_pedido(serie)}Orden de compra",
                   "65000001 Plan de practica 1 EA 10.00 10.00 7.00% 0.70 10.70", "NET AMOUNT (USD)          10.00",
                   "IMPUESTOS (VER LOS TIPOS)           0.70", "GRAND TOTAL (USD) 10.70"):
         pdf.cell(0, 6, linea, new_x="LMARGIN", new_y="NEXT")
@@ -41,7 +50,8 @@ def _pagina(cuerpo):
 
 
 class Portal:
-    def __init__(self, codigo=CODIGO):
+    def __init__(self, codigo=CODIGO, serie=0, reconocida=False):
+        self.serie, self.reconocida = serie, reconocida  # otra cuenta inventada; `reconocida` no pide código
         self.codigo = codigo  # el que el portal «manda por correo»; en la simulación cambia en cada corrida
         self.captcha, self.intentos_de_clave, self.tarjetas, self.extra = False, 0, False, False
         self._pasos, self._dentro, self._confianza = {}, set(), set()
@@ -85,7 +95,7 @@ class Portal:
                 if self.path == "/cuenta/facturas":
                     return self._responder(_pagina(portal._facturas()))
                 if self.path.startswith("/pdf/"):
-                    return self._responder(_pdf(int(self.path.rsplit("/", 1)[1])), "application/pdf",
+                    return self._responder(_pdf(int(self.path.rsplit("/", 1)[1]), portal.serie), "application/pdf",
                                            [("Content-Disposition", 'attachment; filename="invoice.pdf"')])
                 self.send_error(404)
 
@@ -95,7 +105,7 @@ class Portal:
                 campos = {k: v[0] for k, v in parse_qs(self.rfile.read(largo).decode()).items()}
                 paso = self.path.rsplit("/", 1)[1]
                 if paso == "correo":
-                    portal._pasos[sid] = "clave" if sid in portal._confianza else "aviso"
+                    portal._pasos[sid] = "clave" if portal.reconocida or sid in portal._confianza else "aviso"
                 elif paso == "enviar":
                     portal._pasos[sid] = "codigo"
                 elif paso == "codigo" and campos.get("codigo") == portal.codigo:
@@ -133,13 +143,13 @@ class Portal:
         visibles = list(enumerate(FACTURAS))[0 if self.extra else 1:]
         if self.tarjetas:
             filas = "".join(
-                f"<section><p>{visible}</p><div><b>Factura</b><br>Order number: {PEDIDO}<br>Plan de práctica<br>US$10.70</div>"
+                f"<section><p>{visible}</p><div><b>Factura</b><br>Order number: {_pedido(self.serie)}<br>Plan de práctica<br>US$10.70</div>"
                 f"<button aria-label='Descargar PDF' onclick=\"location.href='/pdf/{i}'\">↓</button></section>"
                 for i, (visible, *_resto) in visibles)
             return f"<h1>Factura e historial de facturación</h1><main>{filas}</main>"
         filas = "".join(
             f"<div role=row><div role=gridcell>{visible}</div><div role=gridcell>Factura</div>"
-            f"<div role=gridcell>{PEDIDO}</div><div role=gridcell>Plan de práctica</div><div role=gridcell>US$10.70</div>"
+            f"<div role=gridcell>{_pedido(self.serie)}</div><div role=gridcell>Plan de práctica</div><div role=gridcell>US$10.70</div>"
             f"<div role=gridcell><button aria-label='Descargar PDF' onclick=\"location.href='/pdf/{i}'\">↓</button></div></div>"
             for i, (visible, *_resto) in visibles)
         return f"<h1>Factura e historial de facturación</h1><div role=grid>{filas}</div>"
@@ -149,5 +159,5 @@ class Portal:
         self._servidor.server_close()
 
 
-def encender(codigo=CODIGO):
-    return Portal(codigo)
+def encender(codigo=CODIGO, serie=0, reconocida=False):
+    return Portal(codigo, serie, reconocida)

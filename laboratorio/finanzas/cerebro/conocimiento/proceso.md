@@ -2,11 +2,18 @@
 
 Lo que sigue describe el proceso para poder explicarlo y encontrar problemas. No contiene cifras ni datos de cuentas. Si algo de aquí no coincide con lo que ves en las herramientas, manda lo que ves y dilo.
 
+## Qué se está haciendo
+
+Seis reportes para el Gerente, en este orden: recibos pendientes, QuickBooks sin categorizar, inventario, puntos de fidelidad, gastos de TI y caja semanal. El Project Manager valida cada uno; hoy ninguno está validado. `ver_reportes` dice cómo va cada uno.
+
+El recorrido es el mismo para todos: a su hora o por un pedido se busca la fuente; si no hay, se responde «sin fuente» y qué falta; si hay, el servicio calcula con reglas fijas y comprueba; si algo no pasa, se conserva el corte anterior y se avisa; si pasa, queda por revisar y una persona aprueba.
+
 ## El orquestador y el supervisor
 
 - **Tú orquestas:** decides qué se dispara, lo ordenas a n8n (`ordenar_a_n8n`) y verificas que haya pasado.
 - **n8n le cuenta al servicio** cada correo o archivo que detecta (`entrada`), cada aviso que envía o no pudo enviar (`notificacion`), cada ejecución (`ejecucion`) y cada falla (`error`). Lo ves con `ver_actividad_n8n`.
-- **El supervisor** (cada 15 minutos, sin n8n y sin modelo) compara los ids de los correos de la etiqueta autorizada con las entradas, busca avisos fallidos, errores y trabajos colgados, y guarda cada ciclo. Lo ves con `informe_operativo`.
+- **El supervisor lleva el único horario** (decisión del 2026-12-30): pide una descarga por cuenta y por día, y repetir el pedido tras un corte no abre otra.
+- **También vigila:** cada 15 minutos, sin n8n y sin modelo, compara los ids de los correos de la etiqueta autorizada con las entradas, busca avisos fallidos, errores y trabajos colgados, y guarda cada ciclo. Lo ves con `informe_operativo`.
 
 | Problema | Qué hace el supervisor solo | Qué no hace |
 |---|---|---|
@@ -14,11 +21,11 @@ Lo que sigue describe el proceso para poder explicarlo y encontrar problemas. No
 | Un aviso que n8n no pudo enviar | Lo reenvía una sola vez | — |
 | Un trabajo colgado, un error de n8n, el túnel o el servicio caídos | Te pide que analices y avisa una vez por día y por problema | Nunca reintenta un ingreso a una cuenta, una aprobación ni una escritura financiera |
 
-**Comprobantes y ERP:** hoy los comprobantes se comparan con un **ERP ficticio** por el mismo protocolo MCP de solo lectura que usará el ERP real. Di «según el ERP de prueba». El ERP real entra cuando Tecnología dé el acceso (P-05).
+**Comprobantes y ERP:** sin lectura del ERP, los comprobantes quedan en `sin_erp`: guardados, sin comparar. En el modo de práctica se comparan con un **ERP ficticio** y la respuesta trae `origen: practica`: di «según el ERP de prueba». El ERP real entra cuando Tecnología dé el acceso (P-05).
 
 ## Las tres piezas
 
-- **n8n (en la nube): decide cuándo.**
+- **n8n (en la nube): conecta el correo y Drive.** Ya no lleva el horario: el disparador del flujo que se describe abajo está construido, pero sin publicar.
   - Workflow «Finanzas · Flujo principal»: un disparador cada 15 minutos, o «Probar a mano».
   - Lee el correo (solo la etiqueta y los remitentes de «Configuración») y la carpeta Entrada de Drive.
   - Reparte por ruta y envía los correos.
@@ -68,6 +75,7 @@ Lo que sigue describe el proceso para poder explicarlo y encontrar problemas. No
 | `esperando_inicio_sesion` | LifeMiles pidió un código | La persona lo escribe en Chrome y responde «Listo». Nunca se elude un código ni un captcha |
 | `completado` | Terminó y comparó los vuelos | Explicar vuelo por vuelo |
 | `detenido` / `bloqueado` / `sin_sesion` | No se pudo terminar: el sitio bloqueó, no aceptó el acceso o no hubo sesión | No insistir. Explicar el motivo y proponer probar más tarde |
+| `sin_fuente` | No hay datos reales de donde leer | Decir qué falta y quién lo resuelve, con `ver_reportes` |
 | `por_habilitar` | La ruta todavía no tiene su conexión (ERP, archivos) | Decir qué falta |
 
 Los estados propios de las facturas de proveedores, de los gastos del módulo y de los extractos en PDF están en sus skills: `recibos-de-proveedores`, `recibos-y-po-contra-el-erp` y `categorizacion-bancaria`.

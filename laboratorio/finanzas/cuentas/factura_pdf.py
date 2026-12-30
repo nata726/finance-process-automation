@@ -59,6 +59,49 @@ def _lineas(texto):
     return lineas
 
 
+_DINERO = r"\$[ \t]*(\d[\d,]*\.\d{2})"
+_FECHA_LARGA = r"([A-Z][a-z]+ \d{1,2}, \d{4})"
+_FIN_DEL_NOMBRE = re.compile(r"\b(?:Sold by|Supplied by|Condition:|Business Price|Seller Credentials)")
+
+
+def _fecha_larga(texto):
+    try:
+        return datetime.strptime(texto, "%B %d, %Y").date()
+    except (ValueError, TypeError):
+        return None
+
+
+def _monto(etiqueta, texto):
+    return numero(_uno(rf"{etiqueta}:\s*{_DINERO}", texto))
+
+
+def _articulos(texto):
+    """Cada «2 of: artículo … $10.00». Con cero o varios valores no se adivina el precio: queda en None."""
+    partes = re.split(r"(?m)^[ \t]*(\d+) of:[ \t]*", re.split(r"Shipping Address:|Item\(s\) Subtotal:", texto)[0])
+    articulos = []
+    for cantidad, cuerpo in zip(partes[1::2], partes[2::2], strict=True):
+        precios = re.findall(_DINERO, cuerpo)
+        nombre = _FIN_DEL_NOMBRE.split(re.sub(_DINERO, " ", cuerpo))[0]
+        articulos.append({"cantidad": int(cantidad), "descripcion": " ".join(nombre.split()),
+                          "precio": numero(precios[0]) if len(precios) == 1 else None})
+    return articulos
+
+
+def leer_amazon(texto):
+    """La factura de un pedido de Amazon, separada por envíos. `pendiente`: todavía falta despachar algo."""
+    pedido = _uno(r"order number:\s*(\d{3}-\d{7}-\d{7})", texto) or _uno(r"Order #\s*(\d{3}-\d{7}-\d{7})", texto)
+    partes = re.split(rf"Shipped on {_FECHA_LARGA}", texto.split("Payment information")[0])
+    envios = [{"fecha": _fecha_larga(dia), "articulos": _articulos(cuerpo), "subtotal": _monto(r"Item\(s\) Subtotal", cuerpo),
+               "neto": _monto("Total before tax", cuerpo), "impuestos": _monto("(?:Sales|Estimated) Tax", cuerpo),
+               "total": _monto("Total for This Shipment", cuerpo)} for dia, cuerpo in zip(partes[1::2], partes[2::2], strict=True)]
+    suma = lambda campo: sum(e[campo] for e in envios) if envios and all(e[campo] is not None for e in envios) else None  # noqa: E731
+    total = _monto("(?:Order|Grand) Total", texto)
+    return {"numero": pedido, "fecha": _fecha_larga(_uno(rf"Order Placed:\s*{_FECHA_LARGA}", texto)), "desde": None, "hasta": None,
+            "pedido": pedido, "moneda": "USD" if total is not None else None, "total": total, "neto": suma("neto"),
+            "impuestos": suma("impuestos"), "lineas": [], "envios": envios,
+            "pendiente": bool(re.search(r"Not Yet Shipped|Preparing for Shipment|Shipping now", texto, re.I))}
+
+
 def leer_adobe(texto):
     """Factura de Adobe. Las fechas vienen como 23-NOV-2026."""
     periodo = re.search(r"Service Term:\s*(\S+)\s+to\s+(\S+)", texto)

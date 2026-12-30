@@ -1,5 +1,7 @@
 """Baja las facturas nuevas de una cuenta:  uv run python -m cuentas adobe   (o adobe:teamadmin)
 
+Varias a la vez:  FACTURAS_CUENTAS="adobe:uno, adobe:dos" uv run python -m cuentas adobe:todas
+
 Usa una ventana de Chrome propia, que queda abierta y conserva la sesión: así el sitio casi nunca pide código.
 Si lo pide, la persona lo escribe en esa ventana. El acceso sale del Llavero del Mac.
 """
