@@ -125,13 +125,13 @@ Todos con datos ficticios.
 | 2 | Un cargo que falta y un recibo que espera cargo | Un pendiente; el otro, aparte | Sí |
 | 3 | Un cargo sin titular | Fila «sin titular»; no se adjudica a nadie | Sí |
 | 4 | Dos compras idénticas sin identificador | Se conservan las dos, con aviso | Sí |
-| 5 | El mismo archivo dos veces, y luego un estado cambiado | Sin duplicados y una versión nueva | Falta |
+| 5 | El mismo archivo dos veces, y luego un estado cambiado | Sin duplicados y una versión nueva | Sí, desde el 2026-12-30 |
 | 6 | Recibo cargado dos días después, con el comercio escrito distinto | Pareja propuesta; el cargo sigue pendiente hasta que alguien confirme | Falta |
 | 7 | El mismo cargo con 3 y con 4 días de diferencia | A 3 se vincula; a 4, no | Falta |
 | 8 | Una decisión y una carga posterior sin cambios | La decisión se conserva | Falta |
 | 9 | `Matched` sin adjunto | Caso para Tecnología | Falta |
 | 10 | Importe rosado, naranja y sin relleno; PO rosado | Un pendiente, uno por revisar y uno resuelto; el PO no cuenta | Falta |
-| 11 | Exportación incompleta | No reemplaza el último corte válido | Falta |
+| 11 | Exportación incompleta | No reemplaza el último corte válido | Sí, desde el 2026-12-30 |
 | 12 | Un cargo resuelto vuelve a venir sin recibo | Se reabre y queda «revisar con Tecnología» | Falta |
 | 13 | Un reembolso y una factura del mismo valor | No se emparejan; el reembolso va aparte | Falta. **Hoy se emparejan** |
 | 14 | Un cargo sin moneda, con importe y fecha compatibles | Por revisar | Falta. **Hoy se empareja** |

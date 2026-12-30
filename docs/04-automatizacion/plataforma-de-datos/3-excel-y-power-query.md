@@ -136,6 +136,6 @@ Es una prueba técnica aparte: comprueba la herramienta y no frena la [etapa 1](
 
 **Resultado:** se anota qué pasó en cada paso, sin importes ni recuentos reales. Si los once pasan, la prueba queda aceptada.
 
-**No se agrega una factura a mano en el CSV:** la consulta comprueba los recuentos y rechazaría el archivo. Las dos versiones ficticias están por preparar.
+**No se agrega una factura a mano en el CSV:** la consulta comprueba los recuentos y rechazaría el archivo. Las dos versiones ficticias las prepara `adobe_excel.py ensayo`.
 
 Los pasos técnicos para generar el CSV real están en el [README del laboratorio](../../../laboratorio/finanzas/analitica/README.md).

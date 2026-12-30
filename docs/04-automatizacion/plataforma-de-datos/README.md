@@ -19,6 +19,8 @@ Cómo funcionarían los reportes de la Gerencia si los datos salieran de cada cu
 | [1. Modelo de datos](1-modelo-de-datos.md) | Qué tablas hay, con qué llave y cómo se relacionan |
 | [2. Sincronización](2-sincronizacion.md) | Cómo entra un dato, cómo se repite sin duplicar y qué pasa si algo falla |
 | [3. Excel y Power Query](3-excel-y-power-query.md) | A dónde va cada columna del libro y cómo se prueba en Excel |
+| [4. Plataformas de Microsoft](4-plataformas-microsoft.md) | Qué herramienta se adapta mejor a cada paso y qué papel tendría Microsoft |
+| [5. Recorrido de Adobe a Excel](5-recorrido-adobe-a-excel.md) | Cómo llega una factura descargada hasta el libro, qué funciona y qué falta |
 
 Un modelo por proceso, con los mismos nueve puntos:
 
@@ -86,7 +88,7 @@ La propuesta es sólida como arquitectura: conserva el original, separa las deci
 | 5 | Dos rutas para el primer laboratorio | La de CSV ya está construida | Para probar Excel, CSV. El trabajo empieza por recibos; ver [etapas](#etapas) |
 | 6 | La columna `Receipt` trae el estado del soporte | Marca filas internas [LLC L126]. El estado está en el **color** del importe [LLC L248] | Se lee el color, con su ubicación, y se convierte en estado |
 | 7 | `Country` se guarda con las compañías | Es la unidad de negocio [LLC L157] | Dos campos separados |
-| 8 | n8n programa el agente | El supervisor también tiene agenda | Un solo calendario, por decidir |
+| 8 | n8n programa el agente | El supervisor también tiene agenda | Un solo calendario: el supervisor (decidido el 2026-12-30) |
 | 9 | El agente registra en los destinos | Falta el permiso de escritura | Primero lectura y propuesta |
 | 10 | Los CSV van a una carpeta sincronizada | Ya se perdió un lote guardado en Drive; la causa probable fue una resincronización [LLC L182]. Además, son datos financieros | Carpeta local en el laboratorio. Drive, con autorización y verificación |
 | 11 | Varias listas de tablas con nombres distintos | No coinciden | Una sola lista, en el [modelo de datos](1-modelo-de-datos.md) |
@@ -99,7 +101,7 @@ La propuesta es sólida como arquitectura: conserva el original, separa las deci
 | Transporte, viajes, nómina y demás proveedores como fuentes | Con cada proceso que los use; antes hace falta su acceso |
 | Migrar el registro local de SQLite a la base, comprobando que no se pierde ninguna factura | Etapa 3. El registro original se conserva mientras tanto |
 | Usar un SQL Server de la empresa, si ya existe uno administrado | Se pregunta a Tecnología junto con la fuente común |
-| Tabla de horarios | Cuando se decida quién lleva el calendario |
+| Tabla de horarios | Cuando se autorice encender el calendario del supervisor |
 
 ## Qué está construido
 
@@ -109,7 +111,7 @@ Todo vive en [`laboratorio/finanzas/`](../../../laboratorio/finanzas/). La últi
 |---|---|---|---|
 | [`cuentas/registro.py`](../../../laboratorio/finanzas/cuentas/registro.py) | Guarda cada factura una sola vez y aprende en qué tarjeta cobra cada cuenta | `finance.invoices`, `finance.documents` | Descarga y registro, con cuentas reales autorizadas. Aprender la tarjeta, con datos ficticios |
 | [`analitica/adobe_csv.py`](../../../laboratorio/finanzas/analitica/adobe_csv.py) | Relee los PDF, bloquea lotes dañados y publica un CSV de una vez | Lote, publicación y versiones | Extracción y CSV, con datos reales |
-| [`analitica/powerquery/`](../../../laboratorio/finanzas/analitica/powerquery/) | Cuatro consultas: origen, reporte mensual, reporte por cuenta y controles | Presentación en Excel | Preparadas, sin ejecutar en Excel |
+| [`analitica/powerquery/`](../../../laboratorio/finanzas/analitica/powerquery/) | Cinco consultas: origen, nombres de cuenta, reporte mensual, reporte por cuenta y controles | Presentación en Excel | Preparadas, sin ejecutar en Excel |
 | [`procesos/cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py) | Une factura y cargo por importe, moneda y fecha; lo dudoso queda ambiguo | `finance.reconciliations` | Datos ficticios |
 | [`procesos/gastos_csv.py`](../../../laboratorio/finanzas/procesos/gastos_csv.py) y [`reporte_gastos.py`](../../../laboratorio/finanzas/procesos/reporte_gastos.py) | Leen la exportación del módulo y cuentan pendientes por titular | `reporting.vw_missing_receipts` | Datos ficticios |
 | [`servicio/categorias.py`](../../../laboratorio/finanzas/servicio/categorias.py) | Prepara un lote y no escribe sin aprobación; anota quién y cuándo | Patrón para `finance.decisions` y `automation.audit_log` | Datos ficticios |
@@ -150,8 +152,9 @@ El diseño previo de la base está en [Base central y siguiente etapa](../../../
 | Power Query | Traer el corte, comprobarlo y agruparlo | Decidir parejas, categorías o pendientes | Prueba de Excel |
 | Excel | Revisar, comparar y recoger correcciones en una hoja aparte | Ser requisito para que salga el reporte, o guardar la única copia de una decisión | Prueba de Excel |
 | PostgreSQL | Relacionar datos, versiones, permisos y vistas | Reemplazar al ERP | Etapa 3, tras consultar a Tecnología |
-| n8n y supervisor | Agenda, avisos y entregas | Tener dos calendarios | Uno solo, por decidir |
-| dbt, Fabric, Power BI, Power Automate | Pruebas de datos, nube y tableros | — | Opciones posteriores. No hacen falta en ninguna etapa actual |
+| n8n y supervisor | Agenda, avisos y entregas | Tener dos calendarios | Uno solo: el supervisor (decidido el 2026-12-30) |
+| Power BI | Tablero para la Gerencia, si hay licencia | Calcular o decidir | Después de validar recibos; ver [plataformas de Microsoft](4-plataformas-microsoft.md) |
+| dbt, Fabric, Power Automate y las demás plataformas de Microsoft | Pruebas de datos, nube y avisos | — | Opciones posteriores. No hacen falta en ninguna etapa actual; la comparación está en [plataformas de Microsoft](4-plataformas-microsoft.md) |
 
 Dos límites comprobados en la documentación oficial el 2026-12-29:
 
@@ -204,7 +207,8 @@ Por proceso:
 |---|---|---|
 | ¿Base propia o fuente común del ERP? | Preguntar primero; PostgreSQL si el ERP no alcanza | Responsable del proyecto con Tecnología (P-69) |
 | ¿El libro de Excel es solo de revisión? | Sí; el reporte final sale sin abrirlo | Responsable del proyecto |
-| ¿Quién lleva el calendario? | El supervisor: ya admite varias cuentas. n8n, para avisos y entregas. **Cambia** la recomendación registrada, que deja a n8n como disparador | Responsable del proyecto con Tecnología |
+| ~~¿Quién lleva el calendario?~~ | **Resuelta (2026-12-30):** el supervisor; n8n, para correos, códigos, avisos y Drive | Responsable del proyecto |
 | ¿Dónde corre? | Fuera de un equipo personal | Tecnología (P-61) |
 | ¿Dónde corrigen las personas? | En una hoja de entradas separada de los resultados | Project Manager |
 | ¿Qué datos salen a servicios externos? | Ninguno hasta tener respuesta | Gerente (P-03) |
+| ¿Qué papel tiene Microsoft? | Excel con Power Query para revisar y, si hay licencia, Power BI para la Gerencia. El resto, no por ahora; ver [plataformas de Microsoft](4-plataformas-microsoft.md) | Responsable del proyecto, con la respuesta a P-70 |

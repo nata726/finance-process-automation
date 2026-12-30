@@ -24,7 +24,7 @@ En los ejemplos, `LAB` es la carpeta `laboratorio/finanzas` y `CHAT` es la carpe
 1. **La terminal, limpia.** Una variable real olvidada reemplaza en silencio a la de práctica. Este comando debe salir vacío:
 
    ```bash
-   env | grep -E '^(N8N_|GMAIL_|FACTURAS_|SUPERVISOR_|CATEGORIAS_|AGENTE_MODELO)' | cut -d= -f1
+   env | grep -E '^(N8N_|GMAIL_|FACTURAS_|SUPERVISOR_|CATEGORIAS_|REPORTES_|AGENTE_MODELO)' | cut -d= -f1
    ```
 
 2. **Los puertos, libres.** Ver la [tabla de puertos](#puertos).
@@ -53,38 +53,25 @@ Resultado del 2026-12-28: 528 pasan y 105 se saltan (las que necesitan navegador
 
 ## Nivel B · Asistente y chat en práctica
 
-Tres procesos, cada uno en su terminal, en este orden.
-
-**1. El servicio de práctica** (puerto 8781, con sus propios datos):
+Desde el 2026-12-30 basta con dos órdenes. La primera se corre una sola vez:
 
 ```bash
 cd "$LAB"
-set -a; source servicio/.env; set +a
-export AGENTE_PUERTO=8781 AGENTE_DATOS="$PWD/salidas/agente-prueba"
-export FACTURAS_PRACTICA=1 AGENTE_MILLAS_MODO=practica
-uv run python -m servicio
+make configurar-practica MODELO=<proveedor:modelo>
+make practica
 ```
 
-**2. La copia de práctica del asistente** (puerto 2025, la que usa el chat):
+- **`configurar-practica`** crea la configuración local con una clave nueva, que no se muestra, y no toca la que ya exista. Deja vacíos los correos, las órdenes a n8n, el túnel y los horarios.
+- **`practica`** enciende el servicio, el asistente y el chat, y comprueba que respondan. Si no encuentra el chat, lo dice y se detiene: su carpeta se indica con `CHAT=/ruta/al/chat`. Todo se lee y se escribe en `salidas/`, no en las carpetas de trabajo. En práctica, el servicio rechaza la descarga de una cuenta real.
+
+**Pedir el reporte.** Abrir `http://localhost:3000` y escribir «prepara el reporte de recibos». Con `127.0.0.1` la página abre, pero no responde.
+
+**Probar otros cortes.** Después de cada orden, pedir el reporte otra vez:
 
 ```bash
-cd "$LAB/cerebro/prueba"
-uv run langgraph dev --no-browser --port 2025
-```
-
-**3. El chat** (puerto 3000):
-
-```bash
-cd "$CHAT"
-npm run dev
-```
-
-**Comprobar la salud.** Los tres deben responder 200:
-
-```bash
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8781/salud
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:2025/ok
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000/
+make datos-practica CORTE=1        # el primero
+make datos-practica CORTE=2        # más nuevo: cambia el recuento
+make datos-practica CORTE=danado   # incompleto: el reporte se detiene
 ```
 
 **Ver el informe del supervisor.** Solo lee; no actúa:
@@ -94,10 +81,9 @@ cd "$LAB/cerebro"
 uv run python supervisor.py informe --env prueba/.env.prueba
 ```
 
-— Probado el 2026-12-28. Dos avisos:
+— Probado el 2026-12-28. Un aviso:
 
 - Si el servicio de práctica está apagado, el informe termina con un error de conexión, sin mensaje claro.
-- Ninguno de estos tres arranques está en un comando documentado del proyecto: se dedujeron del código y de la configuración. Es el primer hueco a cerrar.
 
 ## El ciclo del supervisor no es práctica
 
@@ -105,12 +91,12 @@ uv run python supervisor.py informe --env prueba/.env.prueba
 uv run python supervisor.py ciclo --env prueba/.env.prueba   # NO correr sin leer esto
 ```
 
-Con el archivo de variables de prueba tal como está, un ciclo puede **pedir facturas a una cuenta real, leer el buzón y mandar correos**. El archivo solo carga variables. Para ver qué haría sin hacerlo está `make ciclo`, que solo consulta.
+Con un archivo de variables que traiga agenda, buzón u órdenes, un ciclo puede **pedir facturas a una cuenta real, leer el buzón y mandar correos**. El archivo solo carga variables. Para ver qué haría sin hacerlo está `make ciclo`, que solo consulta.
 
 Si hiciera falta correrlo sin esos efectos, las variables de riesgo se dejan vacías delante de la orden, porque lo que está en la terminal gana sobre el archivo, incluso vacío:
 
 ```bash
-FACTURAS_AGENDA= N8N_ORDENES_URL= GMAIL_ETIQUETA= SUPERVISOR_TUNEL_URL= CATEGORIAS_LUNES_HORA= \
+FACTURAS_AGENDA= REPORTES_AGENDA= N8N_ORDENES_URL= GMAIL_ETIQUETA= SUPERVISOR_TUNEL_URL= CATEGORIAS_LUNES_HORA= \
   uv run python supervisor.py ciclo --env prueba/.env.prueba
 ```
 
@@ -135,6 +121,19 @@ uv run python -m cuentas adobe:<nombre>
 
 Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un código, la persona lo escribe ahí. Al terminar imprime un resumen con el estado, cuántas facturas nuevas hubo y cuántas ya estaban.
 
+**3. O todas las cuentas de una lista, varias a la vez:**
+
+```bash
+cd "$LAB"
+FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python -m cuentas adobe:todas
+```
+
+- En la lista van solo las cuentas que ya funcionan. No se deduce del llavero, para no insistir con claves rechazadas.
+- Corren tres a la vez, cada una en su ventana. El número se cambia con `FACTURAS_SIMULTANEAS`.
+- Si una falla, las demás siguen, y al final se dice qué pasó con cada una.
+- Si un sitio pide un código, la persona lo escribe en la ventana de esa cuenta. Con varias a la vez no se busca en el correo, para no dárselo a otra.
+- La subida a Drive es una sola, al final, y solo ocurre si está puesta la dirección de n8n (`FACTURAS_SUBIR_URL`). Sube **todas** las facturas que aún no tengan enlace, no solo las de esa corrida.
+
 **Qué puede pasar:**
 
 | Resultado | Qué significa | Qué hacer |
@@ -142,6 +141,7 @@ Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un códi
 | Completado | Entró y registró las facturas | Nada |
 | La clave fue rechazada | La credencial del llavero no es la correcta | Corregirla; no se reintenta sola |
 | Se detuvo ante un captcha | El sitio pide una comprobación humana | Resolverla en la ventana y volver a correr |
+| Incompleto | Unas cuentas terminaron y otras no | Mirar el motivo de cada una |
 | Pide entrar con la cuenta de un tercero | La cuenta no tiene contraseña propia del proveedor | No se automatiza; hay que darle una |
 
 Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje. El proceso completo, el resultado de cada cuenta y la lista para una cuenta nueva están en el [registro de credenciales](registro-de-credenciales.md).
@@ -174,7 +174,7 @@ Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje. El pro
 | Hueco | Por qué importa |
 |---|---|
 | ~~Un comando único para encender, comprobar y apagar~~ | Resuelto: `make practica` enciende y comprueba; `make apagar` apaga |
-| Un interruptor de práctica global | Hoy «prueba» puede tocar cuentas y buzones reales. El modo en seco del supervisor ya existe |
+| Un interruptor de práctica global | `make practica` ya no toca cuentas, buzones ni carpetas de trabajo. Falta que el ciclo completo del supervisor lo respete |
 | Una comprobación previa | Para detectar servicio apagado, variables olvidadas o puertos ocupados antes de correr |
 | Un registro único de corridas | Hoy hay varios registros que no se cruzan |
 | ~~Un apagado limpio~~ | Resuelto: `make apagar` detiene los procesos y cierra las ventanas del navegador |
