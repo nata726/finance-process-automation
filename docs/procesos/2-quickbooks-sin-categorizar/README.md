@@ -56,6 +56,7 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 - Otra vía es comparar los cargos que el ERP recibe del banco con lo registrado en QuickBooks. Tampoco da un recuento exacto. — Inferido
 - El permiso de la API no tiene versión de solo lectura, y TI-2.1 la pide así. Hay que limitarlo de otra forma. — Explícito el permiso; lo demás, Inferido
 - El error 324 aparece cuando varias compañías comparten el acceso al banco. Podría explicar los avisos del 21. — Por confirmar
+- **El MCP del ERP ya devuelve las categorías con código para Inflight LLC** (lectura de prueba del 2026-12-30). Cubre el paso 6b del modelo. Las otras cinco compañías siguen dependiendo de TI-2.1. — Explícito (lectura)
 
 ## Qué hay construido
 

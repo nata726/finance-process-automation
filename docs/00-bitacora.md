@@ -1982,3 +1982,381 @@ Todo queda como propuesta. Ningún proceso cambia de fase.
 - [ ] Project Manager: sesión de validación de recibos, con casos reales.
 
 El código no cambió. Ningún proceso cambia de fase.
+
+---
+
+## 2026-12-29 — Plataformas de Microsoft: comparación por paso del flujo
+
+**Participantes:** Natalia
+
+**Por qué.** La responsable del proyecto pidió analizar a fondo qué herramientas se adaptan mejor al flujo, incluidas las plataformas de Microsoft: Fabric, Power Platform, Azure Data Factory, Dataverse y las herramientas de SQL Server. — Explícito (Natalia)
+
+**Qué se hizo.** Se releyeron los seis procesos paso por paso, la investigación de herramientas y la presentación del 28 de diciembre, y se consultó la documentación oficial de Microsoft. El resultado está en [plataformas de Microsoft](04-automatizacion/plataforma-de-datos/4-plataformas-microsoft.md).
+
+**Qué se encontró:**
+
+- Lo difícil de los procesos es conseguir el dato: páginas con usuario y código, exportaciones manuales y los pendientes de QuickBooks. Ahí Microsoft no aporta una vía nueva.
+- Lo que mejor se adapta es una combinación: el programa propio obtiene y calcula, una fuente común guarda, y Microsoft entra en lo que ven las personas. Coincide con la recomendación de la presentación del 28.
+- De Microsoft, lo más útil es Excel con Power Query, para revisar, y Power BI, para la Gerencia, si hay licencia.
+- Fabric, Dataverse, Power Apps, Azure Data Factory y las herramientas de SQL Server no resuelven ningún paso que hoy esté sin cubrir.
+
+**Qué cambió:**
+
+- Documento nuevo en la plataforma de datos, como propuesta.
+- Pregunta nueva, [P-70](01-contexto/preguntas-abiertas.md): licencias de Microsoft, dónde se guardan los archivos y qué equipo usa cada persona.
+- Decisión abierta nueva en [decisiones](00-decisiones.md): el papel de las plataformas de Microsoft.
+
+**Pedido de insumos.** La responsable del proyecto informó que, tras una reunión del mismo día, envió al Project Manager un pedido con cuatro partes: la relación de cuentas y accesos por plataforma, y la autorización de la API de QuickBooks para las seis compañías; los libros de Excel de los cuatro procesos prioritarios, con su estructura original; las automatizaciones que ya existen, con extracciones, resultados y reportes de una misma fecha de corte; y el licenciamiento de Microsoft. — Explícito (Natalia). De la reunión no hay notas en el repositorio: su contenido queda Por confirmar.
+
+**Avisos sobre ese pedido:**
+
+- La API de QuickBooks no lee los movimientos pendientes del banco (P-51): la autorización no resuelve por sí sola el reporte de los lunes.
+- Las cuentas personales de millas siguen con la recomendación de que la persona entra y el programa lee ([decisiones](00-decisiones.md)).
+- Siguen pendientes la autorización escrita para entrar a las cuentas (P-32) y la de datos en servicios externos (P-03).
+- Los archivos reales se guardan fuera del repositorio.
+
+**Qué falta:**
+
+- [ ] Project Manager: responder el pedido y dar fechas; confirmar las licencias (P-70).
+- [ ] Responsable del proyecto: confirmar si el pedido reabre la exportación real de gastos; entregar al Project Manager el informe de Adobe por cuenta.
+- [ ] Contraparte técnica: responder si el ERP puede ser la fuente común (P-69).
+
+El código no cambió. Ningún proceso cambia de fase.
+
+---
+
+## 2026-12-29 — Respuesta del Project Manager al pedido de insumos
+
+**Participantes:** Natalia, Daniel (por escrito)
+
+**Qué respondió.** — Explícito (mensaje del Project Manager, entregado por Natalia el 2026-12-29)
+
+- **Plataformas:** empezar con Adobe y con la cuenta de LifeMiles de Natalia. Las demás, cuando esas pruebas pasen.
+- **QuickBooks:** necesita que el equipo técnico y Natalia lo guíen para crear la aplicación y la autorización. Pide una sesión conjunta.
+- **Excel:** entregó un libro de prueba de la LLC con `CC - Bank T` y `ChK - Bank Transactions`. Conserva las columnas originales y sus transacciones son ficticias.
+- **Automatizaciones:** entregó las instrucciones de tres skills: `bank-transaction-categorization`, `asset-purchases-sync` y `expedia-reconciliation`.
+- **Licencias de Microsoft:** primero se define el camino y lo aprueba la contraparte técnica; después se adquieren las que hagan falta. No dijo cuáles hay hoy, así que P-70 sigue abierta.
+
+**Contenido de los archivos.** Está en la [nota de la entrega](02-entendimiento/sesiones/2026-12-29-entrega-del-project-manager.md): qué hace cada skill, cómo se conectan las hojas del libro y qué cambia en cada proceso. Nueva pregunta: [P-71](01-contexto/preguntas-abiertas.md).
+
+**Qué se comprobó en los archivos:**
+
+- El libro no trae las pestañas de compras de activos, compras de Amazon ni programas de puntos. — Explícito
+- Las skills nombran programas, reglas y archivos de estado que no venían en la entrega. — Explícito
+- El Project Manager solo describe como ficticias las transacciones. Otras pestañas parecen conservar datos reales de clientes, facturas y equipo: el libro se trata como confidencial. — Inferido
+
+**Qué falta:**
+
+- [ ] Project Manager: el libro de categorización que usan las skills, aunque sea de prueba; los programas y las reglas; qué significa una celda de recibo vacía.
+- [ ] Responsable del proyecto: organizar la sesión de QuickBooks.
+- [ ] Contraparte técnica: aprobar el camino de Microsoft.
+
+No es una validación de los modelos. Ningún proceso cambia de fase.
+
+---
+
+## 2026-12-29 — Pruebas gratuitas de Microsoft: pregunta de la contraparte técnica
+
+**Pregunta.** La contraparte técnica preguntó por correo si la prueba de concepto se puede hacer con la prueba gratuita o los 90 días que da Microsoft. — Explícito (correo entregado por Natalia)
+
+**Qué se comprobó en las páginas oficiales, el 2026-12-29:**
+
+- Power Automate Premium: prueba de 90 días, con cuenta de trabajo ([tipos de licencia](https://learn.microsoft.com/en-us/power-platform/admin/power-automate-licensing/types), [registro](https://learn.microsoft.com/en-us/power-automate/sign-up-sign-in)). — Explícito
+- Fabric: prueba de 60 días, solo para evaluar; incluye una licencia similar a Power BI Premium por usuario y depende de la configuración del administrador ([prueba de Fabric](https://learn.microsoft.com/en-us/fabric/fundamentals/fabric-trial)). — Explícito
+- El entorno de desarrollo de Microsoft 365 también dura 90 días, pero pide requisitos como una suscripción de Visual Studio o un programa de socios, y es solo para desarrollar ([preguntas frecuentes](https://learn.microsoft.com/en-us/office/developer-program/microsoft-365-developer-program-faq)). — Explícito
+
+**Propuesta, sin aprobar:** un solo reporte, recibos pendientes, con datos ficticios. La prueba de Excel con Power Query va primero. El alcance y lo que se mide están en [plataformas de Microsoft](04-automatizacion/plataforma-de-datos/4-plataformas-microsoft.md#prueba-de-concepto-con-las-pruebas-gratuitas).
+
+- [ ] Contraparte técnica: cuenta corporativa, permiso del administrador y licencias actuales (P-70).
+
+---
+
+## 2026-12-29 — Auditoría integral de los procesos 1 a 4 y hoja de ruta
+
+**Participantes:** Natalia
+
+**Por qué.** La responsable del proyecto incorporó una investigación complementaria y pidió contrastarla con el repositorio, la bóveda y n8n, y separar lo que se puede avanzar ya de lo que depende del Project Manager. — Explícito (Natalia)
+
+**Qué se hizo:**
+
+- Se comparó por huella la investigación complementaria con el repositorio. Se conserva fuera de git.
+- Se ejecutaron las pruebas del laboratorio: pasan.
+- Se consultaron en modo de lectura los flujos de n8n: ocho, cuatro publicados, sin cambios desde el 21 de diciembre.
+- Se releyeron el código y los documentos de los cuatro procesos, la plataforma de datos, el agente y la ingeniería inversa de los libros.
+- Se releyeron en fuentes oficiales las vías de cada proceso y las herramientas del mercado.
+- Se leyeron las instrucciones de la skill de compras de activos que el Project Manager entregó ese mismo día.
+
+El resultado está en la [auditoría y hoja de ruta](04-automatizacion/auditoria-y-hoja-de-ruta.md).
+
+**Qué se encontró:**
+
+- La investigación complementaria no trae lógica ni contenido de proceso que el repositorio no tenga. Aporta tres consultas de Power Query, los ensayos del proceso 1, un estudio de mercado y un mapa del código.
+- Proceso 1: de las ocho propiedades de sincronización, tres no se cumplen todavía: guardar las decisiones manuales, rechazar una extracción incompleta y comparar con el reporte del Project Manager. Las tres se pueden construir con datos inventados.
+- Proceso 2: lo construido es un lote de categorías, no el reporte. El soporte del proveedor confirma que no hay vía soportada para leer los movimientos pendientes del banco (P-51). La primera dependencia es de la Gerencia (G-2.1).
+- Proceso 3: no hay módulo de activos. Las instrucciones de la skill dan fuente al pedido, al envío y a los artículos con cantidad, y confirman que la llave no usa el número de fila. Siguen sin fuente las ubicaciones y el historial de estados.
+- Proceso 4: hay dos motores sin código común y tres defectos ya anotados sin corregir.
+- Power Query no se ha ejecutado nunca; las consultas están escritas.
+- En Excel para Mac, Power Query no trae PostgreSQL, ODBC ni páginas web, y Excel para la web no actualiza libros guardados en una nube de terceros. — Explícito (documentación oficial, 2026-12-29)
+- El pedido de la Gerencia sobre autonomía y herramientas del mercado no está registrado con fecha y texto.
+
+**Qué cambió:**
+
+- Documento nuevo: [auditoría y hoja de ruta](04-automatizacion/auditoria-y-hoja-de-ruta.md), en borrador.
+- Dos decisiones abiertas nuevas en [decisiones](00-decisiones.md#abiertas).
+
+**Qué falta:**
+
+- [ ] Responsable del proyecto: decidir si los procesos 2 y 3 admiten laboratorio antes de validar el modelo; aclarar cuál decisión del 21 de diciembre se reabre para la exportación real; registrar el pedido de la Gerencia.
+- [ ] Contrastar las tres skills y el libro de prueba con los modelos de los procesos 1, 3 y 4.
+- [ ] Gerencia: responder G-2.1.
+- [ ] Tecnología: responder TI-1.1 y P-69.
+
+**Código.** Se añadieron ocho pruebas con dos cortes inventados ([`test_gastos_dos_cortes.py`](../laboratorio/finanzas/pruebas/test_gastos_dos_cortes.py)). Ninguna función cambió. La suite pasa completa. Dos de ellas fijan vacíos conocidos: un corte truncado reemplaza al anterior sin aviso, y sin columna de persona el recuento queda sin titular. Ningún proceso cambia de fase.
+
+---
+
+## 2026-12-29 — Prueba de concepto de recibos en desarrollo
+
+**Pedido.** La responsable del proyecto pidió hacer la prueba en un entorno de desarrollo y que funcione. — Explícito
+
+**Qué se construyó.** Un programa del laboratorio que toma una exportación inventada, la controla, publica un corte y genera el Excel de recibos pendientes por titular. Deja listas dos consultas de Power Query y un comando que compara el libro con el corte ([guía](../laboratorio/finanzas/analitica/recibos/README.md)).
+
+**Qué se comprobó.** Las 17 pruebas de esta pieza pasan. El segundo corte agrega los cargos nuevos y retira los recibos que llegaron; un corte dañado no reemplaza al anterior. — Probado (ficticio)
+
+**Qué falta:**
+
+- [ ] Responsable del proyecto: ejecutar las consultas en Excel; ahí no se han probado.
+- [ ] Contraparte técnica: cuenta y permiso para las pruebas de Microsoft (P-70).
+
+Ningún proceso cambia de fase.
+
+## 2026-12-29 — De la descarga de Adobe al libro de Excel
+
+**Pedido.** La responsable del proyecto entregó un diagrama con cuatro prioridades (extraer, conectar con Excel, centralizar y distribuir) y aprobó el plan para completar la segunda. — Explícito
+
+**Qué se encontró.** La descarga, el registro y el archivo para Excel ya existían, pero separados: la publicación se ejecutaba a mano y sus fallos no se guardaban.
+
+**Qué se construyó:**
+
+- La descarga de Adobe puede publicar el archivo al terminar. Está apagado hasta configurar la carpeta de salida.
+- El trabajo anota si se publicó, si no hubo cambios o por qué se bloqueó.
+- El reporte por cuenta muestra el nombre enmascarado en lugar de un código.
+- Hay un corte ficticio, consultas listas para pegar y un comando que compara el libro con el corte.
+
+**Qué se comprobó.** Las pruebas de estas piezas pasan con datos ficticios. No se entró a ninguna cuenta ni se cambió ningún flujo. — Probado (ficticio)
+
+**Qué falta:**
+
+- [ ] Responsable del proyecto: ejecutar las consultas en Excel, primero con los datos ficticios.
+- [ ] Decidir quién lleva el calendario antes de programar la descarga.
+
+El detalle y los ajustes al diagrama están en [Recorrido de Adobe a Excel](04-automatizacion/plataforma-de-datos/5-recorrido-adobe-a-excel.md). La base central y las herramientas de Microsoft siguen a la espera de Tecnología. Ningún proceso cambia de fase.
+
+## 2026-12-30 — El asistente, ordenado por los seis reportes
+
+**Pedido.** La responsable del proyecto pidió que el asistente quede bien orquestado según el modelamiento, y aprobó el plan. — Explícito
+
+**Decisión.** El horario lo lleva el supervisor. n8n queda para correos, códigos, avisos y Drive. — Explícito (responsable del proyecto, 2026-12-30)
+
+**Qué cambió:**
+
+- El catálogo lista los seis reportes en su orden, con su pregunta, lo que falta y quién lo resuelve. Lo demás queda aparte, en pausa.
+- El asistente puede decir cómo va cada reporte. Tiene guías nuevas para QuickBooks sin categorizar, inventario y puntos, marcadas como incompletas: no calculan nada.
+- Sin una fuente real, el cruce de facturas, el lote de categorías y los comprobantes responden «sin fuente». Antes usaban datos inventados sin avisar.
+- Un pedido programado repetido ya no abre otra descarga, ni siquiera después de un corte.
+
+**Qué se comprobó.** Las pruebas automáticas pasan y el servicio respondió en local, con y sin modo de práctica. — Probado (ficticio)
+
+**Qué sigue igual.** El horario y las descargas siguen apagados. No se entró a ninguna cuenta ni se cambió ningún flujo de n8n. Ningún proceso cambia de fase.
+
+**Qué falta:**
+
+- [ ] Project Manager: validar el reporte de recibos, el primero de la lista.
+- [ ] Autorizar cuándo se enciende el horario y decidir con Tecnología dónde corre.
+
+El detalle está en [Orquestación](05-orquestacion/README.md).
+
+## 2026-12-30 — El asistente lleva el reporte de recibos de principio a fin
+
+**Pedido.** La responsable del proyecto pidió terminar de orquestar el asistente y aprobó el plan. — Explícito
+
+**Qué cambió:**
+
+- Un solo pedido recorre la exportación, los controles, el cruce, el recuento y el Excel, y deja el reporte por revisar. Si algo no cuadra, se detiene y conserva el corte anterior.
+- Dar por bueno o rechazar un reporte siempre pide permiso a una persona, y solo vale para los datos que vio.
+- El supervisor puede prepararlo a una hora fija. Queda apagado.
+- La práctica se configura y se enciende desde el repositorio, con datos inventados y sin tocar carpetas de trabajo.
+
+**Qué se comprobó.** Las pruebas automáticas pasan. Además se conversó con el asistente, con el modelo de lenguaje y datos inventados, y el reporte llegó a «por revisar» desde el chat. — Probado (ficticio)
+
+**Qué sigue igual.** El horario y las descargas siguen apagados. No se entró a ninguna cuenta, no se usó la exportación real y no se cambió ningún flujo de n8n. Ningún proceso cambia de fase.
+
+**Qué falta:**
+
+- [ ] Project Manager: validar los controles del reporte y responder [P-72](01-contexto/preguntas-abiertas.md).
+- [ ] Decidir cuándo se usa una exportación real.
+
+El detalle está en [Orquestación](05-orquestacion/README.md) y en la [guía de la terminal](05-orquestacion/operacion-desde-la-terminal.md).
+
+## 2026-12-30 — Varias cuentas de un proveedor en un solo pedido
+
+**Pedido.** La responsable del proyecto pidió que el asistente revise las cuentas de forma simultánea y que las facturas queden en Drive por medio de n8n. — Explícito
+
+**Qué cambió:**
+
+- Un solo pedido corre las cuentas de una lista, tres a la vez, cada una en su ventana. Si una falla, las demás siguen y se informa el motivo.
+- La subida a Drive es una sola, al terminar todas, para que ninguna factura se mande dos veces.
+- El supervisor puede pedirlo a una hora fija. Queda apagado.
+
+**Qué se comprobó.** Tres cuentas inventadas a la vez, con un portal y un receptor de archivos de práctica: las dos con clave buena bajaron y entregaron sus facturas, y la otra quedó informada. — Probado (ficticio)
+
+**Qué falta:**
+
+- [ ] Correrlo con las cuentas reales y encender la subida a Drive.
+- [ ] En n8n: comprobar la carpeta de destino y buscar el archivo antes de guardarlo. Si la respuesta se pierde después de guardar, hoy el reintento dejaría una copia.
+
+El detalle está en la [guía de la terminal](05-orquestacion/operacion-desde-la-terminal.md).
+
+## 2026-12-30 — La lectura de gastos del ERP: sirve para recibos, con condiciones
+
+**Qué pasó.** El equipo de TI avisó que el MCP del ERP ya tiene una lectura de gastos, en desarrollo y de solo lectura. La responsable del proyecto pidió evaluar, contra lo modelado en los seis procesos, si lo que existe sirve. — Explícito
+
+**Qué se revisó.** El código del servidor y del ERP, en su rama de desarrollo, contra el modelo automatizado de recibos y los ocho criterios de viabilidad. No se ejecutó ninguna consulta ni se vieron datos.
+
+**Qué se encontró:**
+
+- Hay una lista de todos los gastos para Finanzas, integrada el 2026-12-29, con titular, estado del recibo, categoría y PO. Cubre casi todo lo que pide el reporte de recibos pendientes. — Explícito (código)
+- No entrega el estado del banco ni las fechas del recibo, y no filtra por fechas. — Explícito (código)
+- Hoy solo entra una persona con su usuario y un permiso de edición. No alcanza para correr a una hora fija. — Explícito (código)
+- Para los otros cinco procesos no es la fuente principal.
+
+**Veredicto.** Viable con condiciones, solo para el proceso 1. La lectura no corrige los errores de emparejamiento del ERP: sigue haciendo falta comparar con el reporte del Project Manager.
+
+**Qué sigue igual.** No se construyó nada ni se conectó nada. Ningún proceso cambia de fase.
+
+**Qué falta:**
+
+- [ ] Equipo de TI: confirmar que está publicada, la dirección y si desarrollo tiene datos reales ([P-73](01-contexto/preguntas-abiertas.md)).
+- [ ] Equipo de TI: un permiso de solo lectura que también pueda usar un acceso de servicio ([P-74](01-contexto/preguntas-abiertas.md)).
+- [ ] Equipo de TI y Gerente: qué compañías cubre ([P-65](01-contexto/preguntas-abiertas.md)).
+- [ ] Después: una lectura de prueba y la comparación de un corte con el reporte del Project Manager.
+
+El detalle está en la [revisión de viabilidad](04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md).
+
+## 2026-12-30 — Primera conexión con el ERP, solo de lectura
+
+**Decisión.** La responsable del proyecto pidió conectarse solo para leer; los cambios en el servidor los hace el equipo de TI. — Explícito
+
+**Qué se hizo.** Se registró la conexión de desarrollo, ella entró con su usuario y se bloquearon en su equipo las herramientas que escriben. Se leyeron solo catálogos: categorías, oficinas, ubicaciones y campos del inventario. No se consultó ningún gasto.
+
+**Qué se encontró.** La lista de gastos para Finanzas está disponible. La ficha de los equipos ya tiene campos de serial, compra, pedido y garantía, todos opcionales. — Explícito (lectura)
+
+**Qué falta:**
+
+- [x] Los datos de desarrollo son reales, según confirmó la responsable del proyecto ([P-73](01-contexto/preguntas-abiertas.md)).
+- [ ] Gerente: autorizar que esos datos pasen por el asistente ([P-03](01-contexto/preguntas-abiertas.md)). Hasta entonces no se consultan gastos con él.
+- [ ] Equipo de TI: a qué organización pertenece el usuario.
+- [ ] Equipo de TI: los ajustes de lectura y el permiso para el agente ([P-74](01-contexto/preguntas-abiertas.md)).
+
+El detalle está en la [revisión de viabilidad](04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md).
+
+## 2026-12-30 — El paso a paso de los cuatro primeros procesos, desde su diagrama
+
+**Qué pidió la responsable del proyecto.** Leer el diagrama de flujo de cada proceso, no solo el resumen, para comprender el paso a paso completo. — Explícito
+
+**Qué se hizo.** Se recorrieron los diagramas de recibos, QuickBooks, inventario y puntos caja por caja, con sus decisiones y sus vueltas. Cada caja se unió con los pasos detallados del expediente y con lo que el ERP permite leer. No se consultó ningún dato ni se cambió ningún diagrama.
+
+**Qué se encontró:**
+
+- La lista de gastos del ERP sirve a los cuatro procesos, pero solo en recibos tiene el dato central. En los otros tres da una parte. — Inferido, falta probarla
+- Al diagrama de inventario le falta el camino de las compras que no son de Amazon. — Explícito (expediente)
+- El diagrama de puntos repite el ingreso a la aerolínea por cada tiquete; el 21 de diciembre se entró una sola vez. — Explícito (expediente)
+- En recibos, la revisión de los importes en naranja se dedujo de un solo caso. — Inferido
+- En QuickBooks, la categoría se busca por cada transacción pendiente, no por cuenta. — Explícito (expediente)
+
+**Qué falta:**
+
+- [ ] Project Manager: confirmar los puntos abiertos de cada proceso.
+- [ ] Decidir si se corrigen los diagramas de inventario y de puntos.
+- [ ] Equipo de TI: los ajustes de la lista de gastos, ahora con búsqueda por comercio, archivo del recibo y notas.
+
+El detalle está en el [paso a paso de los cuatro procesos](04-automatizacion/lectura-del-erp-por-proceso.md).
+
+## 2026-12-30 — Amazon es prioritario en inventario
+
+**Qué dijo la responsable del proyecto.** Amazon es la parte prioritaria: ahí tiene que entrar el agente a sacar la información, y por eso importa tener los datos centralizados. — Explícito
+
+**Cómo queda:**
+
+- El detalle de cada compra (artículos, cantidad y factura) está en Amazon, no en el ERP. La base común une ese detalle con el cargo. — Propuesto
+- El acceso se busca por el reporte o la API oficial. Las condiciones de Amazon Business prohíben los robots en la página, según la [investigación del proceso 3](../investigacion/automatizacion-por-proceso/proceso-3.md). — Explícito
+- La misma factura, guardada una vez, sirve para recibos y para inventario. — Propuesto
+
+**Qué falta:**
+
+- [ ] Project Manager: quién administra la cuenta de Amazon Business, si es una sola para todas las compañías y si deja descargar el reporte de pedidos (P-59).
+- [ ] Equipo de TI: si la cuenta permite usar la API (TI-3.3).
+
+## 2026-12-30 — Lectura de prueba del ERP: cruce con los cuatro procesos prioritarios
+
+**Qué pasó.** La responsable del proyecto aprobó la primera lectura de prueba del ERP en desarrollo. Se leyeron catálogos y datos de gastos, y se cruzó lo obtenido con los lienzos de los procesos 1 a 4. — Explícito
+
+**Qué se leyó.** Tres titulares con sus tarjetas, la distribución de gastos por estado de conciliación, las categorías del plan de cuentas, y las categorías, subcategorías y oficinas de inventario. Los datos de desarrollo son reales.
+
+**Ranking por demanda (de mayor a menor impacto del ERP):**
+
+1. **Recibos (proceso 1):** impacto alto. El ERP reemplaza los pasos 1 a 4 completos.
+2. **Inventario (proceso 3):** impacto medio. Da la lista de compras de equipo y los catálogos.
+3. **QuickBooks (proceso 2):** impacto bajo. Solo una de seis compañías.
+4. **Puntos (proceso 4):** impacto mínimo. Solo los cargos de viaje para la lista base.
+
+**Proceso 1 (recibos) — lo que confirma:**
+
+- El estado de conciliación ya viene calculado: faltante, emparejado, por revisar, discrepancia de importe. Reemplaza la exportación CSV, la conciliación manual y el pintado de colores (pasos 1 a 4 del modelo). — Explícito (lectura)
+- Las razones de no emparejamiento explican cada caso. — Explícito (lectura)
+- El titular viene con el nombre y los últimos cuatro de la tarjeta, que es lo que pide el reporte. — Explícito (lectura)
+
+**Proceso 1 — lo que falta:**
+
+- Poner verde a mano y avisar al equipo de TI siguen siendo manuales (necesitan escritura en el ERP). — Explícito
+- El campo de usuario del titular no siempre está: el agrupamiento por persona necesita una regla alternativa. — Explícito (lectura)
+- El permiso de solo lectura para un acceso de servicio ([P-74](01-contexto/preguntas-abiertas.md)) sigue sin confirmar.
+
+**Proceso 2 (QuickBooks) — lo que confirma:**
+
+- El módulo devuelve categorías con código para Inflight LLC. Cubre el paso 6b del modelo, una de las seis compañías. — Explícito (lectura)
+- El plan de cuentas completo sirve de referencia para el cruce. — Explícito (lectura)
+
+**Proceso 2 — lo que falta:**
+
+- Las otras cinco compañías, los avisos de conexión del banco y la bandeja de pendientes dependen de la API de QuickBooks ([TI-2.1](01-contexto/preguntas-abiertas.md)). Es el bloqueador principal. — Explícito
+- El Excel 36PP y la categorización de Grupo Somos quedan fuera del ERP. — Explícito
+
+**Proceso 3 (inventario) — lo que confirma:**
+
+- La lectura de gastos filtrada por las cuentas de equipo da la foto de Asset Purchases, que hoy arma una skill del asistente. — Explícito (lectura)
+- Las categorías de inventario (5 categorías, 55 subcategorías) y las oficinas (3) sirven de referencia para la subcategoría y la ubicación. — Explícito (lectura)
+- La búsqueda de ítems permite verificar si un equipo ya existe en el inventario. — Explícito (lectura)
+
+**Proceso 3 — lo que falta:**
+
+- Amazon manual: sin API ni exportación de pedidos (D1, TI-3.3). — Explícito
+- El serial y la garantía no tienen campo en el módulo de gastos (D4, TI-3.1). — Explícito
+- Las copias de Excel del inventario no se sustituyen sin un módulo de inventario en el ERP (TI-3.2). — Explícito
+- Colombia no registra sus compras (PM-3.5). — Explícito
+
+**Proceso 4 (puntos) — lo que confirma:**
+
+- La lectura de gastos con cuentas de viaje da la lista de cargos para armar Loyalty Programs automáticamente. — Explícito (lectura)
+
+**Proceso 4 — lo que falta (casi todo):**
+
+- El captcha del sitio de la aerolínea exige a una persona (D1). — Explícito
+- El asistente lee el 2FA del correo y usa la cuenta de empresa; revisar con TI (D2, TI-4.1). — Explícito
+- El resultado hoy es solo «No», sin programa, cuenta ni fecha (D3). — Explícito
+- Se pierden millas: no se pone el número de la empresa al reservar (D4). — Inferido
+- Enrolled? y Member # vacías (D5); criterio no escrito (D6). — Explícito
+- Nada escrito ni en el ERP; reporte a mano, sin enviar (D7). — Explícito
+- El Gerente no ha dicho si quiere vuelo por vuelo o saldos por programa (G-4.1). — Explícito
+
+**Qué sigue igual.** No se construyó nada. Ningún proceso cambia de fase. Los pedidos a Tecnología siguen vigentes; ahora tienen evidencia de qué devuelve el MCP y en qué formato.

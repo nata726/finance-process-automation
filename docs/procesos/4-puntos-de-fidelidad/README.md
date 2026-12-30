@@ -24,6 +24,7 @@ vigencia: vigente
 - El reporte sería una pestaña del libro de categorización, impresa. El 2026-12-21 no estaba terminada ni enviada. — Explícito
 - El captcha necesitó a una persona. El código de segundo factor llega por correo, y Tecnología debe decir si un asistente puede usarlo (TI-4.1). — Explícito
 - Nada está validado por Daniel. La frecuencia está por confirmar.
+- **Novedad (2026-12-30):** la lectura de gastos del ERP da los cargos de viaje para armar automáticamente la lista base de Loyalty Programs. Es el único aporte del ERP a este proceso; todo lo demás depende del sitio de la aerolínea. — Explícito (lectura)
 
 ## Cómo se hace hoy
 
@@ -59,6 +60,7 @@ Es insumo, no decisión. Revisó programas de ejemplo, no el de la empresa.
 - Varias aerolíneas prohíben robots y asistentes sin permiso escrito. — Explícito
 - No se encontró una API pública para leer la actividad de una cuenta de empresa. — Inferido
 - Recomienda que la persona entre y descargue el reporte del portal una vez por periodo, y que el programa compare. También, revisar cada reserva antes del vuelo. — Inferido
+- **Lectura de prueba del 2026-12-30:** la lectura de gastos del ERP con cuentas de viaje produce la lista de cargos para Loyalty Programs automáticamente (paso 1). Es un insumo menor: el cuello de botella sigue siendo el sitio de la aerolínea (captcha, 2FA, cuenta de empresa). — Explícito (lectura)
 
 ## Qué hay construido
 

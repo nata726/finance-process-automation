@@ -25,6 +25,7 @@ vigencia: vigente
 - El módulo de gastos da por faltantes recibos que sí están subidos. — Explícito
 - El reporte cuenta solo lo rosado del libro. Un naranja sin resolver no le llegaría al Gerente. — Por confirmar
 - Nada está validado por Daniel, y Tecnología podría entregar el reporte directo desde el ERP.
+- **Novedad (2026-12-30):** el ERP ya tiene una lectura de gastos para Finanzas, en desarrollo. Cubre casi todo lo que pide este reporte; es viable con condiciones. La lectura de prueba confirmó que el estado de conciliación, el titular y las razones de no emparejamiento ya vienen calculados ([revisión de viabilidad](../../04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md)). — Explícito (código y lectura)
 
 ## Cómo se hace hoy
 
@@ -56,16 +57,18 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 - El programa propondría una pareja con su evidencia para cada naranja; Daniel confirma. — Inferido
 - El reporte puede salir directo del ERP si expone titular, tarjeta, fechas, importe, comercio y estado del recibo. — Por confirmar
 - Entrar a portales con segundo factor necesita a una persona. — Inferido
+- **Lectura de prueba del 2026-12-30:** el estado de conciliación ya viene calculado (faltante, emparejado, por revisar, discrepancia). Las razones de no emparejamiento explican cada caso. El titular viene con nombre y tarjeta. El campo de usuario del titular no siempre está. — Explícito (lectura)
 
 ## Qué hay construido
 
 - Un recuento por titular y por mes, y un cruce de cargos con facturas, en el laboratorio y con **datos ficticios**. Está en `laboratorio/finanzas/`. Falta probarlo con la exportación real.
 - **No mide lo mismo que Daniel.** El código cuenta lo que dice el módulo; Daniel cuenta lo rosado del libro. No se espera que cuadren: cada diferencia hay que explicarla.
 - Es un puente. Si el ERP entrega pronto su reporte, no pasa del laboratorio.
+- **Con la lectura directa del ERP** el recuento, los controles y el libro no cambian: solo cambia de dónde llegan los gastos. La lectura de prueba confirmó el formato; el lector no se adapta hasta que el equipo de TI confirme el permiso de solo lectura para un acceso de servicio y las compañías cubiertas ([revisión de viabilidad](../../04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md)).
 
 ## Siguiente paso
 
-Recorrer con Daniel de 3 a 5 casos reales, uno de ellos excepcional, y registrar su validación. A la vez, preguntar a TI la fecha del reporte del ERP (TI-1.2).
+Recorrer con Daniel de 3 a 5 casos reales, uno de ellos excepcional, y registrar su validación. A la vez, pedir a TI lo que falta para usar la lectura de gastos del ERP: la dirección, un permiso de solo lectura y las compañías cubiertas ([P-73](../../01-contexto/preguntas-abiertas.md), [P-74](../../01-contexto/preguntas-abiertas.md)).
 
 ## Dónde está todo
 
@@ -76,6 +79,7 @@ Recorrer con Daniel de 3 a 5 casos reales, uno de ellos excepcional, y registrar
 | Modelo (tablas A–G, integraciones, trazabilidad, línea base) | [T10, modelo](2-modelo.md) |
 | Diseño, sin aprobar | [T10, requisitos y diseño](3-requisitos-y-diseno.md) |
 | Cómo quedaría automatizado, propuesto | [Modelo automatizado](modelo-automatizado.md) |
+| De dónde sale cada campo, dónde se guarda y cómo llega a Power Query | [Datos y recorrido](datos-y-recorrido.md) |
 | Pedidos | [Qué necesitamos de cada reporte](../../02-entendimiento/requisitos-por-reporte.md#pedidos-del-modelo-de-cada-proceso-2026-12-22) |
 | Investigación | [Proceso 1](../../../investigacion/automatizacion-por-proceso/proceso-1.md) |
 | Contradicciones por decidir | [Alineación por proceso](../../04-automatizacion/alineacion-por-proceso.md) |
