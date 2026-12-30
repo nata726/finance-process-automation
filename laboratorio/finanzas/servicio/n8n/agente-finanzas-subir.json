@@ -1,0 +1,112 @@
+{
+  "name": "Finanzas · Subir a Drive",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "nodes": [
+    {
+      "id": "s1",
+      "name": "Llega un archivo del agente",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "finanzas-subir",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "notes": "Obligatorio: elegir la credencial Header Auth de la clave del agente.",
+      "notesInFlow": true
+    },
+    {
+      "id": "s2",
+      "name": "Guardar en Resultados",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "name": "={{ $binary[Object.keys($binary)[0]].fileName }}",
+        "inputDataFieldName": "={{ Object.keys($binary)[0] }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Elegir la carpeta Resultados"
+        },
+        "options": {}
+      },
+      "notes": "Obligatorio: elegir la carpeta Resultados.",
+      "notesInFlow": true
+    },
+    {
+      "id": "s3",
+      "name": "Responder con el enlace",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "options": {},
+        "responseBody": "={{ JSON.stringify({ enlace: \"https://drive.google.com/file/d/\" + $json.id + \"/view\", id: $json.id }) }}"
+      }
+    },
+    {
+      "id": "s4",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -220
+      ],
+      "parameters": {
+        "width": 700,
+        "height": 180,
+        "color": 5,
+        "content": "## Finanzas · Subir a Drive\nEl agente manda un archivo (CSV o Excel) y queda en la carpeta Resultados. Responde con el enlace. Hay que publicarlo para que su dirección de producción funcione."
+      }
+    }
+  ],
+  "connections": {
+    "Llega un archivo del agente": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en Resultados": {
+      "main": [
+        [
+          {
+            "node": "Responder con el enlace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

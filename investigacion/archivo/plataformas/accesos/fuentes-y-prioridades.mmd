@@ -1,0 +1,44 @@
+flowchart TD
+    subgraph discovery ["Informacion que debemos solicitar"]
+      daniel["Daniel: proceso y ejemplos"]
+      fabian["Fabian: ERP y seguridad"]
+      accountOwner["Administrador real: pendiente"]
+      inventory["Ficha por plataforma y cuenta"]
+      daniel --> inventory
+      fabian --> inventory
+      accountOwner --> inventory
+    end
+    inventory --> ready{"Cuenta autorizada"}
+    ready -->|"No"| pending["Pendiente de informacion"]
+    ready -->|"Si"| pilot["P1: un portal autorizado"]
+    pilot --> expedia["Expedia: candidata condicionada"]
+    inventory --> erp["ERP y MCP: validar"]
+    pilot -.->|"Tras aceptar P1"| nextStage["P2: priorizar cuentas"]
+    subgraph travel ["Servicios mencionados en reunion"]
+      uber["Uber"]
+      lyft["Lyft"]
+      booking["Booking: confirmar uso"]
+      airbnb["Airbnb"]
+    end
+    nextStage --> uber
+    nextStage --> lyft
+    nextStage --> booking
+    nextStage --> airbnb
+    pilot -.->|"Nuevo alcance"| future["Otros frentes por delimitar"]
+    subgraph futureSources ["Frentes a delimitar"]
+      sheets["Excel / Sheets: paralelo"]
+      gmail["Gmail: fase futura"]
+      loyalty["Advantage: confirmar programa"]
+      banking["Plaid y Bancolombia"]
+    end
+    future --> sheets
+    future --> gmail
+    future --> loyalty
+    future --> banking
+    style discovery fill:#C2E5FF,stroke:#3DADFF
+    style travel fill:#F5F5F5,stroke:#B3B3B3
+    style futureSources fill:#F5F5F5,stroke:#B3B3B3
+    style accountOwner fill:#FFECBD,stroke:#FFC943
+    style pending fill:#FFECBD,stroke:#FFC943
+    style expedia fill:#FFECBD,stroke:#FFC943
+    style pilot fill:#C6FAF6,stroke:#5AD8CC

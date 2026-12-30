@@ -1,0 +1,9 @@
+{
+  "margen_dias": null,
+  "plazo_devolucion_dias": null,
+  "categorias": {"6000 Viajes|Pasajes aéreos": "Pasajes aéreos", "6100 Servicios de viaje|": "Servicios de viaje"},
+  "aerolineas": {
+    "AEROLINEA FARO FICTICIA": {"patron": "AEROLINEA FARO FICTICIA", "cuenta_empresa": true, "enlace": "https://ejemplo.invalid/empresa/entrar"},
+    "AEROLINEA BRISA FICTICIA": {"patron": "AEROLINEA BRISA FICTICIA", "cuenta_empresa": false, "enlace": "https://ejemplo.invalid/brisa/entrar"}
+  }
+}

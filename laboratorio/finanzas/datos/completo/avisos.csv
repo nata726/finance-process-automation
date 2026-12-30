@@ -1,0 +1,5 @@
+fuente,contenido,fecha,cargo_id,aerolinea,importe_cancelado,devolucion
+socio,cancelacion_comprador,2026-12-12,V-02,AEROLINEA FARO FICTICIA,150.00,dinero
+notificacion,cancelacion_comprador,2026-12-12,V-02,AEROLINEA FARO FICTICIA,150.00,dinero
+notificacion,cancelacion_comprador,2026-12-13,V-06,AEROLINEA BRISA FICTICIA,300.00,dinero
+notificacion,reserva,2026-12-13,V-07,AEROLINEA FARO FICTICIA,,desconocida

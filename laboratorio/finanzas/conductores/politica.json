@@ -1,0 +1,15 @@
+{
+  "version": "ciclo-ficticio-1",
+  "disparador": {"horario": "0 7 * * *", "zona": "America/Bogota"},
+  "modo": "sombra",
+  "procesos": ["t4", "t9", "t6"],
+  "fuentes": {
+    "remitentes": {"extractos@banco.invalid": "tarjeta"},
+    "etiqueta": "Extractos-Finanzas",
+    "servidor_de_correo": "correo.empresa.invalid",
+    "portal": true
+  },
+  "limites": {"minutos_por_ciclo": 10, "reintentos": 1},
+  "permisos": {"aprobaciones": "manual", "en_tareas_programadas": "deny"},
+  "retencion_dias": null
+}

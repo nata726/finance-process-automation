@@ -1,0 +1,20 @@
+{
+  "tarjeta": [
+    ["M-004", "pendiente", "tardío"],
+    ["M-008", "repetido", "ya está en el libro"],
+    ["M-001", "repetido", "ya está en el libro"],
+    ["M-002", "nuevo", "Papelería"],
+    ["M-003", "nuevo", "Papelería"],
+    ["M-006", "pendiente", "importe vacío"],
+    ["M-007", "pendiente", "SIN CLASIFICAR"],
+    ["M-009", "pendiente", "SIN CLASIFICAR"],
+    ["", "pendiente", "ambiguo"],
+    ["", "pendiente", "ambiguo"],
+    ["M-005", "pendiente", "día abierto"]
+  ],
+  "corriente": [
+    ["C-001", "repetido", "ya está en el libro"],
+    ["C-002", "nuevo", "Papelería"],
+    ["C-003", "nuevo", "Ventas"]
+  ]
+}

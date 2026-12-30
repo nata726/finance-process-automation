@@ -1,0 +1,19 @@
+{
+  "id": "invoice-pilot-local",
+  "version": "1.0.0",
+  "classification": "fictitious-only",
+  "instructions": [
+    "Visitar únicamente el portal local ficticio autorizado.",
+    "Comprobar organización, cuenta, reserva, documento, periodo, moneda e importe.",
+    "Un comprobante de reserva no es una factura.",
+    "Si la sesión expiró, detenerse; no reintentar el login ni resolver MFA.",
+    "Reutilizar un documento existente solo después de verificar su integridad.",
+    "No enviar mensajes, pagar, aprobar ni modificar datos de negocio."
+  ],
+  "cases": {
+    "T01": "Descargar y verificar DEMO-INV-001.",
+    "T03": "Registrar pending_document cuando solo existe un comprobante.",
+    "T04": "Repetir la solicitud sin aumentar el número de documentos.",
+    "T05": "Registrar needs_input sin intentar reautenticación."
+  }
+}

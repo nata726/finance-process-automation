@@ -1,0 +1,114 @@
+filters:
+  and:
+  - file.inFolder("investigacion")
+  - file.ext == "md"
+  - not:
+    - file.inFolder("investigacion/plantillas")
+properties:
+  file.name:
+    displayName: Nota
+  note.tarea:
+    displayName: Tarea
+  note.tema:
+    displayName: Tema
+  note.estado:
+    displayName: Estado editorial
+  note.modelo:
+    displayName: Modelo
+  note.validacion:
+    displayName: Validación
+  note.fecha:
+    displayName: Fecha
+  formula.tema:
+    displayName: Tema
+  note.vigencia:
+    displayName: Vigencia
+  note.proceso:
+    displayName: Proceso
+  note.tipo:
+    displayName: Tipo
+  file.folder:
+    displayName: Carpeta
+views:
+- type: table
+  name: Investigación por proceso
+  filters:
+    and:
+    - file.inFolder("investigacion/automatizacion-por-proceso")
+  order:
+  - file.name
+  - note.proceso
+  - note.tipo
+  - note.estado
+  - note.vigencia
+  - note.fecha
+  sort:
+  - property: file.name
+    direction: ASC
+- type: table
+  name: Por vigencia
+  groupBy:
+    property: note.vigencia
+    direction: DESC
+  order:
+  - file.name
+  - note.tipo
+  - formula.tema
+  - note.tarea
+  - note.estado
+  - file.folder
+- type: table
+  name: Pedidos pendientes
+  filters:
+    and:
+    - note.tipo == "pedido"
+    - note.estado == "pendiente"
+  order:
+  - file.name
+  - note.tarea
+  - note.estado
+  - note.vigencia
+  - note.fecha
+- type: table
+  name: Modelos por tarea
+  filters:
+    and:
+    - note.tipo == "modelo"
+  groupBy:
+    property: note.tarea
+    direction: ASC
+  order:
+  - file.name
+  - note.modelo
+  - note.estado
+  - note.validacion
+  - note.vigencia
+- type: table
+  name: Investigación por tema
+  filters:
+    or:
+    - note.tipo == "investigacion"
+    - note.tipo == "plataforma"
+    - note.tipo == "referencia"
+    - note.tipo == "verificacion"
+    - and:
+      - or:
+        - file.inFolder("investigacion/arquitectura")
+        - file.inFolder("investigacion/archivo/arquitectura")
+      - note.tipo == "nota"
+  groupBy:
+    property: formula.tema
+    direction: ASC
+  order:
+  - file.name
+  - formula.tema
+  - note.tarea
+  - note.estado
+  - note.vigencia
+  - note.fecha
+formulas:
+  tema: if(note.tema, note.tema, if(file.inFolder("investigacion/automatizacion-por-proceso"),
+    "automatización por proceso", if(or(file.inFolder("investigacion/plataformas"),
+    file.inFolder("investigacion/archivo/plataformas")), "plataformas",
+    if(or(file.inFolder("investigacion/arquitectura"),
+    file.inFolder("investigacion/archivo/arquitectura")), "arquitectura", "referencias"))))

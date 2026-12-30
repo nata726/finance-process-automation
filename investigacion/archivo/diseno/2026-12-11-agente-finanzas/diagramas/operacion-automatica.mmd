@@ -1,0 +1,15 @@
+flowchart LR
+    inicio["Horario o evento autorizado"] --> lectura["Lectura autorizada de módulo, MCP o exportación"]
+    lectura --> proceso["Código y agente procesan con reglas versionadas"]
+    proceso --> apto{"Política y controles cumplidos"}
+    apto -->|"Sí"| ejecutar["Registro automático con permiso acotado"]
+    ejecutar --> informe["Informe y depósito interno autorizado"]
+    informe --> conservar["Guardar resultado y esperar próximo evento"]
+    apto -->|"No"| excepcion["Guardar excepción y siguiente condición"]
+    lectura -->|"Acceso o sesión pendiente"| excepcion
+    ejecutar -->|"Efecto incierto"| conciliar["Conciliar antes de reintentar"]
+    conciliar -->|"Efecto confirmado"| informe
+    conciliar -->|"Sin resolución"| excepcion
+    excepcion --> persona["Intervención humana solo por excepción"]
+    persona -->|"Corrige o habilita"| proceso
+    persona -->|"Rechaza"| cerrar["Cerrar sin nuevo efecto"]

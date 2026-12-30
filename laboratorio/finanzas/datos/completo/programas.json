@@ -1,0 +1,8 @@
+{
+  "margen_dias": null,
+  "plazo_devolucion_dias": null,
+  "aerolineas": {
+    "AEROLINEA FARO FICTICIA": {"cuenta_empresa": true, "enlace": "https://ejemplo.invalid/empresa/entrar"},
+    "AEROLINEA BRISA FICTICIA": {"cuenta_empresa": false, "enlace": "https://ejemplo.invalid/brisa/entrar"}
+  }
+}

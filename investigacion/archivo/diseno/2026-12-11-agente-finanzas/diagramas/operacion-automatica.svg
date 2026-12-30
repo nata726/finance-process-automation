@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title desc">
+<title id="title">Objetivo de operación automática de Finanzas</title>
+<desc id="desc">La ruta normal se ejecuta automáticamente para casos autorizados. Las excepciones guardan estado y requieren intervención. Persistencia, memoria y políticas permanecen separadas.</desc>
+<rect width="1600" height="1040" fill="#f7f9fc"/>
+<text x="40" y="40" fill="#233750" font-family="Arial, sans-serif" font-size="40" font-weight="700" dominant-baseline="text-before-edge">Operación automática de Finanzas</text>
+<text x="40" y="100" fill="#536880" font-family="Arial, sans-serif" font-size="25" font-weight="400" dominant-baseline="text-before-edge">Hipótesis objetivo · Casos previamente autorizados · Intervención por excepción</text>
+<text x="40" y="166" fill="#277257" font-family="Arial, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">RUTA NORMAL AUTOMÁTICA</text>
+<rect x="40" y="220" width="280" height="170" rx="15" fill="#ffffff" stroke="#d4dfeb" stroke-width="2"/>
+<text x="58" y="247" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">Activación</text>
+<text x="58" y="298" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Horario o evento</text>
+<text x="58" y="337" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Sin inicio manual</text>
+<rect x="350" y="220" width="280" height="170" rx="15" fill="#ffffff" stroke="#d4dfeb" stroke-width="2"/>
+<text x="368" y="247" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">Lectura autorizada</text>
+<text x="368" y="298" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Módulo / MCP / archivos</text>
+<text x="368" y="337" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Navegador si corresponde</text>
+<rect x="660" y="220" width="280" height="170" rx="15" fill="#ffffff" stroke="#d4dfeb" stroke-width="2"/>
+<text x="678" y="247" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">Procesar y contrastar</text>
+<text x="678" y="298" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Código: reglas y cálculos</text>
+<text x="678" y="337" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Agente: evidencia y dudas</text>
+<rect x="970" y="220" width="280" height="170" rx="15" fill="#ffffff" stroke="#d4dfeb" stroke-width="2"/>
+<text x="988" y="247" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">Política y controles</text>
+<text x="988" y="298" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Caso cubierto y vigente</text>
+<text x="988" y="337" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Integridad comprobada</text>
+<rect x="1280" y="220" width="280" height="170" rx="15" fill="#eaf5ef" stroke="#b8d4c4" stroke-width="2"/>
+<text x="1298" y="247" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">Registrar e informar</text>
+<text x="1298" y="298" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Salida interna permitida</text>
+<text x="1298" y="337" fill="#233750" font-family="Arial, sans-serif" font-size="20" font-weight="400" dominant-baseline="text-before-edge">Confirmar efecto y entrega</text>
+<polyline points="320,305 350,305" fill="none" stroke="#536f8c" stroke-width="3"/>
+<polygon points="350,305 339.4690092573155,310.75310646325045 339.4690092573155,299.24689353674955" fill="#536f8c"/>
+<polyline points="630,305 660,305" fill="none" stroke="#536f8c" stroke-width="3"/>
+<polygon points="660,305 649.4690092573155,310.75310646325045 649.4690092573155,299.24689353674955" fill="#536f8c"/>
+<polyline points="940,305 970,305" fill="none" stroke="#536f8c" stroke-width="3"/>
+<polygon points="970,305 959.4690092573155,310.75310646325045 959.4690092573155,299.24689353674955" fill="#536f8c"/>
+<polyline points="1250,305 1280,305" fill="none" stroke="#277257" stroke-width="3"/>
+<polygon points="1280,305 1269.4690092573155,310.75310646325045 1269.4690092573155,299.24689353674955" fill="#277257"/>
+<text x="1248" y="270" fill="#277257" font-family="Arial, sans-serif" font-size="19" font-weight="700" dominant-baseline="text-before-edge">Sí</text>
+<rect x="40" y="490" width="850" height="190" rx="15" fill="#eaf1fb" stroke="#c7d7ec" stroke-width="2"/>
+<text x="62" y="513" fill="#233750" font-family="Arial, sans-serif" font-size="30" font-weight="700" dominant-baseline="text-before-edge">LangGraph + create_agent + skill versionada</text>
+<text x="62" y="563" fill="#233750" font-family="Arial, sans-serif" font-size="24" font-weight="400" dominant-baseline="text-before-edge">El modelo selecciona consultas y explica.</text>
+<text x="62" y="603" fill="#233750" font-family="Arial, sans-serif" font-size="24" font-weight="400" dominant-baseline="text-before-edge">El código verifica elegibilidad, valida y ejecuta.</text>
+<text x="62" y="643" fill="#233750" font-family="Arial, sans-serif" font-size="23" font-weight="400" dominant-baseline="text-before-edge">Activación única, límites, parada y efecto verificado.</text>
+<rect x="970" y="490" width="590" height="190" rx="15" fill="#fff3e7" stroke="#e0c19d" stroke-width="2"/>
+<text x="992" y="514" fill="#233750" font-family="Arial, sans-serif" font-size="28" font-weight="700" dominant-baseline="text-before-edge">Excepción: intervención humana</text>
+<text x="992" y="564" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Ambigüedad, acceso pendiente o control fallido</text>
+<text x="992" y="602" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Guardar estado y evidencia; no inventar avance</text>
+<text x="992" y="640" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Corregir vuelve a validar. Rechazar no escribe.</text>
+<polyline points="1110,390 1110,490" fill="none" stroke="#b37738" stroke-width="3"/>
+<polygon points="1110,490 1104.2468935367497,479.4690092573155 1115.7531064632503,479.4690092573155" fill="#b37738"/>
+<text x="1127" y="428" fill="#a16c31" font-family="Arial, sans-serif" font-size="21" font-weight="700" dominant-baseline="text-before-edge">No</text>
+<rect x="40" y="760" width="1520" height="177" rx="15" fill="#eeedf8" stroke="#cbc9df" stroke-width="2"/>
+<text x="62" y="784" fill="#625f84" font-family="Arial, sans-serif" font-size="23" font-weight="700" dominant-baseline="text-before-edge">MEMORIA Y ESTADO DURADEROS</text>
+<text x="62" y="832" fill="#233750" font-family="Arial, sans-serif" font-size="25" font-weight="700" dominant-baseline="text-before-edge">Checkpoints</text>
+<text x="62" y="879" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Punto de pausa y reanudación</text>
+<text x="563" y="832" fill="#233750" font-family="Arial, sans-serif" font-size="25" font-weight="700" dominant-baseline="text-before-edge">Registro operativo</text>
+<text x="563" y="879" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Objetivos, políticas y efectos</text>
+<text x="1064" y="832" fill="#233750" font-family="Arial, sans-serif" font-size="25" font-weight="700" dominant-baseline="text-before-edge">Memoria aprobada</text>
+<text x="1064" y="879" fill="#233750" font-family="Arial, sans-serif" font-size="22" font-weight="400" dominant-baseline="text-before-edge">Casos revisados y procedencia</text>
+<text x="40" y="963" fill="#394d66" font-family="Arial, sans-serif" font-size="24" font-weight="400" dominant-baseline="text-before-edge">La política se autoriza antes; el agente no se concede permisos ni cambia reglas por su cuenta.</text>
+<text x="40" y="1006" fill="#607189" font-family="Arial, sans-serif" font-size="19" font-weight="400" dominant-baseline="text-before-edge">Objetivo propuesto, no implementación · El piloto inicial sigue supervisado · Fuentes en operacion-automatica.md</text>
+</svg>

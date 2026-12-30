@@ -1,0 +1,29 @@
+flowchart TD
+    job["Diseño objetivo por cuenta"] --> lease["Reservar cuenta y plazo"]
+    lease --> scope{"Alcance válido"}
+    scope -->|"No"| blocked["Bloquear y registrar"]
+    scope -->|"Si"| context["Contexto aislado Playwright"]
+    context --> state["Cargar sesion cifrada"]
+    state --> valid{"Sesión e identidad"}
+    valid -->|"Si"| extract["Extraer y verificar"]
+    extract --> save["Guardar sin duplicados"]
+    save --> report["Informe y trazabilidad"]
+    valid -->|"No"| challenge{"MFA, CAPTCHA o bloqueo"}
+    challenge -->|"Si"| inputState["needs_input: liberar cuenta"]
+    challenge -->|"No"| official{"Renovar permitido"}
+    official -->|"Si"| renew["Renovar una vez"]
+    renew --> recheck{"Identidad revalidada"}
+    recheck -->|"Si"| extract
+    recheck -->|"No"| inputState
+    official -->|"No"| inputState
+    inputState --> other["Multicuenta: fase futura"]
+    inputState --> owner["Responsable MFA: por confirmar"]
+    owner -->|"Intervencion humana"| resume["Reautorizar y reanudar"]
+    resume --> scope
+    lease -.->|"Plazo vencido"| review["needs_review y evidencia"]
+    style blocked fill:#FFCDC2,stroke:#FF7556
+    style inputState fill:#FFECBD,stroke:#FFC943
+    style owner fill:#FFECBD,stroke:#FFC943
+    style review fill:#FFECBD,stroke:#FFC943
+    style report fill:#CDF4D3,stroke:#66D575
+    style other fill:#C6FAF6,stroke:#5AD8CC

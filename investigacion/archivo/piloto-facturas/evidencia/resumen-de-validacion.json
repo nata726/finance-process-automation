@@ -1,0 +1,91 @@
+{
+  "fecha_de_evidencia": "2026-12-10",
+  "datos": "ficticios",
+  "ejecutor": "playwright",
+  "series": {
+    "playwright": [
+      {
+        "case_id": "T01",
+        "status": "completed",
+        "reason": "downloaded",
+        "case_verdict": "pass",
+        "deduplicated": true,
+        "login_attempts": 0
+      },
+      {
+        "case_id": "T03",
+        "status": "pending_document",
+        "reason": "invoice_unavailable",
+        "case_verdict": "pass",
+        "deduplicated": false,
+        "login_attempts": 0
+      },
+      {
+        "case_id": "T04",
+        "status": "completed",
+        "reason": "downloaded",
+        "case_verdict": "pass",
+        "deduplicated": true,
+        "login_attempts": 0
+      },
+      {
+        "case_id": "T04",
+        "status": "completed",
+        "reason": "downloaded",
+        "case_verdict": "pass",
+        "deduplicated": true,
+        "login_attempts": 0
+      },
+      {
+        "case_id": "T05",
+        "status": "needs_input",
+        "reason": "session_expired",
+        "case_verdict": "pass",
+        "deduplicated": false,
+        "login_attempts": 0
+      }
+    ],
+    "n8n": [
+      {
+        "case_id": "T01",
+        "status": "completed",
+        "reason": "downloaded",
+        "case_verdict": "pass",
+        "deduplicated": true,
+        "login_attempts": 0
+      },
+      {
+        "case_id": "T03",
+        "status": "pending_document",
+        "reason": "invoice_unavailable",
+        "case_verdict": "pass",
+        "deduplicated": false,
+        "login_attempts": 0
+      },
+      {
+        "case_id": "T04",
+        "status": "completed",
+        "reason": "downloaded",
+        "case_verdict": "pass",
+        "deduplicated": true,
+        "login_attempts": 0
+      },
+      {
+        "case_id": "T04",
+        "status": "completed",
+        "reason": "downloaded",
+        "case_verdict": "pass",
+        "deduplicated": true,
+        "login_attempts": 0
+      },
+      {
+        "case_id": "T05",
+        "status": "needs_input",
+        "reason": "session_expired",
+        "case_verdict": "pass",
+        "deduplicated": false,
+        "login_attempts": 0
+      }
+    ]
+  }
+}
