@@ -44,6 +44,8 @@ Lo que dice cada reporte sale de la sesión, ya contrastada con su transcripció
 
 **Ya hay.** Un lector de la exportación, un reporte por tarjeta y mes, el cruce de cargos con facturas por importe exacto y fecha del documento, y la descarga de facturas de un proveedor. Desde el 2026-12-22 también cuenta por titular y mes, con datos ficticios (laboratorio de Finanzas). No se ha probado con la exportación real.
 
+**Novedad (2026-12-30).** El MCP del ERP ya tiene, en desarrollo, una lista de todos los gastos para Finanzas, con titular y estado del recibo. Sirve para este reporte, con condiciones: falta la dirección, un permiso de solo lectura que también pueda usar un acceso de servicio, y saber qué compañías cubre ([revisión de viabilidad](../04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md)). — Explícito (código)
+
 **Para Tecnología.** Aparecieron cinco fallos en el cruce del ERP: usa la fecha de carga, no reconoce el comercio por la descripción, acepta importes distintos, pone un identificador interno donde va el PO y marca como cruzados gastos sin recibo [R2].
 
 ## 2. Transacciones sin categorizar en QuickBooks
@@ -143,6 +145,7 @@ Salen del modelo de cómo se hace hoy cada proceso, construido con la sesión de
 | TI-1.2 | Equipo de TI | El reporte por titular generado desde el ERP. |
 | TI-1.3 | Equipo de TI | Corregir el emparejamiento: fecha del recibo, nombre y margen de 2 días. |
 | TI-1.4 | Equipo de TI | Atender la lista «For IT». |
+| TI-1.5 | Equipo de TI | Para la lectura de gastos del ERP (2026-12-30): confirmar que está publicada, la dirección y si desarrollo tiene datos reales; un permiso de solo lectura que también pueda usar un acceso de servicio; y las compañías cubiertas ([revisión de viabilidad](../04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md)). |
 | G-1.1 | Gerente | Frecuencia, medio, columnas y meses del reporte. |
 
 ### 2. Transacciones sin categorizar en QuickBooks
@@ -167,7 +170,7 @@ Salen del modelo de cómo se hace hoy cada proceso, construido con la sesión de
 | PM-3.4 | Project Manager | Una copia vigente del inventario y el número de orden como llave del cruce. |
 | PM-3.5 | Project Manager | Que la oficina de Colombia registre sus compras. |
 | TI-3.1 | Equipo de TI | Estado de la regla de activo, serial y garantía en el módulo de gastos. |
-| TI-3.2 | Equipo de TI | Si habrá módulo de inventario en el ERP. |
+| TI-3.2 | Equipo de TI | Si habrá módulo de inventario en el ERP. **Novedad (2026-12-30):** el ERP ya lo tiene, según su código; falta un listado completo de solo lectura. |
 | TI-3.3 | Equipo de TI | Si Amazon Business permite exportar pedidos y facturas. |
 | G-3.1 | Gerente | Si el formato del reporte le sirve y cada cuánto lo quiere. |
 

@@ -48,7 +48,7 @@ Vienen de las [contradicciones](04-automatizacion/alineacion-por-proceso.md) ent
 | # | Contradicción | Recomendación |
 |---|---|---|
 | ~~1~~ | ~~**Conductor:** Hermes recomendado en `dev` y excluido en el diseño; el PR #24 (ya integrado) usa LangGraph~~ | **Resuelta (2026-12-29):** LangGraph es el coordinador del agente. Hermes descartado el 2026-12-28; LangGraph integrado con el PR #24 |
-| 3 | **n8n:** «condicionado» en documentos pero entrada central ya construida | Mantenerlo como disparador y aviso; la aprobación no va por su enlace de correo |
+| ~~3~~ | ~~**n8n:** «condicionado» en documentos pero entrada central ya construida~~ | **Resuelta (2026-12-30):** el horario lo lleva el supervisor; n8n queda para correos, códigos, avisos y Drive. La aprobación no va por su enlace de correo |
 | 4 | **Dónde corre:** nube, servidor propio, ERP, equipo local o AWS | Depende de P-03 y P-61. Descartar el equipo del Project Manager como lugar fijo |
 | 6 | **Accesos:** «nunca cuentas personales» frente a entrada automática con cuenta personal y código del correo | Alinear con la regla: la persona entra y el programa lee. Lo revisa Tecnología (TI-4.1) |
 | ~~8~~ | ~~**Proceso 2:** el Gerente pide recuento de pendientes; lo construido corrige categorías ya registradas~~ | **Resuelta (2026-12-29):** son dos productos; primero el reporte, y el lote queda para después. Sigue abierto qué cuenta como «sin categorizar», que lo define el Gerente (G-2.1) |
@@ -70,8 +70,11 @@ La lista completa, con quién decide cada punto, está en la [plataforma de dato
 | Decisión pendiente | Recomendación |
 |---|---|
 | ¿El libro de Excel con Power Query es solo para revisar? | Sí: el reporte final sale sin abrirlo, como se decidió el 28 de diciembre |
-| ¿Quién lleva el calendario, el supervisor o n8n? | El supervisor; n8n, para avisos y entregas. Cambia la recomendación de la contradicción 3. Se decide con Tecnología |
+| ~~¿Quién lleva el calendario, el supervisor o n8n?~~ | **Resuelta (2026-12-30):** el supervisor. Lo decidió la responsable del proyecto. Dónde corre sigue abierto con Tecnología |
 | ¿Se reabre la exportación real del módulo de gastos? | Sí, para un corte y en modo de lectura: sin ella no se puede comparar con el reporte del Project Manager |
+| ¿Qué papel tienen las plataformas de Microsoft? | Excel con Power Query para revisar y, si hay licencia, Power BI para la Gerencia. El programa propio sigue obteniendo y calculando. La contraparte técnica propuso usar las pruebas gratuitas: se prueba con un solo reporte y datos inventados, y probar no es adoptar. Ver la [comparación](04-automatizacion/plataforma-de-datos/4-plataformas-microsoft.md); depende de P-70 |
+| ¿Los procesos 2 y 3 admiten laboratorio con datos inventados antes de validar su modelo? | En el 2, sí para el reporte en modo de lectura, registrado como excepción igual que la del proceso 1. En el 3, primero completar el modelo de datos. Ver la [auditoría](04-automatizacion/auditoria-y-hoja-de-ruta.md) |
+| ¿Se crean tablas locales con el diseño de datos para probar la sincronización? | No todavía: las ocho propiedades del proceso 1 se prueban sin tablas nuevas, y el [modelo de datos](04-automatizacion/plataforma-de-datos/1-modelo-de-datos.md) pide decidir antes la base |
 
 ### Flujos de n8n
 

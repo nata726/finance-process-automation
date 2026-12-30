@@ -45,6 +45,9 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 | Qué se decidió y cuándo | [Decisiones](00-decisiones.md) (vigentes y abiertas) · [Bitácora](00-bitacora.md) (lo último, al final) |
 | Qué tiene que decidir la responsable | [Decisiones, sección «Abiertas»](00-decisiones.md#abiertas) · [Alineación por proceso](04-automatizacion/alineacion-por-proceso.md) |
 | Cómo quedarían los reportes automatizados | [Plataforma de datos](04-automatizacion/plataforma-de-datos/README.md) (propuesta) y el «modelo automatizado» de los procesos 1 a 4 |
+| Qué hay de verdad en los procesos 1 a 4 y qué se puede avanzar ya | [Auditoría y hoja de ruta](04-automatizacion/auditoria-y-hoja-de-ruta.md) (borrador) |
+| Si sirve la lectura de gastos que ya tiene el ERP | [Revisión de viabilidad](04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md): viable con condiciones, para recibos (2026-12-30) |
+| El paso a paso de los cuatro primeros procesos y qué se puede leer del ERP | [Recorrido de los diagramas](04-automatizacion/lectura-del-erp-por-proceso.md), caja por caja (2026-12-30) |
 | Qué tan automatizable es cada proceso | [Aplicabilidad por proceso](04-automatizacion/aplicabilidad-por-proceso.md) |
 | Qué dice la investigación externa | [Automatización por proceso](../investigacion/automatizacion-por-proceso/README.md) |
 | Las dieciocho tareas | [Inventario de tareas](02-entendimiento/inventario-de-tareas.md) |
@@ -59,6 +62,7 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 - [2026-12-16, avance del agente](02-entendimiento/sesiones/2026-12-16-avance-del-agente.md)
 - [2026-12-18, módulo de gastos y QuickBooks](02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md)
 - [2026-12-21, los reportes del Gerente](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md)
+- [2026-12-29, la entrega del Project Manager](02-entendimiento/sesiones/2026-12-29-entrega-del-project-manager.md)
 
 ## Cómo saber si una nota sigue valiendo
 
