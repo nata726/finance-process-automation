@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from cruce_facturas import ALIAS
-from gastos_csv import leer
+from gastos_csv import DECLARACION, falta_declarar, leer
 
 from .origen import PRACTICA, REAL, SIN_FUENTE, marca
 
@@ -41,6 +41,7 @@ MENSAJES = {
 SIGUE = {"revisado": " El corte anterior sigue vigente.",
          "por_revisar": " El reporte anterior se conserva por revisar; para aprobarlo hace falta una exportación que pase "
                         "los controles."}
+RESUELTOS = ("tiene", "descartado", "sin_recibo_aceptado", "reabierto")
 INTERRUMPIDA = "El servicio se apagó mientras se preparaba. Se puede pedir otra vez."
 
 
@@ -58,6 +59,8 @@ def _huella(*partes):
 
 def controlar(leido, hora, anterior):
     """Los motivos por los que este corte no puede reemplazar al anterior. Vacío: pasa."""
+    if aclarar := falta_declarar(leido):
+        return [aclarar]  # mientras no se aclare, lo demás se estaría midiendo sobre un archivo mal leído
     fallas = []
     if faltan := [c for c in NECESARIAS if c in leido["faltan"]]:
         fallas.append(f"Al archivo le faltan columnas: {', '.join(faltan)}.")
@@ -76,8 +79,9 @@ def controlar(leido, hora, anterior):
 
 
 class Corridas:
-    def __init__(self, base, gastos, facturas, practica=False):
-        """`facturas`: una función que devuelve el registro de facturas bajadas."""
+    def __init__(self, base, gastos, facturas, practica=False, anotar=lambda *_: None):
+        """`facturas`: una función que devuelve el registro de facturas bajadas. `anotar(tipo, mensaje, reporte)`: la bitácora."""
+        self._contar = anotar
         Path(base).mkdir(parents=True, exist_ok=True)
         self._ruta, self._gastos, self._facturas = str(Path(base) / "corridas.sqlite"), gastos, facturas
         self._origen, self._cerrojo = PRACTICA if practica else REAL, threading.RLock()
@@ -143,12 +147,31 @@ class Corridas:
     # --- Preparar -------------------------------------------------------------------------------------------------
 
     def _firma(self, archivo):
-        """Qué datos entran: el contenido de la exportación y qué facturas hay bajadas."""
+        """Qué datos entran: el contenido de la exportación, lo declarado sobre ella y qué facturas hay bajadas."""
         try:
             facturas = {p: sorted(str(f["clave"]) for f in self._facturas().para_cruce(p)) for p in ALIAS}
         except Exception:  # noqa: BLE001 - si no se pueden leer, el paso del cruce lo dirá
             facturas = None
-        return _huella(hashlib.sha256(archivo.read_bytes()).hexdigest(), facturas)
+        dice = archivo.with_name(DECLARACION)
+        declarado = [hashlib.sha256(dice.read_bytes()).hexdigest()] if dice.is_file() else []
+        return _huella(hashlib.sha256(archivo.read_bytes()).hexdigest(), facturas, *declarado)
+
+    def _anterior(self, reporte="recibos"):
+        """El último corte que pasó los controles, de la misma procedencia que los datos de ahora."""
+        return self._una("reporte = ? AND origen = ? AND estado IN ('por_revisar', 'revisado')", reporte, self._origen)
+
+    def reabiertos(self, gastos):
+        """Los que en el corte anterior estaban resueltos y ahora vuelven a faltar. Siguen marcados hasta que se resuelvan."""
+        anterior = self._anterior()
+        antes = json.loads(anterior["cargos"]) if anterior else {}
+        if not isinstance(antes, dict):  # los cortes de antes solo guardaban los identificadores
+            return set()
+        return {g["id"] for g in gastos if g["recibo"] == "falta" and antes.get(g["id"]) in RESUELTOS}
+
+    def _como_quedan(self, gastos):
+        """Lo que se guarda de cada cargo para compararlo con el corte siguiente."""
+        vuelven = self.reabiertos(gastos)
+        return {g["id"]: "reabierto" if g["id"] in vuelven else g.get("trato") or g["recibo"] for g in gastos}
 
     def _ya_hecha(self, reporte, firma, hora, clave, vigente):
         """La corrida que ya responde a este pedido, o `None`. Las que fallaron a mitad se pueden repetir."""
@@ -173,7 +196,7 @@ class Corridas:
                 return {"ruta": "reporte", "reporte": reporte, "estado": SIN_FUENTE,
                         "mensaje": self._gastos.fuente()["mensaje"], **marca(self._origen)}
             firma, hora = self._firma(archivo), archivo.stat().st_mtime
-            anterior = self._una("reporte = ? AND origen = ? AND estado IN ('por_revisar', 'revisado')", reporte, self._origen)
+            anterior = self._anterior(reporte)
             vigente = anterior["trabajo"] if anterior else None
             if hecha := self._ya_hecha(reporte, firma, hora, clave, vigente):
                 return hecha
@@ -183,7 +206,13 @@ class Corridas:
                       "0, ?, ?)", trabajo, reporte, self._origen, MENSAJES["en_proceso"], archivo.name, hora, firma, clave,
                       vigente, ahora, ahora)
             self._recorrer(trabajo, archivo, firma, hora, anterior)
-            return self.ver(trabajo)
+            visto = self.ver(trabajo)
+            if visto["estado"] == "detenido":
+                try:
+                    self._contar("fallo", f"No se pudo preparar el reporte. {visto['mensaje']}", reporte)
+                except Exception:  # noqa: BLE001, S110 - la bitácora nunca frena un reporte
+                    pass
+            return visto
 
     def _recorrer(self, trabajo, archivo, firma, hora, anterior):
         hechos, datos = [], {}
@@ -230,12 +259,12 @@ class Corridas:
                 return
             anotar(paso.__name__, "bien", **detalle)
         anotar("revision", "espera")
-        resumen = json.dumps(datos["resumen"], ensure_ascii=False)
+        resumen, cargos = json.dumps(datos["resumen"], ensure_ascii=False), json.dumps(self._como_quedan(datos["leido"]["gastos"]))
         self._sql("UPDATE corridas SET estado = 'reemplazado', mensaje = ?, actualizado = ? WHERE estado = 'por_revisar' "
                   "AND reporte = (SELECT reporte FROM corridas WHERE trabajo = ?) AND origen = ?", MENSAJES["reemplazado"],
                   _ahora(), trabajo, self._origen)
         self._cambiar(trabajo, estado="por_revisar", mensaje=MENSAJES["por_revisar"], resumen=resumen, excel=datos["excel"],
-                      cargos=json.dumps([g["id"] for g in datos["leido"]["gastos"]]), huella=_huella(trabajo, firma, resumen))
+                      cargos=cargos, huella=_huella(trabajo, firma, resumen))
 
     # --- Decidir --------------------------------------------------------------------------------------------------
 

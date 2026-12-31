@@ -8,6 +8,8 @@ Por cada gasto importan tres cosas: el recibo, la categoría y el PO, que es lo 
 from collections import Counter
 from datetime import date
 
+REVISAR = ("importe_distinto", "por_revisar")  # el ERP no pudo cerrarlos: los mira una persona
+
 CUENTAS = ("gastos", "con_recibo", "sin_recibo", "espera_cargo", "con_po", "sin_po", "con_categoria", "sin_categoria")
 
 
@@ -18,6 +20,13 @@ def _sumar(celda, gasto):
     celda["espera_cargo"] += gasto["recibo"] == "espera_cargo"
     celda["con_po" if gasto.get("po") else "sin_po"] += 1
     celda["con_categoria" if gasto.get("categoria") else "sin_categoria"] += 1
+
+
+def _situaciones(gastos):
+    """Los cargos que no son pendientes ni resueltos, según lo que dice el módulo."""
+    tratos = Counter(g.get("trato") for g in gastos)
+    return {"por_revisar": {t: tratos[t] for t in REVISAR if tratos[t]}, "confirmados_sin_recibo": tratos["sin_recibo_aceptado"],
+            "otros_estados": sum(1 for g in gastos if g["recibo"] == "otro" and not g.get("trato"))}
 
 
 def en_rango(gastos, desde, hasta):
@@ -34,8 +43,9 @@ def reportar(gastos, desde, hasta, comercios=10):
         _sumar(celda, gasto)
         _sumar(total, gasto)
     sin_recibo = Counter(g["comercio"] for g in vivos if g["recibo"] == "falta")
+    situaciones = _situaciones(vivos)
     return {"desde": desde.isoformat(), "hasta": hasta.isoformat(), "total": total,
-            "descartados": len(propios) - len(vivos), "otros_estados": sum(1 for g in vivos if g["recibo"] == "otro"),
+            "descartados": len(propios) - len(vivos), **situaciones, "por_revisar": sum(situaciones["por_revisar"].values()),
             "por_tarjeta_y_mes": [celdas[k] for k in sorted(celdas)],
             "comercios_sin_recibo": [{"comercio": c, "gastos": n} for c, n in sin_recibo.most_common(comercios)]}
 
@@ -45,22 +55,34 @@ def nombre_del_titular(persona):
     return " ".join(str(persona or "").split())
 
 
-def pendientes_por_titular(gastos, con_recibo=()):
+def clave_del_titular(persona, tarjeta):
+    """Con qué se agrupa: la persona o, si la tarjeta no tiene persona, la tarjeta."""
+    nombre = nombre_del_titular(persona).casefold()
+    return nombre, "" if nombre else str(tarjeta or "")
+
+
+def pendientes_por_titular(gastos, con_recibo=(), reabiertos=()):
     """Los cargos que siguen sin recibo y de quién son: la primera pregunta del correo del Gerente.
 
     Es «a hoy»: cuenta todo lo que trae la exportación, sin rango de fechas. Una persona con dos tarjetas cuenta una
     vez. Lo que no es un pendiente claro no se suma: un recibo que espera su cargo va aparte, y un cargo sin titular
-    no se le adjudica a nadie. `con_recibo` son los cargos cuyo recibo ya se bajó de la cuenta del proveedor.
+    no se le adjudica a nadie y se separa por tarjeta. `con_recibo` son los cargos cuyo recibo ya se bajó de la cuenta
+    del proveedor. `reabiertos` son los que ya estaban resueltos y volvieron a faltar: van a revisión, no al total.
+    `aparte` dice cuántos de los pendientes parecen un pago de tarjeta, un interés o un reembolso. Siguen en el total
+    hasta que el Project Manager confirme que salen (P-64).
 
     Dice lo que dice el módulo, que todavía marca como pendientes recibos que el libro del Project Manager ya tiene.
     El resultado trae nombres de personas: es para el archivo de trabajo, nunca para el modelo.
     """
-    con_recibo, grupos = set(con_recibo), {}
+    con_recibo, reabiertos, aparte, vuelven, grupos = set(con_recibo), set(reabiertos), Counter(), 0, {}
     for gasto in gastos:
         if gasto["recibo"] not in ("falta", "espera_cargo"):
             continue
+        if gasto["recibo"] == "falta" and gasto["id"] in reabiertos:
+            vuelven += 1
+            continue
         nombre = nombre_del_titular(gasto.get("persona"))
-        grupo = grupos.setdefault(nombre.casefold(), {"titular": nombre, "tarjetas": set(), "sin_recibo": 0,
+        grupo = grupos.setdefault(clave_del_titular(nombre, gasto.get("tarjeta")), {"titular": nombre, "tarjetas": set(), "sin_recibo": 0,
                                                       "con_recibo_bajado": 0, "espera_cargo": 0, "por_mes": Counter()})
         if gasto.get("tarjeta"):
             grupo["tarjetas"].add(gasto["tarjeta"])
@@ -68,6 +90,8 @@ def pendientes_por_titular(gastos, con_recibo=()):
             grupo["espera_cargo"] += 1
             continue
         grupo["sin_recibo"] += 1
+        if gasto.get("tipo", "cargo") != "cargo":
+            aparte[gasto["tipo"]] += 1
         grupo["con_recibo_bajado"] += gasto["id"] in con_recibo
         grupo["por_mes"][gasto["fecha"][:7]] += 1
     titulares = sorted(({**g, "tarjetas": sorted(g["tarjetas"]), "por_mes": dict(sorted(g["por_mes"].items()))}
@@ -75,6 +99,9 @@ def pendientes_por_titular(gastos, con_recibo=()):
     por_mes = Counter()
     for grupo in titulares:
         por_mes.update(grupo["por_mes"])
+    situaciones = _situaciones(gastos)
+    if vuelven:
+        situaciones["por_revisar"]["reabierto"] = vuelven
     return {"titulares": titulares,
             "total": {"titulares": sum(1 for g in titulares if g["titular"] and g["sin_recibo"]),
                       "sin_recibo": sum(g["sin_recibo"] for g in titulares),
@@ -82,4 +109,4 @@ def pendientes_por_titular(gastos, con_recibo=()):
                       "con_recibo_bajado": sum(g["con_recibo_bajado"] for g in titulares)},
             "por_mes": dict(sorted(por_mes.items())),
             "sin_titular": sum(g["sin_recibo"] for g in titulares if not g["titular"]),
-            "otros_estados": sum(1 for g in gastos if g["recibo"] == "otro")}
+            "aparte": dict(sorted(aparte.items())), **situaciones}

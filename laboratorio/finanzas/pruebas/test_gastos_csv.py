@@ -18,7 +18,7 @@ def test_lee_cada_gasto_con_sus_campos_normalizados():
     leido = leer(FICTICIO)
     assert len(leido["gastos"]) == 8 and leido["ilegibles"] == 1 and leido["faltan"] == [] and leido["sin_reconocer"] == []
     g = {x["id"]: x for x in leido["gastos"]}["x-002"]
-    assert g == {"id": "x-002", "fecha": "2026-11-24", "comercio": "ADOBE *000-000-0000", "tarjeta": "1111",
+    assert g == {"id": "x-002", "compania": "", "tipo": "cargo", "trato": "", "fecha": "2026-11-24", "comercio": "ADOBE *000-000-0000", "tarjeta": "1111",
                  "persona": "Persona Uno", "categoria": "SAAS", "po": "", "importe": "-10.70", "moneda": "USD",
                  "estado": "Waiting for the receipt", "recibo": "falta", "origen": "Bank charge"}
 

@@ -44,11 +44,12 @@ def test_el_cruce_dice_de_que_cuenta_es_cada_cargo_sin_importes(tmp_path):
 
 def test_consultar_no_anota_nada_y_confirmar_anota_y_aprende_una_vez(tmp_path):
     cliente, registro = abrir(tmp_path)
-    cliente.get("/cruce", headers=CON_CLAVE, params={"proveedor": "adobe"})
+    visto = {"proveedor": "adobe", "huella": cliente.get("/cruce", headers=CON_CLAVE, params={"proveedor": "adobe"}).json()["huella"]}
     assert registro.conocidas("adobe") == []
-    r = cliente.post("/cruce/confirmar", headers=CON_CLAVE, json={"proveedor": "adobe"}).json()
+    r = cliente.post("/cruce/confirmar", headers=CON_CLAVE, json=visto).json()
     assert r["confirmados"] == 2
-    assert cliente.post("/cruce/confirmar", headers=CON_CLAVE, json={"proveedor": "adobe"}).json()["confirmados"] == 0
+    otra = cliente.post("/cruce/confirmar", headers=CON_CLAVE, json=visto).json()
+    assert (otra["confirmados"], otra["ya_confirmados"], otra["cambiaron"]) == (0, 2, 0)
     assert registro.conocidas("adobe") == [{"cuenta": A, "tarjeta": "1111", "dia": 24, "veces": 1},
                                            {"cuenta": B, "tarjeta": "1111", "dia": 12, "veces": 1}]
     despues = {f["cargo"]: f for f in cliente.get("/cruce", headers=CON_CLAVE, params={"proveedor": "adobe"}).json()["filas"]}

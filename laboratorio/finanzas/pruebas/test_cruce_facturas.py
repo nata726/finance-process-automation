@@ -127,8 +127,8 @@ def test_el_registro_anota_el_cargo_una_vez_y_aprende_la_tarjeta_y_el_dia(tmp_pa
     assert r.conocidas("adobe") == [{"cuenta": A, "tarjeta": "1111", "dia": 24, "veces": 1}]
 
 
-def test_si_el_cargo_no_trae_moneda_no_se_le_exige_y_si_la_trae_distinta_no_empareja():
+def test_si_el_cargo_no_trae_moneda_queda_por_revisar_y_si_la_trae_distinta_no_empareja():
     sin = de_cargos(cruzar("adobe", [cargo("g1", "2026-11-24", moneda="")], [factura("901", "2026-11-23")]))
-    assert sin["g1"]["estado"] == "emparejado"
+    assert sin["g1"]["estado"] == "por_revisar" and sin["g1"]["cuenta"] is None
     otra = de_cargos(cruzar("adobe", [cargo("g1", "2026-11-24", moneda="EUR")], [factura("901", "2026-11-23")]))
     assert otra["g1"]["estado"] == "sin_factura"
