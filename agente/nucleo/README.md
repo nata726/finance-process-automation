@@ -58,10 +58,11 @@ El circuito completo con n8n está en [Cómo se sostiene la lógica](../../docs/
 
 | Archivo | Responsabilidad |
 |---|---|
-| `agente.py` | Arma el agente con el harness de agente profundo (deepagents sobre LangGraph): instrucciones, herramientas, subagente `millas`, plan (`write_todos`), memoria `/memories/`, permisos y pausa antes de `revisar_millas`. Antes de cada respuesta le da la bitácora: lo pendiente y las últimas novedades. Exporta `graph` para el servidor |
+| `agente.py` | Arma el agente con el harness de agente profundo (deepagents sobre LangGraph): instrucciones, herramientas, subagente `millas`, plan (`write_todos`), memoria `/memories/`, permisos y pausas antes de decidir o publicar. Con cada mensaje de la persona le da la bitácora: lo pendiente y las últimas novedades. Va pegada a ese mensaje y nunca cambia lo anterior, porque el modelo rechaza una conversación modificada. Exporta `graph` para el servidor |
 | `herramientas/` | Las herramientas, un archivo por tema: `reportes`, `cuentas`, `cruces`, `gastos`, `millas`, `quickbooks`, `extractos`, `n8n` y `vigilancia`. Todas salen por `conexion.py`, que llama al servicio y da las órdenes a n8n. Sin lógica de negocio |
 | `supervisor.py` | El supervisor: cada 15 minutos, sin n8n y sin modelo, revisa servicio, túnel, correos de la etiqueta frente a los procesados, avisos, errores y trabajos colgados. Recupera solo lo seguro, con límites, y avisa una vez por problema. Guarda cada ciclo (memoria operativa). `vigilar` lo repite |
 | `supervisar.sh` e `instalar-supervisor.sh` | Un ciclo y su instalación como tarea del Mac (launchd). Ver la nota sobre la carpeta Documentos |
+| `permisos.py` | Qué corre directo cuando lo pide una persona y qué espera un sí |
 | `traza.py` | La traza de cada sesión: un `.md` y un `.jsonl` con lo pedido, cada paso, los permisos y lo que quedó pendiente. La escribe el código, no el modelo |
 | `exportar.py` | CSV y Excel normalizados desde la memoria de millas, de forma determinista, sin pasar por el modelo. Abre Finder y sube a Drive por n8n |
 | `instrucciones.md` | Cómo trabaja el agente y lo que nunca hace |
@@ -91,9 +92,10 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 | `listar_trabajos` | `GET /trabajos?estado=` | `trabajos[]` (movimientos), `millas[]` y `extractos_pdf[]` | No |
 | `ver_trabajo` | `GET /trabajos/{id}` | Un trabajo; los de millas empiezan con `m-` y los extractos en PDF, con `p-` | No |
 | `leer_extracto_con_modelo` | `GET /trabajos/{p-id}/texto`, el modelo y `POST /trabajos/{p-id}/movimientos` | Un PDF de un banco sin reglas fijas: el modelo transcribe trozo por trozo, con salida estructurada, y el servicio aplica el control de saldos. Devuelve el estado del control y su motivo, **sin importes**. Apagada salvo `MODELO_LEE_EXTRACTOS=1` (P-03) | **Sí**, pausa |
-| `revisar_millas` | `POST /trabajos` (`ruta=millas`) y espera | Resultado vuelo por vuelo, o qué falta: por ejemplo, el código | **Sí**, pausa |
+| `revisar_millas` | `POST /trabajos` (`ruta=millas`) y espera | Resultado vuelo por vuelo, o qué falta: por ejemplo, el código | Directo si lo pide una persona |
 | `avisar_sesion_lista` | `POST /trabajos/{id}/sesion-lista` | Lo mismo, después del código | Lo da la persona |
 | `movimientos_millas` | Memoria de millas (SQLite, solo lectura) | Movimientos para dar contexto | No |
+| `subir_millas_a_drive` | Memoria de millas, servicio y n8n | La carpeta y el enlace de cada archivo | Directo si lo pide una persona |
 | `exportar_millas` | Memoria de millas y servicio | Rutas del CSV y el Excel, y el enlace de Drive | No: escribe en una carpeta del equipo |
 | `revisar_aadvantage` | `POST /trabajos` con el archivo que copió la persona | Resultado por vuelo; el texto crudo no vuelve al modelo | No |
 
@@ -110,7 +112,7 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 
 ## Controles
 
-- **Permiso:** pide permiso antes de entrar a una cuenta (`interrupt_on` en `revisar_millas`).
+- **Permiso:** lo que una persona pide sobre las cuentas corre directo; decidir, publicar o mandar algo espera su sí. Lo que pide el supervisor, n8n u otro programa siempre espera. La regla está en `permisos.py`.
 - **Cifras:** salen de las herramientas tal cual. Los archivos los escribe `exportar.py` sin pasar por el modelo. Que el modelo no pegue tablas es una instrucción, no un bloqueo.
 - **Lecciones:** solo se usan las aprobadas.
 - **AAdvantage:** nunca abre el sitio de American, porque sus condiciones exigen un permiso escrito. La persona entra, copia su actividad y corre `../puntos/aadvantage_paso_a_paso.sh`.

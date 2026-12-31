@@ -11,13 +11,21 @@ from .cuentas import (
     entregar_a_drive,
     novedades_al_empezar,
     obtener_facturas,
+    ver_actividad,
     ver_cuentas,
     ver_facturas,
     ver_novedades,
 )
 from .extractos import leer_extracto_con_modelo
 from .gastos import ver_comprobantes, ver_recibos_pendientes, ver_reporte_gastos
-from .millas import avisar_sesion_lista, exportar_millas, movimientos_millas, revisar_aadvantage, revisar_millas
+from .millas import (
+    avisar_sesion_lista,
+    exportar_millas,
+    movimientos_millas,
+    revisar_aadvantage,
+    revisar_millas,
+    subir_millas_a_drive,
+)
 from .n8n import ordenar_a_n8n, ver_actividad_n8n, ver_eventos
 from .quickbooks import preparar_categorias_quickbooks, ver_categorias_quickbooks, ver_quickbooks
 from .reportes import decidir_reporte, preparar_reporte, ver_corrida, ver_reportes
@@ -40,7 +48,7 @@ GENERALES = [
     avisar_sesion_lista, actualizar_cuentas, ver_cuentas, ver_novedades, entregar_a_drive, obtener_facturas,
     ver_facturas, ver_cruce_facturas, confirmar_cruce_facturas, rechazar_pareja_factura, ver_pedidos_amazon,
     ver_reporte_gastos, ver_recibos_pendientes, ver_categorias_quickbooks, preparar_categorias_quickbooks,
-    ver_quickbooks,
+    ver_quickbooks, subir_millas_a_drive, ver_actividad,
 ]
 DE_MILLAS = [
     revisar_millas, avisar_sesion_lista, movimientos_millas, ver_trabajo, exportar_millas, revisar_aadvantage,

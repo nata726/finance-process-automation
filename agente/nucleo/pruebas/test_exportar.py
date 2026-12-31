@@ -127,3 +127,32 @@ def test_revisar_aadvantage_manda_la_actividad_mas_reciente(tmp_path, monkeypatc
     salida = json.loads(herramientas.revisar_aadvantage.invoke({}))
     assert salida["estado"] == "completado" and vistos[0]["files"]["archivo"][0] == reciente.name
     assert "MIA-DFW" not in json.dumps(salida)  # el texto copiado no vuelve al modelo
+
+
+def test_para_drive_van_solo_los_movimientos_y_el_mismo_contenido_da_el_mismo_archivo(tmp_path):
+    movimientos, _ = exportar.leer_memoria(memoria(tmp_path))
+    uno = exportar.para_drive(tmp_path / "a", movimientos, ahora=AHORA)
+    otro = exportar.para_drive(tmp_path / "b", movimientos, ahora=datetime(2026, 12, 18, 9, 31))
+    assert [Path(r).name for r in uno] == ["LifeMiles-2026-12-18-0930.csv", "LifeMiles-2026-12-18-0930.xlsx"]
+    assert load_workbook(uno[1]).sheetnames == ["Movimientos"]  # ni vuelos ni resumen: esos no salen de la cuenta
+    assert [Path(r).read_bytes() for r in uno] == [Path(r).read_bytes() for r in otro]
+
+
+def test_subir_a_drive_pide_permiso_y_no_pasa_cifras(tmp_path, monkeypatch):
+    import agente
+    import herramientas
+    assert "subir_millas_a_drive" in agente.PERMISOS
+    monkeypatch.setattr(herramientas.millas, "MEMORIA_MILLAS", memoria(tmp_path))
+    monkeypatch.setattr(exportar, "CARPETA", tmp_path / "Millas")
+    vistos = []
+    monkeypatch.setattr(herramientas.conexion, "pedir", lambda *a, **k: vistos.append((a, k)) or {"estado": "completado"})
+    salida = json.loads(herramientas.subir_millas_a_drive.invoke({}))
+    assert salida["estado"] == "completado" and salida["movimientos"] == 2 and "2620" not in json.dumps(salida)
+    assert vistos[0][0] == ("POST", "/millas/drive") and [Path(n).suffix for n in vistos[0][1]["json"]["archivos"]] == [".csv", ".xlsx"]
+
+
+def test_subir_a_drive_sin_movimientos_no_llama_al_servicio(tmp_path, monkeypatch):
+    import herramientas
+    monkeypatch.setattr(herramientas.millas, "MEMORIA_MILLAS", tmp_path / "no-hay.sqlite")
+    monkeypatch.setattr(herramientas.conexion, "pedir", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no debe llamar")))
+    assert "error" in json.loads(herramientas.subir_millas_a_drive.invoke({}))

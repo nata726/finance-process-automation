@@ -6,7 +6,7 @@ description: Bajar las facturas o recibos de la cuenta de un proveedor (hoy Adob
 # Recibos de cuentas de proveedores
 
 **Estado:** completa
-**Herramientas:** `obtener_facturas`, `ver_facturas`, `ver_trabajo`
+**Herramientas:** `ver_cuentas`, `obtener_facturas`, `ver_facturas`, `ver_trabajo`
 
 Algunos proveedores no mandan el recibo por correo: hay que entrar a su cuenta y bajarlo. Antes lo hacía el Project Manager a mano, cuenta por cuenta. Ahora lo hace el servicio, con el acceso guardado, y tú lo pides y lo explicas.
 
@@ -20,16 +20,19 @@ No la uses para saber de qué cuenta es un cargo ni para el reporte de gastos: e
 
 ## Pasos
 
-1. **Para bajar:** `obtener_facturas(proveedor, cuenta)`. Pide permiso a la persona. Sin `cuenta` es la cuenta de siempre; otra cuenta del mismo proveedor va por su nombre corto. **Si piden todas, un solo pedido con `cuenta="todas"`:** el servicio corre varias a la vez. No las pidas una por una.
-2. **Espera el resultado** que devuelve la herramienta. Si sigue en curso o espera un código, míralo después con `ver_trabajo`.
-3. **Para ver lo bajado:** `ver_facturas(proveedor)`. No pide permiso.
-4. **Cuenta el resultado:** cuántas facturas nuevas, cuántas ya estaban, si quedaron en Drive y cuántas quedaron por revisar.
+1. **Primero, la memoria:** `ver_cuentas`. Lo que está en `al_dia` ya se pidió: se responde con eso, sin entrar.
+2. **Para bajar lo que falta:** `obtener_facturas(proveedor, cuenta)`. Corre directo si la persona lo pidió. Sin `cuenta` es la cuenta de siempre; otra cuenta del mismo proveedor va por su nombre corto. **Si piden todas, un solo pedido con `cuenta="todas"`:** el servicio corre varias a la vez. No las pidas una por una.
+3. **Espera el resultado** que devuelve la herramienta. Si sigue en curso o espera un código, míralo después con `ver_trabajo`.
+4. **Para ver lo bajado:** `ver_facturas(proveedor)`. No pide permiso.
+5. **Cuenta el resultado:** cuántas facturas nuevas, cuántas ya estaban, si quedaron en Drive y cuántas quedaron por revisar.
 
 ## Reglas
 
 | Situación | Qué pasa | Qué haces | Fuente |
 |---|---|---|---|
+| La cuenta ya está al día | No se entra: se responde de memoria | Decir cuándo se pidió y qué hay. `otra_vez=True` solo si la persona insiste | Código y pruebas — Explícito |
 | La factura ya estaba bajada | No se repite | Decir cuántas ya estaban | Código y pruebas — Explícito |
+| El documento ya está en Drive | No se borra, no se mueve ni se reemplaza | Nada | Flujo de n8n y prueba — Explícito |
 | El PDF trae texto | Se lee directo, exacto | Nada | Código — Explícito |
 | El PDF no trae texto o es una imagen | Se lee con OCR, si está encendido | Decir que quedó por revisar: lo leído con OCR lo mira una persona antes de usarse | Código — Explícito |
 | Las sumas o las fechas de la factura no cuadran | Queda en `requiere_revision` con su motivo | Decir cuál y por qué; no corregir nada | Código — Explícito |

@@ -15,6 +15,8 @@ from starlette.applications import Starlette
 from starlette.responses import HTMLResponse, JSONResponse
 from starlette.routing import Route
 
+from permisos import DE_UNA_PERSONA
+
 AQUI = Path(__file__).resolve().parent
 SERVIDOR = os.environ.get("AGENTE_SERVIDOR", "http://127.0.0.1:2024")
 NAMESPACE = ["finanzas"]
@@ -70,14 +72,17 @@ async def enviar(pedido):
     id_hilo = datos.get("hilo")
     if not id_hilo:
         id_hilo = (await cliente.threads.create(metadata={"titulo": datos["texto"][:60]}))["thread_id"]
-    await cliente.runs.create(id_hilo, "finanzas", input={"messages": [{"role": "user", "content": datos["texto"]}]})
+    await cliente.runs.create(id_hilo, "finanzas", input={"messages": [{"role": "user", "content": datos["texto"]}]}, config=DE_UNA_PERSONA)
     return JSONResponse({"hilo": id_hilo})
 
 
 async def decidir(pedido):
     datos = await pedido.json()
     decision = {"type": "approve"} if datos["aprobar"] else {"type": "reject", "message": "La persona no lo aprobó."}
-    await cliente.runs.create(datos["hilo"], "finanzas", command={"resume": {"decisions": [decision]}})
+    estado = await cliente.threads.get_state(datos["hilo"])
+    preguntas = sum(len((i.get("value") or {}).get("action_requests", [])) for t in estado.get("tasks", []) for i in t.get("interrupts", []))
+    # Sin la marca de `permisos.py`: vale la del pedido que se detuvo, y un «No» cae en lo que se preguntó.
+    await cliente.runs.create(datos["hilo"], "finanzas", command={"resume": {"decisions": [decision] * max(1, preguntas)}})
     return JSONResponse({"ok": True})
 
 

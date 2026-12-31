@@ -20,7 +20,7 @@ El Gerente pide un reporte de inventario. En la práctica es saber qué equipos 
 
 1. `ver_reportes()` y mira la fila de inventario: di primero que el reporte no está completo.
 2. Para ver lo que hay de Amazon, `ver_pedidos_amazon()`. Con `exportar=True` deja el Excel con las filas propuestas.
-3. Solo si piden actualizar, `obtener_facturas(proveedor="amazon")`. Pide permiso, entra a la cuenta y trae lo que falta. Si el sitio muestra una comprobación de seguridad o no acepta la clave, se detiene: no lo pidas otra vez.
+3. Solo si piden actualizar, `obtener_facturas(proveedor="amazon")`. Corre directo: entra a la cuenta y trae lo que falta. Si el sitio muestra una comprobación de seguridad o no acepta la clave, se detiene: no lo pidas otra vez.
 4. Di qué falta y quién lo resuelve. Empieza por la primera fila de la tabla de abajo: si el ERP va a llevar el inventario, no se construye otro.
 
 ## Reglas

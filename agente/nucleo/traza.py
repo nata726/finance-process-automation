@@ -26,6 +26,7 @@ from langgraph.config import get_config
 from langgraph.errors import GraphBubbleUp
 
 from herramientas import conexion
+from permisos import espera
 
 AQUI = Path(__file__).resolve().parent
 _CERROJO = threading.RLock()
@@ -38,8 +39,9 @@ NOMBRES = {
     "ver_eventos": "mira los errores de n8n", "ordenar_a_n8n": "le da una orden a n8n", "ver_comprobantes": "mira los comprobantes que llegaron por correo",
     "listar_trabajos": "lista los trabajos", "ver_trabajo": "mira un trabajo", "leer_extracto_con_modelo": "lee un extracto en PDF",
     "revisar_millas": "revisa las millas en LifeMiles", "movimientos_millas": "lee los movimientos guardados", "exportar_millas": "deja las millas en CSV y Excel",
+    "subir_millas_a_drive": "deja LifeMiles en Drive",
     "revisar_aadvantage": "revisa la actividad de AAdvantage que copió la persona", "avisar_sesion_lista": "avisa que la sesión está lista",
-    "actualizar_cuentas": "entra a todas las cuentas y las actualiza", "ver_cuentas": "mira cómo está cada cuenta", "ver_novedades": "lee la bitácora",
+    "actualizar_cuentas": "entra a todas las cuentas y las actualiza", "ver_cuentas": "mira cómo está cada cuenta", "ver_novedades": "lee la bitácora", "ver_actividad": "mira a qué cuentas entró y qué falta",
     "entregar_a_drive": "completa la entrega en Drive", "obtener_facturas": "entra a la cuenta y baja las facturas que faltan",
     "ver_facturas": "mira las facturas ya bajadas", "ver_cruce_facturas": "cruza los cargos con las facturas", "confirmar_cruce_facturas": "confirma las parejas que viste",
     "rechazar_pareja_factura": "descarta una pareja", "ver_pedidos_amazon": "mira los pedidos de Amazon", "ver_reporte_gastos": "cuenta los gastos del módulo",
@@ -217,7 +219,7 @@ class Traza(AgentMiddleware):
         mensajes = [respuesta] if isinstance(respuesta, AIMessage) else getattr(respuesta, "result", None) or []
         for m in mensajes:
             for llamada in getattr(m, "tool_calls", None) or []:
-                if llamada["name"] in self._permisos:
+                if llamada["name"] in self._permisos and espera(llamada["name"]):
                     anotar(hilo, tipo="pide_permiso", quien=self._quien, herramienta=llamada["name"], id=llamada["id"], datos=_datos(llamada.get("args") or {}))
 
     def _hizo(self, hilo, llamada, antes, resultado=None, error=None):

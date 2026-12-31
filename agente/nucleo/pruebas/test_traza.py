@@ -14,6 +14,7 @@ from test_nucleo import Guion, llamada
 
 import agente
 import herramientas
+import permisos
 import traza
 
 RAIZ = Path(__file__).resolve().parents[3]
@@ -162,7 +163,8 @@ def test_el_documento_trae_todas_las_herramientas_y_su_permiso():
     texto = (RAIZ / "docs/05-orquestacion/orquestacion-del-agente.md").read_text(encoding="utf-8")
     filas = {m[1]: linea for linea in texto.splitlines() if (m := re.match(r"\| `([a-z_0-9]+)` \|", linea))}
     assert set(filas) == {h.name for h in (*herramientas.GENERALES, *herramientas.DE_MILLAS)}
-    assert {n for n, linea in filas.items() if linea.rstrip().endswith("| **Sí** |")} == set(agente.PERMISOS)
+    assert {n for n, linea in filas.items() if linea.rstrip().endswith("| **Sí** |")} == set(agente.PERMISOS) - permisos.DIRECTAS
+    assert {n for n, linea in filas.items() if linea.rstrip().endswith("| Directo |")} == permisos.DIRECTAS
 
 
 def test_el_registro_se_puede_leer_por_programa(monkeypatch, sesiones):

@@ -25,14 +25,16 @@ SIGUIENTE_FACTURAS = {
 
 
 @tool
-def obtener_facturas(proveedor: str = "adobe", cuenta: str = "") -> str:
+def obtener_facturas(proveedor: str = "adobe", cuenta: str = "", otra_vez: bool = False) -> str:
     """Baja las facturas que faltan de la cuenta de un proveedor: el servicio entra con el acceso guardado, descarga
     el PDF de cada pago, lo anota en el registro sin repetir y lo sube a Drive. Espera el resultado y lo devuelve,
     sin importes. Proveedores: `adobe` y `amazon` (sus pedidos recientes, para el inventario). `cuenta` vacía es la cuenta de siempre; otra cuenta del mismo proveedor va
     por su nombre corto (por ejemplo `teamadmin`), si su acceso está guardado. Con `cuenta="todas"` corre a la vez las
-    cuentas de la lista del servicio y dice qué pasó con cada una: úsala cuando pidan todas, en un solo pedido."""
+    cuentas de la lista del servicio y dice qué pasó con cada una: úsala cuando pidan todas, en un solo pedido.
+    A una cuenta que ya está al día no entra: responde de memoria qué hay y cuándo se pidió. `otra_vez=True` entra igual, solo si
+    la persona lo pide después de saberlo. Nunca reemplaza ni borra lo que ya está en Drive."""
     destino = f"{proveedor}:{cuenta}" if cuenta else proveedor
-    inicio = conexion.pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": destino, "pidio": "chat"})
+    inicio = conexion.pedir_en_turno({"ruta": "facturas", "proveedor": destino, "pidio": "chat", **({"otra_vez": "1"} if otra_vez else {})})
     if not inicio.get("trabajo"):
         return json.dumps(inicio, ensure_ascii=False)
     sobre = inicio if inicio.get("estado") == "espera_turno" else conexion.esperar(inicio["trabajo"])
@@ -46,7 +48,7 @@ def entregar_a_drive() -> str:
     """Busca la factura y el recibo de Adobe que falten en la carpeta compartida de Drive y los deja en su mes y su cuenta.
     Solo lo que el registro marca como pendiente: no repite lo que ya está ni pide meses nuevos. Dice qué está y qué no.
     Úsala cuando pidan completar la entrega. Para solo mirar, `ver_cuentas`."""
-    inicio = conexion.pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": "adobe:entrega", "pidio": "chat"})
+    inicio = conexion.pedir_en_turno({"ruta": "facturas", "proveedor": "adobe:entrega", "pidio": "chat"})
     if not inicio.get("trabajo"):
         return json.dumps(inicio, ensure_ascii=False)
     sobre = inicio if inicio.get("estado") == "espera_turno" else conexion.esperar(inicio["trabajo"])
@@ -84,6 +86,7 @@ def actualizar_cuentas() -> str:
 def ver_cuentas() -> str:
     """Cómo está cada cuenta de proveedor: última vez que se entró, facturas registradas, nuevas, en Drive, por subir y por revisar;
     cómo va la entrega de cada mes en la carpeta compartida (factura, recibo y qué falta), y cómo terminó la última actualización.
+    `al_dia` son las cuentas que ya se pidieron y están completas: a esas no hace falta entrar. Mírala antes de `obtener_facturas`.
     Solo lee. Sin importes."""
     return json.dumps(conexion.pedir("GET", "/cuentas"), ensure_ascii=False)
 
@@ -95,6 +98,16 @@ def ver_novedades(desde: str = "", cuenta: str = "") -> str:
     «qué se resolvió» o «qué falta». `desde`: un día (2026-12-30). `cuenta`: parte del nombre (ed, teamadmin). Solo lee."""
     filtros = {k: v for k, v in (("desde", desde), ("cuenta", cuenta)) if v}
     return json.dumps(conexion.pedir("GET", "/novedades", params=filtros or None), ensure_ascii=False)
+
+
+@tool
+def ver_actividad(desde: str = "", cuenta: str = "") -> str:
+    """A qué cuentas se entró de verdad, con qué resultado, y desde dónde se sigue. Úsala para «¿a qué cuentas ingresaste hoy?»,
+    «¿cuántos intentos hubo?», «¿qué quedó a medias?» o «¿desde dónde continúas?». Una corrida no es un acceso: usa `totales` tal cual,
+    y si dice «sin dato», dilo así. `pendientes` trae el primer paso que falta y si obliga a entrar. `desde`: un día (2026-12-31).
+    `cuenta`: parte del nombre. Solo lee. Sin importes."""
+    filtros = {k: v for k, v in (("desde", desde), ("cuenta", cuenta)) if v}
+    return json.dumps(conexion.pedir("GET", "/actividad", params=filtros or None), ensure_ascii=False)
 
 
 def novedades_al_empezar():

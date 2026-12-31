@@ -6,7 +6,7 @@ description: Responder el cuarto reporte del Gerente - qué vuelos de la empresa
 # Puntos de fidelidad
 
 **Estado:** incompleta
-**Herramientas:** `ver_reportes`, `movimientos_millas`, `revisar_aadvantage`, `exportar_millas`
+**Herramientas:** `ver_reportes`, `movimientos_millas`, `revisar_aadvantage`, `exportar_millas`, `subir_millas_a_drive`
 
 El Gerente pide un reporte de puntos. Este agente responde una parte: qué vuelos de la empresa generaron puntos y cuáles no. Una persona entra a la cuenta y entrega la actividad; el programa la lee y la compara.
 
@@ -19,8 +19,8 @@ El Gerente pide un reporte de puntos. Este agente responde una parte: qué vuelo
 
 1. `ver_reportes()` y mira la fila de puntos: di si los datos son de práctica o si falta la fuente.
 2. **AAdvantage:** la persona entra a su cuenta y copia su actividad. Después, `revisar_aadvantage` compara lo que guardó.
-3. **LifeMiles:** la revisión la hace el ayudante `millas`, solo si la persona la pide y aprueba el permiso.
-4. Para ver lo ya leído, `movimientos_millas`. Si piden los datos, `exportar_millas`.
+3. **LifeMiles:** la revisión la hace el ayudante `millas`, solo si la persona la pide. Corre directo.
+4. Para ver lo ya leído, `movimientos_millas`. Si piden los datos, `exportar_millas`. Si piden dejarlos en Drive, `subir_millas_a_drive`: van solo los movimientos.
 5. Di siempre de qué cuenta y de qué fecha es la actividad.
 
 ## Reglas

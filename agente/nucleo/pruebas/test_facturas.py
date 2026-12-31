@@ -59,7 +59,7 @@ def test_ver_facturas_da_las_ultimas_sin_importes(monkeypatch):
 
 
 def test_obtener_facturas_pide_permiso_y_el_agente_tiene_las_dos_herramientas():
-    assert agente.PERMISOS.get("obtener_facturas") is True
+    assert "obtener_facturas" in agente.PERMISOS
     nombres = []
 
     class Mira(Guion):
@@ -111,4 +111,12 @@ def test_ver_pedidos_amazon_solo_consulta_y_exporta_si_lo_piden(monkeypatch):
     assert json.loads(herramientas.ver_pedidos_amazon.invoke({}))["pedidos"] == 3
     assert pedidos == [("GET", "/pedidos")] and not abiertos
     assert json.loads(herramientas.ver_pedidos_amazon.invoke({"exportar": True}))["archivo"] == abiertos[0] == "/x/pedidos.xlsx"
-    assert "ver_pedidos_amazon" not in agente.PERMISOS and agente.PERMISOS["obtener_facturas"] is True
+    assert "ver_pedidos_amazon" not in agente.PERMISOS and "obtener_facturas" in agente.PERMISOS
+
+
+def test_otra_vez_solo_viaja_si_la_persona_insiste(monkeypatch):
+    pedidos = []
+    monkeypatch.setattr(herramientas.conexion, "pedir", lambda *a, **k: pedidos.append(k.get("data")) or {"trabajo": "f-9", "estado": "completado", "mensaje": "ok"})
+    herramientas.obtener_facturas.invoke({"cuenta": "ana"})
+    herramientas.obtener_facturas.invoke({"cuenta": "ana", "otra_vez": True})
+    assert "otra_vez" not in pedidos[0] and pedidos[2]["otra_vez"] == "1"

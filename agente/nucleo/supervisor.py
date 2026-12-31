@@ -431,7 +431,8 @@ def _analizar_con_el_nucleo(hallazgos):
             cliente.post("/threads", json={"thread_id": hilo, "if_exists": "do_nothing",
                                            "metadata": {"titulo": f"Supervisión · {dia}"}})
             salida = cliente.post(f"/threads/{hilo}/runs/wait", json={
-                "assistant_id": "finanzas", "input": {"messages": [{"role": "user", "content": pedido}]}}).json()
+                "assistant_id": "finanzas", "config": {"configurable": {"pedido_de": "programa"}},
+                "input": {"messages": [{"role": "user", "content": pedido}]}}).json()
         contenido = (salida.get("messages") or [{}])[-1].get("content", "")
         if isinstance(contenido, list):
             contenido = " ".join(p.get("text", "") for p in contenido if isinstance(p, dict))
