@@ -109,3 +109,8 @@ Hallazgos de la investigación que deberían cambiar algo en `docs/`: una decisi
 ## Ensayo comparativo de T4 solicitado el 16 de diciembre de 2026
 
 **Explícito · solicitud de Natalia.** Preparar la prueba de concepto de Hermes con datos ficticios y compararla con LangGraph. **Inferido · propuesta para revisión.** Incorporar el [diseño](archivo/arquitectura/poc-hermes-t4.md), los [criterios de evaluación](archivo/arquitectura/poc-hermes-t4-evaluacion.md) y la [investigación oficial y comunitaria](archivo/referencias/hermes-t4-documentacion-y-reddit.md) como un ensayo alternativo. No hay instalación ni resultados ejecutados. El núcleo, las reglas y las herramientas se mantienen reutilizables. **Por confirmar.** Versión, modelo, presupuesto, recálculo y decisión después de medir. La documentación canónica conserva su estado hasta revisión.
+
+
+## Trazabilidad por cuenta · 2026-12-31
+
+**Propuesto para revisión.** Contrastar el [diseño por cuenta](diseno/2026-12-31-trazabilidad-por-cuenta.md) con el [recorrido documentado](../docs/05-orquestacion/recorrido-de-una-cuenta.md). Distinguir corridas, inicios de sesión y accesos comprobados. Validar el aislamiento por compañía y proveedor, la recuperación de entregas sin acuse y el aviso de cierre a las dos pestañas de seguimiento. Resolver permisos y retención antes de habilitar la agenda. Pendiente de dictamen técnico y validación operativa.
