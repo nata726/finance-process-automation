@@ -72,7 +72,7 @@ Con esto, tres de las piezas que faltaban al modelo de datos tienen fuente: el p
 
 **Corrección del mismo día.** Una primera versión de esta nota proponía contar con la columna `Receipt`. No sirve para eso: según la guía, su «Yes» marca gastos internos y no dice si falta el recibo [LLC L126, L153]. Qué significan «No» y la celda vacía sigue abierto (P-71). — Explícito
 
-**Ajuste pendiente en el laboratorio.** El lector del libro espera los nombres del blueprint. En el libro de prueba cambian el nombre de las dos pestañas y dos encabezados en cada una. — Explícito ([`libro_llc.py`](../../laboratorio/finanzas/comun/libro_llc.py), comparado con el libro de prueba)
+**Ajuste pendiente en el laboratorio.** El lector del libro espera los nombres del blueprint. En el libro de prueba cambian el nombre de las dos pestañas y dos encabezados en cada una. — Explícito ([`libro_llc.py`](../../agente/comun/libro_llc.py), comparado con el libro de prueba)
 
 **Distancia con el objetivo de autonomía.** Las tres skills las inicia una persona y se detienen a preguntar. Lo que el proyecto añade es la agenda, el registro de cada decisión y un solo escritor a la vez sobre el libro. — Inferido
 
@@ -200,21 +200,21 @@ flowchart LR
 
 ### Proceso 1: recibos pendientes
 
-El pedido de sincronización tiene ocho propiedades. Así está cada una en el código. Las que dicen «probado» tienen su caso con dos cortes inventados en [`test_gastos_dos_cortes.py`](../../laboratorio/finanzas/pruebas/test_gastos_dos_cortes.py), del 2026-12-29.
+El pedido de sincronización tiene ocho propiedades. Así está cada una en el código. Las que dicen «probado» tienen su caso con dos cortes inventados en [`test_gastos_dos_cortes.py`](../../agente/pruebas/test_gastos_dos_cortes.py), del 2026-12-29.
 
 | # | Propiedad | Estado |
 |---|---|---|
 | 1 | Una nueva extracción no duplica | A medias: el segundo corte conserva los identificadores del primero y solo agrega lo nuevo (probado); no hay almacén, solo se lee el archivo más nuevo |
 | 2 | Los identificadores no cambian al reordenar | Cumple (probado) |
 | 3 | Dos compras iguales se conservan | Cumple, también cuando llega una tercera (probado). Límite: entre dos compras idénticas no se sabe cuál recibió el recibo |
-| 4 | Las decisiones manuales no se pierden | No: no hay dónde guardarlas |
+| 4 | Las decisiones manuales no se pierden | Cumple desde el 2026-12-31: la decisión sobrevive a los cortes siguientes si el cargo no cambia ([probado](../../agente/pruebas/test_recibos_modelo.py)) |
 | 5 | Un recibo que llega después actualiza el estado | Cumple al recalcular: cambia el estado y no el identificador (probado) |
-| 6 | Una extracción incompleta no sustituye lo válido | No: un corte más nuevo y truncado reemplaza al anterior sin aviso (probado como vacío) |
+| 6 | Una extracción incompleta no sustituye lo válido | Cumple desde el 2026-12-30: el corte incompleto detiene el reporte y vale el anterior ([probado](../../agente/pruebas/test_corridas.py)) |
 | 7 | El reporte sale con Excel cerrado | Cumple |
-| 8 | Se puede comparar con el reporte del Project Manager en un mismo corte | No: no hay comparador ni encabezado de corte |
+| 8 | Se puede comparar con el reporte del Project Manager en un mismo corte | Cumple desde el 2026-12-31 con un reporte inventado ([probado](../../agente/pruebas/test_comparar_reporte.py)). Falta el real |
 
-- Las tres que no cumplen (4, 6 y 8) se pueden construir y probar con datos inventados. — Propuesto
-- **Riesgo que solo despeja el archivo real:** si la exportación trae los encabezados de pantalla, sin columna de persona, todo lo pendiente queda sin titular. — Probado (ficticio) sobre [`gastos_csv.py`](../../laboratorio/finanzas/procesos/gastos_csv.py); qué trae el archivo real se pregunta en TI-1.1
+- Las tres que no cumplían (4, 6 y 8) ya están construidas y probadas con datos inventados. — Explícito (pruebas)
+- **Riesgo que solo despeja el archivo real:** si la exportación trae los encabezados de pantalla, sin columna de persona, todo lo pendiente queda sin titular. — Probado (ficticio) sobre [`gastos_csv.py`](../../agente/procesos/gastos_csv.py); qué trae el archivo real se pregunta en TI-1.1
 - De las reglas observadas del proceso manual, ninguna está en código; sí lo están las propuestas. Lo mostrado el 21 de diciembre se aparta del blueprint en seis puntos, que el [modelo](../procesos/1-recibos-pendientes/2-modelo.md) debe recoger. — Por confirmar con el Project Manager
 
 ### Proceso 2: QuickBooks sin categorizar
@@ -223,7 +223,7 @@ El pedido de sincronización tiene ocho propiedades. Así está cada una en el c
 - **No hay vía soportada para leer esos pendientes.** El soporte de desarrolladores del proveedor lo describe como una restricción de la plataforma, no como un vacío de la documentación ([Intuit](https://help.developer.intuit.com/s/question/0D5TR00001X6Pmh0AF/supported-api-for-existing-pending-bankfeed-transactions), releído el 2026-12-29). — Confirmado; es la pregunta P-51
 - **La autorización de las seis compañías sirve para leer lo asentado,** no los pendientes ni los avisos de conexión. Conviene que el Project Manager lo sepa antes de gestionarla.
 - **La primera dependencia es de la Gerencia:** qué cuenta como «sin categorizar» (G-2.1). Esa definición decide la vía.
-- **El lote construido tiene dos defectos** que se corrigen cuando se retome: compara el importe sin su signo y descarta la pareja cuando las tarjetas difieren, lo que deja sin par el caso de una tarjeta reemplazada ([`sincronizar_categorias.py`](../../laboratorio/finanzas/procesos/sincronizar_categorias.py)). — Implementado
+- **El lote construido tiene dos defectos** que se corrigen cuando se retome: compara el importe sin su signo y descarta la pareja cuando las tarjetas difieren, lo que deja sin par el caso de una tarjeta reemplazada ([`sincronizar_categorias.py`](../../agente/procesos/sincronizar_categorias.py)). — Implementado
 - **A corregir en lo pedido a Tecnología:** TI-2.1 dice «solo lectura» y ese permiso no existe en la API. — Confirmado en la bitácora
 
 ### Proceso 3: inventario
@@ -231,7 +231,7 @@ El pedido de sincronización tiene ocho propiedades. Así está cada una en el c
 - **No hay módulo de activos.** Dos piezas del laboratorio se le parecen y no lo son: un lector de paquetes de hoja de cálculo y un dato simulado del ERP ficticio. — Implementado
 - **Al [modelo de datos](plataforma-de-datos/1-modelo-de-datos.md) le faltan piezas para este proceso:** el pedido del proveedor como entidad, el envío, las líneas de factura y su enlace con la línea de compra, el catálogo de ubicaciones y el historial de estados. — Propuesto
 - **El riesgo «una factura contada como un activo»** está tratado cuando el pedido tiene líneas. No lo está cuando la compra llega sin línea. — Propuesto
-- **Del recorrido de Adobe se reutiliza el patrón, no la descarga:** las condiciones del comercio prohíben los robots ([Amazon Business](https://www.amazon.com/gp/help/customer/display.html?nodeId=202119380), releído el 2026-12-29). — Confirmado
+- **Del recorrido de Adobe se reutiliza el patrón, no la descarga:** las condiciones del comercio prohíben los robots ([Amazon Business](https://www.amazon.com/gp/help/customer/display.html?nodeId=202119380), releído el 2026-12-29). — Confirmado. **Desde el 2026-12-30 también se usa la descarga:** la responsable del proyecto lo decidió y aceptó ese riesgo ([decisiones](../00-decisiones.md))
 - **Ningún gestor de activos revisado importa las órdenes del comercio** y las convierte en una fila por unidad: ese puente hay que hacerlo en cualquier caso. Lo que se decide es dónde vive el registro, y primero se pregunta por el ERP (TI-3.2). — Propuesto
 
 ### Proceso 4: puntos de fidelidad
@@ -353,8 +353,8 @@ Las etapas de operación siguen siendo las de la [plataforma de datos](plataform
 | Orden | Tarea | Depende de | Entregable | Se da por hecha cuando |
 |---|---|---|---|---|
 | 1 | Pruebas de las ocho propiedades del proceso 1 | Nada | Pruebas en la suite | Cada propiedad tiene una prueba que pasa o un fallo registrado. **Hecho el 2026-12-29** para las cinco que el código permite probar; la 4 y la 8 esperan las tareas 2 y 3 |
-| 2 | Cortes, cobertura y decisiones | Nada | Código y pruebas | Un corte incompleto no reemplaza al anterior, y una decisión sobrevive a dos cortes |
-| 3 | Comparador con el reporte del Project Manager | Nada para construirlo | Código y pruebas | Explica cada diferencia, fila por fila, con datos inventados |
+| 2 | Cortes, cobertura y decisiones | Nada | Código y pruebas | Un corte incompleto no reemplaza al anterior, y una decisión sobrevive a dos cortes. **Hecho el 2026-12-31** |
+| 3 | Comparador con el reporte del Project Manager | Nada para construirlo | Código y pruebas | Explica cada diferencia, fila por fila, con datos inventados. **Hecho el 2026-12-31** |
 | 4 | Contrato de columnas | Nada | Prueba en la suite | La prueba falla si la consulta y el exportador difieren |
 | 5 | Modelos de los procesos 2, 3 y 4, puestos al día | Nada para el borrador | Documentos | Cada contradicción de esta auditoría queda resuelta o registrada |
 | 6 | Un solo disparador | Decisión sobre el calendario | Código y pruebas | Dos pedidos con la misma clave devuelven el mismo trabajo |

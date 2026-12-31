@@ -65,6 +65,6 @@ flowchart LR
 
 Los diagramas para presentar están en el [tablero de Finanzas](https://www.figma.com/board/Whoif5XJxvSwXEHAqodZMZ), fichas 21 a 26.
 
-El código y la forma de repetirlo están en el [laboratorio](../../../laboratorio/finanzas/README.md). Los códigos P-xx son [preguntas abiertas](../../01-contexto/preguntas-abiertas.md).
+El código y la forma de repetirlo están en el [laboratorio](../../../agente/README.md). Los códigos P-xx son [preguntas abiertas](../../01-contexto/preguntas-abiertas.md).
 
 **Etiquetas.** Lo que se afirma sobre el programa es **Explícito**: sale del código y del ensayo del 2026-12-16. Las conexiones reales y lo que cambiaría para Daniel son una propuesta: **Por confirmar**.

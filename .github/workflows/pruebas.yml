@@ -1,4 +1,4 @@
-# Pruebas y lint del laboratorio de Finanzas y de su núcleo, en cada pull request.
+# Pruebas y lint del agente de Finanzas y del ciclo anterior, en cada pull request.
 # No usa secretos: las pruebas trabajan con datos inventados, un modelo falso y servicios falsos.
 # Las pruebas que abren un navegador real se saltan aquí (SIN_NAVEGADOR=1) y corren en el equipo.
 name: Pruebas
@@ -7,7 +7,8 @@ on:
   pull_request:
     branches: [dev, main]
     paths:
-      - "laboratorio/finanzas/**"
+      - "agente/**"
+      - "laboratorio/ciclo-anterior/**"
       - ".github/workflows/pruebas.yml"
   workflow_dispatch:
 
@@ -19,13 +20,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  laboratorio:
-    name: Laboratorio (servicio, puntos y procesos)
+  servicio:
+    name: Servicio (cuentas, puntos y procesos)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: laboratorio/finanzas
+        working-directory: agente
     env:
       SIN_NAVEGADOR: "1"
       TZ: America/Bogota
@@ -38,6 +39,11 @@ jobs:
         run: uvx ruff check .
       - name: Pruebas
         run: uv run --frozen pytest -q
+      - name: Ciclo anterior
+        working-directory: laboratorio/ciclo-anterior
+        run: |
+          uvx ruff check .
+          uv run --frozen --project ../../agente pytest -q
 
   nucleo:
     name: Núcleo (agente persistente)
@@ -45,7 +51,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: laboratorio/finanzas/cerebro
+        working-directory: agente/nucleo
     env:
       TZ: America/Bogota
     steps:

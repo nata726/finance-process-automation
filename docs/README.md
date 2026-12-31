@@ -19,26 +19,27 @@ La fuente principal del proyecto. Se entra por el **[inicio](00-inicio.md)**.
 
 ## Cómo está organizado
 
-Tres partes, con niveles de madurez distintos:
+Cuatro partes, con niveles de madurez distintos:
 
 | Carpeta | Qué es | Madurez |
 |---|---|---|
 | [`docs/`](README.md) | La documentación: el entendimiento, los modelos, las decisiones y la bitácora. Es la fuente principal del proyecto. | Vigente |
 | [`investigacion/`](../investigacion/README.md) | Material de trabajo que sostiene el modelado: opciones técnicas, plataformas y fuentes. Es insumo, no decisiones. | De apoyo |
-| [`laboratorio/`](../laboratorio/README.md) | Pruebas técnicas con datos ficticios, para ver si algo es viable. No son implementaciones aprobadas. | Respaldo |
+| [`agente/`](../agente/README.md) | Todo lo del agente: por dónde se llama, sus herramientas, el servicio, las conexiones y las pruebas. | En prueba |
+| [`laboratorio/`](../laboratorio/README.md) | Pruebas de concepto con datos ficticios, para ver si algo es viable. No son implementaciones aprobadas. | Respaldo |
 
 Lo confidencial (transcripciones, extractos) queda fuera del repositorio: no se versiona y se cita por fecha.
 
 ## El estado, en claro
 
 - Los seis procesos están en la primera fase (entender), con el modelo en borrador. **Ninguno está validado todavía** por el Project Manager.
-- Existe un prototipo técnico que funciona con datos ficticios, en `laboratorio/finanzas/`. El detalle está en [Qué tenemos hoy](00-que-tenemos-hoy.md).
+- Existe un prototipo técnico que funciona con datos ficticios, en `agente/`. El detalle está en [Qué tenemos hoy](00-que-tenemos-hoy.md).
 - El acceso a las cuentas de un proveedor se probó con cuentas reales el 2026-12-28: siete de diez entran y descargan las facturas ([orquestación](05-orquestacion/README.md)).
 - El uso de datos reales depende de la autorización de la Gerencia.
 
 ## Qué está probado
 
-El laboratorio trae un conjunto amplio de pruebas automáticas —sobre las reglas, el servicio y el comportamiento del asistente—, siempre con datos ficticios y sin red. Son la evidencia de que las piezas funcionan como se describe. Las reglas de cada proceso, en cambio, son una propuesta: las valida el Project Manager, no las pruebas.
+El agente trae un conjunto amplio de pruebas automáticas —sobre las reglas, el servicio y el comportamiento del asistente—, siempre con datos ficticios y sin red. Son la evidencia de que las piezas funcionan como se describe. Las reglas de cada proceso, en cambio, son una propuesta: las valida el Project Manager, no las pruebas.
 
 ## Convenciones para leer
 

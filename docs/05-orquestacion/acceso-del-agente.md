@@ -22,6 +22,8 @@ vigencia: respaldo
 > - Lo que se dijo en una reunión no da acceso: cada cuenta necesita la autorización escrita de quien corresponde.
 > - Acompaña al [dictamen de tecnología del agente](../archivo/04-propuesta-agentica/viabilidad/2026-12-17-tecnologia-agente-persistente.md), porque la identidad y los secretos son parte de la tecnología.
 
+> **Contradicción abierta (2026-12-31).** Más abajo se prohíbe leer de forma automática el buzón donde llegan los códigos. Después, la responsable del proyecto decidió que n8n lo haga para Amazon. Hace falta la autorización de la Gerencia y del titular del correo ([P-11](../01-contexto/preguntas-abiertas.md)); ver [el recorrido de una cuenta](recorrido-de-una-cuenta.md#qué-falta-decidir).
+
 ## En dos minutos
 
 - **El objetivo de autonomía también vale para el inicio de sesión.** — Inferido

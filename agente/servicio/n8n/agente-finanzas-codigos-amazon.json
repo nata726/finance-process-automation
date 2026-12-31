@@ -1,0 +1,252 @@
+{
+  "name": "Finanzas · Códigos de Amazon",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "executionTimeout": 60
+  },
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Llega el pedido de código",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        80
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "finanzas-codigos-amazon",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        80
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b",
+              "name": "buzon_prueba",
+              "value": "correo@ejemplo.test",
+              "type": "string"
+            },
+            {
+              "id": "r",
+              "name": "remitente_real",
+              "value": "remitente-de-amazon@ejemplo.test",
+              "type": "string"
+            },
+            {
+              "id": "s",
+              "name": "simulacion",
+              "value": "={{ $json.body?.simulacion === true }}",
+              "type": "boolean"
+            },
+            {
+              "id": "d",
+              "name": "desde",
+              "value": "={{ $json.body?.desde ?? \"\" }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a3",
+      "name": "¿Hay que enviar el correo de práctica?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.simulacion && !!$('Llega el pedido de código').first().json.body.codigo_simulado }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "a4",
+      "name": "Enviar el correo del portal de práctica",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('Configuración').first().json.buzon_prueba }}",
+        "subject": "Portal de práctica de Amazon: código de verificación",
+        "emailType": "text",
+        "message": "=Simulación. Tu código de verificación es {{ $('Llega el pedido de código').first().json.body.codigo_simulado }}. Vence en unos minutos.",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Buscar el correo del código",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        944,
+        192
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 5,
+        "simple": false,
+        "filters": {
+          "q": "={{ $('Configuración').first().json.simulacion ? 'subject:\"Portal de práctica de Amazon\" newer_than:1d' : 'from:(' + $('Configuración').first().json.remitente_real + ') newer_than:1d' }}",
+          "readStatus": "both"
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "a6",
+      "name": "Sacar el código",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        192
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const c = $('Configuración').first().json;\nconst desde = new Date(c.desde).getTime() - 60000;\nconst cerca = /(?:c[oó]digo|code|otp)[^0-9]{0,120}(?<![0-9])([0-9]{6})(?![0-9])/i;\nlet codigo = '';\n// Sin fecha válida no se mira nada: un código viejo no sirve.\nfor (const item of Number.isNaN(desde) ? [] : $input.all()) {\n  const j = item.json;\n  if (!j.id || !(new Date(j.date).getTime() >= desde)) continue;\n  const de = String(j.from?.value?.[0]?.address || '').toLowerCase();\n  if (!c.simulacion && de !== c.remitente_real) continue;\n  const m = String(j.text || '').match(cerca);\n  if (m) { codigo = m[1]; break; }\n}\nreturn [{ json: { estado: codigo ? 'listo' : 'sin_codigo', codigo, ejecucion: String($execution.id) } }];"
+      }
+    },
+    {
+      "id": "a7",
+      "name": "Responder al agente",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1424,
+        192
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Llega el pedido de código": {
+      "main": [
+        [
+          {
+            "node": "Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración": {
+      "main": [
+        [
+          {
+            "node": "¿Hay que enviar el correo de práctica?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay que enviar el correo de práctica?": {
+      "main": [
+        [
+          {
+            "node": "Enviar el correo del portal de práctica",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar el correo del código",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar el correo del portal de práctica": {
+      "main": [
+        [
+          {
+            "node": "Buscar el correo del código",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar el correo del código": {
+      "main": [
+        [
+          {
+            "node": "Sacar el código",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sacar el código": {
+      "main": [
+        [
+          {
+            "node": "Responder al agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -9,7 +9,9 @@ vigencia: vigente
 
 Cómo se coordinan las piezas que ya existen: quién pide, quién decide, quién ejecuta y quién vigila. Sigue los cuatro modelos de la [metodología](../00-metodologia.md): proceso, datos, reglas y control. La guía para operarlo está en [operación desde la terminal](operacion-desde-la-terminal.md) y el resumen general en [qué tenemos hoy](../00-que-tenemos-hoy.md).
 
-> **Dónde vive cada cosa.** El código que orquesta está en [`laboratorio/finanzas/`](../../laboratorio/finanzas/README.md), y los flujos, en su [índice](../../laboratorio/finanzas/servicio/n8n/README.md). El código se cita como ruta.
+> **Cada herramienta y la traza.** Qué hace cada herramienta del asistente, cuáles piden permiso y la hoja que deja cada sesión: [la orquestación del agente](orquestacion-del-agente.md).
+
+> **Dónde vive cada cosa.** El código que orquesta está en [`agente/`](../../agente/README.md), y los flujos, en su [índice](../../agente/servicio/n8n/README.md). El código se cita como ruta.
 
 **Cómo se hizo (2026-12-28).** Lectura completa del código y de la documentación previa de orquestación, con una verificación independiente que intentó refutar cada afirmación: de 21, quedaron 13 confirmadas, 6 precisadas y 2 corregidas. Después, una corrida de práctica local.
 
@@ -43,7 +45,7 @@ flowchart TB
     revisar -->|"Una persona aprueba"| persona
 ```
 
-**Qué responde hoy cada uno.** La lista única es `laboratorio/finanzas/catalogo.json`; el asistente la lee con `ver_reportes`. — Probado (ficticio)
+**Qué responde hoy cada uno.** La lista única es `agente/catalogo.json`; el asistente la lee con `ver_reportes`. — Probado (ficticio)
 
 | Reporte | Guía del asistente | Qué responde hoy |
 |---|---|---|
@@ -92,11 +94,11 @@ stateDiagram-v2
 | Pieza | Qué hace | Qué no hace | Etiqueta |
 |---|---|---|---|
 | **Chat** | Es donde el Project Manager pide el trabajo y aprueba cada permiso. Aplicación web en un repositorio aparte, conectada al asistente por una dirección local | No contiene lógica de Finanzas | Confirmado |
-| **Asistente** (el núcleo) | Planifica, consulta el estado, encarga trabajos y explica. Construido sobre LangGraph (`cerebro/agente.py`) | No calcula cifras, no aprueba y no cambia reglas. Es una instrucción, no un bloqueo técnico | Confirmado |
+| **Asistente** (el núcleo) | Planifica, consulta el estado, encarga trabajos y explica. Construido sobre LangGraph (`nucleo/agente.py`) | No calcula cifras, no aprueba y no cambia reglas. Es una instrucción, no un bloqueo técnico | Confirmado |
 | **Servicio de reglas** | Hace el trabajo con reglas fijas y guarda cada trabajo con su estado (`servicio/`) | No decide con criterio: aplica lo escrito | Confirmado, Probado |
 | **Acceso a cuentas** | Entra al portal de un proveedor con Playwright, en una ventana de navegador propia por cuenta, y descarga las facturas que faltan (`cuentas/`) | No guarda ni muestra la contraseña; no insiste si el sitio lo frena | Confirmado, Probado con cuentas reales el 2026-12-28 |
 | **n8n** | Conecta el correo y Drive: entrega códigos, manda avisos, sube archivos y recibe órdenes | No decide ni lleva el horario | Confirmado |
-| **Supervisor** | Lleva el único horario. Programa sin modelo de lenguaje que revisa la salud cada 15 minutos y deja un informe (`cerebro/supervisor.py`) | No reintenta ingresos a cuentas ni aprobaciones | Confirmado, Probado |
+| **Supervisor** | Lleva el único horario. Programa sin modelo de lenguaje que revisa la salud cada 15 minutos y deja un informe (`nucleo/supervisor.py`) | No reintenta ingresos a cuentas ni aprobaciones | Confirmado, Probado |
 | **Personas** | El Project Manager aprueba; la Gerencia autoriza el uso de datos y cuentas reales; Tecnología provee servidor y secretos | — | Confirmado |
 
 ## 2. Arquitectura
@@ -136,13 +138,13 @@ flowchart LR
     asistente -.->|"Redacta y explica"| modelo
 ```
 
-Todo lo de adentro corre hoy en un solo equipo. La versión con servidor es *Propuesta* (sección 9).
+Todo lo de adentro corre hoy en un solo equipo. La versión con servidor es *Propuesta* (sección 9). El diseño, con lo que se registra en cada paso, está en [el agente en un servidor](agente-en-servidor.md).
 
 ## 3. Modelo de proceso
 
 ### 3.1 Descarga de facturas de una cuenta
 
-Es el recorrido más completo que existe y el que se probó con cuentas reales.
+Es el recorrido más completo que existe y el que se probó con cuentas reales. La ruta común a todos los proveedores, con lo que se registra de cada ingreso, está en [el recorrido de una cuenta](recorrido-de-una-cuenta.md).
 
 ```mermaid
 sequenceDiagram
@@ -171,7 +173,7 @@ sequenceDiagram
     Asistente-->>Chat: Resume el resultado
 ```
 
-- El asistente se detiene y pide permiso antes de entrar a una cuenta. — Confirmado (`cerebro/agente.py`)
+- El asistente se detiene y pide permiso antes de entrar a una cuenta. — Confirmado (`nucleo/agente.py`)
 - Cada cuenta usa su propia ventana de navegador, que queda abierta y conserva la sesión; por eso el sitio casi nunca vuelve a pedir código. — Confirmado (`cuentas/correr.py`)
 - Leer el código desde el buzón, por n8n, existe en el código pero su uso con buzones reales depende de la autorización de la Gerencia ([P-11](../01-contexto/preguntas-abiertas.md)). Mientras tanto, la persona escribe el código en la ventana. — Confirmado el mecanismo; Pendiente la autorización
 - Las mismas facturas no se descargan ni se suben dos veces: cada una se registra con una clave única. — Confirmado (`cuentas/registro.py`)
@@ -192,7 +194,7 @@ La responsable del proyecto probó el acceso con las diez cuentas distintas de u
 
 ### 3.3 Vigilancia
 
-Cada ciclo del supervisor hace, en este orden: salud del servicio, túnel, eventos recientes, correos pendientes, avisos fallidos, trabajos colgados, agenda diaria y semanal, errores del día, alarma de «n8n quieto», estado del navegador, estado general, aviso, y guarda el resultado. — Confirmado (`cerebro/supervisor.py`)
+Cada ciclo del supervisor hace, en este orden: salud del servicio, túnel, eventos recientes, correos pendientes, avisos fallidos, trabajos colgados, agenda diaria y semanal, errores del día, alarma de «n8n quieto», estado del navegador, estado general, aviso, y guarda el resultado. — Confirmado (`nucleo/supervisor.py`)
 
 ## 4. Modelo de datos
 
@@ -242,7 +244,7 @@ stateDiagram-v2
 |---|---|
 | Aplicar una regla, escribir, comprobar, recuperar | El código, siempre igual |
 | Redactar, resumir y explicar | El modelo de lenguaje |
-| Entrar a una cuenta, mandar una orden a n8n, leer un extracto con el modelo, confirmar un cruce de facturas, preparar un lote de categorías, dar por bueno o rechazar un reporte | Una persona: el asistente se detiene y pide permiso (siete herramientas con pausa) |
+| Entrar a una cuenta, completar la entrega en Drive, mandar una orden a n8n, leer un extracto con el modelo, confirmar o descartar una pareja de cargo y factura, preparar un lote de categorías, dar por bueno o rechazar un reporte | Una persona: el asistente se detiene y pide permiso ([las diez herramientas con pausa](orquestacion-del-agente.md#las-herramientas)) |
 | Aprobar o rechazar lo que se va a publicar | El Project Manager |
 
 **Recuperación del supervisor.** — Confirmado
@@ -280,7 +282,7 @@ Hallazgos de la revisión, todos verificados salvo donde se indica.
 |---|---|
 | Hoy **ningún reloj despierta al asistente**: los dos flujos programados de n8n están sin publicar | **Decidido el 2026-12-30:** el reloj es el supervisor. Sigue apagado hasta que se autorice; mientras tanto, todo se lanza a mano |
 | Las direcciones del asistente guardadas en n8n son **túneles temporales** | Los flujos activos apuntan a direcciones que ya no existen |
-| Tres flujos vivos de n8n no tenían copia en el repositorio, y de otros había una versión distinta | **Resuelto el 2026-12-28:** los ocho tienen copia, con su [índice](../../laboratorio/finanzas/servicio/n8n/README.md) |
+| Tres flujos vivos de n8n no tenían copia en el repositorio, y de otros había una versión distinta | **Resuelto el 2026-12-28:** los ocho tienen copia, con su [índice](../../agente/servicio/n8n/README.md) |
 | El **modo de práctica no es global**: el ciclo del supervisor, con el archivo de variables de prueba, puede pedir facturas a una cuenta real, leer el buzón y mandar correos | Desde el 2026-12-28 hay un modo en seco, `make ciclo`, que solo consulta. El ciclo completo sigue igual: una variable real olvidada en la terminal reemplaza en silencio la de práctica |
 | Con el servicio apagado, el ciclo y el informe **terminan con un error sin avisar** | Probado el 2026-12-28 con el informe |
 | El chat se conecta a una copia del asistente que **ningún comando documentado enciende**, y esa copia busca un servicio de práctica en otro puerto | **Resuelto el 2026-12-30:** `make configurar-practica` y `make practica` encienden los tres desde el repositorio, y se comprobó pidiendo un reporte en el chat |

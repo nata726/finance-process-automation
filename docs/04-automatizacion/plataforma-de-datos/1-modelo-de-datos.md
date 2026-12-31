@@ -104,6 +104,47 @@ Una decisión guarda autor, fecha, motivo, valor anterior y la evidencia que se 
 
 `automation.jobs` y `automation.extraction_batches` llevan un campo **origen: real o práctica**. Un corte real nunca puede usar un lote de práctica.
 
+### Qué hay hoy en el registro local
+
+| Tabla local | Corresponde a |
+|---|---|
+| `facturas` (con `huella`, `neto`, `impuestos`, `total` y la fecha de cada paso) | `finance.invoices`, `finance.documents` y `automation.deliveries` |
+| `lineas` y `articulos` | El detalle de cada factura |
+| `versiones` | `finance.invoice_versions` |
+| `corridas` | `automation.extraction_batches` |
+
+Es una base en un archivo. Cuando se decida dónde vive la base común, se pasa con esta correspondencia.
+
+### Qué llena la lectura del ERP
+
+La lista de gastos del ERP sirve a los cuatro primeros procesos. **«En la muestra»** es lo que llegó lleno en una parte de los gastos de desarrollo, leída el 2026-12-30. Casi todos eran de cuentas y tarjetas de prueba: muestra la forma, no cómo llega en operación (P-73). Se conservan los recuentos, no las filas. — Explícito (lectura)
+
+| Dato | Va a | En la muestra | Regla |
+|---|---|---|---|
+| Identificador del gasto | `finance.transaction_sources` o `finance.receipts` | Es la llave de la lista | Quita los repetidos entre páginas |
+| Fecha, importe y moneda | `finance.transactions` | Sin medir | El importe llega siempre en positivo. El ERP guarda aparte si es cargo o abono, y la lectura no lo trae: un reembolso no se distingue (P-64) |
+| Estado del recibo | Decide las tablas; ver abajo | Siempre | Ocho estados, en el [modelo de recibos](../../procesos/1-recibos-pendientes/modelo-automatizado.md#4-cómo-se-normaliza-y-con-qué-identificador) |
+| Motivo del emparejamiento | `finance.reconciliations` | En la mayoría | Texto libre: se muestra, no se interpreta |
+| Confianza del emparejamiento | No se usa | Nunca | Si algún día llega, se revisa |
+| Comercio | `core.providers`, como alias | Casi siempre | Es la descripción del banco. Se conserva tal cual |
+| Tarjeta | `core.cards` | Casi siempre | Terminación con acceso restringido |
+| Titular | `core.people` | Casi nunca | Vacío es «sin titular». No se deduce del nombre de la tarjeta |
+| Categoría | `core.categories`, como propuesta del ERP | Poco más de la mitad | Llega por nombre; el código se busca en el catálogo de categorías. No reemplaza la decisión de una persona |
+| Empresa o personal | `finance.transactions` | Sin medir | — |
+| PO y personas del gasto | `core.purchase_orders` y `core.people` | Casi nunca | Vacío no quiere decir gasto interno hasta confirmarlo |
+
+**Una fila del ERP no es siempre un cargo:**
+
+| Estado | Crea |
+|---|---|
+| Espera el recibo, o confirmado sin recibo | Un cargo |
+| Espera el cargo | Un recibo |
+| Emparejado, importe distinto o diferencia aceptada | Un cargo, un recibo y el vínculo entre los dos |
+| Por revisar | Lo que traiga, y un caso por resolver |
+| Descartado | Solo el original. No entra a los reportes |
+
+**La lectura no trae:** estado del banco, si es cargo o abono, fecha y archivo del recibo, ni notas. Tampoco filtra por fechas, comercio o categoría (P-74). El inventario tiene su propia lectura, en el [modelo de inventario](../../procesos/3-inventario/modelo-automatizado.md).
+
 ### Gold: vistas
 
 | Vista | Alimenta |

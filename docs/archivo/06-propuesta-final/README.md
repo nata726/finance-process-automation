@@ -59,12 +59,12 @@ Fuentes: inventario y mapa de procesos ([inventario](../../02-entendimiento/inve
 
 ## 3. Arquitectura
 
-**El núcleo es el agente persistente** ([`cerebro/`](../../../laboratorio/finanzas/cerebro/README.md)):
+**El núcleo es el agente persistente** ([`cerebro/`](../../../agente/nucleo/README.md)):
 - orquesta, vigila, explica y aprende con aprobación;
 - n8n es su entrada;
 - el servicio y el agente de login son sus manos.
 
-Cómo se guardan las credenciales y qué opciones hay: [credenciales](credenciales.md). Detalle de la estructura completa en el [README del laboratorio](../../../laboratorio/finanzas/README.md#estructura). — Explícito
+Cómo se guardan las credenciales y qué opciones hay: [credenciales](credenciales.md). Detalle de la estructura completa en el [README del laboratorio](../../../agente/README.md#carpetas). — Explícito
 
 ```mermaid
 flowchart LR
@@ -104,9 +104,9 @@ flowchart LR
 
 | Capa | Qué hace | Dónde está |
 |---|---|---|
-| **Entradas** | Lee el correo con su credencial, vigila la carpeta Entrada y dispara por horario. Reparte por proceso y avisa | n8n ([flujos](../../../laboratorio/finanzas/servicio/n8n)) |
-| **Manos** | Lee, normaliza, aplica las reglas, escribe la copia, entra a LifeMiles y compara las millas. Siempre igual, sin modelo de lenguaje | [Servicio](../../../laboratorio/finanzas/servicio/README.md) y [puntos](../../../laboratorio/finanzas/puntos) |
-| **Cerebro** | Planifica, decide qué herramienta usar, explica el resultado, pide permiso y propone lo que aprendió | [Agente](../../../laboratorio/finanzas/cerebro) |
+| **Entradas** | Lee el correo con su credencial, vigila la carpeta Entrada y dispara por horario. Reparte por proceso y avisa | n8n ([flujos](../../../agente/servicio/n8n)) |
+| **Manos** | Lee, normaliza, aplica las reglas, escribe la copia, entra a LifeMiles y compara las millas. Siempre igual, sin modelo de lenguaje | [Servicio](../../../agente/servicio/README.md) y [puntos](../../../agente/puntos) |
+| **Cerebro** | Planifica, decide qué herramienta usar, explica el resultado, pide permiso y propone lo que aprendió | [Agente](../../../agente/nucleo) |
 | **Memoria** | Movimientos de millas sin duplicados; lecciones que una persona aprobó | En el equipo, fuera del repositorio |
 | **Ver** | Panel con la conversación, el plan, cada paso, los permisos y las lecciones; también la terminal | Panel local del agente |
 
@@ -135,7 +135,7 @@ Las piezas forman un solo circuito, y cada una tiene un trabajo que no hace ning
 
 ### El agente persistente: harness, memoria y vigilancia
 
-**Harness.** El agente usa un arnés de agente profundo (deepagents, sobre LangGraph) que trae resuelto lo que el agente necesita para trabajar solo. — Explícito ([agente](../../../laboratorio/finanzas/cerebro/agente.py))
+**Harness.** El agente usa un arnés de agente profundo (deepagents, sobre LangGraph) que trae resuelto lo que el agente necesita para trabajar solo. — Explícito ([agente](../../../agente/nucleo/agente.py))
 - Un plan paso a paso, visible en el chat.
 - Un subagente para millas.
 - Archivos de trabajo propios.
@@ -148,7 +148,7 @@ Las piezas forman un solo circuito, y cada una tiene un trabajo que no hace ning
 |---|---|---|
 | Conversaciones | Cada conversación, con sus pasos; cada vuelta de n8n queda como «n8n · ruta · fecha» | Servidor local del agente, en modo de desarrollo |
 | Lecciones | Lo que propone el agente y lo que una persona aprobó; el agente solo usa lo aprobado y no puede escribir ahí | Memoria de largo plazo del agente |
-| Mapa del proceso | Los workflows, las rutas, los estados y qué hacer ante cada error | [Conocimiento](../../../laboratorio/finanzas/cerebro/conocimiento/proceso.md), en el repositorio |
+| Mapa del proceso | Los workflows, las rutas, los estados y qué hacer ante cada error | [Conocimiento](../../../agente/nucleo/conocimiento/proceso.md), en el repositorio |
 | Millas | Cada movimiento, sin duplicados | SQLite del equipo |
 | Trabajos y eventos | Cada trabajo con su estado y su resultado, y los errores que cuenta n8n | SQLite del servicio |
 

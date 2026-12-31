@@ -9,7 +9,7 @@ fase: "1. Entendimiento"
 estado: Modelo en borrador, sin validar
 espera_a: Daniel
 siguiente: Recorrer de 3 a 5 casos reales con Daniel
-fecha: 2026-12-29
+fecha: 2026-12-31
 vigencia: vigente
 ---
 
@@ -57,14 +57,16 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 - El programa propondría una pareja con su evidencia para cada naranja; Daniel confirma. — Inferido
 - El reporte puede salir directo del ERP si expone titular, tarjeta, fechas, importe, comercio y estado del recibo. — Por confirmar
 - Entrar a portales con segundo factor necesita a una persona. — Inferido
-- **Lectura de prueba del 2026-12-30:** el estado de conciliación ya viene calculado (faltante, emparejado, por revisar, discrepancia). Las razones de no emparejamiento explican cada caso. El titular viene con nombre y tarjeta. El campo de usuario del titular no siempre está. — Explícito (lectura)
+- **Lectura de prueba del 2026-12-30:** el estado de conciliación ya viene calculado (faltante, emparejado, por revisar, discrepancia). Las razones de no emparejamiento explican cada caso. La tarjeta viene casi siempre; el titular casi nunca llegó lleno en la muestra. — Explícito (lectura)
 
 ## Qué hay construido
 
-- Un recuento por titular y por mes, y un cruce de cargos con facturas, en el laboratorio y con **datos ficticios**. Está en `laboratorio/finanzas/`. Falta probarlo con la exportación real.
+- Un recuento por titular y por mes, y un cruce de cargos con facturas, en el laboratorio y con **datos ficticios**. Está en `agente/`. Falta probarlo con datos reales.
+- **Desde el 2026-12-31 el código sigue el modelo automatizado:** 20 de sus 22 casos tienen prueba. Incluye un comparador que explica cada diferencia con el reporte de Daniel ([qué se decidió](modelo-automatizado.md#qué-se-decidió-al-construirlo)). Todo con datos ficticios y sin validar. — Explícito (pruebas)
 - **No mide lo mismo que Daniel.** El código cuenta lo que dice el módulo; Daniel cuenta lo rosado del libro. No se espera que cuadren: cada diferencia hay que explicarla.
 - Es un puente. Si el ERP entrega pronto su reporte, no pasa del laboratorio.
-- **Con la lectura directa del ERP** el recuento, los controles y el libro no cambian: solo cambia de dónde llegan los gastos. La lectura de prueba confirmó el formato; el lector no se adapta hasta que el equipo de TI confirme el permiso de solo lectura para un acceso de servicio y las compañías cubiertas ([revisión de viabilidad](../../04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md)).
+- **El [modelo automatizado](modelo-automatizado.md) ya parte de la lectura del ERP** (2026-12-30): sus ocho estados, la agrupación por titular y qué pasa si la lectura llega incompleta. En la muestra, el titular y el PO llegaron casi siempre vacíos. — Explícito (lectura). También habría pagos de tarjeta e intereses marcados como «sin recibo». — Inferido
+- **Con la lectura directa del ERP** el recuento, los controles y el libro no cambian: solo cambia de dónde llegan los gastos. La lectura de prueba confirmó el formato; la conversión de esa lectura ya está hecha, pero no se conecta hasta que el equipo de TI confirme el permiso de solo lectura para un acceso de servicio y las compañías cubiertas ([revisión de viabilidad](../../04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md)).
 
 ## Siguiente paso
 

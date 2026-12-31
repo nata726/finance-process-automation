@@ -29,6 +29,8 @@ vigencia: vigente
 1. **La cifra completa en dólares, sin «K».** «No quiero ese K… Quiero [importe] dólares» (sesión del 21, 16:51). — Explícito
 2. **Prioritario: el consumo identificable por agente.** Por cada API key, qué agente es, qué hace y de qué área es, sin renombrar la llave, como se hizo con los servicios de AWS (16:55–16:56). Ya se lo había pedido al desarrollador de los tableros. — Explícito. La prioridad la marca Natalia.
 
+3. **Las suscripciones en un solo lugar.** Verlas en el ERP con su detalle por departamento, y que el sistema avise si aparece una nueva y pida quién la usa ([sesión del 30](../../02-entendimiento/sesiones/2026-12-30-suscripciones-y-quickbooks.md) [11:00–12:32]). — Explícito. El listado está pendiente (P-78).
+
 ## Cómo se hace hoy
 
 Solo lo que Daniel dijo o mostró el 2026-12-21 (modelo v2). Lo inferido quedó como pregunta en el [expediente](1-entendimiento.md). — Explícito

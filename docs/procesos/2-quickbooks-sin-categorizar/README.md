@@ -20,6 +20,8 @@ vigencia: vigente
 
 **Alcance (2026-12-29):** solo el reporte de los lunes, de lectura. Escribir categorías en QuickBooks queda para después.
 
+> **Conexión con QuickBooks:** ya lee la compañía de prueba. Todo está en [su carpeta](conexion-quickbooks/README.md).
+
 ## En dos minutos
 
 - Cada lunes Daniel recorre a mano seis compañías, cuenta por cuenta, y lo anota en un Excel. — Explícito
@@ -56,12 +58,13 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 - Otra vía es comparar los cargos que el ERP recibe del banco con lo registrado en QuickBooks. Tampoco da un recuento exacto. — Inferido
 - El permiso de la API no tiene versión de solo lectura, y TI-2.1 la pide así. Hay que limitarlo de otra forma. — Explícito el permiso; lo demás, Inferido
 - El error 324 aparece cuando varias compañías comparten el acceso al banco. Podría explicar los avisos del 21. — Por confirmar
-- **El MCP del ERP ya devuelve las categorías con código para Inflight LLC** (lectura de prueba del 2026-12-30). Cubre el paso 6b del modelo. Las otras cinco compañías siguen dependiendo de TI-2.1. — Explícito (lectura)
+- **La lectura del ERP trae una categoría en parte de los gastos de Inflight LLC** (lectura de prueba del 2026-12-30). Llega por su nombre; el código está en el catálogo aparte. Ayuda en el paso 6b del modelo. Las otras cinco compañías siguen dependiendo de TI-2.1. — Explícito (lectura)
 
 ## Qué hay construido
 
-- Un lote semanal que **corrige categorías** de gastos ya registrados, con aprobación. Usa **datos ficticios**, en una sola compañía, y está en `laboratorio/finanzas/`.
+- Un lote semanal que **corrige categorías** de gastos ya registrados, con aprobación. Usa **datos ficticios**, en una sola compañía, y está en `agente/`.
 - **No hace el recuento que pide el Gerente:** no lee los pendientes ni detecta un banco desconectado.
+- **La conexión por la API,** solo de lectura. Desde el 2026-12-31 lee la compañía de prueba del proveedor y el asistente la ve. Falta la primera compañía real ([carpeta de la conexión](conexion-quickbooks/README.md)).
 - Son dos productos distintos: el lote queda para después ([decisiones](../../00-decisiones.md)).
 
 ## Siguiente paso
@@ -73,6 +76,7 @@ Que el Gerente responda G-2.1: ¿cuenta lo que está en la bandeja de pendientes
 | Qué | Dónde |
 |---|---|
 | Expediente | [T17, entendimiento](1-entendimiento.md) |
+| **Conexión con QuickBooks** | [Carpeta de la conexión](conexion-quickbooks/README.md): cómo funciona, guía, pruebas y paso a las compañías reales |
 | Próxima sesión con Daniel | [Guía de validación](guia-sesion-validacion.md) |
 | Modelo (tablas A–D, integraciones, trazabilidad, línea base) | [T17, modelo](2-modelo.md) |
 | Cómo quedaría automatizado, propuesto | [Modelo automatizado](modelo-automatizado.md) |

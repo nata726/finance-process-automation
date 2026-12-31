@@ -1,7 +1,7 @@
 ---
 tipo: indice
 estado: documento vivo
-fecha: 2026-12-29
+fecha: 2026-12-31
 vigencia: vigente
 ---
 
@@ -9,11 +9,15 @@ vigencia: vigente
 
 Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: si otro documento, un PDF o un mensaje dice algo distinto, vale lo que diga aquí, con su fecha.
 
-## Dónde estamos (2026-12-29)
+> **Prioritario: [conexión con QuickBooks](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/README.md).** Desde el 2026-12-31 lee la compañía de prueba del proveedor. Cómo funciona, guía paso a paso, pruebas y lo que falta para las compañías reales.
+
+## Dónde estamos (2026-12-31)
 
 - **Orden de trabajo:** los reportes del correo del Gerente, uno a la vez. La caja semanal va al final, porque se pidió aparte ([decisión del 2026-12-22](00-bitacora.md)).
 - **Fase:** los seis están en la fase 1, entendimiento. Para salir de ella, el Project Manager recorre de 3 a 5 casos reales, uno excepcional, y valida; también hacen falta la línea base y las incidencias abiertas aceptadas por escrito ([metodología](00-metodologia.md)).
-- **Lo logrado:** los seis modelos están en borrador; existe un prototipo técnico que funciona con datos ficticios, y el acceso a las cuentas de un proveedor se probó con cuentas reales (siete de diez entran y descargan). Las decisiones vigentes y las abiertas están en [decisiones](00-decisiones.md).
+- **Lo logrado:** los seis modelos están en borrador; existe un prototipo técnico que funciona con datos ficticios, y el acceso a las cuentas de un proveedor se probó con cuentas reales (ocho de diez entran y descargan). Las decisiones vigentes y las abiertas están en [decisiones](00-decisiones.md).
+- **Lo último (2026-12-31):** el código del reporte de recibos ya sigue su [modelo automatizado](procesos/1-recibos-pendientes/modelo-automatizado.md#8-con-qué-se-prueba): 20 de los 22 casos pasan con datos ficticios, y ya se puede comparar con el reporte del Project Manager. Falta el permiso del Gerente para usar gastos reales (P-03) y la lectura en producción (P-73).
+- **También el 2026-12-31:** primera lectura de QuickBooks por su API, en la compañía de prueba. No entrega la bandeja del banco, así que el Gerente tiene que definir qué se cuenta.
 - **Lo propuesto (2026-12-29):** cómo quedarían automatizados los procesos 1 a 4 sobre una [plataforma de datos](04-automatizacion/plataforma-de-datos/README.md) común. Espera la validación del Project Manager y de Tecnología.
 - **Lo que frena:** ninguna validación del Project Manager está registrada todavía. Los modelos de los procesos 1 a 4 se compartieron en el grupo el 2026-12-22; no consta respuesta.
 - **Lo que sigue:** validar el proceso 1 con el Project Manager.
@@ -36,9 +40,13 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 | Si buscas… | Abre |
 |---|---|
 | Qué existe hoy y qué falta | [Qué tenemos hoy](00-que-tenemos-hoy.md) |
+| Dónde está el agente y desde dónde se llama | [`agente/`](../agente/README.md), el mapa de su carpeta |
 | Cómo se coordinan las piezas y cómo se opera | [Orquestación](05-orquestacion/README.md), [acceso del agente](05-orquestacion/acceso-del-agente.md) y [operación desde la terminal](05-orquestacion/operacion-desde-la-terminal.md) |
+| Qué hace el agente en cada cuenta y qué queda registrado | [El recorrido de una cuenta](05-orquestacion/recorrido-de-una-cuenta.md) (2026-12-31, propuesto) |
+| Todas las herramientas del agente y la hoja que deja cada sesión | [La orquestación del agente](05-orquestacion/orquestacion-del-agente.md) (2026-12-31, borrador) |
 | Cómo se registran las contraseñas y qué cuentas ya funcionan | [Registro de credenciales](05-orquestacion/registro-de-credenciales.md) |
-| Qué flujos de n8n hay | [Índice de flujos](../laboratorio/finanzas/servicio/n8n/README.md) |
+| Cómo se conecta QuickBooks y qué lee | [Conexión con QuickBooks](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/README.md) |
+| Qué flujos de n8n hay | [Índice de flujos](../agente/servicio/n8n/README.md) |
 | Qué falta y a quién pedírselo | [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) |
 | Cómo observar y validar con Daniel | [Guía de observación](02-entendimiento/guia-observacion-daniel.md) |
 | Qué está sin responder | [Preguntas abiertas](01-contexto/preguntas-abiertas.md) |
@@ -63,6 +71,7 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 - [2026-12-18, módulo de gastos y QuickBooks](02-entendimiento/sesiones/2026-12-18-sesion-erp-quickbooks.md)
 - [2026-12-21, los reportes del Gerente](02-entendimiento/sesiones/2026-12-21-reportes-del-gerente.md)
 - [2026-12-29, la entrega del Project Manager](02-entendimiento/sesiones/2026-12-29-entrega-del-project-manager.md)
+- [2026-12-30, suscripciones y QuickBooks](02-entendimiento/sesiones/2026-12-30-suscripciones-y-quickbooks.md)
 
 ## Cómo saber si una nota sigue valiendo
 
@@ -78,7 +87,7 @@ El [tablero](00-tablero.base) las agrupa por proceso y por vigencia.
 
 1. Lo que se decide o se aprende se escribe aquí primero: en el proceso, en su expediente y en la bitácora.
 2. Al cerrar cada bloque se actualizan esta página y la nota del proceso.
-3. Lo que está en una rama sin integrar no cuenta como vigente hasta traerlo a la bóveda. El laboratorio de Finanzas ya está dentro desde el 2026-12-28: es un prototipo que funciona en pruebas y espera la validación de Finanzas.
+3. Lo que está en una rama sin integrar no cuenta como vigente hasta traerlo a la bóveda. El código del agente ya está dentro desde el 2026-12-28: es un prototipo que funciona en pruebas y espera la validación de Finanzas.
 
 ## Tablero de los procesos
 

@@ -1093,13 +1093,13 @@ La propuesta parte del [informe de procesos](archivo/02-entendimiento/IFCORE-619
 
 **Pedidos a Natalia:** enviar el enlace de la reunión [V 52:13] y la lista por dependencia [V 37:58].
 
-**Decisión de Natalia (2026-12-16):** construir un [comprobador de puntos](../laboratorio/finanzas/puntos/README.md) como demostración con datos ficticios. La persona entra a la cuenta y copia su actividad; la página compara. — Explícito (Natalia, aprobación del plan)
+**Decisión de Natalia (2026-12-16):** construir un [comprobador de puntos](../agente/puntos/README.md) como demostración con datos ficticios. La persona entra a la cuenta y copia su actividad; la página compara. — Explícito (Natalia, aprobación del plan)
 
 **Desviación del método, registrada:** T6 sigue en la fase 1 y su modelo no está validado. La demostración sirve para validarlo con Daniel; no es el producto.
 
 **Hallazgos:** — Explícito (páginas públicas, 2026-12-16)
 
-- American Airlines prohíbe usar herramientas de IA sin autorización escrita para administrar una cuenta AAdvantage, y extraer contenido sin acuerdo ([enlaces y condiciones](../laboratorio/finanzas/portales/ENLACES.md)).
+- American Airlines prohíbe usar herramientas de IA sin autorización escrita para administrar una cuenta AAdvantage, y extraer contenido sin acuerdo ([enlaces y condiciones](../agente/portales/ENLACES.md)).
 - Los plazos para reclamar puntos son públicos. Dan un valor de partida al margen de espera de T6, que sigue por decidir (P-T6-M03).
 
 **Comprobaciones:** 341 pruebas pasan en el laboratorio, 56 de ellas nuevas. No se usó ninguna cuenta real.
@@ -1246,22 +1246,22 @@ La propuesta parte del [informe de procesos](archivo/02-entendimiento/IFCORE-619
 
 **Cruce de cargos con facturas y lectura con OCR (2026-12-21, tarde):**
 - En el video de la sesión del 18, el Project Manager busca a mano de qué cuenta del proveedor es cada cargo de la tarjeta: el módulo de gastos no lo dice, y abre el PDF de cada cuenta hasta que el valor y la fecha coinciden. Natalia pidió automatizar ese etiquetado y tener en cuenta la fecha de facturación. — Explícito (video de la sesión, minutos 12 a 13; Natalia, 2026-12-21)
-- Se construyó el cruce: empareja cada cargo sin recibo con una factura bajada, por valor, moneda y fecha, con un margen de días. Lo que no es claro queda `ambiguo` o `sin_factura` para una persona. Al confirmar, el registro aprende en qué tarjeta y qué día cobra cada cuenta. — Explícito ([`procesos/cruce_facturas.py`](../laboratorio/finanzas/procesos/cruce_facturas.py), pruebas)
+- Se construyó el cruce: empareja cada cargo sin recibo con una factura bajada, por valor, moneda y fecha, con un margen de días. Lo que no es claro queda `ambiguo` o `sin_factura` para una persona. Al confirmar, el registro aprende en qué tarjeta y qué día cobra cada cuenta. — Explícito ([`procesos/cruce_facturas.py`](../agente/procesos/cruce_facturas.py), pruebas)
 - La regla es una propuesta: parte de la que ya usa el asistente del Project Manager y falta que él la valide, con el margen de días. — Por confirmar
 - Natalia decidió esperar la lectura del módulo de gastos por API para los cargos reales. Mientras tanto el cruce se prueba con cargos inventados. — Explícito (Natalia, 2026-12-21)
 - Prueba en vivo: con las facturas reales de la cuenta ya bajada y cargos de prueba con sus fechas, el agente emparejó los que correspondían y dejó sin factura el de otro día de cobro, sin mostrar importes. — Explícito
 - Natalia trajo una propuesta de OCR con Docling. Revisión: las facturas descargadas ya traen texto y se leen exactas sin OCR; el error de lectura que citaba la propuesta venía de leer una captura de video, no el PDF. Se adoptó Docling como respaldo local para documentos sin texto, y la validación de sumas para todo lo leído. — Explícito
-- Medición del OCR con las facturas reales convertidas en imagen: ver [`laboratorio/finanzas/ocr/README.md`](../laboratorio/finanzas/ocr/README.md). Lo leído con OCR espera la revisión de una persona. — Explícito
+- Medición del OCR con las facturas reales convertidas en imagen: ver [`laboratorio/finanzas/ocr/README.md`](../agente/ocr/README.md). Lo leído con OCR espera la revisión de una persona. — Explícito
 - Pendiente: lectura de los cargos reales y forma de adjuntar el recibo (Tecnología); validación de la regla (Project Manager); cómo aprueba una persona una factura leída con OCR. — Por confirmar
 
 **Gastos del módulo como fuente oficial (2026-12-21, noche):**
 - Natalia pidió partir de lo dicho de forma explícita en la sesión del 18: con el PO se adjudica un gasto a un proyecto; el análisis de un proyecto exige emparejar cada gasto, al detalle, con un PO; y la automatización debe estar conectada al ERP, donde están todas las transacciones. — Explícito (sesión del 2026-12-18; la transcripción está pendiente de depositar en las fuentes)
 - Decisiones de Natalia: el reporte es el de las transacciones del módulo de gastos de noviembre y diciembre, de todas las cuentas; mientras no haya API, ella o el Project Manager exportan el CSV del módulo; el agente muestra el PO que ya trae el módulo y marca los que faltan, sin asignar ni proponer. — Explícito (Natalia, 2026-12-21)
-- Se construyó el lector de la exportación, el reporte por tarjeta y mes (recibo, categoría y PO) y la conexión del cruce a esos gastos. El agente solo recibe recuentos: sin importes, sin personas y sin nombres de comercios. El detalle queda en un archivo en la carpeta del equipo. — Explícito ([`procesos/gastos_csv.py`](../laboratorio/finanzas/procesos/gastos_csv.py), [`procesos/reporte_gastos.py`](../laboratorio/finanzas/procesos/reporte_gastos.py), pruebas)
+- Se construyó el lector de la exportación, el reporte por tarjeta y mes (recibo, categoría y PO) y la conexión del cruce a esos gastos. El agente solo recibe recuentos: sin importes, sin personas y sin nombres de comercios. El detalle queda en un archivo en la carpeta del equipo. — Explícito ([`procesos/gastos_csv.py`](../agente/procesos/gastos_csv.py), [`procesos/reporte_gastos.py`](../agente/procesos/reporte_gastos.py), pruebas)
 - Probado con un archivo inventado. La exportación real todavía no se ha hecho: los nombres de sus columnas y el reporte de los dos meses están por confirmar. — Por confirmar
 
 **Skills del agente (2026-12-21, noche):**
-- Natalia mostró las seis skills que el Project Manager tiene en su asistente y pidió que el agente tenga skills de ese tipo. Se revisó qué dice de cada una la documentación que él envió: la categorización bancaria y la tarea de recibos y PO contra el ERP están documentadas a fondo; las demás, poco o nada. — Explícito ([`laboratorio/finanzas/cerebro/skills/README.md`](../laboratorio/finanzas/cerebro/skills/README.md))
+- Natalia mostró las seis skills que el Project Manager tiene en su asistente y pidió que el agente tenga skills de ese tipo. Se revisó qué dice de cada una la documentación que él envió: la categorización bancaria y la tarea de recibos y PO contra el ERP están documentadas a fondo; las demás, poco o nada. — Explícito ([`laboratorio/finanzas/cerebro/skills/README.md`](../agente/nucleo/skills/README.md))
 - Decisiones de Natalia: las skills son para el agente persistente; se empieza por tres (recibos de proveedores, recibos y PO contra el ERP, y categorización bancaria); las demás se las pide ella al Project Manager. — Explícito (Natalia, 2026-12-21)
 - Cada proceso quedó en su propio archivo, que el agente abre cuando lo necesita y no puede cambiar. Lo específico de esos procesos salió del texto fijo del agente. — Explícito (código y pruebas)
 - La skill de categorización quedó marcada como incompleta: faltan las reglas vigentes (P-34). La de recibos y PO, parcial: falta la regla del falso pendiente, la lectura por API y cómo se elige el PO. — Explícito
@@ -1782,7 +1782,7 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 **Pedido de Natalia:** que todos los flujos existentes queden en el repositorio y que el registro de contraseñas quede documentado con lo que se hizo. — Explícito
 
 **Hecho:**
-- **Flujos:** los ocho que hay en n8n tienen copia limpia y un [índice](../laboratorio/finanzas/servicio/n8n/README.md), con una prueba que rechaza copias con correos, direcciones o claves. n8n no se modificó.
+- **Flujos:** los ocho que hay en n8n tienen copia limpia y un [índice](../agente/servicio/n8n/README.md), con una prueba que rechaza copias con correos, direcciones o claves. n8n no se modificó.
 - **Hallazgo:** el Flujo principal del repositorio y el de n8n son versiones distintas. El del repositorio es un rediseño que separa la aprobación y las millas. Se conservan los dos, rotulados. — Explícito
 - **Credenciales:** el [registro](05-orquestacion/registro-de-credenciales.md) reúne el paso a paso, el resultado de las diez cuentas, sin nombres, y la lista para una cuenta nueva.
 
@@ -1799,7 +1799,7 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 
 **Qué entra** con el pull request 24, integrado con la autorización de Natalia:
 - el asistente, el servicio y el acceso a cuentas;
-- el Flujo principal de n8n, que lee el correo y la carpeta Entrada, y los otros siete flujos, con su [índice](../laboratorio/finanzas/servicio/n8n/README.md);
+- el Flujo principal de n8n, que lee el correo y la carpeta Entrada, y los otros siete flujos, con su [índice](../agente/servicio/n8n/README.md);
 - la lectura del correo de solo lectura (`laboratorio/finanzas/conectores/gmail.py`);
 - el recuento de recibos por titular, corregido: lee bien el estado, no cambia al reordenar el archivo y no cuenta dos veces una fila repetida.
 
@@ -1835,7 +1835,7 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 
 **Pedido de la responsable del proyecto:** reconstruir contexto y ampliar los ensayos existentes hasta Power Query y Excel, usando localmente la información de Adobe ya descargada sin modificar originales (apartados 6, 15 y 25 del pedido adjunto). — Explícito
 
-**Probado:** auditoría de los PDF con lectores existentes, con los mismos recuentos del corte anterior; reproducción de los ensayos de normalización y del agente con servicios simulados. La [vista nueva](../laboratorio/finanzas/analitica/README.md) publica el CSV fuera del repositorio y una segunda ejecución no duplica ni reescribe el mismo corte. La huella del SQLite original se conservó durante la repetición. Pasan las pruebas nuevas y la regresión seleccionada; no se afirma que sea toda la suite. — Explícito, ejecución local del 2026-12-28
+**Probado:** auditoría de los PDF con lectores existentes, con los mismos recuentos del corte anterior; reproducción de los ensayos de normalización y del agente con servicios simulados. La [vista nueva](../agente/analitica/README.md) publica el CSV fuera del repositorio y una segunda ejecución no duplica ni reescribe el mismo corte. La huella del SQLite original se conservó durante la repetición. Pasan las pruebas nuevas y la regresión seleccionada; no se afirma que sea toda la suite. — Explícito, ejecución local del 2026-12-28
 
 **Documentado:** [diagnóstico e inventario](../investigacion/arquitectura/continuidad-datos-2026-12-28.md), [matriz documental de campos](../investigacion/arquitectura/trazabilidad-excel-2026-12-28.csv), [matriz de pruebas](../investigacion/arquitectura/matriz-pruebas-adobe-2026-12-28.md) y [modelo candidato para la siguiente etapa](../investigacion/arquitectura/postgresql-siguiente-etapa-2026-12-28.md). Se conciliaron las rutas reorganizadas durante esta sesión sin revertir cambios ajenos. — Explícito
 
@@ -2111,7 +2111,7 @@ El resultado está en la [auditoría y hoja de ruta](04-automatizacion/auditoria
 - [ ] Gerencia: responder G-2.1.
 - [ ] Tecnología: responder TI-1.1 y P-69.
 
-**Código.** Se añadieron ocho pruebas con dos cortes inventados ([`test_gastos_dos_cortes.py`](../laboratorio/finanzas/pruebas/test_gastos_dos_cortes.py)). Ninguna función cambió. La suite pasa completa. Dos de ellas fijan vacíos conocidos: un corte truncado reemplaza al anterior sin aviso, y sin columna de persona el recuento queda sin titular. Ningún proceso cambia de fase.
+**Código.** Se añadieron ocho pruebas con dos cortes inventados ([`test_gastos_dos_cortes.py`](../agente/pruebas/test_gastos_dos_cortes.py)). Ninguna función cambió. La suite pasa completa. Dos de ellas fijan vacíos conocidos: un corte truncado reemplaza al anterior sin aviso, y sin columna de persona el recuento queda sin titular. Ningún proceso cambia de fase.
 
 ---
 
@@ -2119,7 +2119,7 @@ El resultado está en la [auditoría y hoja de ruta](04-automatizacion/auditoria
 
 **Pedido.** La responsable del proyecto pidió hacer la prueba en un entorno de desarrollo y que funcione. — Explícito
 
-**Qué se construyó.** Un programa del laboratorio que toma una exportación inventada, la controla, publica un corte y genera el Excel de recibos pendientes por titular. Deja listas dos consultas de Power Query y un comando que compara el libro con el corte ([guía](../laboratorio/finanzas/analitica/recibos/README.md)).
+**Qué se construyó.** Un programa del laboratorio que toma una exportación inventada, la controla, publica un corte y genera el Excel de recibos pendientes por titular. Deja listas dos consultas de Power Query y un comando que compara el libro con el corte ([guía](../agente/analitica/recibos/README.md)).
 
 **Qué se comprobó.** Las 17 pruebas de esta pieza pasan. El segundo corte agrega los cargos nuevos y retira los recibos que llegaron; un corte dañado no reemplaza al anterior. — Probado (ficticio)
 
@@ -2360,3 +2360,324 @@ El detalle está en el [paso a paso de los cuatro procesos](04-automatizacion/le
 - El Gerente no ha dicho si quiere vuelo por vuelo o saldos por programa (G-4.1). — Explícito
 
 **Qué sigue igual.** No se construyó nada. Ningún proceso cambia de fase. Los pedidos a Tecnología siguen vigentes; ahora tienen evidencia de qué devuelve el MCP y en qué formato.
+
+## 2026-12-30 — Amazon, con la metodología de Adobe, y las prioridades
+
+**Qué se decidió.** La responsable del proyecto decidió que Amazon se trabaje igual que Adobe: el agente entra a la cuenta con acceso guardado, solo lee, baja lo que falta y actualiza la información en un solo lugar. También pidió pasar ya a la página real. — Explícito
+
+**Riesgo aceptado.** Las condiciones de Amazon Business prohíben los robots. La responsable del proyecto lo conoce y lo aceptó. Esta decisión reemplaza lo que dice sobre el acceso la entrada «Amazon es prioritario en inventario». — Explícito
+
+**Qué se construyó, probado hasta ahora con datos inventados:**
+
+- El ingreso y la descarga de los pedidos recientes. Repetirla no duplica nada. Ante una comprobación de seguridad o una clave rechazada, se detiene y avisa.
+- La lectura de cada factura, con sus envíos y artículos, en el mismo registro que las de Adobe.
+- El cruce de cada cargo con su pedido. Si hay dos posibles, decide una persona.
+- Una fila de inventario propuesta por unidad, en un Excel aparte. No escribe en el libro ni en el ERP.
+- La consulta y el pedido desde el chat. Actualizar Amazon siempre pide permiso.
+
+**Código del correo y trazabilidad.** La responsable del proyecto pidió que, apenas el sitio mande un código al correo, el agente active un flujo de n8n solo para Amazon, lo tome y lo escriba, y que todo quede trazado. — Explícito
+
+- Construidos el pedido del código, el flujo y la tabla de corridas; probados con datos inventados. El flujo queda sin publicar hasta que exista su credencial propia.
+- Las pruebas usan el buzón de la responsable del proyecto. Con el correo oficial, después y con autorización de quien lo recibe.
+- La comprobación «soy humano» la marca una persona; el agente espera y continúa.
+
+**Prioridades, con lo que ya existe:**
+
+| # | Qué | Qué hay | Qué falta | Quién |
+|---|---|---|---|---|
+| 1 | Amazon, para inventario y recibos | El recorrido completo, con datos inventados | El usuario y la primera corrida real | Project Manager y responsable del proyecto |
+| 2 | Recibos desde el ERP | El reporte, con datos inventados, y la lectura de prueba | Adaptar el lector y un permiso de solo lectura para el agente | Responsable del proyecto y Tecnología |
+| 3 | Adobe | La descarga por cuenta | Correr todas las cuentas y la carpeta de Finanzas en Drive | Responsable del proyecto |
+| 4 | QuickBooks | El modelo y la categoría de una compañía | Qué cuenta como «sin categorizar» y el acceso | Gerente y contraparte técnica |
+| 5 | Puntos | La lectura de millas | Que una persona pase la comprobación del sitio, y validar | Project Manager |
+
+**La base común empieza con lo que ya existe:** el registro del agente guarda juntas las facturas de Adobe y Amazon. Si la contraparte técnica confirma otra base, se pasa ahí. — Propuesto
+
+**Primera mirada a la página real.** Se abrió el ingreso de amazon.com sin iniciar sesión. El agente no reconocía el campo del correo y el sitio salía en español, que los lectores no entienden. Se corrigieron las dos cosas y ya reconoce el ingreso. — Explícito (comprobado)
+
+**Límite.** Las páginas de después del ingreso no se han visto: la clave, el código, la lista de pedidos y la factura se ajustan con la primera corrida real. — Por confirmar
+
+**Qué falta:**
+
+- [ ] Project Manager: con qué usuario entra el agente y quién recibe el código (P-59).
+- [ ] Project Manager: cuántos días puede haber entre el pedido y el cargo, y cómo se cuentan los paquetes (PM-3.3).
+- [ ] Responsable del proyecto: guardar la clave en el llavero y hacer la primera corrida, con pocos días.
+
+## 2026-12-30 — La factura, de la cuenta al Excel, sin repetir ninguna
+
+**Qué se decidió.** El objetivo no es entrar a las cuentas: es extraer cada factura, guardarla en Drive, registrar sus datos y llevarlos al Excel. Una factura que ya se procesó y se cargó no se vuelve a descargar. — Explícito (responsable del proyecto)
+
+El agente entra también a LifeMiles con el acceso guardado, y las tres cuentas se actualizan en un solo pedido. — Explícito (responsable del proyecto)
+
+**Qué se construyó, probado con datos inventados:**
+
+- **El registro** guarda neto, impuestos, líneas y huella de cada factura, y en qué paso va. Las anteriores se completan con el PDF guardado.
+- **Drive** busca antes de guardar. El flujo quedó publicado; se comprobaron sus dos caminos y la búsqueda en la carpeta de prueba.
+- **Un solo Excel**, `Facturas.xlsx`, con el estado de cada cuenta y el detalle de cada factura. Si no cuadra, queda el anterior.
+- **Un solo pedido en el chat**, «actualiza las cuentas», con un permiso: Adobe, Amazon, LifeMiles, Drive y Excel.
+
+En la prueba completa se corrió dos veces seguidas: la segunda no agregó ninguna factura ni ningún archivo.
+
+**Un ajuste a la regla.** Si dos cuentas de un proveedor ven la misma factura, cuenta una sola vez; de otro modo se sumaría dos veces. — Propuesto
+
+**Qué falta:**
+
+- [ ] Responsable del proyecto: la primera corrida real, con una cuenta de Adobe, dos veces, y revisar el Excel.
+- [ ] Responsable del proyecto: poner la misma clave en el servicio y en el flujo de Drive. Hoy no coinciden y n8n rechaza la subida; por eso falta probar una subida completa.
+- [ ] Project Manager: la carpeta compartida de Finanzas en Drive y el acceso de Amazon.
+- [ ] Contraparte técnica: dónde vive la base común.
+
+## 2026-12-30 — Factura y recibo de Adobe, en la carpeta compartida
+
+**Qué se pidió.** Bajar la factura y el recibo de cada cuenta de Adobe, de noviembre y diciembre, y guardarlos en la carpeta compartida por mes y por cuenta. El Project Manager los necesita para encontrar un cargo que no sabe de qué cuenta es. — Explícito ([sesión del 30](02-entendimiento/sesiones/2026-12-30-suscripciones-y-quickbooks.md))
+
+**Qué se construyó:** la descarga del recibo y su comprobación con la factura, la memoria por documento, el flujo de n8n y la hoja «Entrega» del Excel. El detalle está en [suscripciones a Drive](04-automatizacion/plataforma-de-datos/6-suscripciones-a-drive.md).
+
+**Qué se comprobó:** las pruebas con datos inventados pasan y la cuenta de n8n puede guardar en la carpeta compartida. No se ha subido ningún documento.
+
+**Aparte.** La suite completa pasa en su orden normal. Cuatro pruebas (una en `test_local.py` y tres en `test_origen_de_datos.py`) fallan si esos archivos se corren sueltos o en otro grupo. Ya pasaba antes de estos cambios: dependen del orden y falta corregirlo.
+
+**Qué falta:**
+
+- [ ] Responsable del proyecto: la primera corrida con una cuenta y después las demás. La clave y el flujo ya están listos.
+- [ ] Project Manager: las dos cuentas pendientes y la validación.
+
+**Lo que añadió la transcripción de la sesión:**
+
+- El Excel muestra ahora, por factura, el día de pago, el total y la terminación de la tarjeta que dice el recibo, para buscar el cargo. Probado con datos inventados.
+- Hay una aplicación nueva de QuickBooks, separada de la que ya funciona. Falta el acceso y no resuelve los movimientos pendientes del banco (P-49, P-51).
+- El Project Manager envía el listado de suscripciones (P-78).
+- Preguntas nuevas: P-76, P-77 y P-78.
+
+## 2026-12-30 — Adobe: la factura y el recibo son obligatorios, y se comprueban por mes
+
+**Regla.** De cada fila se bajan los dos documentos: la factura con «Descargar PDF» y el recibo con «Ver recibo». — Explícito (responsable del proyecto, con capturas de la pantalla real)
+
+**Error corregido antes de la primera entrega.** Los meses de una cuenta comparten el número de pedido y casi siempre el valor, y con eso bastaba para aceptar un recibo. Ahora tiene que traer el número de la factura o, si solo trae el pedido, también su fecha. Un mismo archivo no puede ser el recibo de dos facturas. Lo que no se puede comprobar queda «por revisar» y no se sube.
+
+**También:** el botón se reconoce por el letrero que aparece al pasar el cursor, un recibo desactivado se informa sin hacer clic, y se guarda el recibo que se abre encima de la lista.
+
+**Comprobado** con un portal inventado que imita la pantalla. Una prueba falló una vez con el equipo cargado, por un clic que se trabó, y no volvió a repetirse; se añadió un segundo intento. **Por confirmar:** la primera entrega real.
+
+El detalle está en [facturas y recibos de suscripciones](04-automatizacion/plataforma-de-datos/6-suscripciones-a-drive.md).
+
+## 2026-12-30 — Primera entrega real de Adobe a la carpeta compartida
+
+**Resultado.** La corrió la responsable del proyecto. Siete de las ocho cuentas quedaron al día, con factura y recibo. A tres de ellas todavía no les toca diciembre: cobran el último día del mes. — Explícito (resumen de la corrida)
+
+**Corregido después.** La fecha de pago quedaba vacía, porque Adobe la escribe en español; ya se lee en los once recibos.
+
+**Sin confirmar.** Una cuenta con una sola factura no se leía, porque el agente tomaba los textos de toda la página. El primer arreglo falló en la cuenta real. El segundo acepta otra distribución de la fila y, si no la entiende, informa su forma sin datos.
+
+**Pendiente:** repetir la corrida para esa cuenta, diciembre de las tres cuentas, y las dos cuentas sin acceso. **Validación:** pendiente del Project Manager.
+
+## 2026-12-30 — El agente recuerda lo que pasó, y las ocho cuentas quedan al día
+
+**Resultado.** La cuenta de una sola factura quedó completa en diciembre; no tiene factura de noviembre. Siguen pendientes diciembre de tres cuentas, que cobran el último día del mes, y las dos cuentas sin acceso. — Explícito (registro de la corrida)
+
+**Decisión.** Cada aviso queda registrado y el agente lo usa como memoria. — Explícito (responsable del proyecto)
+
+**Construido.** Una bitácora que solo se agrega, sin correos, enlaces, importes ni códigos. Junta las corridas y los avisos de n8n. El agente la recibe antes de cada respuesta. **Por confirmar:** la primera conversación real.
+
+## 2026-12-30 — El agente busca solo lo que falta de Adobe
+
+**Pedido.** Registrar lo que está y lo que no, y que el agente complete lo pendiente de forma automática. — Explícito (responsable del proyecto)
+
+**Construido.** El agente lee el registro y entra solo a las cuentas con algo pendiente, desde el chat o una vez al día. No agrega meses y no reintenta una clave rechazada. **Comprobado** con datos inventados. **Por confirmar:** el primer uso real y el encendido del horario, que sigue apagado.
+
+## 2026-12-30 — El agente en un servidor, con memoria persistente
+
+**Pedido.** Que el agente se lance cada tanto, viva en un servidor, conserve su memoria y deje toda la información trazada. — Explícito (responsable del proyecto)
+
+**Resultado.** Diseño en borrador: [el agente en un servidor](05-orquestacion/agente-en-servidor.md). Falta la autorización de la empresa (P-03) y definir el equipo (P-61).
+
+**Corregido.** El Excel muestra la hora del equipo, y cada recibo guarda la corrida que lo bajó.
+
+## 2026-12-30 — El agente retoma lo que se corta, sin duplicar
+
+**Decisión.** El objetivo es un agente persistente: recibe, ejecuta, espera cuando necesita ayuda y retoma con trazabilidad. — Explícito (responsable del proyecto)
+
+**Construido.** Un trabajo cortado por un reinicio se retoma una vez, con su mismo número. Solo hay una corrida a la vez. El supervisor deja una señal de vida.
+
+**Comprobado** con datos inventados: el proceso se mató en tres puntos de la entrega y el servicio a la mitad; todo quedó completo y sin repetidos. **Pendiente:** el servidor (P-61, P-03) y la prueba de cerrar el computador. El horario sigue apagado.
+
+## 2026-12-30 — QuickBooks: la conexión por la API, lista para la primera consulta
+
+**Pedido.** Empezar la consulta a la API de QuickBooks con lo que recomendó Tecnología. — Explícito (responsable del proyecto)
+
+**Construido.** La [conexión](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/README.md), solo de lectura y con la aplicación propia. Lee la compañía, el plan de cuentas y lo asentado sin categoría. Guarda la última clave de renovación antes de consultar. Los datos de la aplicación van en un `.env` que git ignora. — Explícito (decisión de la responsable del proyecto)
+
+**Comprobado** con un QuickBooks inventado que cambia la clave en cada uso. **Pendiente:** la primera consulta en la compañía de prueba, con el acceso que pasa el Project Manager. No resuelve la bandeja del banco (P-51) ni la definición del recuento (G-2.1).
+
+## 2026-12-30 — Los modelos de los cuatro primeros procesos, con lo que da el ERP
+
+**Pedido.** No construir nada nuevo por ahora, dejar guardados los flujos de n8n como están y corregir el modelo de los procesos con lo que ya entrega la lectura del ERP. — Explícito (responsable del proyecto)
+
+**Flujos de n8n.** Los diez tienen su copia limpia en el [índice](../agente/servicio/n8n/README.md). No se creó ni se cambió ninguno.
+
+**Qué cambió en los modelos:**
+
+- **[Recibos](procesos/1-recibos-pendientes/modelo-automatizado.md):** la fuente pasa a ser la lectura del ERP. Entran los ocho estados, el control de lectura completa y una lista aparte para los cargos que nunca tendrán recibo.
+- **[QuickBooks](procesos/2-quickbooks-sin-categorizar/modelo-automatizado.md):** el ERP solo sugiere la categoría de la compañía principal. El recuento sale de QuickBooks.
+- **[Inventario](procesos/3-inventario/modelo-automatizado.md):** el ERP ya tiene un módulo de inventario. Falta decidir cuál manda, ese o el Excel.
+- **[Puntos](procesos/4-puntos-de-fidelidad/modelo-automatizado.md):** el ERP da la lista de cargos de viaje. Dice quién pagó, no quién voló.
+- **[Modelo de datos](04-automatizacion/plataforma-de-datos/1-modelo-de-datos.md#qué-llena-la-lectura-del-erp):** una sola tabla dice a dónde va cada campo del ERP y qué tan lleno llegó.
+
+**Corrige la entrada «Lectura de prueba del ERP»:**
+
+- Decía que el ERP reemplaza completos los pasos 1 a 4 de recibos. Reemplaza la exportación y da el estado; la revisión sigue, porque el ERP puede emparejar mal.
+- Decía que el serial y la garantía no tienen campo. No lo tienen en gastos; sí en el módulo de inventario.
+- Decía que el titular viene con nombre. En la muestra llegó casi siempre vacío.
+- Decía que la categoría viene con código. Viene por nombre, y solo en parte de los gastos; el código está en el catálogo.
+
+**Por aclarar:** la muestra trae casi solo cuentas y tarjetas de prueba, y los datos de desarrollo constan como reales (P-73).
+
+**Validación:** pendiente del Project Manager. Ningún proceso cambia de fase.
+
+## 2026-12-31 — Qué falta del ERP para el primer reporte de recibos
+
+**Pedido.** Evaluar todo el proyecto y confirmar si lo que se le pide a Tecnología es lo único que falta. — Explícito (responsable del proyecto)
+
+**Qué se hizo.** Se contrastaron los seis procesos y el agente con el código del ERP y de su MCP. Solo lectura; no se consultaron gastos.
+
+**Qué faltaba pedir** — Explícito (código):
+
+- **Producción:** la lista de gastos solo está en desarrollo. Sin ella no se compara con el reporte del Project Manager.
+- **Titular:** el ERP crea las tarjetas del banco sin persona asignada, y el reporte va por titular.
+- **Cargo o abono:** sin ese dato, un reembolso puede contarse como recibo pendiente.
+- **Permiso:** uno nuevo, solo de lectura, es la condición para que el agente entre sin una persona.
+
+**Qué se deja de pedir:** el filtro por comercio, las notas, el archivo del recibo y el código contable. No hacen falta para contar recibos.
+
+**No es de Tecnología:** la autorización para trabajar con gastos reales (P-03) la da el Gerente, y sin ella no hay comparación.
+
+**Desarrollo no responde.** El 31 no se pudo repetir la lectura de catálogos. Causa por confirmar con Tecnología.
+
+## 2026-12-31 — QuickBooks: primera consulta por la API
+
+**Resultado.** La conexión propia leyó la compañía de prueba del proveedor: nombre, plan de cuentas e informe de movimientos. — Explícito (salida de la orden de prueba)
+
+**Qué lo frenaba.** La dirección de retorno no estaba registrada en la aplicación. Se agregó, y quedó en la [guía](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/2-conectar-paso-a-paso.md).
+
+**Qué se añadió.** El asistente puede consultar esa lectura, rotulada como compañía de prueba. No cuenta como fuente del reporte.
+
+**Qué falta.** Comprobar el recuento con un movimiento sin categoría en la compañía de prueba; que el Gerente defina qué se cuenta (G-2.1), porque la API no entrega la bandeja del banco (P-51); y, para las compañías reales, las claves de producción, una dirección `https` y la autorización de un administrador.
+
+## 2026-12-31 — La conexión con QuickBooks, en su propia carpeta
+
+**Pedido.** Documentar la conexión en una carpeta prioritaria. — Explícito (responsable del proyecto)
+
+**Qué se hizo.** La nota única se repartió en una [carpeta del proceso 2](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/README.md): portada, cómo funciona, guía paso a paso, pruebas y condiciones para las compañías reales. Está enlazada al principio de la página de inicio.
+
+**Qué deja claro.** Conectar no resuelve el reporte de los lunes (P-51, G-2.1), y el recuento falta comprobarlo con un movimiento en la compañía de prueba. Falta la revisión de Tecnología.
+
+## 2026-12-31 — El MCP de QuickBooks: qué ofrece
+
+**Pedido.** Leer la documentación del MCP del proveedor, ver sus posibilidades y ventajas, y dejarlo documentado. — Explícito (responsable del proyecto)
+
+**Qué se encontró.** Da reportes, cuentas por pagar y por cobrar, productos y ventas, con permisos de solo lectura. No llega a la bandeja del banco (P-51), no tiene compañía de prueba y admite cinco compañías por espacio de trabajo. — Explícito (documentación del proveedor)
+
+**Cómo queda.** [Documentado](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/5-mcp-del-proveedor.md) y sin activar. Seguir con la API es una recomendación, Propuesta. También se anotó qué pide el proveedor para dar claves de producción.
+
+## 2026-12-31 — El modelo de recibos, aplicado con datos ficticios
+
+**Pedido.** Empezar a aplicar los modelos. Se eligió recibos porque es el único que ya recorría todo el camino y lo que faltaba era código propio. — Explícito (responsable del proyecto)
+
+**Qué se hizo.** Catorce casos del [modelo automatizado](procesos/1-recibos-pendientes/modelo-automatizado.md#8-con-qué-se-prueba) pasaron a tener prueba y código; con los que ya existían son 20 de 22. — Explícito (pruebas)
+
+- **Leer:** los ocho estados del ERP, y fechas o signos dudosos que detienen el corte.
+- **Contar:** «sin titular» por tarjeta, lo que está por revisar, y pagos, intereses y reembolsos aparte.
+- **Emparejar:** respeta el signo, la moneda y el nombre completo del proveedor.
+- **Decidir:** se confirma solo lo mostrado, y la decisión se conserva entre cortes.
+- **Comparar:** un comparador con el reporte del Project Manager da la causa probable de cada diferencia. Si no la encuentra, dice «sin explicar».
+- **Lectura del ERP:** la conversión de sus páginas está lista y sin conectar.
+
+**Un caso ya pasaba antes** de cambiar el código: el margen de tres y cuatro días.
+
+**Qué falta.** El recibo adjunto y los colores (casos 9 y 10). Para comparar con datos reales: la autorización del Gerente (P-03), la lectura en producción (P-73) y el reporte del Project Manager del mismo día. El modelo sigue propuesto.
+
+## 2026-12-31 — Reglas para usar la conexión con el ERP
+
+**Decisión.** La conexión se usa solo para leer. Tecnología permite crear datos en desarrollo y ese permiso no se usa. — Explícito (responsable del proyecto)
+
+- Antes de cada lectura se comprueba que no haya herramientas nuevas que escriban.
+- Una consulta a la vez, con registro local de para qué se hizo.
+- Los datos de desarrollo se tratan como reales.
+- Por ahora solo catálogos: organizaciones, categorías y campos de inventario. Los gastos y los titulares esperan la autorización del Gerente (P-03).
+
+**Por qué no respondía desarrollo:** se apaga todos los días a las 7 p. m. — Explícito (Tecnología). Las demás preguntas siguen sin respuesta.
+
+## 2026-12-31 — El recorrido de una cuenta, con su rastro
+
+**Pedido.** Que cada descarga llegue a Drive, que cada ingreso quede registrado con lo que se extrajo y su resultado, que n8n busque el código cuando el sitio lo pida y que esto sirva para las distintas cuentas. — Explícito (responsable del proyecto)
+
+**Qué se hizo.** Se ordenaron las ideas en [un documento](05-orquestacion/recorrido-de-una-cuenta.md) y se contrastaron con el código. La mayor parte ya existe para Adobe.
+
+**Qué se encontró** — Explícito (código):
+
+- No se guarda quién pidió cada ingreso. Un documento decía que sí; se corrigió.
+- El control mensual no incluye el proveedor en su llave. Hay que corregirlo antes de sumar otro.
+- El flujo de Drive por mes y cuenta acepta únicamente Adobe.
+
+**Los códigos.** Se registra su uso, no el número. — Propuesto
+
+**Queda abierto.** La autorización para leer los buzones (P-11). Solo se documentó: no se cambió código ni flujos.
+
+## 2026-12-31 — Ningún fallo se queda sin registrar
+
+**Pedido.** Que si algo deja de funcionar quede en el registro y el agente pueda ver por qué. — Explícito (responsable del proyecto)
+
+**Qué se encontró.** Varios fallos se perdían: una caída quedaba solo como «fallo», y no se anotaba si fallaba la subida a Drive, si n8n no respondía o si había otra corrida en curso. — Explícito (código)
+
+**Qué se hizo.** Cada fallo queda con su causa, la última pantalla y qué hacer. Cada ingreso dice quién lo pidió. Del código queda cuánto tardó y si sirvió, nunca el número. Hay un resumen por cuenta para la persona y para el agente. [Detalle](05-orquestacion/recorrido-de-una-cuenta.md#si-algo-deja-de-funcionar).
+
+**Cómo se comprobó.** Con pruebas y una demostración de cuentas inventadas. No se entró a ninguna cuenta real ni se cambió n8n.
+
+**Queda para después.** Separar los proveedores en el control mensual, que se hace al sumar Amazon a Drive, y el alias del buzón de cada código.
+
+## 2026-12-31 — Varias cuentas y la fila al final del flujo
+
+**Pedido.** Que la estructura sirva para varias cuentas de varios proveedores, no solo Adobe: también Amazon y distintas cuentas de Uber. Y que el flujo de n8n registre al final qué se extrajo, con fecha y hora. — Explícito (responsable del proyecto)
+
+**Qué se encontró.** El ingreso ya separa proveedor y cuenta. El control mensual y el flujo de Drive no. Ese flujo guarda el documento, pero no anota nada al terminar. — Explícito (código y copia del flujo)
+
+**Qué se propone.** Tres niveles, proveedor, cuenta y documento, y una hoja con los ingresos y los documentos. [Diseño](05-orquestacion/recorrido-de-una-cuenta.md#varios-proveedores-y-varias-cuentas). Sin construir.
+
+## 2026-12-31 — Segunda lectura del catálogo del ERP
+
+- Tres consultas en desarrollo, solo de lectura: organizaciones, categorías de gasto y categorías de inventario. — Explícito (lectura)
+- La lista de organizaciones volvió a llegar vacía: queda para el equipo de TI (P-65).
+- El catálogo de gastos no cambió y el de inventario se obtuvo completo ([detalle](04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md)).
+
+## 2026-12-31 — El recorrido del agente, paso a paso
+
+La responsable del proyecto pidió más detalle y que todo funcione solo. El [recorrido de una cuenta](05-orquestacion/recorrido-de-una-cuenta.md) ahora tiene 25 pasos, con quién hace cada uno, qué pasa si falla y en qué estado está. — Propuesto
+
+## 2026-12-31 — La orquestación en un documento y la traza de cada sesión
+
+La responsable del proyecto pidió que el agente deje escrito todo lo que hizo en una sesión y que la orquestación completa esté en un solo archivo. — Explícito
+
+- **Documento:** [la orquestación del agente](05-orquestacion/orquestacion-del-agente.md), con cada herramienta, a quién llama, qué no hace y si pide permiso. Una prueba lo compara con el código.
+- **Traza:** cada conversación deja una hoja con lo pedido, el plan, cada paso, lo que pasó en las cuentas, los permisos, los archivos, lo pendiente y la respuesta. La escribe el código. — Probado (datos inventados)
+- **Dónde queda:** las sesiones, en el equipo y fuera del repositorio; práctica y real en carpetas distintas.
+- **Corrección:** la nota de orquestación decía siete herramientas con permiso; son diez.
+- **Falta:** la primera sesión con cuentas reales, y decidir cuánto tiempo se guardan y quién las lee.
+
+## 2026-12-31 — Una sola carpeta para el agente
+
+La responsable del proyecto pidió organizar las carpetas para reconocer de inmediato cuál llama al agente. — Explícito
+
+- **Qué cambió:** todo lo del agente pasó de `laboratorio/finanzas/` a [`agente/`](../agente/README.md). Se llama desde `agente/nucleo/agente.py`; antes la carpeta se llamaba `cerebro`.
+- **Herramientas:** el archivo único se dividió en uno por tema. Los nombres, las descripciones y los permisos que recibe el modelo son idénticos. — Probado
+- **Pruebas de concepto:** el ciclo con Hermes quedó en [`laboratorio/ciclo-anterior/`](../laboratorio/ciclo-anterior/README.md), con sus pruebas. No se borró nada.
+- **Orden nueva:** `make conversar` habla con el agente encendido desde la terminal.
+- **Las entradas anteriores** de esta bitácora conservan los nombres de carpeta de su fecha; sus enlaces ya llevan al lugar nuevo.
+
+## 2026-12-31 — Las pruebas de uso, solo con páginas reales
+
+La responsable del proyecto pidió que las pruebas se hagan con las páginas oficiales y dejar de usar datos inventados. — Explícito
+
+- **Terminal:** `make real` enciende el agente con las cuentas reales y `make conversar` habla con él. La práctica hay que pedirla aparte.
+- **Cuentas pendientes:** el agente ya no entra a las cuentas de Adobe marcadas como pendientes en la lista de entrega.
+- **Se quedan con datos inventados** las pruebas automáticas del código, que corren en GitHub: allí no hay cuentas ni claves.
+- **Todavía sin fuente real:** recibos espera la autorización de la Gerencia (P-03), y QuickBooks solo lee la compañía de prueba.
