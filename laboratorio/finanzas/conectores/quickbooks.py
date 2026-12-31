@@ -8,8 +8,7 @@ QuickBooks lleva una versión por registro: si alguien más lo cambió entre la 
 no coincide y la escritura se rechaza (`ConflictoDeVersion`). Aquí eso nunca se fuerza: se informa.
 
 Hoy solo existe `QuickBooksFicticio`, para pruebas y demostraciones, con datos inventados en un archivo local.
-El cliente real se escribe contra la empresa de prueba de QuickBooks cuando Tecnología dé el acceso (P-49); su
-credencial irá en el Llavero, nunca en el repositorio.
+La conexión real está en `quickbooks_api.py` y solo lee. No se usa aquí: el lote que escribe categorías sigue en pausa.
 """
 
 import json
