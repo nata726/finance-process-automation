@@ -49,8 +49,8 @@ def entrar(cuenta, bajar):
     return {"estado": "completado"}
 
 class Destino(entrega.Destino):
-    def guardar(self, *a):
-        enlace = super().guardar(*a)
+    def entregar(self, *a):
+        enlace = super().entregar(*a)
         if corte == "subido_sin_anotar":
             morir()
         return enlace

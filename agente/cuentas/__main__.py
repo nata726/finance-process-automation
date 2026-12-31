@@ -13,6 +13,10 @@ La factura y el recibo de cada cuenta, en la carpeta compartida de Drive, una cu
     uv run python -m cuentas entregar 2026-11 2026-12 adobe:ana    (solo una)
     uv run python -m cuentas entregar 2026-11 adobe:ana --otra-vez recibo   (volver a bajarlo, porque alguien lo pidió)
 
+La hoja de seguimiento, sin entrar a ninguna cuenta:  uv run python -m cuentas seguimiento
+
+Qué hizo el agente y desde dónde sigue:  uv run python -m cuentas actividad 2026-12-31   (sin fecha, todo)
+
 La clave de ese flujo, una sola vez:  uv run python -m cuentas clave-drive
 
 Usa una ventana de Chrome propia, que queda abierta y conserva la sesión: así el sitio casi nunca pide código.
@@ -28,11 +32,11 @@ from .navegacion import PROVEEDORES
 from .novedades import pidiendo
 
 
-def main(nombre):
+def main(nombre, otra_vez=False):
     if not valido(nombre):
         raise SystemExit(f"Proveedor desconocido: {nombre}. Hay: {', '.join(PROVEEDORES)}, y otra cuenta va como adobe:<nombre>.")
     os.environ.setdefault("FACTURAS_PERSONA", "1")  # desde la terminal hay alguien frente a la ventana
-    with pidiendo("terminal"):
+    with pidiendo("terminal", otra_vez):
         resultado = correr(nombre)
     print(json.dumps(resultado, ensure_ascii=False, indent=1))
     return 0 if resultado["estado"] == "completado" else 1
@@ -86,12 +90,31 @@ if __name__ == "__main__":
         from .correr import registro
 
         for c in registro().resumen_por_cuenta():
-            print(f"{c['cuenta']:<20} {c['ultima_vez']}  ingresos: {c['ingresos']:<4} bien: {c['bien']:<4} fallos seguidos: "
+            print(f"{c['cuenta']:<20} {c['ultima_vez']}  corridas: {c['corridas']:<4} accesos: {c['accesos']:<9} bien: {c['bien']:<4} fallos seguidos: "
                   f"{c['fallos_seguidos']:<3} {c['que_paso']}")
+        sys.exit(0)
+    if len(sys.argv) > 3 and sys.argv[1] in ("migrar", "revertir"):  # siempre a otro archivo: ver migrar.py
+        from . import migrar
+
+        hecho = migrar.migrar(*sys.argv[2:5]) if sys.argv[1] == "migrar" else migrar.revertir(*sys.argv[2:4])
+        print(json.dumps(hecho, ensure_ascii=False, indent=1))
+        sys.exit(0 if hecho["estado"] == "completado" else 1)
+    if len(sys.argv) > 1 and sys.argv[1] == "seguimiento":
+        from .correr import seguimiento
+
+        hecho = seguimiento()
+        print(json.dumps(hecho, ensure_ascii=False))
+        sys.exit(0 if hecho["estado"] == "completado" else 1)
+    if len(sys.argv) > 1 and sys.argv[1] == "actividad":
+        from .actividad import ver
+        from .correr import registro
+
+        print(json.dumps(ver(registro(), *sys.argv[2:4]), ensure_ascii=False, indent=1))
         sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "corridas":
         from .correr import registro
 
         print(json.dumps(registro().corridas(sys.argv[2] if len(sys.argv) > 2 else None, limite=10), ensure_ascii=False, indent=1))
         sys.exit(0)
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "adobe"))
+    partes = [p for p in sys.argv[1:] if p != "--otra-vez"]  # --otra-vez: entrar aunque la cuenta esté al día
+    sys.exit(main(partes[0] if partes else "adobe", len(partes) < len(sys.argv) - 1))

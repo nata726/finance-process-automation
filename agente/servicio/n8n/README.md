@@ -2,9 +2,9 @@
 
 **Fecha:** 2026-12-28 · **Ticket:** IFCORE-619
 
-Aquí está registrado cada flujo del proyecto: los diez que hay en n8n, los que están diseñados y los de otras pruebas. Son copias limpias, sin credenciales, correos, direcciones ni identificadores reales. Trabajan con datos de prueba, salvo los dos de facturas, que se probaron con una cuenta real autorizada.
+Aquí está registrado cada flujo del proyecto: los once que hay en n8n, los que están diseñados y los de otras pruebas. Son copias limpias, sin credenciales, correos, direcciones ni identificadores reales. Trabajan con datos de prueba, salvo los dos de facturas, que se probaron con una cuenta real autorizada.
 
-## Los diez que hay en n8n
+## Los once que hay en n8n
 
 Copias sacadas el 2026-12-28; las de Amazon y Suscripciones, el 2026-12-30. «Publicado» quiere decir que n8n atiende su disparador.
 
@@ -20,8 +20,20 @@ Copias sacadas el 2026-12-28; las de Amazon y Suscripciones, el 2026-12-30. «Pu
 | Finanzas · Facturas de proveedores | Pide la descarga de facturas de un proveedor y sigue el trabajo hasta el final | Reloj cada mañana, o a mano | Sin publicar | [facturas-proveedores](agente-finanzas-facturas-proveedores.json) |
 | Finanzas · Facturas a Drive | Recibe cada factura en PDF con su huella. Si ya está en la carpeta, responde con ese enlace; si no, la guarda | Llamada web, o a mano | Publicado | [facturas-drive](agente-finanzas-facturas-drive.json) |
 | Finanzas · Suscripciones a Drive | Recibe cada factura y cada recibo, busca o crea la carpeta proveedor / mes / cuenta y guarda el PDF si no estaba. Solo agrega. No guarda las ejecuciones que salen bien | Llamada web con clave propia | Publicado | [suscripciones-drive](agente-finanzas-suscripciones-drive.json) |
+| Finanzas · LifeMiles a Drive | Gemelo del anterior: recibe los movimientos de LifeMiles en CSV y Excel, busca o crea la carpeta LifeMiles / mes / persona y guarda el archivo si no estaba. Solo agrega | Llamada web con la misma clave | Publicado el 2026-12-31. Falta probarlo: n8n no ejecuta hasta tener un plan | [lifemiles-drive](agente-finanzas-lifemiles-drive.json) |
 
 De «Órdenes» se guarda el borrador. La versión publicada hace lo mismo; cambian la dirección del servicio y la posición de los nodos.
+
+## Preparados para revisar, sin publicar
+
+Se escribieron el 2026-12-31 y se probaron con un Drive y una hoja simulados. No están en n8n: crearlos o publicarlos necesita autorización.
+
+| Flujo | Qué cambia |
+|---|---|
+| [Suscripciones a Drive, contrato 2](agente-finanzas-suscripciones-drive-contrato-2.json) | Reemplazaría al publicado. Se detiene si hay dos carpetas con el mismo nombre, no sube un archivo si ya hay otro con ese nombre y otro contenido, vuelve a leer la carpeta después de subir y sabe buscar sin subir. Cada destino autorizado tiene su carpeta |
+| [Hoja de seguimiento](agente-finanzas-seguimiento.json) | Nuevo. Escribe las pestañas «Ingresos» y «Documentos» por identificador: repetir una fila la actualiza. `ID-DE-LA-HOJA` es la hoja de cálculo |
+
+**Orden para activarlos:** primero el programa del agente, que entiende los dos contratos; después, el flujo. Para volver atrás se publica otra vez la versión anterior del flujo: el agente lo reconoce solo.
 
 ## El rediseño, generado por `armar.mjs`
 

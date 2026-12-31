@@ -26,6 +26,7 @@ from validar_factura import validar
 from .amazon import bajar_pedidos
 from .descarga import guardar_descarga
 from .factura_pdf import PEDIDO_ADOBE, leer_adobe, leer_amazon
+from .hechos import Visita
 
 CORREO = "#EmailPage-EmailField, input[type=email], input[name=username], #ap_email_login, #ap_email"
 CLAVE = "#PasswordPage-PasswordField, input[type=password]"
@@ -57,6 +58,7 @@ class Proveedor:
     solo_clave: bool = False  # si ofrece entrar con la llave del teléfono, la cancela y sigue con la clave
     reto: str = ""     # señales propias de una comprobación de seguridad: ahí se detiene
     factura: str = ""  # dirección de la factura de un pedido, cuando se abre por su número
+    identidad: str = ""  # dónde muestra el sitio el correo de la sesión. Con otro correo ahí, se detiene. Por confirmar en cada sitio real
     bajar: Callable | None = None  # cómo lista y guarda lo que falta, si no es con botones de descarga
 
 
@@ -117,18 +119,37 @@ def _en_su_sitio(pagina, proveedor):
     return any(sitio == propio or sitio.endswith("." + propio) for propio in propios)
 
 
-def _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir, persona=False):
+_CORREO_ESCRITO = re.compile(r"[^\s@<>()]+@[^\s@<>()]+\w")
+
+
+def _de_quien(pagina, proveedor, correo, visita, espera):
+    """¿De quién es la sesión? «identidad_en_pagina», «otra_cuenta» o None si el sitio no lo dice. El correo no sale de aquí."""
+    try:
+        if proveedor.identidad:
+            visto = _CORREO_ESCRITO.findall(pagina.locator(proveedor.identidad).first.inner_text(timeout=espera).lower())
+            return None if not visto else "identidad_en_pagina" if correo.lower() in visto else "otra_cuenta"
+        if not visita.con_clave:  # con la clave recién aceptada ya se sabe
+            pagina.get_by_text(correo).first.wait_for(state="attached", timeout=espera)
+            return "identidad_en_pagina"
+    except Error:  # no lo muestra; el mensaje trae el correo y no se deja subir
+        pass
+    return None
+
+
+def _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir, persona=False, visita=None):
     usuario, clave = acceso
     hecho, vistas, actual = set(), [], None
     if proveedor.solo_clave:
         pagina.add_init_script(SIN_LLAVE)
     pagina.goto(proveedor.entrada, wait_until="domcontentloaded", timeout=60000)
+    visita.abierta()  # el portal respondió: desde aquí es una visita
     fin = time.monotonic() + limite
     while time.monotonic() < fin:
         pagina.wait_for_timeout(pausa)
         actual = pantalla(pagina, proveedor)
         if not vistas or vistas[-1] != actual:
             vistas.append(actual)
+            visita.pantalla(actual)
             decir(f"Pantalla: {actual}")
             if persona and actual == "captcha":
                 decir("Pasa tú la comprobación de «soy humano» en la ventana. El agente no la toca: espera y sigue solo.")
@@ -142,6 +163,7 @@ def _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir, per
             if actual == "correo" and "correo" not in hecho:
                 pagina.locator(CORREO).first.fill(usuario)
                 pagina.keyboard.press("Enter")
+                visita.autenticar()
                 hecho.add("correo")
             elif actual == "enviar_codigo" and "enviar_codigo" not in hecho:
                 pagina.get_by_role("button", name=SEGUIR).first.click()
@@ -154,6 +176,7 @@ def _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir, per
                 if codigo:
                     pagina.locator(CODIGO).first.click()
                     pagina.keyboard.type(str(codigo))
+                    visita.autenticar("codigo")
                     pagina.wait_for_timeout(pausa)
                     if pantalla(pagina, proveedor) == "codigo":
                         pagina.keyboard.press("Enter")
@@ -165,6 +188,7 @@ def _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir, per
                     continue
                 pagina.locator(CLAVE).first.fill(clave)
                 pagina.keyboard.press("Enter")
+                visita.autenticar("clave")
                 hecho.add("clave")
                 pagina.wait_for_timeout(pausa * 3)
         except Error:
@@ -261,15 +285,27 @@ def obtener(pagina, proveedor, acceso, registro, carpeta, pedir_codigo=lambda: N
 
     Cada factura se lee y se valida al bajarla. `por_revisar` cuenta las que no cuadran o se leyeron con OCR.
     `persona`: hay alguien frente a la ventana, así que ante una comprobación de seguridad espera a que la pase."""
-    estado, vistas = _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir, persona)
+    registro = registro.de(acceso[0])
+    visita, evidencia = Visita(registro), None
+    try:
+        estado, vistas = _ingresar(pagina, proveedor, acceso, pedir_codigo, limite, pausa, decir, persona, visita)
+        if estado == "dentro":
+            evidencia = _de_quien(pagina, proveedor, acceso[0], visita, max(1000, pausa * 2))
+            estado = "otra_cuenta" if evidencia == "otra_cuenta" else estado
+    except BaseException:
+        visita.terminar("cortado")
+        raise
+    visita.terminar(estado, evidencia)
     nuevas, ya_estaban, demas = [], 0, {}
     if estado == "dentro":
         cuenta = enmascarar(acceso[0])
-        if proveedor.bajar:
-            nuevas, ya_estaban, demas = proveedor.bajar(pagina, proveedor, cuenta, registro, carpeta, pausa, ocr,
-                                                        lambda: pantalla(pagina, proveedor))
-        else:
-            nuevas, ya_estaban = _bajar(pagina, proveedor, cuenta, registro, carpeta, pausa, ocr)
+        with visita.extrayendo() as fin:  # lo que falle desde aquí no cambia que se haya entrado
+            if proveedor.bajar:
+                nuevas, ya_estaban, demas = proveedor.bajar(pagina, proveedor, cuenta, registro, carpeta, pausa, ocr,
+                                                            lambda: pantalla(pagina, proveedor))
+            else:
+                nuevas, ya_estaban = _bajar(pagina, proveedor, cuenta, registro, carpeta, pausa, ocr)
+            fin["motivo"] = demas.get("estado", "completa")
         estado = "completado"
     return {"proveedor": proveedor.nombre, "estado": estado, "nuevas": len(nuevas), "ya_estaban": ya_estaban,
             "por_revisar": sum(1 for f in nuevas if f["validacion"] != "consistente" or f["lectura"] != "texto"),

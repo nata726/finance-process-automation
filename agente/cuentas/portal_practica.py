@@ -67,6 +67,7 @@ def _pagina(cuerpo):
 class Portal:
     def __init__(self, codigo=CODIGO, serie=0, reconocida=False):
         self.serie, self.reconocida = serie, reconocida  # otra cuenta inventada; `reconocida` no pide código
+        self.titular = None  # el correo que muestra la página ya adentro, si lo muestra
         self.codigo = codigo  # el que el portal «manda por correo»; en la simulación cambia en cada corrida
         self.captcha, self.intentos_de_clave, self.tarjetas, self.extra = False, 0, False, False
         self.boton_en = "Descargar PDF"  # el sitio real en inglés dice «Download PDF»
@@ -116,7 +117,8 @@ class Portal:
                 if sid not in portal._dentro:
                     return self._ir("/login")
                 if self.path == "/cuenta/facturas":
-                    return self._responder(_pagina(portal._facturas()))
+                    de = f"<p id=titular>{portal.titular}</p>" if portal.titular else ""
+                    return self._responder(_pagina(de + portal._facturas()))
                 if self.path.startswith("/pdf/"):
                     portal.descargas += 1
                     return self._responder(_pdf(int(self.path.rsplit("/", 1)[1]), portal.serie), "application/pdf",

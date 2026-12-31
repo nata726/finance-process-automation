@@ -7,6 +7,7 @@ copia: vive en `eventos.sqlite` y se junta al leer. Antes de guardar se tapa lo 
 import errno
 import re
 import sqlite3
+import uuid
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import UTC, date, datetime, time
@@ -31,6 +32,8 @@ _FINALES = {"completado": ("listo", "Terminó bien.", ""),
             "captcha": ("necesita_persona", "El sitio pidió comprobar que es una persona.", "pedirla otra vez con alguien frente a la ventana."),
             "otro_sitio": ("necesita_persona", "El ingreso llevó a un sitio que no es el del proveedor; no se escribió el acceso.",
                            "revisar con qué servicio entra esa cuenta."),
+            "otra_cuenta": ("necesita_persona", "La ventana tenía abierta la sesión de otra persona; no se bajó nada.",
+                            "cerrar esa sesión en la ventana y pedirla otra vez."),
             "sin_cuentas": ("necesita_persona", "No hay cuentas en la lista.", "agregarlas a la lista."),
             "espera_turno": ("aviso", "No se entró: había otra corrida en curso.", "pedirla cuando termine."),
             "ventana_cerrada": ("fallo", "Se cerró la ventana.", _OTRA_VEZ), "sin_ventana": ("fallo", "No se pudo abrir la ventana.",
@@ -48,19 +51,33 @@ CODIGO_RECHAZADO = f"El sitio no aceptó el código que llegó al correo. Qué h
 # Quién pidió la corrida: la terminal, el chat, el horario o «actualizar todas». Lo pone quien la lanza y lo lee el registro.
 QUIENES = ("terminal", "chat", "horario", "actualizar_todas", "servicio")
 _quien = ContextVar("quien_pidio", default=None)
+_trabajo = ContextVar("trabajo", default=None)  # el número del pedido: une la solicitud con sus corridas, sus documentos y sus entregas
+_otra_vez = ContextVar("otra_vez", default=False)  # la persona pidió entrar aunque la cuenta esté al día
 
 
 @contextmanager
-def pidiendo(quien):
-    antes = _quien.set(quien if quien in QUIENES else "servicio")
+def pidiendo(quien, otra_vez=False, trabajo=None):
+    """`trabajo`: el número que ya tiene el pedido en el servicio. Desde la terminal no hay uno, y se le da."""
+    antes, insistia = _quien.set(quien if quien in QUIENES else "servicio"), _otra_vez.set(bool(otra_vez))
+    otro = _trabajo.set(trabajo or f"t-{uuid.uuid4().hex[:12]}")
     try:
         yield
     finally:
         _quien.reset(antes)
+        _otra_vez.reset(insistia)
+        _trabajo.reset(otro)
 
 
 def quien_pidio():
     return _quien.get()
+
+
+def trabajo_en_curso():
+    return _trabajo.get()
+
+
+def pide_otra_vez():
+    return _otra_vez.get()
 
 
 def razon(error):
@@ -100,6 +117,11 @@ def de_la_corrida(estado, nuevas=None, ya_estaban=None):
     if estado == "completado" and nuevas is not None:
         mensaje = f"Terminó bien: {nuevas} facturas nuevas, {ya_estaban or 0} ya estaban."
     return tipo, f"{mensaje} Qué hacer: {hacer}" if hacer else mensaje
+
+
+def que_hacer(estado):
+    """El siguiente paso después de una corrida que terminó así. Vacío si no hace falta nada."""
+    return _FINALES.get(estado, ("fallo", "", _OTRA_VEZ))[2]
 
 
 def de_n8n(evento):

@@ -1,0 +1,1207 @@
+{
+  "name": "Finanzas · Suscripciones a Drive (contrato 2, propuesto)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "finanzas-suscripciones",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c2-01",
+      "name": "Llega un documento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Contrato 2. Solo pasan nombres simples: van dentro de una búsqueda de Drive y dan nombre a las carpetas.\nconst llegada = $input.first();\nconst b = llegada.json.body || {};\nconst texto = (v) => String(v ?? '').normalize('NFC').trim();\nconst d = {};\nfor (const c of ['accion', 'contrato', 'entrega', 'destino', 'trabajo', 'corrida', 'empresa', 'proveedor', 'cuenta_interna', 'cuenta', 'mes', 'tipo', 'referencia', 'version', 'nombre', 'tipo_contenido', 'huella']) d[c] = texto(b[c]);\n// Cada destino autorizado tiene su carpeta y sus documentos. Lo que no está aquí no se guarda.\nconst EXCEL = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';\nconst destinos = {\n  suscripciones: { raiz: 'ID-DE-LA-CARPETA', documentos: [\n    ['Adobe', 'factura', /^Factura-[\\w-]{1,40}\\.pdf$/, 'application/pdf'],\n    ['Adobe', 'recibo', /^Recibo-[\\w-]{1,40}\\.pdf$/, 'application/pdf']] },\n  fidelidad: { raiz: 'ID-DE-LA-CARPETA', documentos: [\n    ['LifeMiles', 'movimientos', /^LifeMiles-20\\d\\d-\\d\\d-\\d\\d-\\d{4}\\.csv$/, 'text/csv'],\n    ['LifeMiles', 'movimientos', /^LifeMiles-20\\d\\d-\\d\\d-\\d\\d-\\d{4}\\.xlsx$/, EXCEL]] },\n};\nconst destino = Object.hasOwn(destinos, d.destino) ? destinos[d.destino] : { raiz: '', documentos: [] };\nconst archivo = Object.keys(llegada.binary || {})[0] || '';\nconst bien = d.contrato === '2' && /^e-[0-9a-f]{16}$/.test(d.entrega)\n  && destino.documentos.some(([p, t, n, m]) => p === d.proveedor && t === d.tipo && n.test(d.nombre) && m === d.tipo_contenido)\n  && /^20\\d\\d-(0[1-9]|1[0-2])$/.test(d.mes) && /^[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]{0,39}$/u.test(d.cuenta) && /^[0-9a-f]{64}$/.test(d.huella);\nconst trae = archivo && llegada.binary[archivo].mimeType === d.tipo_contenido;\nconst ruta = d.accion === 'comprobar' ? 'comprobar' : bien && (d.accion === 'consultar' || (d.accion === 'guardar' && trae)) ? 'buscar' : 'rechazar';\nreturn [{ json: { ...d, ruta, archivo, raiz: destino.raiz }, binary: llegada.binary || {} }];"
+      },
+      "id": "c2-02",
+      "name": "Revisar lo que llegó",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "comprobar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ruta }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "comprobar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "buscar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ruta }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "buscar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "rechazar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ruta }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "rechazar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2-03",
+      "name": "¿Qué pide?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "name = 'Subscription Receipts' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+        "returnAll": true,
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "c2-04",
+      "name": "Ver la carpeta compartida",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        660,
+        -240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const c = $input.all().map((i) => i.json).find((x) => x.id === 'ID-DE-LA-CARPETA');\nreturn [{ json: { contrato: 2, puede_guardar: Boolean(c && c.capabilities && c.capabilities.canAddChildren) } }];"
+      },
+      "id": "c2-05",
+      "name": "¿Se puede guardar ahí?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "c2-06",
+      "name": "Responder si se puede",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ contrato: 2, resultado: 'rechazado', motivo: 'El documento no trae los datos completos o ese destino no está autorizado.' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "c2-07",
+      "name": "Responder que no sirve",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ contrato: 2, entrega: $('Revisar lo que llegó').first().json.entrega, resultado: $json.resultado, motivo: $json.motivo }) }}",
+        "options": {}
+      },
+      "id": "c2-08",
+      "name": "Responder sin guardar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $('Revisar lo que llegó').first().json.proveedor }}' and mimeType = 'application/vnd.google-apps.folder' and '{{ $('Revisar lo que llegó').first().json.raiz }}' in parents and trashed = false",
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "c2-09",
+      "name": "Buscar la del proveedor",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        660,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Una sola carpeta con ese nombre: se usa. Ninguna: se crea. Dos o más: no se adivina, y se detiene.\nconst d = $('Revisar lo que llegó').first().json;\nconst igual = (a, b) => String(a || '').normalize('NFC').toLowerCase() === b.toLowerCase();\nconst hay = $input.all().map((i) => i.json).filter((c) => c.id && igual(c.name, d.proveedor));\nif (hay.length > 1) return [{ json: { paso: 'parar', resultado: 'destino_ambiguo', motivo: 'Hay más de una carpeta del proveedor con ese nombre.' } }];\nif (hay.length === 1) return [{ json: { paso: 'usar', id: hay[0].id } }];\nreturn [{ json: d.accion === 'consultar' ? { paso: 'parar', resultado: 'no_esta', motivo: '' } : { paso: 'crear' } }];"
+      },
+      "id": "c2-10",
+      "name": "Elegir la del proveedor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "usar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "usar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "crear",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "crear"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "parar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "parar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2-11",
+      "name": "¿Hay carpeta del proveedor?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1060,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "={{ $('Revisar lo que llegó').first().json.proveedor }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Revisar lo que llegó').first().json.raiz }}"
+        },
+        "options": {}
+      },
+      "id": "c2-12",
+      "name": "Crear la del proveedor",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1260,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { id: $input.first().json.id } }];"
+      },
+      "id": "c2-13",
+      "name": "Carpeta del proveedor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $('Revisar lo que llegó').first().json.mes }}' and mimeType = 'application/vnd.google-apps.folder' and '{{ $('Carpeta del proveedor').first().json.id }}' in parents and trashed = false",
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "c2-14",
+      "name": "Buscar la del mes",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1660,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Una sola carpeta con ese nombre: se usa. Ninguna: se crea. Dos o más: no se adivina, y se detiene.\nconst d = $('Revisar lo que llegó').first().json;\nconst igual = (a, b) => String(a || '').normalize('NFC').toLowerCase() === b.toLowerCase();\nconst hay = $input.all().map((i) => i.json).filter((c) => c.id && igual(c.name, d.mes));\nif (hay.length > 1) return [{ json: { paso: 'parar', resultado: 'destino_ambiguo', motivo: 'Hay más de una carpeta del mes con ese nombre.' } }];\nif (hay.length === 1) return [{ json: { paso: 'usar', id: hay[0].id } }];\nreturn [{ json: d.accion === 'consultar' ? { paso: 'parar', resultado: 'no_esta', motivo: '' } : { paso: 'crear' } }];"
+      },
+      "id": "c2-15",
+      "name": "Elegir la del mes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "usar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "usar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "crear",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "crear"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "parar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "parar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2-16",
+      "name": "¿Hay carpeta del mes?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2060,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "={{ $('Revisar lo que llegó').first().json.mes }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Carpeta del proveedor').first().json.id }}"
+        },
+        "options": {}
+      },
+      "id": "c2-17",
+      "name": "Crear la del mes",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2260,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { id: $input.first().json.id } }];"
+      },
+      "id": "c2-18",
+      "name": "Carpeta del mes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $('Revisar lo que llegó').first().json.cuenta }}' and mimeType = 'application/vnd.google-apps.folder' and '{{ $('Carpeta del mes').first().json.id }}' in parents and trashed = false",
+        "returnAll": true,
+        "options": {}
+      },
+      "id": "c2-19",
+      "name": "Buscar la de la cuenta",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2660,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Una sola carpeta con ese nombre: se usa. Ninguna: se crea. Dos o más: no se adivina, y se detiene.\nconst d = $('Revisar lo que llegó').first().json;\nconst igual = (a, b) => String(a || '').normalize('NFC').toLowerCase() === b.toLowerCase();\nconst hay = $input.all().map((i) => i.json).filter((c) => c.id && igual(c.name, d.cuenta));\nif (hay.length > 1) return [{ json: { paso: 'parar', resultado: 'destino_ambiguo', motivo: 'Hay más de una carpeta de la cuenta con ese nombre.' } }];\nif (hay.length === 1) return [{ json: { paso: 'usar', id: hay[0].id } }];\nreturn [{ json: d.accion === 'consultar' ? { paso: 'parar', resultado: 'no_esta', motivo: '' } : { paso: 'crear' } }];"
+      },
+      "id": "c2-20",
+      "name": "Elegir la de la cuenta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "usar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "usar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "crear",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "crear"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "parar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "parar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2-21",
+      "name": "¿Hay carpeta de la cuenta?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3060,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "={{ $('Revisar lo que llegó').first().json.cuenta }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Carpeta del mes').first().json.id }}"
+        },
+        "options": {}
+      },
+      "id": "c2-22",
+      "name": "Crear la de la cuenta",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3260,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { id: $input.first().json.id } }];"
+      },
+      "id": "c2-23",
+      "name": "Carpeta de la cuenta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "='{{ $('Carpeta de la cuenta').first().json.id }}' in parents and trashed = false",
+        "returnAll": true,
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "c2-24",
+      "name": "Buscar el documento",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3660,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// La huella con que se compara la calcula Drive, no quien manda el archivo.\nconst llegada = $('Revisar lo que llegó').first(), d = llegada.json;\nconst hay = $input.all().map((i) => i.json).filter((a) => a.id);\nconst base = { contrato: 2, entrega: d.entrega, archivo: d.nombre, carpeta: $('Carpeta de la cuenta').first().json.id };\nconst responder = (r) => [{ json: { paso: 'responder', respuesta: { ...base, ...r } } }];\nconst igual = hay.find((a) => a.sha256Checksum === d.huella);\nif (igual) return responder({ resultado: 'ya_estaba', id: igual.id, archivo: igual.name, enlace: 'https://drive.google.com/file/d/' + igual.id + '/view', huella_remota: igual.sha256Checksum, motivo: '' });\nif (hay.some((a) => String(a.name || '').normalize('NFC').toLowerCase() === d.nombre.toLowerCase())) return responder({ resultado: 'conflicto', motivo: 'Ya hay otro archivo con ese nombre y otro contenido.' });\nif (d.accion === 'consultar') return responder({ resultado: 'no_esta', motivo: '' });\nreturn [{ json: { paso: 'subir', nombre: d.nombre, archivo: d.archivo, respuesta: base }, binary: llegada.binary }];"
+      },
+      "id": "c2-25",
+      "name": "Decidir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3860,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "subir",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "subir"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "responder",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.paso }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "responder"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2-26",
+      "name": "¿Se sube?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4060,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "name": "={{ $json.nombre }}",
+        "inputDataFieldName": "={{ $json.archivo }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Carpeta de la cuenta').first().json.id }}"
+        },
+        "options": {
+          "simplifyOutput": false
+        }
+      },
+      "id": "c2-27",
+      "name": "Guardar el documento",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4260,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "='{{ $('Carpeta de la cuenta').first().json.id }}' in parents and trashed = false",
+        "returnAll": true,
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "c2-28",
+      "name": "Volver a mirar la carpeta",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4460,
+        -120
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Se lee otra vez de Drive: es lo que prueba que quedó. Si no trae huella, queda por verificar.\nconst subido = $('Guardar el documento').first().json.id, d = $('Revisar lo que llegó').first().json;\nconst esta = $input.all().map((i) => i.json).find((a) => a.id === subido);\nconst bien = Boolean(esta && esta.sha256Checksum && esta.sha256Checksum === d.huella);\nreturn [{ json: { respuesta: { ...$('Decidir').first().json.respuesta, resultado: bien ? 'creado' : 'por_verificar', id: subido,\n  enlace: 'https://drive.google.com/file/d/' + subido + '/view', huella_remota: (esta && esta.sha256Checksum) || '', motivo: bien ? '' : 'Drive no confirmó el contenido.' } } }];"
+      },
+      "id": "c2-29",
+      "name": "Comprobar lo guardado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4660,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.respuesta) }}",
+        "options": {}
+      },
+      "id": "c2-30",
+      "name": "Responder el resultado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        4860,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Llega un documento": {
+      "main": [
+        [
+          {
+            "node": "Revisar lo que llegó",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar lo que llegó": {
+      "main": [
+        [
+          {
+            "node": "¿Qué pide?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué pide?": {
+      "main": [
+        [
+          {
+            "node": "Ver la carpeta compartida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar la del proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder que no sirve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver la carpeta compartida": {
+      "main": [
+        [
+          {
+            "node": "¿Se puede guardar ahí?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Se puede guardar ahí?": {
+      "main": [
+        [
+          {
+            "node": "Responder si se puede",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar la del proveedor": {
+      "main": [
+        [
+          {
+            "node": "Elegir la del proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir la del proveedor": {
+      "main": [
+        [
+          {
+            "node": "¿Hay carpeta del proveedor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay carpeta del proveedor?": {
+      "main": [
+        [
+          {
+            "node": "Carpeta del proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear la del proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sin guardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear la del proveedor": {
+      "main": [
+        [
+          {
+            "node": "Carpeta del proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carpeta del proveedor": {
+      "main": [
+        [
+          {
+            "node": "Buscar la del mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar la del mes": {
+      "main": [
+        [
+          {
+            "node": "Elegir la del mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir la del mes": {
+      "main": [
+        [
+          {
+            "node": "¿Hay carpeta del mes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay carpeta del mes?": {
+      "main": [
+        [
+          {
+            "node": "Carpeta del mes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear la del mes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sin guardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear la del mes": {
+      "main": [
+        [
+          {
+            "node": "Carpeta del mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carpeta del mes": {
+      "main": [
+        [
+          {
+            "node": "Buscar la de la cuenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar la de la cuenta": {
+      "main": [
+        [
+          {
+            "node": "Elegir la de la cuenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir la de la cuenta": {
+      "main": [
+        [
+          {
+            "node": "¿Hay carpeta de la cuenta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay carpeta de la cuenta?": {
+      "main": [
+        [
+          {
+            "node": "Carpeta de la cuenta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear la de la cuenta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder sin guardar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear la de la cuenta": {
+      "main": [
+        [
+          {
+            "node": "Carpeta de la cuenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carpeta de la cuenta": {
+      "main": [
+        [
+          {
+            "node": "Buscar el documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar el documento": {
+      "main": [
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir": {
+      "main": [
+        [
+          {
+            "node": "¿Se sube?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Se sube?": {
+      "main": [
+        [
+          {
+            "node": "Guardar el documento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder el resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar el documento": {
+      "main": [
+        [
+          {
+            "node": "Volver a mirar la carpeta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Volver a mirar la carpeta": {
+      "main": [
+        [
+          {
+            "node": "Comprobar lo guardado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar lo guardado": {
+      "main": [
+        [
+          {
+            "node": "Responder el resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Bogota",
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}

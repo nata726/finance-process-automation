@@ -25,6 +25,7 @@ EN_N8N = {
     "Finanzas · Consultar al agente", "Finanzas · Órdenes del agente", "Finanzas · Errores del agente",
     "Finanzas · Facturas de proveedores", "Finanzas · Facturas a Drive",
     "Finanzas · Códigos de Amazon", "Finanzas · Suscripciones a Drive",
+    "Finanzas · LifeMiles a Drive",
 }
 
 

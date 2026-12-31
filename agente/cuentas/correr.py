@@ -31,9 +31,10 @@ from validar_factura import validar
 
 from .codigo_correo import CodigoDelCorreo
 from .drive import subir_pendientes
+from .memoria import al_dia
 from .navegacion import PROVEEDORES, enmascarar, obtener
-from .novedades import CODIGO_RECHAZADO, de_la_caida, de_la_corrida
-from .registro import Registro
+from .novedades import CODIGO_RECHAZADO, de_la_caida, de_la_corrida, pide_otra_vez
+from .registro import Registro, titular_de
 
 PUERTO = int(os.environ.get("CUENTAS_PUERTO", "9224"))
 PRIMER_PUERTO_EXTRA = 9230
@@ -115,6 +116,7 @@ def turno():
 
 
 def _sin_turno(texto):
+    registro().anotar_hecho("solicitud", texto, motivo="espera_turno")
     registro().anotar_novedad(*de_la_corrida("espera_turno"), texto)
     return {"proveedor": texto, "estado": "espera_turno", "nuevas": 0, "ya_estaban": 0,
             "motivo": "Ya hay otra corrida en curso. No se entró a ninguna cuenta."}
@@ -265,8 +267,10 @@ def _codigo_nuevo():
     return str(secrets.randbelow(900000) + 100000)
 
 
-def con_traza(anotado, texto, hacer, correo=None):
-    """Corre `hacer(registro)` y deja anotado qué pasó, también si se cae. `correo`: quien buscó el código, si lo hubo."""
+def con_traza(anotado, texto, hacer, correo=None, alcance="parcial"):
+    """`alcance`: «completa» si revisa toda la lista de la cuenta; «parcial», si solo busca unos meses.
+
+    Corre `hacer(registro)` y deja anotado qué pasó, también si se cae. `correo`: quien buscó el código, si lo hubo."""
     from .amazon import dias
 
     propio, corrida = anotado.empezar_corrida(texto, dias() if "amazon" in texto else None)
@@ -289,7 +293,7 @@ def con_traza(anotado, texto, hacer, correo=None):
         anotado.cerrar_corrida(corrida, **{**resultado, "pantallas": " > ".join(vistas), "codigo_por": por,
                                            "motivo_codigo": traza.get("motivo"), "ejecucion": traza.get("ejecucion"),
                                            "comprobacion": comprobacion, "codigo_segundos": traza.get("segundos"), "codigo_sirvio": sirvio,
-                                           "paso": vistas[-1] if vistas else None, "error": type(caida).__name__ if caida else None})
+                                           "paso": vistas[-1] if vistas else None, "error": type(caida).__name__ if caida else None, "alcance": alcance})
         tipo, mensaje = de_la_corrida(estado, resultado.get("nuevas"), resultado.get("ya_estaban"))
         if caida:
             mensaje = de_la_caida(caida, vistas[-1] if vistas else None)
@@ -300,7 +304,18 @@ def con_traza(anotado, texto, hacer, correo=None):
 
 def _una_cuenta(texto, propia, anotado, pedir_codigo, decir, correo=None):
     """Entra a una cuenta y baja lo que falta, y lo deja anotado. No sube nada."""
-    return con_traza(anotado, texto, lambda propio: _entrar(texto, propia, propio, pedir_codigo, propio.contando(decir, texto)), correo)
+    return con_traza(anotado, texto, lambda propio: _entrar(texto, propia, propio, pedir_codigo, propio.contando(decir, texto)), correo, "completa")
+
+
+def _sin_entrar(texto, anotado):
+    """Lo que se responde de memoria si la cuenta ya está al día, o None si hay que entrar. Queda en la bitácora."""
+    anotado.anotar_hecho("solicitud", texto)
+    visto = None if pide_otra_vez() else al_dia(anotado, texto, base() / separar(texto)[0])
+    if not visto:
+        return None
+    mensaje = f"No se entró a la cuenta. {visto['mensaje']}"
+    anotado.anotar_novedad("aviso", mensaje, texto)
+    return {"proveedor": texto, "estado": "completado", "nuevas": 0, "ya_estaban": visto["facturas"], "al_dia": mensaje}
 
 
 def _entrar(texto, propia, anotado, pedir_codigo, decir, bajar=None):
@@ -315,13 +330,13 @@ def _entrar(texto, propia, anotado, pedir_codigo, decir, bajar=None):
     if not abrir_ventana(propia["perfil"], propia["puerto"]):
         return {**vacio, "estado": "sin_ventana"}
     with sync_playwright() as pw:
-        pagina = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{propia['puerto']}").contexts[0].new_page()
-        pagina.bring_to_front()  # una pestaña propia: no depende de las que haya abiertas
         try:
+            pagina = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{propia['puerto']}").contexts[0].new_page()
+            pagina.bring_to_front()  # una pestaña propia: no depende de las que haya abiertas
             resultado = obtener(pagina, proveedor, acceso, anotado, base() / nombre, pedir_codigo, decir=decir,
                                 ocr=ocr_del_entorno(), persona=os.environ.get("FACTURAS_PERSONA") == "1")
         except Error as error:
-            if "closed" not in str(error):
+            if "closed" not in str(error) and "open a new tab" not in str(error):  # en Mac, sin ventana no se puede abrir una pestaña
                 raise
             resultado = {**vacio, "estado": "ventana_cerrada"}
     return {**resultado, "proveedor": texto, "cuenta": enmascarar(acceso[0])}
@@ -373,7 +388,7 @@ def _a_la_vez(texto, tareas):
         except Exception:  # noqa: BLE001 - una cuenta que falla no frena a las demás; el detalle puede traer datos
             r = {"estado": "fallo"}
         return {"cuenta": nombre, "estado": r["estado"], "nuevas": r.get("nuevas", 0),
-                "ya_estaban": r.get("ya_estaban", 0)}, r.get("por_revisar", 0)
+                "ya_estaban": r.get("ya_estaban", 0), **({"al_dia": r["al_dia"]} if r.get("al_dia") else {})}, r.get("por_revisar", 0)
     limite = max(1, int(os.environ.get("FACTURAS_SIMULTANEAS") or 3))
     with ThreadPoolExecutor(max_workers=limite) as hilos:
         filas = list(hilos.map(una, tareas))
@@ -390,11 +405,12 @@ def _correr_todas(nombre, decir):
     if not cuentas:
         anotado.anotar_novedad(*de_la_corrida("sin_cuentas"), texto)
         return {"proveedor": texto, "estado": "sin_cuentas", "nuevas": 0, "ya_estaban": 0}
-    propias = {c: ventana(c) for c in cuentas}  # los puertos se reparten antes, uno por uno
+    sin_entrar = {c: _sin_entrar(c, anotado) for c in cuentas}
+    propias = {c: ventana(c) for c in cuentas if not sin_entrar[c]}  # los puertos se reparten antes, uno por uno
     # Sin buscar el código en el correo: con varias a la vez podría llegar a la cuenta equivocada. Va en la ventana.
     resultado = _a_la_vez(texto, [
         (separar(c)[1] or "principal",
-         lambda c=c: _una_cuenta(c, propias[c], anotado, lambda: None, lambda aviso, c=c: decir(f"{c} · {aviso}")))
+         lambda c=c: sin_entrar[c] or _una_cuenta(c, propias[c], anotado, lambda: None, lambda aviso, c=c: decir(f"{c} · {aviso}")))
         for c in cuentas])
     if resultado["estado"] != "ninguna":
         resultado |= _guardar(nombre, anotado)
@@ -518,7 +534,7 @@ def _correr_real(texto, pedir_codigo, decir):
     anotado = registro()
     correo = codigo_del_correo(nombre, anotado.contando(decir, texto)) if nombre == "amazon" else None
     pedir = (lambda: pedir_codigo() or correo()) if correo else pedir_codigo
-    resultado = _una_cuenta(texto, ventana(texto), anotado, pedir, decir, correo)
+    resultado = _sin_entrar(texto, anotado) or _una_cuenta(texto, ventana(texto), anotado, pedir, decir, correo)
     if resultado["estado"] == "completado":
         resultado |= _guardar(nombre, anotado)
     resultado["reporte"] = _reporte(anotado)  # también si no terminó: la hoja «Cuentas» lo dice
@@ -530,22 +546,51 @@ CLAVE_DRIVE = "finanzas-n8n-drive"
 URL_ENTREGA = LISTA_ENTREGA.with_name("entrega-url.txt")  # la dirección del flujo: local, no se versiona
 
 
-def entregar_suscripciones(meses, solo=(), otra_vez=(), decir=print):
+def destino_drive(donde=None):
+    """(la carpeta compartida, None), o (None, por qué no se puede). `donde`: el archivo con la dirección de otro flujo, con la misma clave."""
+    from .drive import Destino
+
+    archivo = donde or URL_ENTREGA
+    url = ("" if donde else _ajuste("FACTURAS_ENTREGA_URL")) or (archivo.read_text(encoding="utf-8").strip() if archivo.is_file() else "")
+    if not url:
+        return None, f"Falta la dirección del flujo de Drive: {archivo}"
+    try:
+        return Destino(url, acceso_guardado(CLAVE_DRIVE)[1]), None
+    except SinAcceso:
+        return None, "Falta la clave del flujo de Drive: uv run python -m cuentas clave-drive"
+
+
+def seguimiento(anotado=None):
+    """Pone al día la hoja de seguimiento. No entra a ninguna cuenta ni sube documentos; si falla, lo demás ya quedó."""
+    from . import seguimiento as hoja
+
+    url = _ajuste("SEGUIMIENTO_URL")
+    if not url:
+        return hoja.actualizar(None, None, None)
+    try:
+        return hoja.actualizar(anotado or registro(), url, acceso_guardado(CLAVE_DRIVE)[1])
+    except SinAcceso:
+        return {"estado": "apagado", "motivo": "Falta la clave del flujo de Drive: uv run python -m cuentas clave-drive"}
+
+
+def entregar_suscripciones(meses, solo=(), otra_vez=(), decir=print, **mas):
     """La entrega a la carpeta compartida. Si no pudo ni empezar, el motivo también queda en la bitácora."""
     with _anotando_caidas(LO_QUE_FALTA), turno() as mio:
         if not mio:
             return {**_sin_turno(LO_QUE_FALTA), "entregas": []}
-        resultado = _entregar_suscripciones(meses, solo, otra_vez, decir)
+        resultado = _entregar_suscripciones(meses, solo, otra_vez, decir, **mas)
     if resultado["estado"].startswith("sin_"):
         registro().anotar_novedad("necesita_persona", f"La entrega a Drive no empezó. {resultado['motivo']}", origen="entrega")
-    return resultado
+    hoja = seguimiento()  # si falla, la entrega ya quedó: la próxima vez se manda solo la hoja
+    return resultado if hoja["estado"] == "apagado" else {**resultado, "seguimiento": hoja}
 
 
-def _entregar_suscripciones(meses, solo, otra_vez, decir):
+def _entregar_suscripciones(meses, solo, otra_vez, decir, sin_entrar=()):
     """La factura y el recibo de cada cuenta de la lista, en la carpeta compartida: una cuenta a la vez.
 
-    `solo`: algunas cuentas de la lista. `otra_vez`: «factura» o «recibo», para volver a bajarlos porque alguien lo pidió."""
-    from .entrega import MES, Cuenta, Destino, entregar, leer_lista
+    `solo`: algunas cuentas de la lista. `otra_vez`: «factura» o «recibo», para volver a bajarlos porque alguien lo pidió.
+    `sin_entrar`: cuentas a las que solo se les entrega lo que ya está en el equipo."""
+    from .entrega import MES, Cuenta, entregar, leer_cuentas, leer_lista
 
     if not meses or not all(MES.fullmatch(m) for m in meses):
         return {"estado": "sin_meses", "motivo": "Hay que decir los meses, así: 2026-11 2026-12.", "entregas": []}
@@ -555,31 +600,32 @@ def _entregar_suscripciones(meses, solo, otra_vez, decir):
     raras = set(solo) - {t for t, _ in activas}
     if raras or not all(valido(t) and separar(t)[0] == "adobe" for t, _ in activas):
         return {"estado": "sin_cuentas", "motivo": f"No están activas en la lista: {', '.join(sorted(raras))}", "entregas": []}
-    url = _ajuste("FACTURAS_ENTREGA_URL") or (URL_ENTREGA.read_text(encoding="utf-8").strip() if URL_ENTREGA.is_file() else "")
-    if not url:
-        return {"estado": "sin_drive", "motivo": f"Falta la dirección del flujo de Drive: {URL_ENTREGA}", "entregas": []}
-    try:
-        destino = Destino(url, acceso_guardado(CLAVE_DRIVE)[1])
-    except SinAcceso:
-        return {"estado": "sin_drive", "motivo": "Falta la clave del flujo de Drive: uv run python -m cuentas clave-drive", "entregas": []}
+    destino, motivo = destino_drive()
+    if not destino:
+        return {"estado": "sin_drive", "motivo": motivo, "entregas": []}
     anotado, cuentas, sin_acceso = registro(), [], []
+    anotado.anotar_cuentas(leer_cuentas(LISTA_ENTREGA))
     for texto, nombre in activas:
         if solo and texto not in solo:
             continue
         try:
-            cuentas.append(Cuenta(texto, nombre, enmascarar(acceso_guardado(ventana(texto)["llavero"])[0])))
+            correo = acceso_guardado(ventana(texto)["llavero"])[0]
+            cuentas.append(Cuenta(texto, nombre, enmascarar(correo), titular_de(correo)))
         except SinAcceso:
             sin_acceso.append((texto, nombre, "No hay acceso guardado para esta cuenta."))
+
+    for cuenta in cuentas:
+        anotado.anotar_hecho("solicitud", cuenta.texto, motivo="entrega")
 
     def entrar(cuenta, bajar):
         return con_traza(anotado, cuenta.texto, lambda propio: _entrar(cuenta.texto, ventana(cuenta.texto), propio, lambda: None,
                                                                        propio.contando(lambda aviso: decir(f"      {aviso}"), cuenta.texto), bajar))
     resultado = entregar(cuentas, meses, anotado, base() / "adobe", entrar, destino, decir=decir, otra_vez=otra_vez,
-                         ocr=ocr_del_entorno())
+                         ocr=ocr_del_entorno(), sin_entrar=sin_entrar)
     if resultado["estado"] == "sin_drive":
         return resultado
-    otras = [{"cuenta": n, "mes": m, "factura": "pendiente", "recibo": "pendiente", "motivo": motivo}
-             for _, n, motivo in (*sin_acceso, *(() if solo else pendientes)) for m in sorted(set(meses))]
+    otras = [{"cuenta": n, "proveedor": separar(t)[0], "mes": m, "factura": "pendiente", "recibo": "pendiente", "motivo": motivo}
+             for t, n, motivo in (*sin_acceso, *(() if solo else pendientes)) for m in sorted(set(meses))]
     anotado.anotar_situacion(otras)
     for texto, _, motivo in (*sin_acceso, *(() if solo else pendientes)):
         anotado.anotar_novedad("necesita_persona", f"Pendiente. {motivo}", texto, origen="entrega")
@@ -590,21 +636,26 @@ def entregar_lo_que_falta(decir=print):
     """Busca solo lo que el registro dice que falta: ni meses que nadie pidió, ni cuentas que ya están completas.
 
     Una cuenta cuya clave fue rechazada no se vuelve a intentar sola, para no bloquearla: la persona corrige la clave y la
-    corre desde la terminal."""
-    from .entrega import LISTO, NO_HAY, leer_lista
+    corre desde la terminal. Lo que ya se le había bajado sí se entrega: para eso no hace falta entrar."""
+    from .actividad import por_entregar
+    from .entrega import BAJADO, LISTO, NO_HAY, leer_lista
 
     if not LISTA_ENTREGA.is_file():
         registro().anotar_novedad(*de_la_corrida("sin_cuentas"), LO_QUE_FALTA, origen="entrega")
         return {"proveedor": LO_QUE_FALTA, "estado": "sin_cuentas", "motivo": "Falta la lista de cuentas de la entrega.", "entregas": []}
     anotado, activas = registro(), {n: t for t, n in leer_lista(LISTA_ENTREGA)[0]}
-    faltan, rechazadas = {}, set()
+    faltan, rechazadas, solo_subir = {}, set(), set()
+    en_el_equipo = {(d["cuenta"], d["periodo"]) for d in por_entregar(anotado)}
     for e in anotado.entregas():
-        if e["cuenta"] not in activas or {e["factura"], e["recibo"]} <= {LISTO, NO_HAY}:
+        if e["cuenta"] not in activas or e["proveedor"] not in (None, "", separar(activas[e["cuenta"]])[0]) or {e["factura"], e["recibo"]} <= {LISTO, NO_HAY}:
             continue
         texto = activas[e["cuenta"]]
         ultima = anotado.corridas(texto, limite=1)
         if ultima and ultima[0]["estado"] == "clave_rechazada":
             rechazadas.add(texto)
+            if BAJADO in (e["factura"], e["recibo"]) or (texto, e["mes"]) in en_el_equipo:
+                solo_subir.add(texto)
+                faltan.setdefault(texto, set()).add(e["mes"])
         else:
             faltan.setdefault(texto, set()).add(e["mes"])
     for texto in sorted(rechazadas):
@@ -612,7 +663,8 @@ def entregar_lo_que_falta(decir=print):
                                texto, origen="entrega")
     resultado = {"estado": "completado"}
     if faltan:
-        resultado = entregar_suscripciones(sorted(set().union(*faltan.values())), tuple(faltan), decir=decir)
+        resultado = entregar_suscripciones(sorted(set().union(*faltan.values())), tuple(faltan), decir=decir,
+                                           **({"sin_entrar": tuple(sorted(solo_subir))} if solo_subir else {}))
     estado = "incompleto" if rechazadas and resultado["estado"] == "completado" else resultado["estado"]
     campos = ("cuenta", "mes", "factura", "recibo", "motivo")  # sin enlaces
     return {**resultado, "proveedor": LO_QUE_FALTA, "estado": estado,
