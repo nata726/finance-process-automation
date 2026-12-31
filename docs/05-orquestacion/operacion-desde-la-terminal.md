@@ -17,14 +17,16 @@ Cómo encender, comprobar, correr y apagar lo que existe, en orden y sin sorpres
 | B · Asistente y chat en práctica | Servicio de práctica, asistente y chat en el equipo; el asistente usa el modelo de lenguaje | Encendido y comprobado |
 | C · Cuentas reales | El portal del proveedor, con la credencial del llavero | Probado por la responsable, cuenta por cuenta |
 
-En los ejemplos, `LAB` es la carpeta `laboratorio/finanzas` y `CHAT` es la carpeta del repositorio del chat.
+**Las pruebas de uso se hacen con las páginas y cuentas reales,** en el [nivel C](#nivel-c--cuentas-reales). Lo decidió la responsable del proyecto el 2026-12-31. Los niveles A y B, con datos inventados, quedan solo para revisar el código. — Explícito
+
+**Todo se corre desde `agente/`,** la carpeta del agente. `make`, sin nada más, muestra la lista de órdenes. En los ejemplos, `AGENTE` es esa carpeta y `CHAT` es la del repositorio del chat.
 
 ## 0. Antes de empezar
 
 1. **La terminal, limpia.** Una variable real olvidada reemplaza en silencio a la de práctica. Este comando debe salir vacío:
 
    ```bash
-   env | grep -E '^(N8N_|GMAIL_|FACTURAS_|SUPERVISOR_|CATEGORIAS_|AGENTE_MODELO)' | cut -d= -f1
+   env | grep -E '^(N8N_|GMAIL_|FACTURAS_|SUPERVISOR_|CATEGORIAS_|REPORTES_|AGENTE_MODELO)' | cut -d= -f1
    ```
 
 2. **Los puertos, libres.** Ver la [tabla de puertos](#puertos).
@@ -35,7 +37,7 @@ En los ejemplos, `LAB` es la carpeta `laboratorio/finanzas` y `CHAT` es la carpe
 Sin modelo, sin red externa y sin cuentas. Es la primera comprobación de cualquier cambio.
 
 ```bash
-cd "$LAB"
+cd "$AGENTE"
 ./finanzas.sh catalogo        # qué existe y qué falta, por proceso
 ./finanzas.sh demo directo    # crea un caso inventado, corre dos vueltas y deja el informe
 ```
@@ -45,76 +47,66 @@ La demostración termina con un informe (pendientes, terminados y comprobaciones
 **Pruebas automáticas**, como las corre la integración continua:
 
 ```bash
-cd "$LAB"         && SIN_NAVEGADOR=1 uv run pytest -q --ignore=pruebas/test_hermes.py
-cd "$LAB/cerebro" && uv run pytest -q
+cd "$AGENTE"
+make pruebas
 ```
 
-Resultado del 2026-12-28: 528 pasan y 105 se saltan (las que necesitan navegador) en el laboratorio; 101 pasan en el asistente. — Probado
+Corre tres grupos: el servicio, el agente y el ciclo anterior. Resultado del 2026-12-31: pasan 906, 211 y 81. Las que necesitan un navegador se saltan. — Probado
 
 ## Nivel B · Asistente y chat en práctica
 
-Tres procesos, cada uno en su terminal, en este orden.
-
-**1. El servicio de práctica** (puerto 8781, con sus propios datos):
+Desde el 2026-12-30 basta con dos órdenes. La primera se corre una sola vez:
 
 ```bash
-cd "$LAB"
-set -a; source servicio/.env; set +a
-export AGENTE_PUERTO=8781 AGENTE_DATOS="$PWD/salidas/agente-prueba"
-export FACTURAS_PRACTICA=1 AGENTE_MILLAS_MODO=practica
-uv run python -m servicio
+cd "$AGENTE"
+make configurar-practica MODELO=<proveedor:modelo>
+make practica
 ```
 
-**2. La copia de práctica del asistente** (puerto 2025, la que usa el chat):
+- **`configurar-practica`** crea la configuración local con una clave nueva, que no se muestra, y no toca la que ya exista. Deja vacíos los correos, las órdenes a n8n, el túnel y los horarios.
+- **`practica`** enciende el servicio, el asistente y el chat, y comprueba que respondan. Si no encuentra el chat, lo dice y se detiene: su carpeta se indica con `CHAT=/ruta/al/chat`. Todo se lee y se escribe en `salidas/`, no en las carpetas de trabajo. En práctica, el servicio rechaza la descarga de una cuenta real.
+
+**Pedir el reporte.** Abrir `http://localhost:3000` y escribir «prepara el reporte de recibos». Con `127.0.0.1` la página abre, pero no responde.
+
+**O desde la terminal, sin el chat:** `make conversar PRACTICA=1`. Sin `PRACTICA=1`, la orden va al agente de las cuentas reales.
+
+**Probar otros cortes.** Después de cada orden, pedir el reporte otra vez:
 
 ```bash
-cd "$LAB/cerebro/prueba"
-uv run langgraph dev --no-browser --port 2025
-```
-
-**3. El chat** (puerto 3000):
-
-```bash
-cd "$CHAT"
-npm run dev
-```
-
-**Comprobar la salud.** Los tres deben responder 200:
-
-```bash
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8781/salud
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:2025/ok
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000/
+make datos-practica CORTE=1        # el primero
+make datos-practica CORTE=2        # más nuevo: cambia el recuento
+make datos-practica CORTE=3        # casos raros: pagos, reembolsos, sin titular, por revisar
+make datos-practica CORTE=danado   # incompleto: el reporte se detiene
+make comparar                      # compara el corte 3 con un reporte inventado del Project Manager
 ```
 
 **Ver el informe del supervisor.** Solo lee; no actúa:
 
 ```bash
-cd "$LAB/cerebro"
-uv run python supervisor.py informe --env prueba/.env.prueba
+cd "$AGENTE"
+make informe
 ```
 
-— Probado el 2026-12-28. Dos avisos:
+— Probado el 2026-12-28.
 
-- Si el servicio de práctica está apagado, el informe termina con un error de conexión, sin mensaje claro.
-- Ninguno de estos tres arranques está en un comando documentado del proyecto: se dedujeron del código y de la configuración. Es el primer hueco a cerrar.
+- Si el servicio de práctica está apagado, lo dice y no sigue.
 
 ## El ciclo del supervisor no es práctica
 
 ```bash
-uv run python supervisor.py ciclo --env prueba/.env.prueba   # NO correr sin leer esto
+uv run python supervisor.py ciclo --env configuracion/practica/.env.prueba   # NO correr sin leer esto
 ```
 
-Con el archivo de variables de prueba tal como está, un ciclo puede **pedir facturas a una cuenta real, leer el buzón y mandar correos**. El archivo solo carga variables. Para ver qué haría sin hacerlo está `make ciclo`, que solo consulta.
+Con un archivo de variables que traiga agenda, buzón u órdenes, un ciclo puede **pedir facturas a una cuenta real, leer el buzón y mandar correos**. El archivo solo carga variables. Para ver qué haría sin hacerlo está `make ciclo`, que solo consulta.
 
 Si hiciera falta correrlo sin esos efectos, las variables de riesgo se dejan vacías delante de la orden, porque lo que está en la terminal gana sobre el archivo, incluso vacío:
 
 ```bash
-FACTURAS_AGENDA= N8N_ORDENES_URL= GMAIL_ETIQUETA= SUPERVISOR_TUNEL_URL= CATEGORIAS_LUNES_HORA= \
-  uv run python supervisor.py ciclo --env prueba/.env.prueba
+FACTURAS_AGENDA= REPORTES_AGENDA= N8N_ORDENES_URL= GMAIL_ETIQUETA= SUPERVISOR_TUNEL_URL= CATEGORIAS_LUNES_HORA= \
+  uv run python supervisor.py ciclo --env configuracion/practica/.env.prueba
 ```
 
-— Deducido del código (`cerebro/supervisor.py`); **sin ejecutar**. Aun así, el ciclo consulta al asistente y escribe en la base de supervisión. El ciclo completo lo corre una persona que sabe qué va a pasar.
+— Deducido del código (`nucleo/supervisor.py`); **sin ejecutar**. Aun así, el ciclo consulta al asistente y escribe en la base de supervisión. El ciclo completo lo corre una persona que sabe qué va a pasar.
 
 ## Nivel C · Cuentas reales
 
@@ -129,11 +121,57 @@ security add-generic-password -U -s finanzas-adobe-<nombre> -a "<correo de la cu
 **2. Descargar las facturas de esa cuenta:**
 
 ```bash
-cd "$LAB"
+cd "$AGENTE"
 uv run python -m cuentas adobe:<nombre>
 ```
 
 Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un código, la persona lo escribe ahí. Al terminar imprime un resumen con el estado, cuántas facturas nuevas hubo y cuántas ya estaban.
+
+**3. O todas las cuentas de una lista, varias a la vez:**
+
+```bash
+cd "$AGENTE"
+FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python -m cuentas adobe:todas
+```
+
+- En la lista van solo las cuentas que ya funcionan. No se deduce del llavero, para no insistir con claves rechazadas.
+- Corren tres a la vez, cada una en su ventana. El número se cambia con `FACTURAS_SIMULTANEAS`.
+- Si una falla, las demás siguen, y al final se dice qué pasó con cada una.
+- Si un sitio pide un código, la persona lo escribe en la ventana de esa cuenta. Con varias a la vez no se busca en el correo, para no dárselo a otra.
+- La subida a Drive es una sola, al final, y solo ocurre si está puesta la dirección de n8n (`FACTURAS_SUBIR_URL`). Sube **todas** las facturas que aún no tengan enlace, no solo las de esa corrida.
+
+**4. O todo desde el chat, con un solo pedido:**
+
+```bash
+cd "$AGENTE"
+make real
+make conversar        # o en el chat: http://localhost:3000
+```
+
+- Si la práctica está encendida, `make real` la apaga primero.
+
+- Enciende el servicio, el asistente y el chat con las cuentas reales. No tiene horarios, no manda correos y no sube a Drive.
+- La primera vez deja la lista de cuentas de Adobe en `salidas/real/cuentas-adobe.txt`: las que ya tienen ventana y acceso guardado. Si existe la lista de entrega, solo las activas: a las pendientes no se entra. Se borran las que no se quieran y se vuelve a encender.
+- En el chat se escribe «actualiza las cuentas» y se aprueba el permiso. Recorre Adobe, Amazon y LifeMiles, y al final actualiza `Facturas.xlsx`. Si una cuenta falla, sigue con las demás y dice el motivo.
+- Si un sitio pide un código o «soy humano», la persona lo hace en la ventana. Con LifeMiles, después avisa en el chat.
+- Se apaga con `make apagar-real`.
+
+**5. O llevar factura y recibo a la carpeta compartida**, por mes y por cuenta:
+
+```bash
+cd "$AGENTE"
+uv run python -m cuentas clave-drive
+uv run python -m cuentas entregar 2026-11 2026-12 adobe:<nombre>
+uv run python -m cuentas entregar 2026-11 2026-12
+uv run python -m cuentas resumen                          # cómo va cada cuenta: última vez, fallos seguidos y qué hacer
+uv run python -m cuentas novedades                        # qué pasó, en orden; acepta un día y una cuenta
+```
+
+- La primera orden es de una sola vez: crea la clave del flujo, la guarda en el llavero y la deja copiada para pegarla en su credencial de n8n. No la muestra.
+- La segunda hace una sola cuenta; la tercera, todas las de `salidas/real/entrega-adobe.txt`, una a la vez.
+- La dirección del flujo va en `salidas/real/entrega-url.txt`.
+- Lo que ya está no se repite. Para bajarlo de nuevo se añade `--otra-vez recibo` o `--otra-vez factura`.
+- El proceso y sus reglas están en [suscripciones a Drive](../04-automatizacion/plataforma-de-datos/6-suscripciones-a-drive.md).
 
 **Qué puede pasar:**
 
@@ -142,6 +180,7 @@ Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un códi
 | Completado | Entró y registró las facturas | Nada |
 | La clave fue rechazada | La credencial del llavero no es la correcta | Corregirla; no se reintenta sola |
 | Se detuvo ante un captcha | El sitio pide una comprobación humana | Resolverla en la ventana y volver a correr |
+| Incompleto | Unas cuentas terminaron y otras no | Mirar el motivo de cada una |
 | Pide entrar con la cuenta de un tercero | La cuenta no tiene contraseña propia del proveedor | No se automatiza; hay que darle una |
 
 Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje. El proceso completo, el resultado de cada cuenta y la lista para una cuenta nueva están en el [registro de credenciales](registro-de-credenciales.md).
@@ -174,7 +213,7 @@ Las contraseñas nunca se escriben en un archivo, una nota ni un mensaje. El pro
 | Hueco | Por qué importa |
 |---|---|
 | ~~Un comando único para encender, comprobar y apagar~~ | Resuelto: `make practica` enciende y comprueba; `make apagar` apaga |
-| Un interruptor de práctica global | Hoy «prueba» puede tocar cuentas y buzones reales. El modo en seco del supervisor ya existe |
+| Un interruptor de práctica global | `make practica` ya no toca cuentas, buzones ni carpetas de trabajo. Falta que el ciclo completo del supervisor lo respete |
 | Una comprobación previa | Para detectar servicio apagado, variables olvidadas o puertos ocupados antes de correr |
 | Un registro único de corridas | Hoy hay varios registros que no se cruzan |
 | ~~Un apagado limpio~~ | Resuelto: `make apagar` detiene los procesos y cierra las ventanas del navegador |

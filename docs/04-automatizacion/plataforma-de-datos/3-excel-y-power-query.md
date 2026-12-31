@@ -93,7 +93,7 @@ Un solo libro nuevo. Los libros originales no se abren para escribir.
 
 En la prueba de Excel solo se llenan `00_Dashboard`, `06_Manual_Inputs`, `07_Parameters` y `08_Control`, más dos hojas propias del laboratorio con los reportes de Adobe, por mes y por cuenta.
 
-**Hojas y consultas se numeran distinto.** Las consultas conservan los nombres del [laboratorio](../../../laboratorio/finanzas/analitica/README.md): `01_Origen_Adobe`, `04_ReporteMensual`, `04_ReportePorCuenta` y `05_Controles`, más el parámetro `pRutaAdobe`. Los números 02 y 03 están reservados. La consulta `05_Controles` se carga en la hoja `08_Control`.
+**Hojas y consultas se numeran distinto.** Las consultas conservan los nombres del [laboratorio](../../../agente/analitica/README.md): `01_Origen_Adobe`, `04_ReporteMensual`, `04_ReportePorCuenta` y `05_Controles`, más el parámetro `pRutaAdobe`. Los números 02 y 03 están reservados. La consulta `05_Controles` se carga en la hoja `08_Control`.
 
 ## Qué hace Power Query y qué no
 
@@ -136,6 +136,6 @@ Es una prueba técnica aparte: comprueba la herramienta y no frena la [etapa 1](
 
 **Resultado:** se anota qué pasó en cada paso, sin importes ni recuentos reales. Si los once pasan, la prueba queda aceptada.
 
-**No se agrega una factura a mano en el CSV:** la consulta comprueba los recuentos y rechazaría el archivo. Las dos versiones ficticias están por preparar.
+**No se agrega una factura a mano en el CSV:** la consulta comprueba los recuentos y rechazaría el archivo. Las dos versiones ficticias las prepara `adobe_excel.py ensayo`.
 
-Los pasos técnicos para generar el CSV real están en el [README del laboratorio](../../../laboratorio/finanzas/analitica/README.md).
+Los pasos técnicos para generar el CSV real están en el [README del laboratorio](../../../agente/analitica/README.md).

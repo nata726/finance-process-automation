@@ -51,7 +51,7 @@ Las seis copias del libro terminaron con las mismas filas.
 
 **Límites.** Son cinco casos en un solo equipo. LangGraph corrió con un conductor pequeño, escrito para esta prueba, y sin aislamiento. n8n no se instaló.
 
-Se repite con `conductores/comparar_conductores.py`, en el [laboratorio](../../../laboratorio/finanzas/README.md). Necesita un entorno con las versiones de [viabilidad](../../../laboratorio/viabilidad/README.md).
+Se repite con `conductores/comparar_conductores.py`, en el [laboratorio](../../../agente/README.md). Necesita un entorno con las versiones de [viabilidad](../../../laboratorio/viabilidad/README.md).
 
 ## Cómo entra la información
 

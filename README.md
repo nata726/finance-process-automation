@@ -56,7 +56,7 @@ flowchart LR
 
 El detalle está en [qué tenemos hoy](docs/00-que-tenemos-hoy.md) y en la [orquestación](docs/05-orquestacion/README.md); cómo encenderlo y probarlo, en la [operación desde la terminal](docs/05-orquestacion/operacion-desde-la-terminal.md).
 
-**Dónde está el código.** Las pruebas técnicas viven en [`laboratorio/`](laboratorio/README.md). La versión más completa del prototipo está en `laboratorio/finanzas/`. Cada pieza pasa a ser producto cuando su proceso esté validado y su diseño aprobado.
+**Dónde está el código.** Todo lo del agente está en [`agente/`](agente/README.md), y se llama desde `agente/nucleo/agente.py`. Las pruebas de concepto viven aparte, en [`laboratorio/`](laboratorio/README.md). Cada pieza pasa a ser producto cuando su proceso esté validado y su diseño aprobado.
 
 ## Qué falta y de quién depende
 
@@ -157,7 +157,8 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 | Carpeta | Qué tiene | Se versiona |
 |---|---|---|
 | `docs/` | **El expediente con el método:** contexto, entendimiento, restricciones, propuesta agéntica, prueba de concepto (`05`) y propuesta final con su orquestación (`06`) | Sí |
-| `laboratorio/finanzas/` | **El producto en prueba.** El núcleo en `cerebro/`, el servicio y los workflows de n8n en `servicio/`, el agente de login en `puntos/`, las reglas en `procesos/`, y sus pruebas | Sí |
+| `agente/` | **El agente, en prueba.** La entrada, las herramientas y las guías en `nucleo/`; el servicio y los flujos de n8n en `servicio/`; el acceso a las cuentas en `cuentas/` y `puntos/`; las reglas en `procesos/`, y sus pruebas | Sí |
+| `laboratorio/ciclo-anterior/` | Primer agente de prueba, ya reemplazado. Se conserva como referencia | Sí |
 | `laboratorio/facturas/` | Exploración técnica separada: recuperación de facturas (T7), con datos ficticios | Sí |
 | `laboratorio/viabilidad/` | Pruebas de viabilidad con datos ficticios: escritura en el Excel, pausa y reanudación | Sí |
 | `investigacion/` | Insumo de la investigación: plataformas, diseño, modelos y referencias. Lo que se valida pasa a `docs/` | Sí |
@@ -180,13 +181,14 @@ docs/
   plantillas/                   plantillas de nota de cuenta, de agente y de revisión de viabilidad
   procesos/N-nombre/            expediente por proceso (README, entendimiento, modelo); tareas de apoyo T4 y T9
 investigacion/                  investigación de apoyo: plataformas, hipótesis técnicas, diseño del agente, fuentes externas, borradores de modelos
-laboratorio/                    pruebas técnicas con datos ficticios: facturas (T7), finanzas y viabilidad
+agente/                         el agente: núcleo, herramientas, servicio, conexiones y pruebas
+laboratorio/                    pruebas de concepto con datos ficticios: ciclo anterior, facturas (T7) y viabilidad
 ```
 
 ## Investigación y laboratorio
 
 - [Investigación](investigacion/README.md): material de trabajo que sostiene el modelado. Lo que se valida pasa a `docs/` por pull request. Lo más reciente es la [automatización por proceso](investigacion/automatizacion-por-proceso/README.md).
-- [Laboratorio de Finanzas](laboratorio/finanzas/README.md): el producto en prueba, con su núcleo.
+- [El agente](agente/README.md): el producto en prueba, con su mapa y sus órdenes.
 - [Laboratorio de facturas](laboratorio/facturas/README.md): prueba técnica con cuentas y documentos ficticios. No es una implementación aprobada ni valida los procesos de Finanzas.
 - La carpeta del proyecto es también una bóveda de Obsidian. Se entra por el [inicio](docs/00-inicio.md); el [mapa del proyecto](investigacion/archivo/mapa-del-proyecto.canvas) recorre la investigación, el [tablero de la investigación](investigacion/tablero.base) agrupa pedidos, modelos y temas, y el [canvas de la propuesta](docs/archivo/04-propuesta-agentica/propuesta-agentica.canvas) une cuentas y agentes.
 

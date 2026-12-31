@@ -1,0 +1,372 @@
+{
+  "name": "Finanzas · Facturas a Drive",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota"
+  },
+  "nodes": [
+    {
+      "id": "f1",
+      "name": "Preparar carpeta",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f2",
+      "name": "Crear carpeta Facturas",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "Facturas",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.parents[0] }}"
+        },
+        "options": {}
+      },
+      "disabled": true,
+      "notes": "Apagado: la carpeta ya se creó el 2026-12-21. Encenderlo crearía otra.",
+      "notesInFlow": true
+    },
+    {
+      "id": "f3",
+      "name": "Llega una factura del agente",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        224
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "finanzas-facturas",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "notes": "Credencial Header Auth de la clave del servicio. Publicado para la dirección de producción.",
+      "notesInFlow": true
+    },
+    {
+      "id": "f4",
+      "name": "Guardar en Facturas",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        896,
+        320
+      ],
+      "parameters": {
+        "name": "={{ $binary[Object.keys($binary)[0]].fileName }}",
+        "inputDataFieldName": "={{ Object.keys($binary)[0] }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID-DE-LA-CARPETA",
+          "cachedResultName": "Facturas"
+        },
+        "options": {
+          "propertiesUi": {
+            "propertyValues": [
+              {
+                "key": "huella",
+                "value": "={{ $json.huella }}"
+              }
+            ]
+          },
+          "simplifyOutput": false
+        }
+      }
+    },
+    {
+      "id": "f5",
+      "name": "Responder con el enlace",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        224
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ enlace: \"https://drive.google.com/file/d/\" + $json.id + \"/view\", id: $json.id, huella: $json.sha256Checksum || $json.huella, ya_estaba: $json.ya_estaba === true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "f6",
+      "name": "Buscar la carpeta Entrada",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "name = 'Entrada' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+        "returnAll": true,
+        "filter": {
+          "whatToSearch": "folders"
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f7",
+      "name": "¿Es la Entrada del flujo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "entrada",
+              "leftValue": "={{ $json.id === 'ID-DE-LA-CARPETA' && Array.isArray($json.parents) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f8",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ],
+      "parameters": {
+        "width": 1000,
+        "height": 200,
+        "color": 5,
+        "content": "## Finanzas · Facturas a Drive\nPrueba del 2026-12-21, ampliada el 2026-12-30. El agente baja cada factura en PDF y la manda aquí con su huella. Primero se busca en la carpeta **Facturas**: si ya está, se responde con ese enlace; si no, se guarda. Así una respuesta perdida no deja dos copias."
+      }
+    },
+    {
+      "id": "f9",
+      "name": "Buscar por huella",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        224
+      ],
+      "alwaysOutputData": true,
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "=properties has { key='huella' and value='{{ ($json.headers['x-huella'] || 'sin-huella').replace(/[^0-9a-z-]/g, '') }}' } and trashed = false",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "ID-DE-LA-CARPETA",
+            "cachedResultName": "Facturas"
+          },
+          "whatToSearch": "files"
+        },
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f10",
+      "name": "Elegir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        224
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Sirve solo un archivo cuyo contenido sea el mismo: la huella que calcula Drive, no la que dice la propiedad.\nconst llegada = $('Llega una factura del agente').first();\nconst huella = (llegada.json.headers['x-huella'] || 'sin-huella').replace(/[^0-9a-z-]/g, '');\nconst igual = $input.all().map((i) => i.json).find((a) => a.id && a.sha256Checksum === huella);\nreturn [{ json: { huella, id: igual ? igual.id : '', ya_estaba: Boolean(igual) }, binary: llegada.binary }];"
+      }
+    },
+    {
+      "id": "f11",
+      "name": "¿Ya está en Drive?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        224
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ya",
+              "leftValue": "={{ $json.ya_estaba }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Llega una factura del agente": {
+      "main": [
+        [
+          {
+            "node": "Buscar por huella",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en Facturas": {
+      "main": [
+        [
+          {
+            "node": "Responder con el enlace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar carpeta": {
+      "main": [
+        [
+          {
+            "node": "Buscar la carpeta Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar la carpeta Entrada": {
+      "main": [
+        [
+          {
+            "node": "¿Es la Entrada del flujo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es la Entrada del flujo?": {
+      "main": [
+        [
+          {
+            "node": "Crear carpeta Facturas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar por huella": {
+      "main": [
+        [
+          {
+            "node": "Elegir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir": {
+      "main": [
+        [
+          {
+            "node": "¿Ya está en Drive?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ya está en Drive?": {
+      "main": [
+        [
+          {
+            "node": "Responder con el enlace",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guardar en Facturas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

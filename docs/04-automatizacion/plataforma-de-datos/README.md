@@ -19,6 +19,9 @@ Cómo funcionarían los reportes de la Gerencia si los datos salieran de cada cu
 | [1. Modelo de datos](1-modelo-de-datos.md) | Qué tablas hay, con qué llave y cómo se relacionan |
 | [2. Sincronización](2-sincronizacion.md) | Cómo entra un dato, cómo se repite sin duplicar y qué pasa si algo falla |
 | [3. Excel y Power Query](3-excel-y-power-query.md) | A dónde va cada columna del libro y cómo se prueba en Excel |
+| [4. Plataformas de Microsoft](4-plataformas-microsoft.md) | Qué herramienta se adapta mejor a cada paso y qué papel tendría Microsoft |
+| [5. Recorrido de Adobe a Excel](5-recorrido-adobe-a-excel.md) | Cómo llega una factura descargada hasta el libro, qué funciona y qué falta |
+| [6. Suscripciones a Drive](6-suscripciones-a-drive.md) | Cómo llegan la factura y el recibo de cada cuenta a la carpeta compartida |
 
 Un modelo por proceso, con los mismos nueve puntos:
 
@@ -86,7 +89,7 @@ La propuesta es sólida como arquitectura: conserva el original, separa las deci
 | 5 | Dos rutas para el primer laboratorio | La de CSV ya está construida | Para probar Excel, CSV. El trabajo empieza por recibos; ver [etapas](#etapas) |
 | 6 | La columna `Receipt` trae el estado del soporte | Marca filas internas [LLC L126]. El estado está en el **color** del importe [LLC L248] | Se lee el color, con su ubicación, y se convierte en estado |
 | 7 | `Country` se guarda con las compañías | Es la unidad de negocio [LLC L157] | Dos campos separados |
-| 8 | n8n programa el agente | El supervisor también tiene agenda | Un solo calendario, por decidir |
+| 8 | n8n programa el agente | El supervisor también tiene agenda | Un solo calendario: el supervisor (decidido el 2026-12-30) |
 | 9 | El agente registra en los destinos | Falta el permiso de escritura | Primero lectura y propuesta |
 | 10 | Los CSV van a una carpeta sincronizada | Ya se perdió un lote guardado en Drive; la causa probable fue una resincronización [LLC L182]. Además, son datos financieros | Carpeta local en el laboratorio. Drive, con autorización y verificación |
 | 11 | Varias listas de tablas con nombres distintos | No coinciden | Una sola lista, en el [modelo de datos](1-modelo-de-datos.md) |
@@ -99,21 +102,24 @@ La propuesta es sólida como arquitectura: conserva el original, separa las deci
 | Transporte, viajes, nómina y demás proveedores como fuentes | Con cada proceso que los use; antes hace falta su acceso |
 | Migrar el registro local de SQLite a la base, comprobando que no se pierde ninguna factura | Etapa 3. El registro original se conserva mientras tanto |
 | Usar un SQL Server de la empresa, si ya existe uno administrado | Se pregunta a Tecnología junto con la fuente común |
-| Tabla de horarios | Cuando se decida quién lleva el calendario |
+| Tabla de horarios | Cuando se autorice encender el calendario del supervisor |
 
 ## Qué está construido
 
-Todo vive en [`laboratorio/finanzas/`](../../../laboratorio/finanzas/). La última columna separa lo probado con datos reales de lo probado con datos ficticios.
+Todo vive en [`agente/`](../../../agente/). La última columna separa lo probado con datos reales de lo probado con datos ficticios.
 
 | Pieza | Qué hace | A qué parte corresponde | Prueba |
 |---|---|---|---|
-| [`cuentas/registro.py`](../../../laboratorio/finanzas/cuentas/registro.py) | Guarda cada factura una sola vez y aprende en qué tarjeta cobra cada cuenta | `finance.invoices`, `finance.documents` | Descarga y registro, con cuentas reales autorizadas. Aprender la tarjeta, con datos ficticios |
-| [`analitica/adobe_csv.py`](../../../laboratorio/finanzas/analitica/adobe_csv.py) | Relee los PDF, bloquea lotes dañados y publica un CSV de una vez | Lote, publicación y versiones | Extracción y CSV, con datos reales |
-| [`analitica/powerquery/`](../../../laboratorio/finanzas/analitica/powerquery/) | Cuatro consultas: origen, reporte mensual, reporte por cuenta y controles | Presentación en Excel | Preparadas, sin ejecutar en Excel |
-| [`procesos/cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py) | Une factura y cargo por importe, moneda y fecha; lo dudoso queda ambiguo | `finance.reconciliations` | Datos ficticios |
-| [`procesos/gastos_csv.py`](../../../laboratorio/finanzas/procesos/gastos_csv.py) y [`reporte_gastos.py`](../../../laboratorio/finanzas/procesos/reporte_gastos.py) | Leen la exportación del módulo y cuentan pendientes por titular | `reporting.vw_missing_receipts` | Datos ficticios |
-| [`servicio/categorias.py`](../../../laboratorio/finanzas/servicio/categorias.py) | Prepara un lote y no escribe sin aprobación; anota quién y cuándo | Patrón para `finance.decisions` y `automation.audit_log` | Datos ficticios |
-| [`cerebro/supervisor.py`](../../../laboratorio/finanzas/cerebro/supervisor.py) | Vigila el servicio, cumple la agenda y avisa | `automation.jobs` | Servicio simulado |
+| [`cuentas/registro.py`](../../../agente/cuentas/registro.py) | Guarda cada factura una sola vez y aprende en qué tarjeta cobra cada cuenta | `finance.invoices`, `finance.documents` | Descarga y registro, con cuentas reales autorizadas. Aprender la tarjeta, con datos ficticios |
+| [`analitica/adobe_csv.py`](../../../agente/analitica/adobe_csv.py) | Relee los PDF, bloquea lotes dañados y publica un CSV de una vez | Lote, publicación y versiones | Extracción y CSV, con datos reales |
+| [`analitica/powerquery/`](../../../agente/analitica/powerquery/) | Cinco consultas: origen, nombres de cuenta, reporte mensual, reporte por cuenta y controles | Presentación en Excel | Preparadas, sin ejecutar en Excel |
+| [`procesos/cruce_facturas.py`](../../../agente/procesos/cruce_facturas.py) | Une factura y cargo por importe, moneda y fecha; lo dudoso queda ambiguo | `finance.reconciliations` | Datos ficticios |
+| [`procesos/gastos_csv.py`](../../../agente/procesos/gastos_csv.py) y [`reporte_gastos.py`](../../../agente/procesos/reporte_gastos.py) | Leen la exportación del módulo y cuentan pendientes por titular | `reporting.vw_missing_receipts` | Datos ficticios |
+| [`procesos/comparar_reporte.py`](../../../agente/procesos/comparar_reporte.py) | Compara el recuento con el reporte del Project Manager y da la causa probable de cada diferencia | Etapa 1, modo sombra | Datos ficticios |
+| [`procesos/lectura_erp.py`](../../../agente/procesos/lectura_erp.py) | Convierte las páginas de la lectura del ERP en un corte; si llega incompleta, no publica | Lote y publicación | Datos ficticios. Sin conectar |
+| [`servicio/decisiones.py`](../../../agente/servicio/decisiones.py) | Guarda qué se mostró, quién decidió, cuándo y por qué | `finance.decisions` | Datos ficticios |
+| [`servicio/categorias.py`](../../../agente/servicio/categorias.py) | Prepara un lote y no escribe sin aprobación; anota quién y cuándo | Patrón para `finance.decisions` y `automation.audit_log` | Datos ficticios |
+| [`nucleo/supervisor.py`](../../../agente/nucleo/supervisor.py) | Vigila el servicio, cumple la agenda y avisa | `automation.jobs` | Servicio simulado |
 
 El diseño previo de la base está en [Base central y siguiente etapa](../../../investigacion/arquitectura/postgresql-siguiente-etapa-2026-12-28.md).
 
@@ -123,23 +129,23 @@ El diseño previo de la base está en [Base central y siguiente etapa](../../../
 2. **Una exportación real del módulo de gastos**, con su diccionario de columnas (TI-1.1, P-47). El 21 de diciembre se decidió «no por ahora»: hay que **reabrir esa decisión**.
 3. **Saber qué hará el ERP:** cuándo saldrá su propio reporte de recibos (TI-1.2), si asume el inventario (TI-3.2) y si será la fuente común (P-69). Según la respuesta, una parte de este diseño puede no hacer falta.
 4. **Probar el CSV en Excel**, con la [guía](3-excel-y-power-query.md#guía-de-la-prueba-en-excel). Es una prueba técnica aparte y no frena nada.
-5. **Corregir estos comportamientos del código** antes de usar datos reales. La última columna dice qué bloquea cada uno: solo los dos primeros tocan la etapa 1. Con una sola compañía y moneda, y fechas sin ambigüedad, el recuento se puede hacer sin esperarlos.
+5. **Corregir estos comportamientos del código** antes de usar datos reales. La última columna dice qué bloquea cada uno: los dos que tocan la etapa 1 ya están corregidos, y los del cruce de recibos también. Los demás siguen abiertos.
 
 | Hoy | Riesgo | Cambio propuesto | Antes de |
 |---|---|---|---|
-| La huella de un gasto no incluye compañía ni moneda ([`gastos_csv.py`](../../../laboratorio/finanzas/procesos/gastos_csv.py)) | Confundir cargos de dos compañías | Añadirlas | Contar recibos |
-| Una fecha como `03/04/2026` se lee siempre como mes y día ([`gastos_csv.py`](../../../laboratorio/finanzas/procesos/gastos_csv.py), `FECHAS`) | Mover un gasto de mes sin avisar | Fijar el formato por fuente y rechazar lo ambiguo | Contar recibos |
-| Sin una fuente real, el cruce y el lote de categorías usan datos ficticios sin avisar ([`app.py`](../../../laboratorio/finanzas/servicio/app.py), líneas 110 a 125). El reporte de pendientes sí avisa | Cruzar facturas reales con cargos inventados | Responder «sin fuente». Los datos ficticios, solo en un modo de práctica visible | Cruzar facturas |
-| El cruce compara el importe sin su signo ([`cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py), líneas 31 a 33) | Emparejar un reembolso con una factura del mismo valor | Separar cargos y reembolsos antes de comparar (P-64) | Cruzar facturas |
-| Un cargo sin moneda se empareja igual ([`cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py), línea 80) | Unir importes de monedas distintas | Sin moneda, pasa a revisión | Cruzar facturas |
-| El proveedor se reconoce si su nombre aparece dentro de otro texto ([`cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py), línea 66) | Tomar por propio un comercio de nombre parecido | Alias aprobados, comparados como palabra completa | Cruzar facturas |
-| Al confirmar un cruce se vuelve a calcular todo el proveedor ([`servicio/cruce.py`](../../../laboratorio/finanzas/servicio/cruce.py), `confirmar`) | Dar por aprobada una pareja que la persona no vio | Confirmar parejas concretas y la versión de su evidencia | Cruzar facturas |
-| La subida a Drive toma todo lo pendiente del proveedor, no solo la cuenta que corre ([`registro.py`](../../../laboratorio/finanzas/cuentas/registro.py), líneas 68 a 70) | Mezclar cuentas y subir facturas por revisar | Limitar a la cuenta y excluir lo que está en revisión | Entregar o programar |
-| La subida no pregunta si el archivo ya está ([`drive.py`](../../../laboratorio/finanzas/cuentas/drive.py), líneas 29 a 37) | Duplicar si se pierde la respuesta | Buscar antes y releer después | Entregar o programar |
+| La huella de un gasto no incluía compañía ni moneda ([`gastos_csv.py`](../../../agente/procesos/gastos_csv.py)) | Confundir cargos de dos compañías | **Corregido el 2026-12-31.** Las incluye | Contar recibos |
+| Una fecha como `03/04/2026` se leía siempre como mes y día ([`gastos_csv.py`](../../../agente/procesos/gastos_csv.py)) | Mover un gasto de mes sin avisar | **Corregido el 2026-12-31.** El formato se declara por fuente y lo ambiguo detiene el corte | Contar recibos |
+| Sin una fuente real, el cruce y el lote de categorías usan datos ficticios sin avisar ([`app.py`](../../../agente/servicio/app.py), líneas 110 a 125). El reporte de pendientes sí avisa | Cruzar facturas reales con cargos inventados | Responder «sin fuente». Los datos ficticios, solo en un modo de práctica visible | Cruzar facturas |
+| El cruce comparaba el importe sin su signo ([`cruce_facturas.py`](../../../agente/procesos/cruce_facturas.py)) | Emparejar un reembolso con una factura del mismo valor | **Corregido el 2026-12-31.** Los reembolsos van aparte. Si salen del total lo dice la P-64 | Cruzar facturas |
+| Un cargo sin moneda se emparejaba igual ([`cruce_facturas.py`](../../../agente/procesos/cruce_facturas.py)) | Unir importes de monedas distintas | **Corregido el 2026-12-31.** Sin moneda, pasa a revisión | Cruzar facturas |
+| El proveedor se reconocía si su nombre aparecía dentro de otro texto ([`cruce_facturas.py`](../../../agente/procesos/cruce_facturas.py)) | Tomar por propio un comercio de nombre parecido | **Corregido el 2026-12-31.** Se compara con sus nombres conocidos completos | Cruzar facturas |
+| Al confirmar un cruce se volvía a calcular todo el proveedor ([`servicio/cruce.py`](../../../agente/servicio/cruce.py)) | Dar por aprobada una pareja que la persona no vio | **Corregido el 2026-12-31.** Se confirma solo lo mostrado; lo que cambió vuelve a revisión | Cruzar facturas |
+| La subida a Drive toma todo lo pendiente del proveedor, no solo la cuenta que corre ([`registro.py`](../../../agente/cuentas/registro.py), líneas 68 a 70) | Mezclar cuentas y subir facturas por revisar | Limitar a la cuenta y excluir lo que está en revisión | Entregar o programar |
+| La subida no pregunta si el archivo ya está ([`drive.py`](../../../agente/cuentas/drive.py), líneas 29 a 37) | Duplicar si se pierde la respuesta | Buscar antes y releer después | Entregar o programar |
 | El registro no guarda versiones ni compañía | Perder el historial y no poder asignar empresa | Añadir versión y relación cuenta y compañía | Entregar o programar |
-| La agenda pide la descarga y después la anota ([`supervisor.py`](../../../laboratorio/finanzas/cerebro/supervisor.py), `_cumplir_agenda`) | Pedirla otra vez si se corta en medio | Anotar primero la intención y consultar antes de repetir | Entregar o programar |
-| La memoria de millas no guarda la cuenta ([`memoria.py`](../../../laboratorio/finanzas/puntos/memoria.py), líneas 44 a 59) | Mezclar millas de la empresa y del viajero | Añadir cuenta y dueño a la llave | Puntos |
-| El comprobador de millas concluye «No registrado» con plazos ya cargados ([`comprobador.html`](../../../laboratorio/finanzas/puntos/comprobador.html)) | Dar por perdidos unos puntos con un margen que nadie aprobó | No concluir hasta tener el margen (P-T6-M03) | Puntos |
+| La agenda pide la descarga y después la anota ([`supervisor.py`](../../../agente/nucleo/supervisor.py), `_cumplir_agenda`) | Pedirla otra vez si se corta en medio | Anotar primero la intención y consultar antes de repetir | Entregar o programar |
+| La memoria de millas no guarda la cuenta ([`memoria.py`](../../../agente/puntos/memoria.py), líneas 44 a 59) | Mezclar millas de la empresa y del viajero | Añadir cuenta y dueño a la llave | Puntos |
+| El comprobador de millas concluye «No registrado» con plazos ya cargados ([`comprobador.html`](../../../agente/puntos/comprobador.html)) | Dar por perdidos unos puntos con un margen que nadie aprobó | No concluir hasta tener el margen (P-T6-M03) | Puntos |
 
 ## Qué hace cada herramienta
 
@@ -150,8 +156,9 @@ El diseño previo de la base está en [Base central y siguiente etapa](../../../
 | Power Query | Traer el corte, comprobarlo y agruparlo | Decidir parejas, categorías o pendientes | Prueba de Excel |
 | Excel | Revisar, comparar y recoger correcciones en una hoja aparte | Ser requisito para que salga el reporte, o guardar la única copia de una decisión | Prueba de Excel |
 | PostgreSQL | Relacionar datos, versiones, permisos y vistas | Reemplazar al ERP | Etapa 3, tras consultar a Tecnología |
-| n8n y supervisor | Agenda, avisos y entregas | Tener dos calendarios | Uno solo, por decidir |
-| dbt, Fabric, Power BI, Power Automate | Pruebas de datos, nube y tableros | — | Opciones posteriores. No hacen falta en ninguna etapa actual |
+| n8n y supervisor | Agenda, avisos y entregas | Tener dos calendarios | Uno solo: el supervisor (decidido el 2026-12-30) |
+| Power BI | Tablero para la Gerencia, si hay licencia | Calcular o decidir | Después de validar recibos; ver [plataformas de Microsoft](4-plataformas-microsoft.md) |
+| dbt, Fabric, Power Automate y las demás plataformas de Microsoft | Pruebas de datos, nube y avisos | — | Opciones posteriores. No hacen falta en ninguna etapa actual; la comparación está en [plataformas de Microsoft](4-plataformas-microsoft.md) |
 
 Dos límites comprobados en la documentación oficial el 2026-12-29:
 
@@ -187,7 +194,7 @@ La revisión formal, con su plantilla, se hace antes de construir. Esta es una p
 | Seguridad | Con condiciones | Qué datos pueden pasar por servicios externos (Gerente, P-03) |
 | Operación | Con condiciones | Dónde corre sin depender de un equipo personal (Tecnología, P-61) y quién lo mantiene. QuickBooks y puntos dependen de que una persona entre: hace falta un **suplente**, o no cumplen este criterio |
 | Autonomía | Cumple en el diseño | Lectura y propuesta. Todo envío o escritura pide aprobación |
-| Prueba mínima | Parcial | El recuento de recibos pasa con datos ficticios; falta una exportación real. Los demás procesos tienen casos definidos |
+| Prueba mínima | Parcial | El recuento de recibos y su comparación con el reporte del Project Manager pasan con datos ficticios; falta una fuente real. Los demás procesos tienen casos definidos |
 
 Por proceso:
 
@@ -204,7 +211,8 @@ Por proceso:
 |---|---|---|
 | ¿Base propia o fuente común del ERP? | Preguntar primero; PostgreSQL si el ERP no alcanza | Responsable del proyecto con Tecnología (P-69) |
 | ¿El libro de Excel es solo de revisión? | Sí; el reporte final sale sin abrirlo | Responsable del proyecto |
-| ¿Quién lleva el calendario? | El supervisor: ya admite varias cuentas. n8n, para avisos y entregas. **Cambia** la recomendación registrada, que deja a n8n como disparador | Responsable del proyecto con Tecnología |
+| ~~¿Quién lleva el calendario?~~ | **Resuelta (2026-12-30):** el supervisor; n8n, para correos, códigos, avisos y Drive | Responsable del proyecto |
 | ¿Dónde corre? | Fuera de un equipo personal | Tecnología (P-61) |
 | ¿Dónde corrigen las personas? | En una hoja de entradas separada de los resultados | Project Manager |
 | ¿Qué datos salen a servicios externos? | Ninguno hasta tener respuesta | Gerente (P-03) |
+| ¿Qué papel tiene Microsoft? | Excel con Power Query para revisar y, si hay licencia, Power BI para la Gerencia. El resto, no por ahora; ver [plataformas de Microsoft](4-plataformas-microsoft.md) | Responsable del proyecto, con la respuesta a P-70 |

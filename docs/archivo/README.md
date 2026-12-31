@@ -67,7 +67,7 @@ La prueba de concepto del 16 de diciembre probó T4, T9 y T6 con datos ficticios
 
 | Nota | Qué es | Qué la reemplaza |
 |---|---|---|
-| [README](05-prueba-de-concepto/README.md) | Resumen de la prueba de concepto | [Qué tenemos hoy](../00-que-tenemos-hoy.md) y el [laboratorio](../../laboratorio/finanzas/README.md) |
+| [README](05-prueba-de-concepto/README.md) | Resumen de la prueba de concepto | [Qué tenemos hoy](../00-que-tenemos-hoy.md) y el [laboratorio](../../agente/README.md) |
 | [1-agente-persistente](05-prueba-de-concepto/1-agente-persistente.md) | Qué significa «persistente» y qué falta | [Orquestación](../05-orquestacion/README.md) |
 | [2-procesos](05-prueba-de-concepto/2-procesos.md) | Categorización, vuelos y millas con datos ficticios | Los expedientes en [docs/procesos/](../procesos/) |
 | [3-conexiones-y-accesos](05-prueba-de-concepto/3-conexiones-y-accesos.md) | Diagrama de conectores de solo lectura | [Acceso del agente](../05-orquestacion/acceso-del-agente.md) y [registro de credenciales](../05-orquestacion/registro-de-credenciales.md) |

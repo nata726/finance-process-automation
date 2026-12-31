@@ -16,7 +16,7 @@ Este documento explica lo que funciona hoy, compara las opciones y deja una reco
 
 ## Lo que funciona hoy: el Llavero del Mac
 
-El agente de login de millas toma el acceso de LifeMiles del Llavero (Keychain) del Mac. — Explícito ([`puntos/agente.py`](../../../laboratorio/finanzas/puntos/agente.py), función `acceso_guardado`)
+El agente de login de millas toma el acceso de LifeMiles del Llavero (Keychain) del Mac. — Explícito ([`puntos/agente.py`](../../../agente/puntos/agente.py), función `acceso_guardado`)
 
 **El nombre exacto:** es un elemento **«Contraseña genérica» (Generic Password) del Llavero de macOS (macOS Keychain)**. — Explícito
 - Apple lo llama `kSecClassGenericPassword` ([documentación de Apple](https://developer.apple.com/documentation/security/ksecclassgenericpassword)).
@@ -72,8 +72,8 @@ La clave del modelo se guarda igual, con el ítem `finanzas-modelo`. La clave co
 
 Algunos portales piden, además de la clave, un código que envían al correo de la cuenta. — Explícito (sesión del 2026-12-18; prueba del 2026-12-21)
 
-- **Primera capa: la sesión guardada.** El agente usa siempre la misma ventana, con su perfil. El portal la reconoce y casi nunca pide el código. — Explícito ([`cuentas/correr.py`](../../../laboratorio/finanzas/cuentas/correr.py))
-- **Segunda capa: n8n trae el código.** Cuando el portal lo pide, el trabajo queda en `esperando_codigo` y el servicio avisa a n8n. El flujo «Finanzas · Códigos de verificación» busca el correo llegado después del pedido, saca los seis dígitos y los entrega al servicio. — Explícito ([`servicio/facturas.py`](../../../laboratorio/finanzas/servicio/facturas.py))
+- **Primera capa: la sesión guardada.** El agente usa siempre la misma ventana, con su perfil. El portal la reconoce y casi nunca pide el código. — Explícito ([`cuentas/correr.py`](../../../agente/cuentas/correr.py))
+- **Segunda capa: n8n trae el código.** Cuando el portal lo pide, el trabajo queda en `esperando_codigo` y el servicio avisa a n8n. El flujo «Finanzas · Códigos de verificación» busca el correo llegado después del pedido, saca los seis dígitos y los entrega al servicio. — Explícito ([`servicio/facturas.py`](../../../agente/servicio/facturas.py))
 - **Respaldo:** si el correo no llega, una persona escribe el código en la ventana del agente. — Explícito
 - **El código no se guarda:** vive en memoria hasta que se usa, una sola vez. No va al modelo ni a los registros del servicio. Queda en el correo y en el historial de esa ejecución de n8n. — Explícito
 - **Estado:** probado como simulación el 2026-12-21, con un portal de práctica y el buzón de prueba que ya estaba conectado en n8n. — Explícito

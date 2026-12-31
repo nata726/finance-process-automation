@@ -8,7 +8,7 @@ vigencia: vigente
 
 # Puntos de fidelidad: modelo automatizado
 
-**Estado:** propuesto · **Fecha:** 2026-12-29 · **Validación:** pendiente del Project Manager
+**Estado:** propuesto · **Fecha:** 2026-12-29, ajustado el 2026-12-30 con la lectura del ERP · **Validación:** pendiente del Project Manager
 
 Cómo saldría este reporte con la [plataforma de datos](../../04-automatizacion/plataforma-de-datos/README.md). Parte del [modelo de hoy](2-modelo.md). Las tablas están en la [lista única](../../04-automatizacion/plataforma-de-datos/1-modelo-de-datos.md#lista-de-tablas).
 
@@ -22,7 +22,7 @@ Cómo saldría este reporte con la [plataforma de datos](../../04-automatizacion
 
 | Fuente | Qué aporta | Canal propuesto | Estado |
 |---|---|---|---|
-| Cargos de viaje | Fecha, aerolínea, titular y marca empresa o personal | Los mismos cargos del proceso 1 | Inferido |
+| Cargos de viaje | Fecha de compra, importe, comercio, titular de la tarjeta y marca empresa o personal | La lectura de gastos del ERP, la misma del proceso 1 | La lectura los describe; falta el acceso de servicio (P-74) y ver cuántos llegan con categoría |
 | Reserva | Viajero, ruta, fecha y tiquete | La aporta el Project Manager. La agencia en línea prohíbe el acceso automatizado (P-31) | Por confirmar (P-42) |
 | AAdvantage Business, cuenta de la empresa | La actividad con millas | **Una persona entra y entrega la actividad; el sistema la lee** | Propuesto |
 | LifeMiles | Solo consta un intento con una cuenta personal | Sin decidir (contradicción 6) | Por confirmar |
@@ -30,6 +30,16 @@ Cómo saldría este reporte con la [plataforma de datos](../../04-automatizacion
 | Decisiones del Project Manager | «No», «N/A - Personal», «Exp» [H 17] | Hoja de entradas | «Exp», por confirmar (PM-4.3) |
 
 La propuesta ponía estas cuentas bajo navegación automática. La aerolínea exige permiso escrito para programas y su sitio pide captcha y código. El sistema no resuelve ninguno de los dos.
+
+### Qué aporta el ERP a este reporte
+
+**La lista de entrada: qué cargos de viaje hay que mirar.** El resultado, si el vuelo dio puntos, sale de la aerolínea.
+
+- **El cargo dice quién pagó, no quién voló.** El viajero, la ruta, la fecha del vuelo y el tiquete no vienen en la lectura: los da la reserva.
+- **Un cargo de viaje sin categoría en el ERP** se busca por el nombre del comercio y queda «por revisar». En la muestra de desarrollo la categoría faltaba en cuatro de cada diez gastos. — Explícito (lectura)
+- **Un cargo no es un vuelo.** Un tiquete puede traer varios cargos, y un cargo puede ser una silla o una maleta.
+
+Los campos están en la [tabla común](../../04-automatizacion/plataforma-de-datos/1-modelo-de-datos.md#qué-llena-la-lectura-del-erp).
 
 ## 3. Qué se guarda como original
 
@@ -137,10 +147,10 @@ Todos con datos ficticios. Hoy tienen prueba los casos 9 y 10, y en parte los ca
 
 **Existe**, sin validar por el Project Manager:
 
-- [`t6.py`](../../../laboratorio/finanzas/procesos/t6.py): aplica las reglas sobre evidencia que anota una persona. Aún no incluye la selección del 21.
-- [`comprobador.html`](../../../laboratorio/finanzas/puntos/comprobador.html): compara vuelos con la actividad pegada, sin conexión ni claves. Es la base del canal propuesto.
-- [`memoria.py`](../../../laboratorio/finanzas/puntos/memoria.py) y [`normalizar_millas.py`](../../../laboratorio/finanzas/puntos/normalizar_millas.py): guardan y clasifican movimientos.
-- [`servicio/millas.py`](../../../laboratorio/finanzas/servicio/millas.py): trabajo que se recupera tras un corte. En LifeMiles entra con el acceso guardado y espera a la persona si piden un código. Ese ingreso automático **está sin decidir** (contradicción 6 de las [decisiones](../../00-decisiones.md)).
+- [`t6.py`](../../../agente/procesos/t6.py): aplica las reglas sobre evidencia que anota una persona. Aún no incluye la selección del 21.
+- [`comprobador.html`](../../../agente/puntos/comprobador.html): compara vuelos con la actividad pegada, sin conexión ni claves. Es la base del canal propuesto.
+- [`memoria.py`](../../../agente/puntos/memoria.py) y [`normalizar_millas.py`](../../../agente/puntos/normalizar_millas.py): guardan y clasifican movimientos.
+- [`servicio/millas.py`](../../../agente/servicio/millas.py): trabajo que se recupera tras un corte. En LifeMiles entra con el acceso guardado y espera a la persona si piden un código. Ese ingreso automático **está sin decidir** (contradicción 6 de las [decisiones](../../00-decisiones.md)).
 
 **Hay que corregir antes de usarlo:** la memoria no guarda la cuenta, la vía de AAdvantage trata la actividad como si fuera del viajero, y el comprobador concluye «No registrado» con plazos que nadie ha aprobado (P-T6-M03).
 
@@ -159,3 +169,4 @@ Todos con datos ficticios. Hoy tienen prueba los casos 9 y 10, y en parte los ca
 | Quién entra a la cuenta si el Project Manager no está | Gerente (P-66) |
 | Cada cuánto se actualiza | Por confirmar (P-T6-02) |
 | Uso del código por un sistema y equipo donde corre | Tecnología (TI-4.1, TI-4.2, P-61) |
+| Acceso de servicio a los gastos del ERP y la descripción original del banco, que a veces trae el tiquete | Tecnología (P-74) |

@@ -26,7 +26,7 @@ Se encendió el agente y se dejó trabajar. Nadie inició los ciclos: solo se si
 
 - El registro quedó íntegro, con cinco ciclos encadenados. Al detenerlo no quedó ningún proceso encendido.
 - Para ensayar corrió una vez por minuto. El horario diario de las 7:00 no se ha esperado.
-- Se repite con `./agente.sh ensayar`, desde el [laboratorio](../../../laboratorio/finanzas/README.md).
+- Se repite con `./agente.sh ensayar`, desde el [laboratorio](../../../agente/README.md).
 - 285 pruebas automáticas pasan. Cubren las reglas de categorización, el correo, la bandeja, el servidor de consulta y la instalación.
 
 **Un error que encontró el ensayo.** En la primera corrida, el corte llegó justo después de escribir la copia. Nada se duplicó, pero el registro no contaba lo que escribió el ciclo cortado. Se corrigió, se agregó una prueba y el ensayo se repitió.

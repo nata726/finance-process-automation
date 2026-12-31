@@ -27,6 +27,7 @@ Reservas, viajeros, cancelaciones y recibos de los vuelos.
 
 - Un proyecto del asistente de Daniel abre su navegador con la sesión iniciada y revisa las reservas línea por línea [S 27:15–30:32]. — Explícito
 - Las cancelaciones se ven en los itinerarios [S 45:01]. — Explícito
+- Una skill compara los itinerarios con los cargos de tarjeta, guarda un registro propio con ocho estados y llena solo celdas vacías. Usa la sesión abierta del Project Manager y cubre una sola cuenta [S-expedia L19–L20, L34–L44] ([entrega del 29](../sesiones/2026-12-29-entrega-del-project-manager.md#skill-3-conciliación-de-expedia)). — Explícito
 - Según Fabián, Expedia no permite integración, y se acordó un navegador con una persona que supervise [R 59:56], [R 01:00:07–01:00:29]. — Explícito
 - Sus condiciones de uso prohíben el acceso con robots ([investigación](../../../investigacion/archivo/plataformas/acceso-reservas-expedia.md)). — Por confirmar qué producto usa la empresa
 

@@ -36,6 +36,9 @@ Decisiones vigentes del proyecto y decisiones abiertas que esperan resolución. 
 | Una carpeta por proceso, archivo sin borrar nada | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | LangGraph es el coordinador del agente | 2026-12-29 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) |
 | Proceso 2: solo el reporte de los lunes, de lectura. El lote que escribe categorías en QuickBooks queda para después | 2026-12-29 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) |
+| Amazon se actualiza con la misma metodología de Adobe: el agente entra con acceso guardado, solo lee y baja lo que falta. Riesgo aceptado: las condiciones del sitio prohíben los robots | 2026-12-30 | Responsable del proyecto | [Bitácora, 30 de dic.](00-bitacora.md) |
+| La factura y el recibo de Adobe de noviembre y diciembre van a la carpeta compartida, por mes y por cuenta. Se empieza con las ocho cuentas que funcionan | 2026-12-30 | Project Manager y responsable del proyecto | [Suscripciones a Drive](04-automatizacion/plataforma-de-datos/6-suscripciones-a-drive.md) |
+| QuickBooks se lee por su API, con una aplicación propia y solo de lectura. Primero la compañía de prueba | 2026-12-30 | Responsable del proyecto, con la recomendación de Tecnología | [Conexión con QuickBooks](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/README.md) |
 
 ## Abiertas
 
@@ -48,7 +51,7 @@ Vienen de las [contradicciones](04-automatizacion/alineacion-por-proceso.md) ent
 | # | Contradicción | Recomendación |
 |---|---|---|
 | ~~1~~ | ~~**Conductor:** Hermes recomendado en `dev` y excluido en el diseño; el PR #24 (ya integrado) usa LangGraph~~ | **Resuelta (2026-12-29):** LangGraph es el coordinador del agente. Hermes descartado el 2026-12-28; LangGraph integrado con el PR #24 |
-| 3 | **n8n:** «condicionado» en documentos pero entrada central ya construida | Mantenerlo como disparador y aviso; la aprobación no va por su enlace de correo |
+| ~~3~~ | ~~**n8n:** «condicionado» en documentos pero entrada central ya construida~~ | **Resuelta (2026-12-30):** el horario lo lleva el supervisor; n8n queda para correos, códigos, avisos y Drive. La aprobación no va por su enlace de correo |
 | 4 | **Dónde corre:** nube, servidor propio, ERP, equipo local o AWS | Depende de P-03 y P-61. Descartar el equipo del Project Manager como lugar fijo |
 | 6 | **Accesos:** «nunca cuentas personales» frente a entrada automática con cuenta personal y código del correo | Alinear con la regla: la persona entra y el programa lee. Lo revisa Tecnología (TI-4.1) |
 | ~~8~~ | ~~**Proceso 2:** el Gerente pide recuento de pendientes; lo construido corrige categorías ya registradas~~ | **Resuelta (2026-12-29):** son dos productos; primero el reporte, y el lote queda para después. Sigue abierto qué cuenta como «sin categorizar», que lo define el Gerente (G-2.1) |
@@ -61,7 +64,7 @@ Registradas en la [bitácora, entrada del laboratorio de Finanzas](00-bitacora.m
 |---|---|
 | ¿La exportación de millas se sube a Drive sin pedir permiso cada vez? | Pedir permiso al menos la primera vez por periodo; después, automático si el Project Manager lo aprueba |
 | ¿El lote se detiene cuando el extracto no llega hasta la fecha del corte? | Sí: sin el extracto completo, el saldo no se puede comparar con el libro |
-| ¿Se usa el ingreso automático con una cuenta personal de millas? | No, por coherencia con la contradicción 6: la persona entra y el programa lee |
+| ~~¿Se usa el ingreso automático en LifeMiles?~~ | **Resuelta (2026-12-30):** sí. Lo decidió la responsable del proyecto. El agente entra con el acceso guardado y solo lee; el código y «soy humano» los pasa una persona. Qué cuenta de la empresa se usa sigue abierto, y la regla de accesos (contradicción 6) la revisa Tecnología |
 
 ### De la plataforma de datos
 
@@ -70,8 +73,11 @@ La lista completa, con quién decide cada punto, está en la [plataforma de dato
 | Decisión pendiente | Recomendación |
 |---|---|
 | ¿El libro de Excel con Power Query es solo para revisar? | Sí: el reporte final sale sin abrirlo, como se decidió el 28 de diciembre |
-| ¿Quién lleva el calendario, el supervisor o n8n? | El supervisor; n8n, para avisos y entregas. Cambia la recomendación de la contradicción 3. Se decide con Tecnología |
+| ~~¿Quién lleva el calendario, el supervisor o n8n?~~ | **Resuelta (2026-12-30):** el supervisor. Lo decidió la responsable del proyecto. Dónde corre sigue abierto con Tecnología |
 | ¿Se reabre la exportación real del módulo de gastos? | Sí, para un corte y en modo de lectura: sin ella no se puede comparar con el reporte del Project Manager |
+| ¿Qué papel tienen las plataformas de Microsoft? | Excel con Power Query para revisar y, si hay licencia, Power BI para la Gerencia. El programa propio sigue obteniendo y calculando. La contraparte técnica propuso usar las pruebas gratuitas: se prueba con un solo reporte y datos inventados, y probar no es adoptar. Ver la [comparación](04-automatizacion/plataforma-de-datos/4-plataformas-microsoft.md); depende de P-70 |
+| ¿Los procesos 2 y 3 admiten laboratorio con datos inventados antes de validar su modelo? | En el 2, sí para el reporte en modo de lectura, registrado como excepción igual que la del proceso 1. En el 3, primero completar el modelo de datos. Ver la [auditoría](04-automatizacion/auditoria-y-hoja-de-ruta.md) |
+| ¿Se crean tablas locales con el diseño de datos para probar la sincronización? | No todavía: las ocho propiedades del proceso 1 se prueban sin tablas nuevas, y el [modelo de datos](04-automatizacion/plataforma-de-datos/1-modelo-de-datos.md) pide decidir antes la base |
 
 ### Flujos de n8n
 

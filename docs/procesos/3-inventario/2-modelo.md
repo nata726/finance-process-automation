@@ -199,7 +199,7 @@ Cada tabla declara su política de resolución y su regla por defecto, como pide
 | ID | Condición | Resultado | Fuente | Etiqueta |
 |---|---|---|---|---|
 | R-T1-20 | Un pedido con el mismo total y fecha cercana, normalmente anterior al cargo | Es ese pedido | [V 53:51]; [H 6], [H 7] | Explícito el caso; el margen de días, Por confirmar |
-| R-T1-21 | El pedido se cobró en varias partes o en varios envíos | Varios cargos con el mismo número de orden; una sola fila entre los identificadores únicos | [H 8] | Explícito lo que se ve; cómo reparte los envíos entre cargos, Por confirmar |
+| R-T1-21 | El pedido se cobró en varias partes o en varios envíos | Varios cargos con el mismo número de orden; una sola fila entre los identificadores únicos. Cada cargo debe ser igual a un envío o a un grupo de envíos; si no cuadra, se avisa | [H 8]; [S-activos L82, L96], [entrega del 29](../../02-entendimiento/sesiones/2026-12-29-entrega-del-project-manager.md#skill-2-compras-de-activos) | Explícito |
 | R-T1-22 | La factura ya está en `Amazon Receipts` | No se baja otra vez | [V 53:51] | Explícito |
 | R-T1-23 | Ningún pedido coincide | Revisión del Project Manager | — | Propuesto |
 
@@ -256,11 +256,13 @@ Cada tabla declara su política de resolución y su regla por defecto, como pide
 
 **Política:** Por confirmar: no se sabe qué marca manda. **Regla por defecto:** compra sin marca → revisión del Project Manager.
 
+**Actualización (2026-12-29).** La skill entregada define cómo se calcula `On Asset Registry` a partir de `In inventory`: Yes, No, Partially, vacío o pendiente. La tabla de valores está en la [entrega del 29](../../02-entendimiento/sesiones/2026-12-29-entrega-del-project-manager.md#skill-2-compras-de-activos). — Explícito [S-activos L112–L119]. Falta la relación con `Asset Registry` y la validación del Project Manager.
+
 | Marca | Dónde | Valores vistos | Lectura | Etiqueta |
 |---|---|---|---|---|
 | `Asset Registry` | `CC - Bank T` y `Asset Purchases` | Yes, No, N/A | ¿La compra es un activo que se registra? | Inferido |
-| `On Asset Registry` | `Asset Purchases` y `Amazon Purchases` | Yes, Partially, N/A | ¿Ya tiene sus filas en `Register`? «Partially»: solo una parte de los artículos | Inferido, con apoyo [H 5], [H 8] |
-| `In inventory` | `Amazon Purchases`, por artículo | Yes | ¿El artículo ya se copió al inventario? | Inferido |
+| `On Asset Registry` | `Asset Purchases` y `Amazon Purchases` | Yes, Partially, N/A; la skill añade No y vacío | ¿Sus artículos ya están en el inventario? «Partially»: solo una parte, o menos unidades de las compradas | Explícito [S-activos L112–L118]; apoyo [H 5], [H 8] |
+| `In inventory` | `Amazon Purchases`, por artículo | Yes; la skill añade No, Partial y N/A | ¿El artículo ya se registró en el inventario? Lo marca el Project Manager a mano | Explícito [S-activos L93, L112–L118] |
 
 **Solapes y huecos:** no hay regla escrita (PM-3.3). La otra herramienta no puede marcar en el libro [V ≈1:04:00], y las compras del comercio A ya tenían filas en `Register` con las marcas vacías [H 5], [H 6].
 
