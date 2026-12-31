@@ -80,6 +80,8 @@ El recorrido es el mismo para todos: a su hora o por un pedido se busca la fuent
 
 Los estados propios de las facturas de proveedores, de los gastos del módulo y de los extractos en PDF están en sus skills: `recibos-de-proveedores`, `recibos-y-po-contra-el-erp` y `categorizacion-bancaria`.
 
+Los trabajos «u-…» actualizan todas las cuentas. `esperando_persona`: un sitio pide un código o «soy humano» en la ventana de Chrome; si `espera` empieza por «m-», al terminar se usa `avisar_sesion_lista` con ese trabajo. `incompleto`: unas cuentas terminaron y otras no; cada paso dice su motivo.
+
 ## Problemas frecuentes y su causa probable
 
 - **n8n no llega al servicio** (errores de conexión, 502 o 530): el túnel cambió de dirección o el equipo está apagado o suspendido. Hay que revisar `agente_url` en «Configuración».

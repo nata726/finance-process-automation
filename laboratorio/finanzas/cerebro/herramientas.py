@@ -26,7 +26,7 @@ ESPERA_MILLAS = int(os.environ.get("ESPERA_MILLAS", "420"))  # segundos que se e
 ACTIVOS = ("en_proceso",)
 CHROME = os.environ.get("CHROME_DEPURACION", "http://127.0.0.1:9222")
 # Cuánto puede quedarse un trabajo en cada estado antes de que el agente lo marque como colgado (minutos).
-PLAZOS = {"en_proceso": 20, "esperando_codigo": 15, "esperando_inicio_sesion": 70, "procesando": 30, "esperando_aprobacion": 48 * 60}
+PLAZOS = {"en_proceso": 20, "esperando_codigo": 15, "esperando_inicio_sesion": 70, "esperando_persona": 20, "procesando": 30, "esperando_aprobacion": 48 * 60}
 
 
 def _clave():
@@ -39,7 +39,7 @@ def _clave():
 
 
 def _pedir(metodo, ruta, **opciones):
-    with httpx.Client(base_url=SERVICIO, timeout=30, headers={"Authorization": f"Bearer {_clave()}"}) as cliente:
+    with httpx.Client(base_url=SERVICIO, timeout=opciones.pop("plazo", 30), headers={"Authorization": f"Bearer {_clave()}"}) as cliente:
         respuesta = cliente.request(metodo, ruta, **opciones)
     try:
         return respuesta.json()
@@ -402,7 +402,8 @@ def revisar_salud() -> str:
     """Revisa ahora si el proceso está sano: servicio, túnel, correos de la etiqueta frente a los procesados, avisos
     fallidos, errores de n8n de hoy, trabajos colgados y Chrome. Solo mira: no recupera ni avisa.
     Úsala primero cuando pregunten por un problema."""
-    return json.dumps(_supervisor().ciclo(recuperar=False, avisar=False), ensure_ascii=False)
+    visto = _supervisor().ciclo(recuperar=False, avisar=False)
+    return json.dumps({**visto, "supervisor_hace_min": _pedir("GET", "/salud").get("supervisor_hace_min")}, ensure_ascii=False)
 
 
 @tool
@@ -484,6 +485,7 @@ def leer_extracto_con_modelo(trabajo: str) -> str:
 VISIBLES_FACTURA = ("proveedor", "fecha", "numero", "desde", "hasta", "archivo", "enlace", "lectura", "validacion",
                     "motivo")
 SIGUIENTE_FACTURAS = {
+    "interrumpido": "Se cortó antes de terminar. El supervisor lo retoma una vez; si está apagado, la persona puede pedirlo otra vez: lo ya bajado no se repite.",
     "completado": "Cuenta cuántas facturas nuevas hubo y si quedaron en Drive. Para el detalle, `ver_facturas`.",
     "incompleto": "Unas cuentas terminaron y otras no. Di cuántas facturas nuevas hubo, si quedaron en Drive y, por cada "
                   "cuenta que no terminó, su motivo tal cual. No vuelvas a pedirlas: primero la persona revisa.",
@@ -501,17 +503,93 @@ SIGUIENTE_FACTURAS = {
 def obtener_facturas(proveedor: str = "adobe", cuenta: str = "") -> str:
     """Baja las facturas que faltan de la cuenta de un proveedor: el servicio entra con el acceso guardado, descarga
     el PDF de cada pago, lo anota en el registro sin repetir y lo sube a Drive. Espera el resultado y lo devuelve,
-    sin importes. Proveedores: `adobe`. `cuenta` vacía es la cuenta de siempre; otra cuenta del mismo proveedor va
+    sin importes. Proveedores: `adobe` y `amazon` (sus pedidos recientes, para el inventario). `cuenta` vacía es la cuenta de siempre; otra cuenta del mismo proveedor va
     por su nombre corto (por ejemplo `teamadmin`), si su acceso está guardado. Con `cuenta="todas"` corre a la vez las
     cuentas de la lista del servicio y dice qué pasó con cada una: úsala cuando pidan todas, en un solo pedido."""
     destino = f"{proveedor}:{cuenta}" if cuenta else proveedor
-    inicio = _pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": destino})
+    inicio = _pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": destino, "pidio": "chat"})
     if not inicio.get("trabajo"):
         return json.dumps(inicio, ensure_ascii=False)
     sobre = inicio if inicio.get("estado") == "espera_turno" else _esperar(inicio["trabajo"])
     salida = {k: sobre.get(k) for k in ("trabajo", "proveedor", "estado", "mensaje", "resumen") if sobre.get(k)}
     salida["siguiente"] = SIGUIENTE_FACTURAS.get(sobre.get("estado"), "")
     return json.dumps(salida, ensure_ascii=False)
+
+
+@tool
+def entregar_a_drive() -> str:
+    """Busca la factura y el recibo de Adobe que falten en la carpeta compartida de Drive y los deja en su mes y su cuenta.
+    Solo lo que el registro marca como pendiente: no repite lo que ya está ni pide meses nuevos. Dice qué está y qué no.
+    Úsala cuando pidan completar la entrega. Para solo mirar, `ver_cuentas`."""
+    inicio = _pedir("POST", "/trabajos", data={"ruta": "facturas", "proveedor": "adobe:entrega", "pidio": "chat"})
+    if not inicio.get("trabajo"):
+        return json.dumps(inicio, ensure_ascii=False)
+    sobre = inicio if inicio.get("estado") == "espera_turno" else _esperar(inicio["trabajo"])
+    salida = {k: sobre.get(k) for k in ("trabajo", "estado", "mensaje", "resumen") if sobre.get(k)}
+    salida["siguiente"] = "Di qué quedó en Drive y qué falta, con su motivo tal cual. No lo repitas por tu cuenta."
+    return json.dumps(salida, ensure_ascii=False)
+
+
+SIGUIENTE_CUENTAS = {
+    "completado": "Di cuántas facturas nuevas hubo por cuenta y dónde quedó el Excel.",
+    "incompleto": "Di qué cuentas quedaron al día y, por cada una que no, su motivo tal cual. No vuelvas a pedirlas.",
+    "detenido": "Di el motivo tal cual. No lo repitas por tu cuenta.",
+    "esperando_persona": "El sitio necesita a la persona: que haga en la ventana de Chrome lo que dice el mensaje. Nunca pidas el código en "
+                         "el chat. Si `espera` empieza por «m-», cuando avise que ya está usa `avisar_sesion_lista` con ese trabajo; después "
+                         "mira el recorrido con `ver_trabajo`.",
+    "en_proceso": "Sigue en curso. Vuelve a mirarlo con `ver_trabajo`.",
+    "espera_turno": "Ya se estaban actualizando: mira ese trabajo con `ver_trabajo`.",
+}
+
+
+@tool
+def actualizar_cuentas() -> str:
+    """Actualiza todas las cuentas en un solo pedido: baja las facturas nuevas de Adobe y Amazon, lee la actividad de LifeMiles,
+    sube a Drive lo que falte y actualiza el Excel de facturas. No repite lo que ya está. Si una cuenta falla, sigue con las demás.
+    Úsala cuando pidan actualizar o sincronizar las cuentas; para una sola, `obtener_facturas` o `revisar_millas`."""
+    inicio = _pedir("POST", "/trabajos", data={"ruta": "cuentas"})
+    if not inicio.get("trabajo"):
+        return json.dumps(inicio, ensure_ascii=False)
+    sobre = inicio if inicio.get("estado") == "espera_turno" else _esperar(inicio["trabajo"])
+    salida = {k: sobre[k] for k in ("trabajo", "estado", "mensaje", "pasos", "espera") if sobre.get(k)}
+    return json.dumps({**salida, "siguiente": SIGUIENTE_CUENTAS.get(sobre.get("estado"), "")}, ensure_ascii=False)
+
+
+@tool
+def ver_cuentas() -> str:
+    """Cómo está cada cuenta de proveedor: última vez que se entró, facturas registradas, nuevas, en Drive, por subir y por revisar;
+    cómo va la entrega de cada mes en la carpeta compartida (factura, recibo y qué falta), y cómo terminó la última actualización.
+    Solo lee. Sin importes."""
+    return json.dumps(_pedir("GET", "/cuentas"), ensure_ascii=False)
+
+
+@tool
+def ver_novedades(desde: str = "", cuenta: str = "") -> str:
+    """La bitácora: todo lo que avisaron las corridas y n8n, de lo más viejo a lo más nuevo, lo que sigue pendiente y cómo
+    va cada cuenta (`cuentas`: última vez, fallos seguidos, qué pasó y qué hacer). Úsala para «qué pasó», «por qué dejó de funcionar», «qué falló»,
+    «qué se resolvió» o «qué falta». `desde`: un día (2026-12-30). `cuenta`: parte del nombre (ed, teamadmin). Solo lee."""
+    filtros = {k: v for k, v in (("desde", desde), ("cuenta", cuenta)) if v}
+    return json.dumps(_pedir("GET", "/novedades", params=filtros or None), ensure_ascii=False)
+
+
+def novedades_al_empezar():
+    """Lo pendiente, las cuentas que fallan y las últimas diez novedades que dicen algo, para que el agente las tenga antes de responder. Si el servicio no responde, lo dice."""
+    try:
+        visto = _pedir("GET", "/novedades", params={"limite": 100}, plazo=5)
+        if "novedades" not in visto:
+            raise ValueError
+    except (httpx.HTTPError, RuntimeError, OSError, ValueError):
+        return "No se pudo leer: el servicio de Finanzas no responde. Si preguntan qué pasó, dilo así."
+    lineas = [f"- {p['cuenta']} {p['mes']}: factura {p['factura']}, recibo {p['recibo']}. {p['motivo'] or ''}".rstrip() for p in visto["pendiente"]]
+    ultimas = [f"- {n['hora']} [{n['tipo']}] {n['cuenta'] or n['origen']}: {n['mensaje']}" for n in visto["novedades"]
+               if n["tipo"] != "empezo" and not n["mensaje"].startswith("Pantalla: ")][-10:]  # el paso a paso se ve con `ver_novedades`
+    caidas = [f"- {c['cuenta']}: {c['fallos_seguidos']} {'fallo seguido' if c['fallos_seguidos'] == 1 else 'fallos seguidos'}. Última vez "
+              f"{c['ultima_vez']}: {c['que_paso']} Último ingreso bueno: {c['ultimo_bueno'] or 'ninguno'}."
+              for c in visto.get("cuentas") or [] if c["fallos_seguidos"]]
+    callado = visto.get("supervisor_hace_min")
+    alerta = [f"El supervisor lleva {callado} minutos sin revisar: puede estar caído."] if callado is not None and callado > 45 else []
+    return "\n".join([*([visto["practica"]] if visto.get("practica") else []), *alerta, "Pendiente:", *(lineas or ["- nada"]),
+                      *(["Cuentas que no funcionaron la última vez:", *caidas] if caidas else []), "Últimas novedades:", *(ultimas or ["- ninguna"])])
 
 
 @tool
@@ -526,8 +604,9 @@ def ver_facturas(proveedor: str = "") -> str:
                        "facturas": [{k: f.get(k) for k in VISIBLES_FACTURA} for f in filas[:12]]}, ensure_ascii=False)
 
 
+DESDE_EL_CHAT = "desde el chat"  # el chat no sabe quién escribe: solo por dónde llegó la decisión
 VISIBLES_CRUCE = ("tipo", "estado", "motivo", "cargo", "fecha_cargo", "comercio", "tarjeta", "cuenta", "numero",
-                  "fecha_factura", "enlace", "candidatas", "cuenta_sugerida")
+                  "fecha_factura", "enlace", "candidatas", "cuenta_sugerida", "confirmado", "decidido")
 
 
 def _abrir_en_finder(ruta):
@@ -538,12 +617,14 @@ def _abrir_en_finder(ruta):
 def ver_cruce_facturas(proveedor: str = "adobe", exportar: bool = False) -> str:
     """De qué cuenta del proveedor es cada cargo que espera recibo: cruza los cargos del módulo de gastos con las
     facturas bajadas, por valor y fecha de cobro. Devuelve, sin importes, cada cargo con su estado (`emparejado`,
-    `ambiguo`, `sin_factura`, `por_revisar`), la cuenta, el número de factura y el enlace; y las facturas sin cargo.
+    `ambiguo`, `sin_factura`, `por_revisar`, `aparte`), la cuenta, el número de factura y el enlace; y las facturas sin
+    cargo. `emparejado` sin `confirmado` es una propuesta. La `huella` identifica lo que la persona está viendo: hace
+    falta para confirmar o rechazar.
     Con `exportar=True` deja además el CSV y el Excel de trabajo en la carpeta del equipo y devuelve sus rutas."""
     cruce = _pedir("GET", "/cruce", params={"proveedor": proveedor})
     if "filas" not in cruce:
         return json.dumps(cruce, ensure_ascii=False)
-    salida = {k: cruce.get(k) for k in ("proveedor", "estado", "mensaje", "margen_dias", "resumen",
+    salida = {k: cruce.get(k) for k in ("proveedor", "estado", "mensaje", "margen_dias", "resumen", "huella",
                                        "vinculos_antiguos", "origen", "aviso") if cruce.get(k) is not None}
     salida["filas"] = [{k: f.get(k) for k in VISIBLES_CRUCE if f.get(k) not in (None, [], "")} for f in cruce["filas"]]
     if exportar and cruce.get("estado") == "listo":
@@ -557,14 +638,39 @@ def ver_cruce_facturas(proveedor: str = "adobe", exportar: bool = False) -> str:
 
 
 @tool
-def confirmar_cruce_facturas(proveedor: str = "adobe") -> str:
-    """Da por buenos los cargos `emparejado` del cruce: cada factura queda anotada con su cargo y el registro
-    aprende en qué tarjeta y qué día cobra cada cuenta, para sugerirla la próxima vez. Solo cuando la persona lo
-    pide después de ver el cruce. No toca los ambiguos ni el módulo de gastos."""
-    return json.dumps(_pedir("POST", "/cruce/confirmar", json={"proveedor": proveedor}), ensure_ascii=False)
+def confirmar_cruce_facturas(huella: str, proveedor: str = "adobe") -> str:
+    """Da por buenas las parejas que la persona vio: cada factura queda anotada con su cargo y el registro aprende en
+    qué tarjeta y qué día cobra cada cuenta, para sugerirla la próxima vez. Solo cuando la persona lo pide después de
+    ver el cruce. `huella` es la de ese cruce: lo que cambió o llegó después no se confirma, y la respuesta dice cuánto
+    fue. No toca los ambiguos ni el módulo de gastos, y el cargo sigue pendiente hasta que el recibo se suba."""
+    return json.dumps(_pedir("POST", "/cruce/confirmar", json={"proveedor": proveedor, "huella": huella, "quien": DESDE_EL_CHAT}),
+                      ensure_ascii=False)
 
 
-AVISOS_DE_LECTURA = ("repetidos", "iguales_sin_id", "ids_en_conflicto")  # filas que alguien debería revisar
+@tool
+def rechazar_pareja_factura(cargo: str, huella: str, motivo: str, proveedor: str = "adobe") -> str:
+    """Descarta una pareja propuesta de cargo y factura, con el motivo en palabras de la persona. No se vuelve a proponer
+    mientras no cambie. Solo cuando la persona lo pide después de ver el cruce; `huella` es la de ese cruce."""
+    return json.dumps(_pedir("POST", "/cruce/rechazar", json={"proveedor": proveedor, "cargo": cargo, "huella": huella,
+                                                              "motivo": motivo, "quien": DESDE_EL_CHAT}), ensure_ascii=False)
+
+
+@tool
+def ver_pedidos_amazon(exportar: bool = False) -> str:
+    """Los pedidos de Amazon ya bajados: cuántos hay, con qué cargo se une cada uno (`emparejado`, `ambiguo`, `sin_pedido`,
+    `por_revisar`) y cuántas filas de inventario proponen. Sin importes ni nombres de artículos. No entra a la cuenta: para
+    traer lo nuevo está `obtener_facturas(proveedor="amazon")`. Con `exportar=True` deja el Excel con una fila por unidad en
+    la carpeta del equipo y devuelve su ruta. Es una propuesta: no escribe en el inventario."""
+    visto = _pedir("GET", "/pedidos")
+    if exportar and visto.get("estado") == "listo":
+        archivo = _pedir("POST", "/pedidos/exportar")
+        visto["archivo"] = archivo.get("excel") or archivo
+        if archivo.get("excel"):
+            _abrir_en_finder(archivo["excel"])
+    return json.dumps(visto, ensure_ascii=False)
+
+
+AVISOS_DE_LECTURA = ("repetidos", "iguales_sin_id", "ids_en_conflicto", "sin_cargo_o_abono")  # filas que alguien debería revisar
 
 
 @tool
@@ -578,7 +684,7 @@ def ver_reporte_gastos(desde: str, hasta: str, exportar: bool = False) -> str:
         return json.dumps({k: reporte.get(k) for k in ("estado", "mensaje", "archivo", "faltan", "error") if reporte.get(k)},
                           ensure_ascii=False)
     salida = {k: reporte.get(k) for k in ("estado", "archivo", "exportado", "desde", "hasta", "ilegibles",
-                                          "columnas_que_faltan", "total", "descartados", "otros_estados", "cruce", *AVISOS_DE_LECTURA)
+                                          "columnas_que_faltan", "total", "descartados", "por_revisar", "confirmados_sin_recibo", "otros_estados", "cruce", *AVISOS_DE_LECTURA)
               if k not in AVISOS_DE_LECTURA or reporte.get(k)}
     salida.update({k: reporte[k] for k in ("origen", "practica") if reporte.get(k)})
     salida["por_tarjeta_y_mes"] = [{**c, "tarjeta": f"••{c.get('tarjeta')}" if c.get("tarjeta") else "sin tarjeta"}
@@ -603,14 +709,16 @@ def ver_recibos_pendientes(exportar: bool = False) -> str:
     """Cuántos cargos siguen sin recibo y de cuántos titulares, a la fecha de la exportación del módulo de gastos: la
     primera pregunta del correo del Gerente. Devuelve el total, el reparto por mes, cuántos ya tienen su recibo bajado
     de la cuenta del proveedor y cada titular por su número de fila («Titular 1»): sin nombres, sin importes y sin
-    comercios. Los recibos que esperan su cargo van aparte y no suman. Con `exportar=True` deja el Excel de trabajo
+    comercios. Los recibos que esperan su cargo van aparte y no suman. `por_revisar` tampoco suma; `aparte` sí está en el
+    total y dice cuántos parecen un pago de tarjeta, un interés o un reembolso. Con `exportar=True` deja el Excel de trabajo
     (resumen por titular con nombres, recibos listos para subir y detalle) en la carpeta del equipo y devuelve su ruta."""
     pendientes = _pedir("GET", "/gastos/pendientes")
     if pendientes.get("estado") != "listo":
         return json.dumps({k: pendientes.get(k) for k in ("estado", "mensaje", "archivo", "faltan", "error")
                            if pendientes.get(k)}, ensure_ascii=False)
     salida = {k: pendientes.get(k) for k in ("estado", "archivo", "exportado", "ilegibles", "columnas_que_faltan", "aviso",
-                                             "total", "por_mes", "titulares", "sin_titular", "otros_estados", "origen",
+                                             "total", "por_mes", "titulares", "sin_titular", "sin_titular_por_tarjeta", "por_revisar",
+                                             "aparte", "confirmados_sin_recibo", "otros_estados", "origen",
                                              "practica", *AVISOS_DE_LECTURA)
               if pendientes.get(k) is not None}
     salida["segun_el_modulo"] = SEGUN_EL_MODULO
@@ -666,9 +774,17 @@ def preparar_categorias_quickbooks(desde: str = "", hasta: str = "") -> str:
     return json.dumps(_lote_de_categorias(_pedir("POST", "/trabajos", data=datos)), ensure_ascii=False)
 
 
+@tool
+def ver_quickbooks() -> str:
+    """Lo que la conexión con QuickBooks lee hoy por cada compañía: cuántas cuentas tiene y cuántos movimientos ya
+    asentados están en cuentas sin categoría. Solo lee y no trae importes. Hoy lee la compañía de prueba del proveedor,
+    no las de Inflight. No es el reporte de los lunes: los pendientes de la bandeja del banco no llegan por aquí."""
+    return json.dumps(_pedir("GET", "/quickbooks", plazo=180), ensure_ascii=False)
+
+
 GENERALES = [ver_reportes, preparar_reporte, ver_corrida, decidir_reporte, informe_operativo, estado_finanzas, revisar_salud, verificar_correos, ver_actividad_n8n, ver_eventos,
              ordenar_a_n8n, ver_comprobantes, listar_trabajos, ver_trabajo, leer_extracto_con_modelo, movimientos_millas,
-             exportar_millas, revisar_aadvantage, obtener_facturas, ver_facturas,
-             ver_cruce_facturas, confirmar_cruce_facturas, ver_reporte_gastos, ver_recibos_pendientes,
-             ver_categorias_quickbooks, preparar_categorias_quickbooks]
+             exportar_millas, revisar_aadvantage, avisar_sesion_lista, actualizar_cuentas, ver_cuentas, ver_novedades, entregar_a_drive, obtener_facturas, ver_facturas,
+             ver_cruce_facturas, confirmar_cruce_facturas, rechazar_pareja_factura, ver_pedidos_amazon, ver_reporte_gastos, ver_recibos_pendientes,
+             ver_categorias_quickbooks, preparar_categorias_quickbooks, ver_quickbooks]
 DE_MILLAS = [revisar_millas, avisar_sesion_lista, movimientos_millas, ver_trabajo, exportar_millas, revisar_aadvantage]

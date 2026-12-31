@@ -56,10 +56,11 @@ El circuito completo con n8n está en [Cómo se sostiene la lógica](../../../do
 
 | Archivo | Responsabilidad |
 |---|---|
-| `agente.py` | Arma el agente con el harness de agente profundo (deepagents sobre LangGraph): instrucciones, herramientas, subagente `millas`, plan (`write_todos`), memoria `/memories/`, permisos y pausa antes de `revisar_millas`. Exporta `graph` para el servidor |
+| `agente.py` | Arma el agente con el harness de agente profundo (deepagents sobre LangGraph): instrucciones, herramientas, subagente `millas`, plan (`write_todos`), memoria `/memories/`, permisos y pausa antes de `revisar_millas`. Antes de cada respuesta le da la bitácora: lo pendiente y las últimas novedades. Exporta `graph` para el servidor |
 | `herramientas.py` | Las herramientas: llamadas HTTP al servicio, órdenes a n8n (`_ordenar`) y lecturas de la memoria de millas. Sin lógica de negocio |
 | `supervisor.py` | El supervisor: cada 15 minutos, sin n8n y sin modelo, revisa servicio, túnel, correos de la etiqueta frente a los procesados, avisos, errores y trabajos colgados. Recupera solo lo seguro, con límites, y avisa una vez por problema. Guarda cada ciclo (memoria operativa). `vigilar` lo repite |
 | `supervisar.sh` e `instalar-supervisor.sh` | Un ciclo y su instalación como tarea del Mac (launchd). Ver la nota sobre la carpeta Documentos |
+| `traza.py` | La traza de cada sesión: un `.md` y un `.jsonl` con lo pedido, cada paso, los permisos y lo que quedó pendiente. La escribe el código, no el modelo |
 | `exportar.py` | CSV y Excel normalizados desde la memoria de millas, de forma determinista, sin pasar por el modelo. Abre Finder y sube a Drive por n8n |
 | `instrucciones.md` | Cómo trabaja el agente y lo que nunca hace |
 | `conocimiento/proceso.md` | El mapa del proceso: workflows de n8n, franjas, estados de cada trabajo, problemas frecuentes y cómo responder. Se carga siempre junto a las instrucciones |
@@ -82,6 +83,8 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 | `ver_comprobantes` | `GET /comprobantes?estado=` | Comprobantes de pago o cobro y si están en el ERP, **sin importes** | No |
 | `ver_eventos` | `GET /eventos?desde=` | Igual que `ver_actividad_n8n`; se mantiene por compatibilidad | No |
 | `ver_reportes` | `catalogo.json` y `GET /fuentes` | Cómo va cada reporte: si tiene datos, qué falta y quién lo resuelve | No |
+| `ver_quickbooks` | `GET /quickbooks` | Lo que lee la API de QuickBooks en la compañía de prueba, **sin importes**. No es el reporte de los lunes | No |
+| `ver_pedidos_amazon` | `GET /pedidos` y `POST /pedidos/exportar` | Pedidos de Amazon ya bajados, con qué cargo se unen y cuántas filas de inventario proponen, **sin importes**. El Excel queda en el equipo | No |
 | `estado_finanzas` | `GET /estado` | Comprobaciones de la copia y trabajos | No |
 | `listar_trabajos` | `GET /trabajos?estado=` | `trabajos[]` (movimientos), `millas[]` y `extractos_pdf[]` | No |
 | `ver_trabajo` | `GET /trabajos/{id}` | Un trabajo; los de millas empiezan con `m-` y los extractos en PDF, con `p-` | No |
@@ -97,6 +100,7 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 | Memoria | Qué guarda | Dónde | Quién escribe |
 |---|---|---|---|
 | Conversaciones | Cada hilo con sus pasos. Las vueltas de n8n quedan como «n8n · ruta · fecha» | Servidor de LangGraph. Hoy, `langgraph dev` en `.langgraph_api/`, que no se versiona | El servidor |
+| Sesiones | Una hoja por conversación, con todo lo que hizo el agente | `SESIONES_AGENTE`: la práctica y lo real van a carpetas distintas. No se versiona | `traza.py`, sola |
 | Lecciones | `/memories/propuestas/` (propone el agente) y `/memories/aprobadas/lecciones.md` (lo que se usa) | Store del servidor de LangGraph | Propone el agente, aprueba una persona. El agente no puede escribir en `aprobadas/` |
 | Mapa del proceso | `conocimiento/proceso.md` | El repositorio | Una persona, con revisión |
 | Millas | Movimientos sin duplicados | SQLite del equipo, `MEMORIA_MILLAS` | El agente de login |

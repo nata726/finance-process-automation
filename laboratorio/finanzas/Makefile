@@ -1,6 +1,6 @@
 # Órdenes del laboratorio de Finanzas, para trabajar desde la terminal.
 # Se corre desde esta carpeta:  make <orden>     ·     make  (sin nada) muestra la lista.
-# Ninguna orden entra a una cuenta real. El ciclo del supervisor solo se corre en seco: mira y no actúa.
+# Solo «make real» trabaja con cuentas reales, y entra a ellas cuando la persona lo pide en el chat. El ciclo del supervisor solo se corre en seco: mira y no actúa.
 SHELL := /bin/bash
 .DEFAULT_GOAL := ayuda
 
@@ -16,7 +16,9 @@ CORRIDA         := salidas/practica
 # Variables que, exportadas en la terminal, pisan a las de práctica y hacen que algo actúe sobre servicios reales.
 RIESGO          := N8N_ORDENES_URL GMAIL_ETIQUETA SUPERVISOR_TUNEL_URL FACTURAS_AGENDA REPORTES_AGENDA CATEGORIAS_LUNES_HORA AGENTE_MODELO
 
-.PHONY: ayuda preparar lint pruebas demo configurar-practica datos-practica practica salud informe ciclo apagar _terminal-limpia _servicio _agente _chat _esperar
+DE_REAL         := PUERTO_SERVICIO=8780 PUERTO_AGENTE=2024 CORRIDA=salidas/real
+
+.PHONY: ayuda preparar lint pruebas demo configurar-practica datos-practica comparar practica real apagar-real salud informe ciclo apagar _terminal-limpia _servicio _agente _servicio-real _agente-real _chat _esperar
 
 ayuda: ## Muestra esta lista
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-20s %s\n", $$1, $$2}'
@@ -39,8 +41,12 @@ demo: ## Demostración completa con un caso inventado; no usa modelo, red ni cue
 configurar-practica: ## Crea la configuración local de práctica, sin mostrar claves ni pisar la que haya: MODELO=proveedor:modelo
 	@uv run python practica.py configurar "$(MODELO)"
 
-datos-practica: ## Deja una exportación de gastos inventada: CORTE=1, 2 (más nueva) o danado (incompleta)
+datos-practica: ## Deja una exportación de gastos inventada: CORTE=1, 2 (más nueva), 3 (casos raros) o danado (incompleta)
 	@uv run python practica.py datos "$(CORTE)"
+
+comparar: ## Compara un corte con el reporte del Project Manager: EXPORTACION=… REPORTE=… SALIDA=…. Sin nada, usa los de práctica
+	@if [ -z "$(EXPORTACION)$(REPORTE)" ]; then uv run python practica.py datos 3 && uv run python procesos/comparar_reporte.py $(CORRIDA)/gastos/corte-3.csv $(CORRIDA)/reporte-inventado.csv || echo "En la práctica es a propósito: hay un cargo inventado sin explicación."; \
+	else uv run python procesos/comparar_reporte.py "$(EXPORTACION)" "$(REPORTE)" $(if $(SALIDA),--salida "$(SALIDA)"); fi
 
 practica: _terminal-limpia ## Enciende servicio de práctica, asistente y chat, y comprueba que respondan
 	@mkdir -p $(CORRIDA)
@@ -48,6 +54,19 @@ practica: _terminal-limpia ## Enciende servicio de práctica, asistente y chat, 
 	@$(MAKE) --no-print-directory _servicio _agente _chat _esperar
 	@$(MAKE) --no-print-directory salud
 	@[ ! -f "$(CHAT)/package.json" ] || echo "Chat: http://localhost:$(PUERTO_CHAT)  (con «localhost»: en 127.0.0.1 abre, pero no responde)"
+
+real: _terminal-limpia ## Enciende el chat con las cuentas reales: sin horarios, sin correos y sin subir a Drive
+	@for puerto in $(PUERTO_SERVICIO) $(PUERTO_AGENTE); do \
+	  if lsof -ti tcp:$$puerto >/dev/null 2>&1; then echo "La práctica está encendida. Apágala primero: make apagar"; exit 1; fi; done
+	@mkdir -p salidas/real
+	@uv run python practica.py configurar-real
+	@$(MAKE) --no-print-directory $(DE_REAL) _servicio-real _agente-real _chat _esperar
+	@$(MAKE) --no-print-directory $(DE_REAL) salud
+	@echo "Cuentas de Adobe que se actualizan: salidas/real/cuentas-adobe.txt"
+	@[ ! -f "$(CHAT)/package.json" ] || echo "Chat: http://localhost:$(PUERTO_CHAT)  ·  pide «actualiza las cuentas»  ·  para apagar: make apagar-real"
+
+apagar-real: ## Apaga lo que encendió «make real»
+	@$(MAKE) --no-print-directory $(DE_REAL) apagar
 
 salud: ## Comprueba que servicio, asistente y chat respondan, y que la terminal esté limpia
 	@mal=""; \
@@ -98,13 +117,32 @@ _servicio:
 	    nohup uv run python -m servicio > $(CORRIDA)/servicio.log 2>&1 < /dev/null & echo $$! > $(CORRIDA)/servicio.pid ); \
 	  echo "  servicio: encendiendo en $(PUERTO_SERVICIO)"; fi
 
+_servicio-real:
+	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; exit 1; \
+	elif [ ! -f servicio/.env ]; then echo "Falta servicio/.env. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
+	else \
+	  ( set -a; . servicio/.env; set +a; \
+	    export AGENTE_PUERTO=$(PUERTO_SERVICIO) AGENTE_DATOS="$$PWD/salidas/agente-real" AGENTE_MILLAS_MODO=lifemiles FACTURAS_PERSONA=1 PLAYWRIGHT_BROWSERS_PATH="$(NAVEGADORES)"; \
+	    export FACTURAS_CUENTAS="$$(uv run python practica.py cuentas-adobe)" AGENTE_CEREBRO_URL="http://127.0.0.1:$(PUERTO_AGENTE)"; \
+	    export AGENTE_PRACTICA= FACTURAS_PRACTICA= AGENTE_AVISOS= N8N_CODIGOS_URL= FACTURAS_SUBIR_URL= FACTURAS_VISTA= ; \
+	    unset FACTURAS_BASE PUNTOS_BASE; \
+	    nohup uv run python -m servicio > $(CORRIDA)/servicio.log 2>&1 < /dev/null & echo $$! > $(CORRIDA)/servicio.pid ); \
+	  echo "  servicio: encendiendo en $(PUERTO_SERVICIO)"; fi
+
+_agente-real:
+	@if ! grep -qE '^AGENTE_MODELO=.+:.+' cerebro/real/.env.real; then echo "Falta el modelo en cerebro/real/.env.real"; exit 1; fi
+	@registro="$$PWD/$(CORRIDA)"; \
+	( cd cerebro/real || exit 1; export SESIONES_AGENTE="$(HOME)/Documents/Finanzas/Agente/sesiones"; \
+	  nohup uv run langgraph dev --no-browser --port $(PUERTO_AGENTE) > "$$registro/agente.log" 2>&1 < /dev/null & echo $$! > "$$registro/agente.pid" ); \
+	echo "  asistente: encendiendo en $(PUERTO_AGENTE)"
+
 _agente:
 	@if lsof -ti tcp:$(PUERTO_AGENTE) >/dev/null 2>&1; then echo "  asistente: ya hay algo escuchando en $(PUERTO_AGENTE)"; \
 	elif [ ! -f cerebro/prueba/.env.prueba ]; then echo "Falta cerebro/prueba/.env.prueba. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
 	elif ! grep -qE '^AGENTE_MODELO=.+:.+' cerebro/prueba/.env.prueba; then echo "Falta el modelo: escribe AGENTE_MODELO=proveedor:modelo en cerebro/prueba/.env.prueba"; exit 1; \
 	else \
 	  registro="$$PWD/$(CORRIDA)"; \
-	  ( cd cerebro/prueba || exit 1; \
+	  ( cd cerebro/prueba || exit 1; export SESIONES_AGENTE="$$registro/sesiones"; \
 	    nohup uv run langgraph dev --no-browser --port $(PUERTO_AGENTE) > "$$registro/agente.log" 2>&1 < /dev/null & echo $$! > "$$registro/agente.pid" ); \
 	  echo "  asistente: encendiendo en $(PUERTO_AGENTE)"; fi
 

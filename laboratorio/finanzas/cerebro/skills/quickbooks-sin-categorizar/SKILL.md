@@ -6,7 +6,7 @@ description: Responder el segundo reporte del Gerente - cuántas transacciones s
 # QuickBooks sin categorizar
 
 **Estado:** incompleta
-**Herramientas:** `ver_reportes`
+**Herramientas:** `ver_reportes`, `ver_quickbooks`
 
 El Gerente pregunta cuántas transacciones sin categorizar tiene cada compañía, a hoy. Se entrega cada lunes. Es solo un reporte: no cambia nada en QuickBooks. El lote que lleva categorías a QuickBooks es otro producto y está en pausa (`categorias-en-quickbooks`).
 
@@ -14,12 +14,14 @@ El Gerente pregunta cuántas transacciones sin categorizar tiene cada compañía
 
 - Preguntan cuántas transacciones faltan por categorizar, en total o por compañía.
 - Preguntan cómo va el reporte de los lunes de QuickBooks.
+- Preguntan si la conexión con QuickBooks funciona.
 
 ## Pasos
 
 1. `ver_reportes()` y mira la fila de QuickBooks: si no tiene fuente, dilo primero.
 2. Di qué falta y quién lo resuelve, con la tabla de abajo.
 3. No busques el número por otro camino: el lote de categorías no lo da.
+4. Solo si preguntan por la conexión, `ver_quickbooks()`. Di primero que es la compañía de prueba del proveedor, no una de Inflight.
 
 ## Reglas
 
@@ -30,10 +32,11 @@ El Gerente pregunta cuántas transacciones sin categorizar tiene cada compañía
 | Una cuenta con aviso de conexión no se informa como cero: se dice «sin dato» y desde cuándo | Propuesto |
 | Si falta leer una cuenta, el total se rotula como parcial | Propuesto |
 | La API contable no entrega la bandeja de pendientes | Explícito (P-51) |
+| Lo que trae `ver_quickbooks` es de la compañía de prueba: sirve para comprobar la conexión, no para el reporte | Explícito |
 
 ## Lo que nunca haces
 
-- No das un número: hoy no hay de dónde leerlo.
+- No das un número del reporte: hoy no hay de dónde leerlo. Los recuentos de la compañía de prueba no lo son.
 - No dices «cero» ni «al día» cuando falta la lectura.
 - No usas el lote de categorías como si fuera este reporte.
 - No escribes ni cambias nada en QuickBooks.

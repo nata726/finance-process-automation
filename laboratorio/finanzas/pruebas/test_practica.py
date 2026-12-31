@@ -48,7 +48,7 @@ def test_el_servicio_de_practica_no_lee_la_carpeta_real_de_finanzas():
 
 
 def test_los_cortes_inventados_se_leen_y_traen_facturas_para_cruzar(tmp_path):
-    for nombre, cargos in (("1", 12), ("2", 14), ("danado", 5)):
+    for nombre, cargos in (("1", 12), ("2", 14), ("3", 22), ("danado", 5)):
         practica.sembrar(nombre, tmp_path)
         assert len(leer(mas_reciente(tmp_path / "gastos"))["gastos"]) == cargos
     assert len(Registro(tmp_path / "facturas/facturas.sqlite").listar("adobe")) == 2
@@ -68,3 +68,28 @@ def test_la_carpeta_del_chat_admite_la_virgulilla_y_sin_chat_lo_dice(tmp_path):
     assert f'cd "{chat}"' in orden.stdout  # la terminal no convierte «~» en CHAT=~/…: llega tal cual
     falta = subprocess.run(["make", "_chat", "PUERTO_CHAT=1", "CHAT=/no/existe"], cwd=LAB, capture_output=True, text=True)
     assert falta.returncode != 0 and "/no/existe" in falta.stdout
+
+
+# --- Con cuentas reales -----------------------------------------------------------------------------------------------
+
+def test_configurar_real_copia_solo_el_modelo_y_arma_la_lista_de_cuentas(tmp_path):
+    prueba, real, lista, casa = tmp_path / ".env.prueba", tmp_path / "real/.env.real", tmp_path / "cuentas.txt", tmp_path / "hermes"
+    prueba.write_text("AGENTE_MODELO=proveedor:modelo\nAGENTE_CLAVE_ENV=PROVEEDOR_API_KEY\nN8N_ORDENES_URL=https://no.debe.pasar\n")
+    for nombre in ("uno", "dos", "sin-clave"):
+        (casa / nombre / "chrome").mkdir(parents=True)
+    (casa / "sin-ventana").mkdir()
+    practica.configurar_real(prueba, real, lista, casa, tiene_acceso=lambda c: c not in ("adobe:sin-clave", "adobe"))
+    v = variables(real)
+    assert (v["AGENTE_MODELO"], v["SERVICIO_URL"], v["N8N_ORDENES_URL"]) == ("proveedor:modelo", "http://127.0.0.1:8780", "")
+    assert "practica" not in v["MEMORIA_MILLAS"] and "@" not in real.read_text()
+    assert practica.cuentas_adobe(lista) == "adobe:dos,adobe:uno"
+    lista.write_text("# solo una\nadobe:uno\n")
+    practica.configurar_real(prueba, real, lista, casa, tiene_acceso=lambda c: True)
+    assert practica.cuentas_adobe(lista) == "adobe:uno"  # lo que la persona recortó se respeta
+
+
+def test_make_real_no_usa_la_practica_ni_enciende_lo_que_no_toca():
+    orden = subprocess.run(["make", "-n", "_servicio-real", "PUERTO_SERVICIO=1"], cwd=LAB, capture_output=True, text=True).stdout
+    assert "AGENTE_MILLAS_MODO=lifemiles" in orden and "FACTURAS_PERSONA=1" in orden and "agente-prueba" not in orden
+    for vacia in ("AGENTE_PRACTICA=", "FACTURAS_PRACTICA=", "FACTURAS_SUBIR_URL=", "AGENTE_AVISOS=", "N8N_CODIGOS_URL="):
+        assert f"{vacia} " in orden

@@ -196,7 +196,7 @@ La lista vive en `catalogo.json`; el asistente la lee con la herramienta `ver_re
 |---|---|---|---|---|---|
 | 1 | Recibos pendientes | ¿Cuántos recibos faltan por titular, a hoy? | construido, por validar | Leer el módulo sin exportar a mano; la regla del falso pendiente; frecuencia, columnas y meses del reporte; comparar con el reporte del Project Manager del mismo día; validar los controles de la preparación | Tecnología, Project Manager y Gerente |
 | 2 | QuickBooks sin categorizar | ¿Cuántas transacciones sin categorizar tiene cada compañía, a hoy? | falta la fuente | Qué cuenta como «sin categorizar»; una vía para leer la bandeja de pendientes, que la API contable no entrega; el archivo de categorías de cada compañía | Gerente, Tecnología y Project Manager |
-| 3 | Inventario | ¿Qué equipos hay, cuánto costaron, dónde están y quién los usa? | falta la fuente | Saber si el ERP llevará el inventario; una copia vigente del registro; formato y frecuencia del reporte; una vía permitida para los pedidos de Amazon | Tecnología, Project Manager y Gerente |
+| 3 | Inventario | ¿Qué equipos hay, cuánto costaron, dónde están y quién los usa? | construido en parte, por validar | Saber si el ERP llevará el inventario; una copia vigente del registro; formato y frecuencia del reporte; el usuario con que el agente entra a Amazon y la primera corrida real; las compras de otros comercios | Tecnología, Project Manager y Gerente |
 | 4 | Puntos de fidelidad | ¿Qué vuelos de la empresa generaron puntos y cuáles no? | construido en parte, por validar | Saber si el reporte es vuelo por vuelo o de saldos; una vía permitida para cada programa; el margen de espera antes de decir «sin puntos» | Gerente y Project Manager |
 | 5 | Gastos de TI | ¿Cuánto se paga en nube, servicios de IA, licencias y suscripciones? | espera al reporte de recibos | Validar primero el reporte de recibos; confirmar el alcance y los datos que identifican cada gasto | Gerente y Project Manager |
 | 6 | Caja semanal | ¿Habrá caja suficiente para los gastos de las próximas semanas? | espera al reporte de recibos | Validar primero el reporte de recibos; confirmar el día y la vigencia del reporte; demostrar que da lo mismo que el Excel | Gerente y Project Manager |
@@ -217,7 +217,7 @@ La lista vive en `catalogo.json`; el asistente la lee con la herramienta `ver_re
 
 **Práctica y datos reales.** Sin una fuente real, el servicio responde `sin_fuente`. Los datos inventados se usan solo con `AGENTE_PRACTICA=1`, que `make practica` enciende, y cada respuesta lo dice.
 
-Para encenderla desde cero: `make configurar-practica MODELO=<proveedor:modelo>` una sola vez y después `make practica`. `make datos-practica CORTE=2` cambia la exportación inventada. Los pasos están en la [guía de la terminal](../../docs/05-orquestacion/operacion-desde-la-terminal.md).
+Para encenderla desde cero: `make configurar-practica MODELO=<proveedor:modelo>` una sola vez y después `make practica`. `make datos-practica CORTE=2` cambia la exportación inventada, y `make comparar` la compara con un reporte inventado del Project Manager. Con archivos propios: `make comparar EXPORTACION=… REPORTE=…`, siempre fuera del repositorio. Los pasos están en la [guía de la terminal](../../docs/05-orquestacion/operacion-desde-la-terminal.md).
 
 Pedir uno que no tiene modelo no ejecuta nada: responde qué falta y quién lo resuelve.
 

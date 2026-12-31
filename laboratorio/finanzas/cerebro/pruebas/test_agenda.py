@@ -195,3 +195,54 @@ def test_la_hora_del_lunes_sale_del_entorno(monkeypatch):
     assert supervisor.lunes_del_entorno() == 6
     monkeypatch.delenv("CATEGORIAS_LUNES_HORA")
     assert supervisor.lunes_del_entorno() is None
+
+
+def test_la_entrega_a_drive_se_pide_una_vez_al_dia(tmp_path):
+    servicio = ConFacturas()
+    s, _ = _con_agenda(tmp_path, servicio, datetime(2027, 1, 1, 8, 5), agenda=(("adobe:entrega", 8),))
+    s.ciclo()
+    s.ciclo()
+    assert servicio.pedidos == [{"ruta": "facturas", "proveedor": "adobe:entrega", "clave": "adobe:entrega:2027-01-01"}]
+
+
+# --- Retomar lo que cortó un reinicio ---------------------------------------------------------------------------------
+
+def _cortado(creado="2026-12-22T06:00:00", estado="interrumpido"):
+    return {"trabajo": "f-9", "proveedor": "adobe:entrega", "estado": estado, "mensaje": "Se cortó.", "creado": creado}
+
+
+def test_retoma_lo_interrumpido_y_lo_anota(tmp_path):
+    servicio = ConFacturas(facturas=[_cortado()])
+    s, _ = _con_agenda(tmp_path, servicio, datetime(2026, 12, 22, 7, 5), agenda=())
+    assert s.ciclo(en_seco=True)["haria"] == [{"accion": "retomar", "trabajo": "f-9"}] and servicio.pedidos == []
+    s.ciclo(recuperar=False, avisar=False)
+    assert servicio.pedidos == []
+    informe = s.ciclo()
+    assert servicio.pedidos == [{"ruta": "facturas", "retomar": "f-9"}]
+    assert {"accion": "retomar", "trabajo": "f-9", "ok": True} in informe["acciones"]
+
+
+@pytest.mark.parametrize("trabajo", [_cortado(creado="2026-12-20T06:00:00"), _cortado(estado="detenido"), _cortado(estado="completado")])
+def test_no_retoma_lo_viejo_ni_lo_que_termino(tmp_path, trabajo):
+    servicio = ConFacturas(facturas=[trabajo])
+    s, _ = _con_agenda(tmp_path, servicio, datetime(2026, 12, 22, 7, 5), agenda=())
+    s.ciclo()
+    assert servicio.pedidos == []
+
+
+def test_cada_ciclo_deja_su_senal_y_en_seco_no(tmp_path):
+    class ConLatido(ConFacturas):
+        latidos = 0
+
+        def __call__(self, metodo, ruta, **opciones):
+            if ruta == "/latido":
+                self.latidos += 1
+                return {"ok": True}
+            return super().__call__(metodo, ruta, **opciones)
+    servicio = ConLatido()
+    s, _ = _con_agenda(tmp_path, servicio, datetime(2026, 12, 22, 7, 5), agenda=())
+    s.ciclo(en_seco=True)
+    s.ciclo(recuperar=False, avisar=False)
+    assert servicio.latidos == 0
+    s.ciclo()
+    assert servicio.latidos == 1

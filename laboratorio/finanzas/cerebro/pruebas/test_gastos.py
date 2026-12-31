@@ -109,6 +109,17 @@ def test_el_agente_tiene_la_herramienta_de_pendientes_y_no_pide_permiso_para_lee
     assert "ver_recibos_pendientes" not in agente.PERMISOS
 
 
+def test_lo_que_no_es_un_pendiente_claro_llega_al_chat(monkeypatch):
+    listas = {"por_revisar": {"reabierto": 1}, "aparte": {"interes": 2}, "confirmados_sin_recibo": 3,
+              "sin_titular_por_tarjeta": [{"tarjeta": "••1111", "sin_recibo": 1}]}
+    monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: {**PENDIENTES, **listas})
+    salida = json.loads(herramientas.ver_recibos_pendientes.invoke({}))
+    assert {k: salida.get(k) for k in listas} == listas
+    monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: {**REPORTE, "por_revisar": 2, "confirmados_sin_recibo": 1})
+    salida = json.loads(herramientas.ver_reporte_gastos.invoke({"desde": "2026-11-01", "hasta": "2026-12-31"}))
+    assert (salida["por_revisar"], salida["confirmados_sin_recibo"]) == (2, 1)
+
+
 def test_los_avisos_de_lectura_llegan_al_chat(monkeypatch):
     avisos = {"repetidos": 1, "iguales_sin_id": 2, "ids_en_conflicto": 3}
     monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: {**(PENDIENTES if "pendientes" in r else REPORTE), **avisos})

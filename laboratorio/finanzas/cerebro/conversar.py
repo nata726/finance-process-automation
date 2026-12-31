@@ -11,14 +11,9 @@ import time
 
 from langgraph_sdk.client import get_sync_client
 
+from traza import NOMBRES
+
 SERVIDOR = os.environ.get("AGENTE_SERVIDOR", "http://127.0.0.1:2024")
-NOMBRES = {"ver_reportes": "mira cómo va cada reporte", "preparar_reporte": "prepara el reporte",
-           "ver_corrida": "mira cómo quedó el reporte", "decidir_reporte": "anota tu decisión sobre el reporte",
-           "estado_finanzas": "consulta el estado del servicio", "listar_trabajos": "lista los trabajos",
-           "ver_trabajo": "mira un trabajo", "revisar_millas": "revisa las millas en LifeMiles",
-           "avisar_sesion_lista": "avisa que la sesión está lista", "movimientos_millas": "lee los movimientos guardados",
-           "task": "delega en un subagente", "write_todos": "escribe su plan", "write_file": "escribe en su memoria",
-           "edit_file": "edita su memoria", "read_file": "lee un archivo", "ls": "mira sus archivos"}
 GRIS, MAR, NARANJA, NEGRITA, FIN = "\033[90m", "\033[36m", "\033[33m", "\033[1m", "\033[0m"
 
 

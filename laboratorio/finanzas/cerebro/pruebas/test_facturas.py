@@ -25,7 +25,7 @@ def test_obtener_facturas_pide_el_trabajo_espera_y_devuelve_el_resumen(monkeypat
     monkeypatch.setattr(herramientas, "_pedir", pedir)
     monkeypatch.setattr(herramientas.time, "sleep", lambda _s: None)
     salida = json.loads(herramientas.obtener_facturas.invoke({}))
-    assert pedidos[0] == ("POST", "/trabajos", {"data": {"ruta": "facturas", "proveedor": "adobe"}})
+    assert pedidos[0] == ("POST", "/trabajos", {"data": {"ruta": "facturas", "proveedor": "adobe", "pidio": "chat"}})
     assert salida["estado"] == "completado" and salida["resumen"]["nuevas"] == 2
     assert "ver_facturas" in salida["siguiente"]
 
@@ -75,7 +75,7 @@ def test_obtener_facturas_de_otra_cuenta_de_adobe(monkeypatch):
     pedidos = []
     monkeypatch.setattr(herramientas, "_pedir", lambda m, r, **o: pedidos.append(o) or {"trabajo": "f-9", "estado": "espera_turno"})
     herramientas.obtener_facturas.invoke({"proveedor": "adobe", "cuenta": "teamadmin"})
-    assert pedidos[0] == {"data": {"ruta": "facturas", "proveedor": "adobe:teamadmin"}}
+    assert pedidos[0] == {"data": {"ruta": "facturas", "proveedor": "adobe:teamadmin", "pidio": "chat"}}
 
 
 def test_todas_las_cuentas_en_un_solo_pedido_y_dice_cuales_no_terminaron(monkeypatch):
@@ -98,3 +98,17 @@ def test_el_supervisor_avisa_si_alguna_cuenta_no_termino(tmp_path):
     s.pedir = lambda *a, **k: {"facturas": [trabajo]}
     s._revisar_trabajos(datetime(2026, 12, 30, 12, 5), lambda clave, texto, *_: hallados.append(texto))
     assert len(hallados) == 1 and "ventas" in hallados[0]
+
+
+def test_ver_pedidos_amazon_solo_consulta_y_exporta_si_lo_piden(monkeypatch):
+    pedidos, abiertos = [], []
+
+    def pedir(metodo, ruta, **_):
+        pedidos.append((metodo, ruta))
+        return {"estado": "listo", "pedidos": 3} if metodo == "GET" else {"estado": "listo", "excel": "/x/pedidos.xlsx"}
+    monkeypatch.setattr(herramientas, "_pedir", pedir)
+    monkeypatch.setattr(herramientas, "_abrir_en_finder", abiertos.append)
+    assert json.loads(herramientas.ver_pedidos_amazon.invoke({}))["pedidos"] == 3
+    assert pedidos == [("GET", "/pedidos")] and not abiertos
+    assert json.loads(herramientas.ver_pedidos_amazon.invoke({"exportar": True}))["archivo"] == abiertos[0] == "/x/pedidos.xlsx"
+    assert "ver_pedidos_amazon" not in agente.PERMISOS and agente.PERMISOS["obtener_facturas"] is True

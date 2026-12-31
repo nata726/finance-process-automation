@@ -187,7 +187,15 @@ Es la ruta de millas. **Corre en el equipo, no en Docker,** porque usa una venta
 | `POST /trabajos/{p-id}/movimientos` | `{"partes": [...], "cuenta": "corriente"}`: lo que transcribió el modelo, trozo por trozo. Se lee con el mismo lector de números y pasa por el mismo control de saldos |
 | `GET /estado` | Si la copia cuadra con lo registrado |
 | `GET /fuentes` | De qué fuentes hay datos reales, cuáles son de práctica (`AGENTE_PRACTICA=1`) y cuáles faltan |
-| `GET /salud` | Si está encendido; no pide clave |
+| `GET /quickbooks` | Lo que lee la API de QuickBooks en la compañía de prueba del proveedor. Solo recuentos |
+| `POST /trabajos` con `ruta=cuentas` | Actualiza Adobe, Amazon y LifeMiles en un solo trabajo («u-…»), y después Drive y `Facturas.xlsx`. Uno a la vez. `esperando_persona`: un sitio pide un código o «soy humano» |
+| `GET /cuentas` | Por cuenta: última corrida, facturas registradas, nuevas, en Drive, por subir y por revisar; y la entrega de cada mes. Sin importes |
+| `GET /novedades?desde=…&cuenta=…` | La bitácora: lo que avisaron las corridas y n8n, en orden, y lo que sigue pendiente. Sin importes ni correos |
+| `GET /pedidos` | Los pedidos de Amazon ya bajados, su cargo y cuántas filas de inventario proponen. Sin importes |
+| `POST /pedidos/exportar` | El Excel con las filas propuestas y el cruce, en una carpeta del equipo. No escribe en el inventario |
+| `GET /salud` | Si está encendido y hace cuántos minutos revisó el supervisor; no pide clave |
+| `POST /latido` | La señal que deja el supervisor en cada ciclo |
+| `POST /trabajos` con `ruta=facturas` y `retomar=<trabajo>` | Sigue, una sola vez, un trabajo que cortó un reinicio |
 
 Las respuestas llevan recuentos, identificadores y motivos, nunca importes ni descripciones, porque n8n las reenvía por correo.
 

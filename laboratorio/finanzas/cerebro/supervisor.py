@@ -131,7 +131,13 @@ class Supervisor:
                 correos = self._revisar_correos(eventos, ahora, hallar, acciones, recuperar)
             self._revisar_avisos(eventos, hallar, acciones, recuperar, haria)
             self._revisar_trabajos(ahora, hallar)
+            if recuperar:
+                try:
+                    self.pedir("POST", "/latido")  # quien vigile desde fuera sabe así que el supervisor sigue vivo
+                except Exception:  # noqa: BLE001, S110 - sin la señal, el ciclo sigue
+                    pass
             if recuperar or en_seco:
+                self._retomar(ahora, acciones, haria)
                 self._cumplir_agenda(ahora, acciones, haria)
                 self._cumplir_semanal(ahora, acciones, haria)
                 self._cumplir_reportes(ahora, acciones, haria)
@@ -218,6 +224,25 @@ class Supervisor:
             if plazo and minutos is not None and minutos > plazo:
                 hallar(f"colgado:{t.get('trabajo')}", f"El trabajo {t.get('trabajo')} lleva {int(minutos)} minutos "
                        f"en «{t.get('estado')}» (plazo: {plazo}). No se reintenta solo.")
+
+    def _retomar(self, ahora, acciones, haria=None):
+        """Lo que cortó un reinicio en las últimas 24 horas se retoma una vez. El servicio decide si se puede: lo que rechazó
+        el sitio, o esperaba a una persona, nunca llega aquí como «interrumpido»."""
+        from herramientas import _minutos_desde
+        for t in self.pedir("GET", "/trabajos").get("facturas") or []:
+            minutos = _minutos_desde(t.get("creado"), ahora)
+            if t.get("estado") != "interrumpido" or minutos is None or minutos > 24 * 60:
+                continue
+            if haria is not None:
+                haria.append({"accion": "retomar", "trabajo": t["trabajo"]})
+                continue
+            respuesta = self.pedir("POST", "/trabajos", data={"ruta": "facturas", "retomar": t["trabajo"]})
+            if respuesta.get("estado") == "espera_turno":
+                continue  # hay otra en curso: se retoma en el siguiente ciclo
+            self._sql("INSERT INTO acciones (hora, accion, trabajo, clave, resultado) VALUES (?, ?, ?, ?, ?)",
+                      ahora.isoformat(timespec="seconds"), "retomar", t["trabajo"], t.get("proveedor", ""),
+                      json.dumps({k: respuesta.get(k) for k in ("trabajo", "estado", "error")}, ensure_ascii=False)[:500])
+            acciones.append({"accion": "retomar", "trabajo": t["trabajo"], "ok": "error" not in respuesta})
 
     def _cumplir_agenda(self, ahora, acciones, haria=None):
         """Una descarga por cuenta y por día, desde su hora. Una vez pedida, no se repite ese día pase lo que pase;
