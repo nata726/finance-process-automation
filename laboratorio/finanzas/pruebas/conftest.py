@@ -6,6 +6,7 @@ práctica en un puerto local. Las demás corren igual. En el equipo, sin esa var
 
 import inspect
 import os
+import tempfile
 
 import pytest
 
@@ -16,6 +17,9 @@ ACCESORIOS_CON_NAVEGADOR = {"practica", "entrar"}
 
 
 def pytest_configure(config):
+    # Las carpetas de trabajo de la persona no se tocan: sin esto, una prueba que no diga la suya escribiría en el registro real.
+    for nombre in ("FACTURAS_BASE", "QUICKBOOKS_BASE"):
+        os.environ[nombre] = tempfile.mkdtemp(prefix=f"pruebas-{nombre.lower()}-")
     config.addinivalue_line("markers", "navegador: abre un navegador real; se salta con SIN_NAVEGADOR=1")
 
 

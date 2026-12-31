@@ -1,5 +1,6 @@
 """Subir a Drive las facturas bajadas, por el webhook de n8n: una vez cada una, con la clave del servicio."""
 
+import hashlib
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,7 +29,8 @@ def n8n():
                 self.send_response(500)
                 self.end_headers()
                 return
-            datos = json.dumps({"enlace": f"https://drive.ejemplo/{len(vistos['pedidos'])}", "id": "x"}).encode()
+            datos = json.dumps({"enlace": f"https://drive.ejemplo/{len(vistos['pedidos'])}", "huella": hashlib.sha256(
+                cuerpo.split(b"application/pdf\r\n\r\n")[1].split(b"\r\n--")[0]).hexdigest()}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(datos)))

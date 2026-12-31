@@ -1,0 +1,775 @@
+{
+  "name": "Finanzas · Suscripciones a Drive",
+  "nodes": [
+    {
+      "id": "7f02cf1a-778a-4ad6-bffc-cba5f3edb942",
+      "name": "Llega un documento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "finanzas-suscripciones",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "0e92eaef-413c-4d54-bcc0-a086d75a4960",
+      "name": "Revisar lo que llegó",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        240
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Solo pasan nombres simples: van dentro de una búsqueda de Drive y dan nombre a las carpetas.\nconst llegada = $input.first();\nconst b = llegada.json.body || {};\nconst texto = (v) => String(v || '').normalize('NFC').trim();\nconst d = { accion: texto(b.accion), proveedor: texto(b.proveedor), mes: texto(b.mes), cuenta: texto(b.cuenta), nombre: texto(b.nombre), huella: texto(b.huella) };\nconst nombre = /^[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]{0,39}$/u;\nconst archivo = Object.keys(llegada.binary || {})[0] || '';\nconst bien = ['Adobe'].includes(d.proveedor) && /^20\\d\\d-(0[1-9]|1[0-2])$/.test(d.mes) && nombre.test(d.cuenta)\n  && /^(Factura|Recibo)-[\\w-]{1,40}\\.pdf$/.test(d.nombre) && /^[0-9a-f]{64}$/.test(d.huella)\n  && archivo && llegada.binary[archivo].mimeType === 'application/pdf';\nconst ruta = d.accion === 'comprobar' ? 'comprobar' : d.accion === 'guardar' && bien ? 'guardar' : 'rechazar';\nreturn [{ json: { ...d, ruta, archivo }, binary: llegada.binary }];"
+      }
+    },
+    {
+      "id": "df5492ae-2e57-4c2d-b62a-dda404acb392",
+      "name": "¿Qué pide?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        224
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "comprobar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ruta }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "comprobar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "guardar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ruta }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "guardar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "rechazar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ruta }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "rechazar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cb83dfa1-df97-40d5-bccd-102cc7dbbdb5",
+      "name": "Ver la carpeta compartida",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "name = 'Subscription Receipts' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+        "returnAll": true,
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "23528df9-5227-48d2-8696-0f0263d5fc10",
+      "name": "¿Se puede guardar ahí?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const c = $input.all().map((i) => i.json).find((x) => x.id === 'ID-DE-LA-CARPETA');\nreturn [{ json: { puede_guardar: Boolean(c && c.capabilities && c.capabilities.canAddChildren) } }];"
+      }
+    },
+    {
+      "id": "90668b0d-d2e9-41e7-bbd5-e73e637b4771",
+      "name": "Responder si se puede",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ puede_guardar: $json.puede_guardar }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "d0a8f21f-b5d7-4b96-9ca6-0deda210ff48",
+      "name": "Buscar la del proveedor",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        240
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $json.proveedor }}' and mimeType = 'application/vnd.google-apps.folder' and 'ID-DE-LA-CARPETA' in parents and trashed = false",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "6334ecd0-6954-4d99-a847-380e77133300",
+      "name": "¿Hay carpeta del proveedor?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "c6f1ca1b-1f7c-4e62-8861-f4dbf11b07e5",
+      "name": "Buscar la del mes",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1344,
+        240
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $('Revisar lo que llegó').first().json.mes }}' and mimeType = 'application/vnd.google-apps.folder' and '{{ $json.id }}' in parents and trashed = false",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "3f975669-acd0-44b0-a71d-3368803535af",
+      "name": "Crear la del proveedor",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        320
+      ],
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "={{ $('Revisar lo que llegó').first().json.proveedor }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID-DE-LA-CARPETA"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d0334909-5b39-4a37-9dfa-d6037198728e",
+      "name": "Responder que no sirve",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        432
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'El documento no trae los datos completos.' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "7213c96b-efc2-41a6-8dbd-52cf1a3b1752",
+      "name": "¿Hay carpeta del mes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "85c1cba5-5fc6-434d-a6c9-3ae4e03732b7",
+      "name": "Buscar la de la cuenta",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2016,
+        240
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "=name = '{{ $('Revisar lo que llegó').first().json.cuenta }}' and mimeType = 'application/vnd.google-apps.folder' and '{{ $json.id }}' in parents and trashed = false",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "7d447c84-7237-431e-afc9-df36f3da28c5",
+      "name": "Crear la del mes",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1792,
+        320
+      ],
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "={{ $('Revisar lo que llegó').first().json.mes }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Buscar la del proveedor').first().json.id || $('Crear la del proveedor').first().json.id }}"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8abf7aa8-2c7b-492f-bac3-0c4075dd7e9c",
+      "name": "¿Hay carpeta de la cuenta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2240,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "dbdfdad4-e92c-4996-bd80-90a317e81f13",
+      "name": "Buscar el documento",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2688,
+        240
+      ],
+      "parameters": {
+        "resource": "fileFolder",
+        "operation": "search",
+        "searchMethod": "query",
+        "queryString": "='{{ $json.id }}' in parents and trashed = false",
+        "returnAll": true,
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "2c5c985a-5169-4a9f-bca8-7218347b9b8b",
+      "name": "Crear la de la cuenta",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2464,
+        320
+      ],
+      "parameters": {
+        "resource": "folder",
+        "operation": "create",
+        "name": "={{ $('Revisar lo que llegó').first().json.cuenta }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Buscar la del mes').first().json.id || $('Crear la del mes').first().json.id }}"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "495a30b5-f5ec-4380-9bb5-00a1e3ae60a8",
+      "name": "Elegir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        240
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Ya está si hay un archivo con el mismo contenido: la huella la calcula Drive, no quien lo manda.\nconst llegada = $('Revisar lo que llegó').first();\nconst igual = $input.all().map((i) => i.json).find((a) => a.id && a.sha256Checksum === llegada.json.huella);\nreturn [{ json: { ...llegada.json, id: igual ? igual.id : '', ya_estaba: Boolean(igual) }, binary: llegada.binary }];"
+      }
+    },
+    {
+      "id": "a9d6d0af-56fa-4501-8a1e-c4c061264c9f",
+      "name": "¿Ya está?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3136,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ya_estaba }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "f6c67592-470b-4887-ae05-bedd81c03d97",
+      "name": "Responder con el enlace",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3584,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ enlace: 'https://drive.google.com/file/d/' + $json.id + '/view', huella: $json.sha256Checksum || $json.huella, ya_estaba: $json.ya_estaba === true }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "b02f2a18-d8b3-4d0f-b00a-0d7896032a7e",
+      "name": "Guardar el documento",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3360,
+        320
+      ],
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "name": "={{ $json.nombre }}",
+        "inputDataFieldName": "={{ $json.archivo }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Buscar la de la cuenta').first().json.id || $('Crear la de la cuenta').first().json.id }}"
+        },
+        "options": {
+          "simplifyOutput": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Llega un documento": {
+      "main": [
+        [
+          {
+            "node": "Revisar lo que llegó",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar lo que llegó": {
+      "main": [
+        [
+          {
+            "node": "¿Qué pide?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué pide?": {
+      "main": [
+        [
+          {
+            "node": "Ver la carpeta compartida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar la del proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder que no sirve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver la carpeta compartida": {
+      "main": [
+        [
+          {
+            "node": "¿Se puede guardar ahí?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Se puede guardar ahí?": {
+      "main": [
+        [
+          {
+            "node": "Responder si se puede",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar la del proveedor": {
+      "main": [
+        [
+          {
+            "node": "¿Hay carpeta del proveedor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay carpeta del proveedor?": {
+      "main": [
+        [
+          {
+            "node": "Buscar la del mes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear la del proveedor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar la del mes": {
+      "main": [
+        [
+          {
+            "node": "¿Hay carpeta del mes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear la del proveedor": {
+      "main": [
+        [
+          {
+            "node": "Buscar la del mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay carpeta del mes?": {
+      "main": [
+        [
+          {
+            "node": "Buscar la de la cuenta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear la del mes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar la de la cuenta": {
+      "main": [
+        [
+          {
+            "node": "¿Hay carpeta de la cuenta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear la del mes": {
+      "main": [
+        [
+          {
+            "node": "Buscar la de la cuenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay carpeta de la cuenta?": {
+      "main": [
+        [
+          {
+            "node": "Buscar el documento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear la de la cuenta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar el documento": {
+      "main": [
+        [
+          {
+            "node": "Elegir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear la de la cuenta": {
+      "main": [
+        [
+          {
+            "node": "Buscar el documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir": {
+      "main": [
+        [
+          {
+            "node": "¿Ya está?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ya está?": {
+      "main": [
+        [
+          {
+            "node": "Responder con el enlace",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guardar el documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar el documento": {
+      "main": [
+        [
+          {
+            "node": "Responder con el enlace",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Bogota",
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}

@@ -5,6 +5,7 @@ en celdas). Las reglas aceptan las dos formas. Lo leído pasa después por `vali
 """
 
 import re
+import unicodedata
 from datetime import datetime
 
 from control_saldos import numero
@@ -19,7 +20,7 @@ _VALOR = re.compile(r"\(?\d[\d.,]*\)?%?")
 
 # El código de pedido de Adobe: dos letras, varios dígitos y dos a cuatro letras. Un OCR puede separarlo de su
 # etiqueta (lee las dos columnas del encabezado mezcladas); por su forma se reconoce igual.
-_PEDIDO = r"[A-Z]{2}\d{8,}[A-Z]{2,4}"
+_PEDIDO = PEDIDO_ADOBE = r"[A-Z]{2}\d{8,}[A-Z]{2,4}"
 
 
 def _uno(patron, texto):
@@ -89,6 +90,7 @@ def _articulos(texto):
 
 def leer_amazon(texto):
     """La factura de un pedido de Amazon, separada por envíos. `pendiente`: todavía falta despachar algo."""
+    texto = unicodedata.normalize("NFKC", texto)  # el PDF junta algunas letras en una sola («ﬁ»)
     pedido = _uno(r"order number:\s*(\d{3}-\d{7}-\d{7})", texto) or _uno(r"Order #\s*(\d{3}-\d{7}-\d{7})", texto)
     partes = re.split(rf"Shipped on {_FECHA_LARGA}", texto.split("Payment information")[0])
     envios = [{"fecha": _fecha_larga(dia), "articulos": _articulos(cuerpo), "subtotal": _monto(r"Item\(s\) Subtotal", cuerpo),

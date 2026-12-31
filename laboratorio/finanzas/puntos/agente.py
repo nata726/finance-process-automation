@@ -47,6 +47,10 @@ class Bloqueo(Alto):
     """El sitio bloqueó la ventana. No se insiste."""
 
 
+class Captcha(Bloqueo):
+    """El sitio pidió «soy humano». No se pasa solo: lo marca la persona."""
+
+
 class Cargando(Alto):
     """La página todavía está en blanco o redirigiendo. Hay que esperar un poco y volver a mirar."""
 
@@ -236,7 +240,7 @@ def ingresar(a, acceso, espera=30):
         fin = time.monotonic() + espera
         while not pagina.locator(campo_usuario).first.is_visible():
             if _visible(pagina, CAPTCHA):
-                raise Bloqueo("El sitio pidió un captcha. No se insiste: entra tú en la ventana si hace falta.")
+                raise Captcha("El sitio pidió un captcha. No se insiste: entra tú en la ventana si hace falta.")
             if not practica:
                 enlace = pagina.get_by_text("Correo o número Lifemiles", exact=True)
                 if enlace.count() and enlace.first.is_visible():
@@ -257,7 +261,7 @@ def ingresar(a, acceso, espera=30):
         while time.monotonic() < fin:
             pagina.wait_for_timeout(500)
             if _visible(pagina, CAPTCHA):
-                raise Bloqueo("El sitio pidió un captcha. No se insiste: entra tú en la ventana si hace falta.")
+                raise Captcha("El sitio pidió un captcha. No se insiste: entra tú en la ventana si hace falta.")
             if _visible(pagina, CODIGO_O_RETO):
                 raise FaltaCodigo("LifeMiles pidió un código de verificación.")
             try:
@@ -465,9 +469,14 @@ def sesion(a):
 
 def comparar(a):
     """Lee la cuenta y la compara con los vuelos. Devuelve datos, no texto: una fila por vuelo."""
-    texto = _vuelos(a)
+    try:
+        texto, falta = _vuelos(a), None
+    except Alto as alto:  # sin la lista no hay con qué comparar, pero la actividad se lee y se guarda igual
+        texto, falta = "", str(alto)
     with sync_playwright() as pw:
         cuenta, hoja = _leer(pw, a)
+        if falta:
+            return {"vuelos": [], "cuenta": cuenta, "sin_vuelos": falta}
         salida = hoja.evaluate("""([texto, cuenta]) => {
           const leido = Comprobador.leerVuelos(texto, 'dm');
           const ajustes = {hoy: cuenta.hasta, programas: {lifemiles: {espera: 8, meses: 12, empresa: false}}};
@@ -485,6 +494,7 @@ def comparar(a):
 
 def puntos(a):
     """Lee la cuenta, la compara con los vuelos y dice cuáles faltan."""
+    _vuelos(a)  # aquí la persona quiere la comparación: si falta la lista, se dice antes de abrir nada
     datos = comparar(a)
     vuelos, cuenta = datos["vuelos"], datos["cuenta"]
     bien = sum(v["resultado"] == "Registrado" for v in vuelos)

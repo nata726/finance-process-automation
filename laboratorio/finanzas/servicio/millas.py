@@ -35,6 +35,8 @@ MENSAJES = {
 }
 PIDE_CODIGO = ("LifeMiles pidió un código de verificación. Escríbelo tú en la ventana de Chrome de este equipo y "
                "responde «Listo». El agente ya escribió el acceso guardado.")
+PIDE_CAPTCHA = ("LifeMiles pide marcar «soy humano». Márcalo tú en la ventana de Chrome de este equipo, termina de entrar y "
+                "responde «Listo».")
 COPIAR_AADVANTAGE = ("Entra tú a AAdvantage en tu navegador, abre tu actividad, copia todo y mándalo como archivo "
                      "(o usa el script paso a paso). El agente no abre el sitio de American.")
 FALTA_AADVANTAGE = ("Una persona pega la actividad en el formulario de n8n. American exige un permiso escrito "
@@ -142,7 +144,9 @@ def _fallo(error):
 
 
 class Millas:
-    def __init__(self, base, lector, avisar=avisar_por_http):
+    def __init__(self, base, lector, avisar=avisar_por_http, anotar=lambda *_: None):
+        """`anotar(tipo, mensaje, programa)`: la bitácora."""
+        self._contar = anotar
         self.base, self.lector, self.avisar = Path(base), lector, avisar
         self.base.mkdir(parents=True, exist_ok=True)
         self._tabla = self.base / "millas.sqlite"
@@ -180,6 +184,8 @@ class Millas:
             except Exception as error:  # noqa: BLE001
                 if _es(error, "FaltaCodigo"):
                     return {"ingreso": True, "pide": "codigo"}
+                if _es(error, "Captcha"):  # antes que un bloqueo: este lo resuelve la persona
+                    return {"ingreso": True, "pide": "captcha"}
                 if _es(error, "SinAcceso"):
                     return {"ingreso": True, "pide": "sesion"}
                 return {"ingreso": True, **_fallo(error)}
@@ -198,6 +204,11 @@ class Millas:
                 datos = lector.comparar()
             except Exception as error:  # noqa: BLE001
                 return _fallo(error)
+            if datos.get("sin_vuelos"):
+                leidas, nuevas = len(datos["cuenta"].get("filas", [])), datos["cuenta"].get("nuevos", 0)
+                return {"final": "completado", "resultados": [], "resumen": {"vuelos": 0, "registrados": 0, "leidas": leidas, "nuevas": nuevas},
+                        "mensaje": f"Actividad al día: {leidas} movimientos guardados, {nuevas} movimientos nuevos. Falta la lista de vuelos "
+                                   "para comparar."}
             vuelos = [{"vuelo": v["vuelo"], "resultado": v["resultado"], "motivo": v["motivo"]} for v in datos["vuelos"]]
             registrados = sum(v["resultado"] == "Registrado" for v in vuelos)
             return {"final": "completado", "resultados": vuelos,
@@ -269,6 +280,8 @@ class Millas:
         mensaje = valores.get("mensaje") if final not in MENSAJES else MENSAJES[final]
         if final == "esperando_inicio_sesion" and valores.get("pide") == "codigo":
             mensaje = PIDE_CODIGO
+        elif final == "esperando_inicio_sesion" and valores.get("pide") == "captcha":
+            mensaje = PIDE_CAPTCHA
         self._sql("UPDATE trabajos SET estado = ?, mensaje = ?, resumen = ?, resultados = ? WHERE trabajo = ?",
                   final, mensaje,
                   json.dumps(valores.get("resumen", {})), json.dumps(valores.get("resultados", [])), trabajo)
@@ -287,6 +300,20 @@ class Millas:
         aviso, = self._sql("SELECT aviso_url FROM trabajos WHERE trabajo = ?", trabajo)[0]
         if aviso and sobre["estado"] != "en_proceso":
             self.avisar(aviso, sobre)
+        self._a_la_bitacora(sobre)  # después de avisar: escribir no retrasa a quien espera
+
+    def _a_la_bitacora(self, sobre):
+        """Cómo terminó, o qué espera. Del error del navegador no se copia el texto: puede traer datos."""
+        if sobre["estado"] == "en_proceso":
+            return
+        tipo = {"completado": "listo", "esperando_inicio_sesion": "necesita_persona"}.get(sobre["estado"], "fallo")
+        mensaje = sobre["mensaje"]
+        if " falló: " in mensaje:
+            mensaje = f"{mensaje.split(' falló: ')[0]} falló. Qué hacer: pedirla otra vez; si se repite, revisar el agente."
+        try:
+            self._contar(tipo, mensaje, sobre["programa"])
+        except Exception:  # noqa: BLE001, S110 - la bitácora nunca frena un trabajo
+            pass
 
     def _lanzar(self, trabajo, entrada):
         threading.Thread(target=self._correr, args=(trabajo, entrada), daemon=True).start()

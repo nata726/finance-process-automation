@@ -63,7 +63,9 @@ def _pagina(cuerpo):
 
 
 class Portal:
-    def __init__(self):
+    def __init__(self, codigo=CODIGO):
+        self.codigo = codigo
+        self.llave_de_acceso = self.elige_como_entrar = False
         self.captcha = self.lista_rara = self.cierra_en_factura = self.despachado = False
         self.intentos_de_clave, self.compras, self.envios_fuera_del_ingreso = 0, 0, []
         self._pasos, self._dentro = {}, set()
@@ -125,7 +127,7 @@ class Portal:
                     portal.intentos_de_clave += 1
                     if campos["password"] == CLAVE:
                         portal._pasos[sid] = "codigo"
-                elif campos.get("otpCode") == CODIGO:
+                elif campos.get("otpCode") == portal.codigo:
                     portal._dentro.add(sid)
                     return self._ir("/your-orders/orders", sid)
                 return self._ir("/ap/signin", sid)
@@ -137,9 +139,16 @@ class Portal:
         threading.Thread(target=self._servidor.serve_forever, daemon=True).start()
 
     def _login(self, sid):
+        clave = "<form method=post action=/ap/signin><input type=password name=password id=ap_password><button>Sign in</button></form>"
+        if self.llave_de_acceso and self._pasos.get(sid) == "clave":  # solo sigue si la persona cancela, como el sitio real
+            return ("<h1>Sign in</h1><div id=x></div><script>navigator.credentials.get({publicKey: {challenge: new Uint8Array(16)}})"
+                    f".catch(e => {{ if (e.name === 'NotAllowedError') document.getElementById('x').innerHTML = '{clave}' }})</script>")
+        if self.elige_como_entrar and self._pasos.get(sid) == "clave":
+            return (f"<h1>Sign in</h1><div id=x><a href=# onclick=\"document.getElementById('x').innerHTML='{clave}'\">"
+                    "Sign in with your password</a></div>")
         campo = {"clave": "<input type=password name=password id=ap_password>",
                  "codigo": "<input type=tel name=otpCode id=auth-mfa-otpcode>"}.get(
-                     self._pasos.get(sid), "<input type=email name=email id=ap_email>")
+                     self._pasos.get(sid), "<input type=text name=email id=ap_email_login>")  # como la página real, vista el 2026-12-30
         return f"<h1>Sign in</h1><form method=post action=/ap/signin>{campo}<button>Continue</button></form>"
 
     def _lista(self, inicio):
@@ -179,5 +188,5 @@ class Portal:
         self._servidor.server_close()
 
 
-def encender():
-    return Portal()
+def encender(codigo=CODIGO):
+    return Portal(codigo)

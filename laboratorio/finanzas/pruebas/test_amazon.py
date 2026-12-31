@@ -129,6 +129,13 @@ def test_ante_la_comprobacion_de_seguridad_se_detiene(practica):
     assert (r["estado"], r["nuevas"]) == ("captcha", 0) and practica["portal"].intentos_de_clave == 0
 
 
+@pytest.mark.parametrize("pantalla", ["llave_de_acceso", "elige_como_entrar"])
+def test_si_ofrece_la_llave_del_telefono_sigue_con_la_clave(practica, pantalla):
+    # Usa playwright. Visto en el sitio real el 2026-12-30: después del correo, Chrome pide la llave de acceso.
+    setattr(practica["portal"], pantalla, True)
+    assert bajar(practica, limite=8)["estado"] == "completado"
+
+
 def test_una_clave_rechazada_no_se_reintenta(practica):
     r = bajar(practica, acceso=(portal_amazon.USUARIO, "otra"))
     assert r["estado"] == "clave_rechazada" and practica["portal"].intentos_de_clave == 1
@@ -238,3 +245,136 @@ def test_lo_que_no_es_equipo_no_se_propone_y_sin_cuenta_se_revisa():
     filas = filas_inventario([p1, p2], cruzar_pedidos(
         [cargo("a", "2026-11-19", "-10.00", categoria="6143 - Suscripciones"), cargo("b", "2026-11-19", "-11.00")], [p1, p2]))
     assert [f["pedido"] for f in filas] == ["P2"] and "cuenta" in filas[0]["revisar"]
+
+
+# --- En el servicio -----------------------------------------------------------------------------------------------
+
+CLAVE_SERVICIO = "clave-de-prueba-que-no-sirve-fuera"
+CON_CLAVE = {"Authorization": f"Bearer {CLAVE_SERVICIO}"}
+
+
+def test_en_practica_se_baja_se_une_y_sale_el_excel(tmp_path, monkeypatch):
+    # Usa playwright: el recorrido completo, desde el ingreso hasta el Excel.
+    from openpyxl import load_workbook
+    from starlette.testclient import TestClient
+
+    from servicio.app import crear_app
+
+    for nombre, valor in {"FACTURAS_PRACTICA": "1", "FACTURAS_PRACTICA_OCULTA": "1", "FACTURAS_PRACTICA_BASE": str(tmp_path / "p")}.items():
+        monkeypatch.setenv(nombre, valor)
+    assert corrida.valido("practica:amazon")
+    primera, segunda = (corrida.correr("practica:amazon", decir=lambda *_: None) for _ in range(2))
+    assert (primera["nuevas"], segunda["nuevas"], segunda["ya_estaban"]) == (3, 0, 3)
+    cliente = TestClient(crear_app(tmp_path / "agente", CLAVE_SERVICIO, lector_millas=object(), practica=True))
+    r = cliente.get("/pedidos", headers=CON_CLAVE)
+    cuerpo = r.json()
+    assert cuerpo["origen"] == "practica" and cuerpo["pedidos"] == 3 and cuerpo["cargos"] == {"emparejado": 4, "sin_pedido": 1}
+    # Teclado x2, monitor, silla x3 y un paquete de cables; el papel no es equipo.
+    assert cuerpo["inventario"] == {"filas": 7, "por_revisar": 1}
+    assert not [dato for dato in ("21.40", "Teclado", "importe") if dato in r.text]
+    archivo = cliente.post("/pedidos/exportar", headers=CON_CLAVE).json()["excel"]
+    hoja = load_workbook(archivo)["Inventario propuesto"]
+    assert hoja.max_row == 8 and hoja["E2"].value and hoja["G2"].value
+
+
+def _con_registro(tmp_path, descripcion="Silla inventada"):
+    from starlette.testclient import TestClient
+
+    from servicio.app import crear_app
+
+    registro, datos = Registro(tmp_path / "facturas.sqlite"), leer_amazon(DOS_ENVIOS)
+    datos["envios"][0]["articulos"][0]["descripcion"] = descripcion
+    registro.guardar("amazon", "co…@ejemplo.com", datos["numero"], datos, "x.pdf", "texto", validar(datos))
+    return TestClient(crear_app(tmp_path / "agente", CLAVE_SERVICIO, lector_millas=object(), registro_facturas=registro,
+                                carpeta_cruce=tmp_path / "salida", practica=False))
+
+
+def test_sin_la_exportacion_de_gastos_propone_y_dice_que_falta(tmp_path, monkeypatch):
+    monkeypatch.delenv("GASTOS_CSV", raising=False)
+    cuerpo = _con_registro(tmp_path).get("/pedidos", headers=CON_CLAVE).json()
+    assert cuerpo["origen"] == "real" and "exportación de gastos" in cuerpo["falta"]
+    assert cuerpo["inventario"] == {"filas": 3, "por_revisar": 3}
+
+
+def test_un_articulo_con_forma_de_formula_queda_como_texto(tmp_path, monkeypatch):
+    from openpyxl import load_workbook
+
+    monkeypatch.delenv("GASTOS_CSV", raising=False)
+    archivo = _con_registro(tmp_path, "=1+1").post("/pedidos/exportar", headers=CON_CLAVE).json()["excel"]
+    celda = load_workbook(archivo)["Inventario propuesto"]["E2"]
+    assert (celda.value, celda.data_type) == ("=1+1", "s")
+
+
+def test_los_pedidos_piden_la_clave(tmp_path):
+    assert _con_registro(tmp_path).get("/pedidos").status_code == 401
+
+
+def test_el_trabajo_cuenta_lo_que_va_en_camino_y_por_que_paro(tmp_path):
+    import time
+
+    from servicio.facturas import Facturas
+
+    def terminar(resultado, carpeta):
+        servicio = Facturas(tmp_path / carpeta, lambda *_: resultado)
+        trabajo = servicio.iniciar("amazon")["trabajo"]
+        for _ in range(100):
+            if servicio.ver(trabajo)["estado"] != "en_proceso":
+                break
+            time.sleep(0.02)
+        return servicio.ver(trabajo)
+    bien = terminar({"estado": "completado", "nuevas": 2, "ya_estaban": 1, "en_camino": 1, "sin_leer": 0}, "a")
+    assert bien["resumen"]["en_camino"] == 1 and "no salen completos: 1" in bien["mensaje"] and "sin_leer" not in bien["resumen"]
+    mal = terminar({"estado": "captcha", "nuevas": 2}, "b")
+    assert mal["estado"] == "bloqueado" and "guardó 2 facturas" in mal["mensaje"]
+
+
+# --- Con una persona al frente, y la información en Excel -----------------------------------------------------------
+
+def test_con_una_persona_al_frente_espera_a_que_ella_pase_la_comprobacion(practica):
+    # Usa playwright. El agente no toca la comprobación: solo espera y sigue cuando ya no está.
+    portal, avisos = practica["portal"], []
+    portal.captcha = True
+
+    def decir(aviso):
+        avisos.append(aviso)
+        if "soy humano" in aviso:
+            portal.captcha = False  # la persona la pasó…
+            practica["pagina"].goto(portal.proveedor.entrada)  # …y el sitio la deja seguir
+    assert bajar(practica, persona=True, decir=decir)["estado"] == "completado"
+    assert sum("soy humano" in a for a in avisos) == 1
+
+
+def test_con_una_persona_que_no_la_pasa_termina_en_captcha(practica):
+    practica["portal"].captcha = True
+    r = bajar(practica, persona=True, limite=2)
+    assert r["estado"] == "captcha" and practica["portal"].intentos_de_clave == 0
+
+
+def test_dice_cuantos_pedidos_vio_y_separa_los_digitales(practica):
+    r = bajar(practica)
+    assert (r["vistos"], r["digitales"], r["sin_leer"], r["en_camino"]) == (12, 8, 0, 1)
+
+
+def test_para_mas_de_tres_meses_pide_la_lista_por_anio(monkeypatch):
+    from cuentas import amazon
+
+    monkeypatch.setenv("FACTURAS_DIAS", "365")
+    assert amazon.dias() == 365
+    listas = amazon.listas(PROVEEDORES["amazon"].facturas, date(2025, 12, 30), date(2026, 12, 30))
+    assert [x.split("timeFilter=")[1].split("&")[0] for x in listas] == ["year-2026", "year-2025"]
+    corta = amazon.listas(PROVEEDORES["amazon"].facturas, date(2026, 12, 1), date(2026, 12, 30))
+    assert corta == [PROVEEDORES["amazon"].facturas]
+
+
+def test_al_terminar_deja_el_excel_con_cada_articulo(tmp_path, monkeypatch):
+    from openpyxl import load_workbook
+
+    monkeypatch.setenv("FACTURAS_BASE", str(tmp_path))
+    monkeypatch.delenv("FACTURAS_SUBIR_URL", raising=False)
+    registro, datos = Registro(tmp_path / "facturas.sqlite"), leer_amazon(DOS_ENVIOS)
+    registro.guardar("amazon", "co…@ejemplo.com", datos["numero"], datos, "x.pdf", "texto", validar(datos))
+    hecho = corrida._guardar("amazon", registro)
+    hoja = load_workbook(hecho["excel"])["Pedidos"]
+    assert hecho["excel"].endswith("amazon/pedidos-amazon.xlsx")
+    assert hoja.max_row == 1 + sum(len(e["articulos"]) for e in datos["envios"])
+    assert corrida._guardar("amazon", registro)["excel"] == hecho["excel"]  # se actualiza el mismo archivo

@@ -2,11 +2,11 @@
 
 **Fecha:** 2026-12-28 · **Ticket:** IFCORE-619
 
-Aquí está registrado cada flujo del proyecto: los ocho que hay en n8n, los que están diseñados y los de otras pruebas. Son copias limpias, sin credenciales, correos, direcciones ni identificadores reales. Trabajan con datos de prueba, salvo los dos de facturas, que se probaron con una cuenta real autorizada.
+Aquí está registrado cada flujo del proyecto: los diez que hay en n8n, los que están diseñados y los de otras pruebas. Son copias limpias, sin credenciales, correos, direcciones ni identificadores reales. Trabajan con datos de prueba, salvo los dos de facturas, que se probaron con una cuenta real autorizada.
 
-## Los ocho que hay en n8n
+## Los diez que hay en n8n
 
-Copias sacadas el 2026-12-28. «Publicado» quiere decir que n8n atiende su disparador.
+Copias sacadas el 2026-12-28; las de Amazon y Suscripciones, el 2026-12-30. «Publicado» quiere decir que n8n atiende su disparador.
 
 | Flujo | Qué hace | Qué lo inicia | En n8n | Copia |
 |---|---|---|---|---|
@@ -16,8 +16,10 @@ Copias sacadas el 2026-12-28. «Publicado» quiere decir que n8n atiende su disp
 | Finanzas · Órdenes del agente | Recibe órdenes del asistente: leer el correo, avisar o reenviar un aviso | Llamada web con clave | Publicado, con cambios en borrador | [ordenes](en-n8n/ordenes.json) |
 | Finanzas · Errores del agente | Avisa por correo y al servicio cuando otro flujo falla | Error de otro flujo | Sin publicar | [errores](en-n8n/errores.json) |
 | Finanzas · Códigos de verificación | Busca en el correo el código que pidió un portal y se lo entrega al servicio. Probado como simulación | Llamada web | Publicado | [codigos](agente-finanzas-codigos.json) |
+| Finanzas · Códigos de Amazon | Lo activa el agente apenas Amazon le pide un código. Busca en el correo y responde en la misma llamada, sin túnel. No guarda sus ejecuciones | Llamada web con clave propia | Sin publicar: falta su credencial | [codigos-amazon](agente-finanzas-codigos-amazon.json) |
 | Finanzas · Facturas de proveedores | Pide la descarga de facturas de un proveedor y sigue el trabajo hasta el final | Reloj cada mañana, o a mano | Sin publicar | [facturas-proveedores](agente-finanzas-facturas-proveedores.json) |
-| Finanzas · Facturas a Drive | Recibe cada factura en PDF y la guarda en Drive | Llamada web, o a mano | Publicado | [facturas-drive](agente-finanzas-facturas-drive.json) |
+| Finanzas · Facturas a Drive | Recibe cada factura en PDF con su huella. Si ya está en la carpeta, responde con ese enlace; si no, la guarda | Llamada web, o a mano | Publicado | [facturas-drive](agente-finanzas-facturas-drive.json) |
+| Finanzas · Suscripciones a Drive | Recibe cada factura y cada recibo, busca o crea la carpeta proveedor / mes / cuenta y guarda el PDF si no estaba. Solo agrega. No guarda las ejecuciones que salen bien | Llamada web con clave propia | Publicado | [suscripciones-drive](agente-finanzas-suscripciones-drive.json) |
 
 De «Órdenes» se guarda el borrador. La versión publicada hace lo mismo; cambian la dirección del servicio y la posición de los nodos.
 

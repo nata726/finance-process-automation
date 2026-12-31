@@ -2,6 +2,8 @@
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -22,6 +24,7 @@ EN_N8N = {
     "Finanzas · Códigos de verificación", "Finanzas · Flujo principal", "Finanzas · Extractos PDF",
     "Finanzas · Consultar al agente", "Finanzas · Órdenes del agente", "Finanzas · Errores del agente",
     "Finanzas · Facturas de proveedores", "Finanzas · Facturas a Drive",
+    "Finanzas · Códigos de Amazon", "Finanzas · Suscripciones a Drive",
 }
 
 
@@ -53,3 +56,32 @@ def test_ningun_flujo_trae_cuentas_direcciones_ni_claves(flujo):
 def test_todo_lo_que_hay_en_n8n_tiene_copia():
     copias = {json.loads(f.read_text(encoding="utf-8"))["name"] for f in FLUJOS}
     assert EN_N8N <= copias
+
+
+DE_AMAZON, CUERPO = "remitente-de-amazon@ejemplo.test", "Please use the following code:\n\n222222\n\nDo not share it."
+
+
+def _correo(texto=CUERPO, de=DE_AMAZON, hora="15:00:30"):
+    return {"id": "1", "date": f"2026-12-30T{hora}Z", "from": {"value": [{"address": de}]}, "text": texto}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="hace falta node para correr el código del flujo")
+@pytest.mark.parametrize("correos, desde, esperado", [
+    ([_correo("Your code is 111111", de="otro@ejemplo.test", hora="15:00:40"), _correo()], "2026-12-30T15:00:00Z", "222222"),
+    ([_correo(hora="12:00:00")], "2026-12-30T15:00:00Z", ""),  # un código viejo no sirve
+    ([_correo("Order 1234567 shipped")], "2026-12-30T15:00:00Z", ""),
+    ([_correo()], "", ""), ([{}], "2026-12-30T15:00:00Z", "")])
+def test_el_flujo_de_amazon_solo_toma_codigos_recientes_de_su_remitente(correos, desde, esperado):
+    flujo = CARPETA / "agente-finanzas-codigos-amazon.json"
+    codigo = next(n["parameters"]["jsCode"] for n in _nodos(flujo) if n["name"] == "Sacar el código")
+    datos = {"c": {"desde": desde, "simulacion": False, "remitente_real": DE_AMAZON}, "correos": [{"json": c} for c in correos]}
+    guion = ("const d = JSON.parse(process.argv[1]);"
+             "const f = new Function('$', '$input', '$execution', process.argv[2]);"
+             "console.log(JSON.stringify(f(() => ({first: () => ({json: d.c})}), {all: () => d.correos}, {id: 7})))")
+    salida = subprocess.run(["node", "-e", guion, json.dumps(datos), codigo], capture_output=True, text=True, check=True).stdout
+    assert json.loads(salida)[0]["json"] == {"estado": "listo" if esperado else "sin_codigo", "codigo": esperado, "ejecucion": "7"}
+
+
+def test_el_flujo_de_amazon_no_guarda_sus_ejecuciones():
+    ajustes = json.loads((CARPETA / "agente-finanzas-codigos-amazon.json").read_text(encoding="utf-8"))["settings"]
+    assert (ajustes["saveDataSuccessExecution"], ajustes["saveDataErrorExecution"], ajustes["saveManualExecutions"]) == ("none", "none", False)
