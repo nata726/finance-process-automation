@@ -2681,3 +2681,59 @@ La responsable del proyecto pidió que las pruebas se hagan con las páginas ofi
 - **Cuentas pendientes:** el agente ya no entra a las cuentas de Adobe marcadas como pendientes en la lista de entrega.
 - **Se quedan con datos inventados** las pruebas automáticas del código, que corren en GitHub: allí no hay cuentas ni claves.
 - **Todavía sin fuente real:** recibos espera la autorización de la Gerencia (P-03), y QuickBooks solo lee la compañía de prueba.
+
+## 2026-12-31 — LifeMiles no abría y el agente se cortaba al segundo mensaje
+
+Lo encontró Natalia al usar el agente con las cuentas reales. Son dos fallos distintos, y ninguno era de la clave.
+
+- **LifeMiles no abría:** la ventana de Chrome de la práctica seguía viva y ocupaba la conexión de la ventana real. Ahora `make real` y `make apagar` la cierran, sin tocar la real, y el aviso dice qué hacer.
+- **El agente se cortaba al segundo mensaje:** las novedades se escribían en sus instrucciones en cada mensaje, y el modelo rechaza una conversación en la que cambia algo anterior. Ahora viajan con cada mensaje y lo anterior no se toca.
+- **Comprobado:** tres mensajes seguidos con el modelo real y texto inventado, y las pruebas automáticas.
+- **La terminal avisa si el agente falla:** antes se quedaba callada. Ahora dice que se detuvo y por qué.
+- **Ensayado el recorrido de una conversación:** cuatro mensajes y dos permisos seguidos, con datos inventados, sin cortes.
+- **Registro limpio:** se borraron, con el sí de Natalia y una copia previa, los avisos inventados de LifeMiles que unas pruebas del código habían dejado en el registro real. Las pruebas ya no escriben ahí.
+- **Falta:** repetir el ingreso a LifeMiles con la cuenta real.
+
+## 2026-12-31 — El agente entró a Adobe desde el chat, y ahora recuerda lo ya pedido
+
+**Primera corrida real desde el chat,** pedida y aprobada por Natalia. Entró a las cuentas activas de Adobe y encontró las facturas de diciembre de las tres cuentas a las que les faltaba. A una de ellas también le bajó facturas de meses viejos, hasta que se cerró su ventana. No subió nada a Drive. Cuatro cuentas no terminaron: sus ventanas de Chrome se cerraron durante la corrida. — Explícito (registro y traza de la sesión)
+
+**Regla de Natalia:** el agente tiene que recordar que esas facturas ya se pidieron, y lo que hay en Drive no se toca.
+
+- **Mira primero su registro:** si la cuenta está al día, responde cuándo se pidió, qué hay guardado y desde qué día se busca la próxima. No entra. — Explícito (código y pruebas)
+- **Cuándo sí entra:** si la última revisión completa se cortó, si llegó el día de cobro siguiente, si falta algún archivo o si la persona insiste después de saberlo.
+- **Con todas las cuentas,** solo entra a las que les falta algo.
+- **Drive:** los flujos solo buscan y agregan. Una prueba nueva falla si alguno llega a tener un paso que borre, mueva o reemplace.
+- **Si se cierra una ventana,** el aviso lo dice así, en vez de «fallo inesperado».
+- **Límite conocido:** una factura adicional dentro del mismo mes, fuera del cobro habitual, se ve en la visita siguiente o al pedir que entre otra vez.
+
+## 2026-12-31 — LifeMiles, a la carpeta compartida
+
+- **Decisión de la responsable:** los movimientos de LifeMiles van en CSV y Excel a la misma carpeta compartida que Adobe, en su propia carpeta: LifeMiles / mes / persona. — Explícito
+- **Qué cambió:** el agente tiene una orden nueva, con permiso previo, que sube los movimientos ya guardados. No entra a la cuenta y no repite un contenido que ya esté ese mes. Usa un flujo propio de n8n, «Finanzas · LifeMiles a Drive», gemelo del de Adobe, que no se tocó.
+- **Qué no va:** los vuelos con que se comparan, hasta confirmar que son reales. — Por confirmar
+- **Primera lectura real desde el agente:** LifeMiles terminó bien. La actividad de febrero y junio quedó incompleta y la de marzo no aparece; falta revisar por qué.
+- **Falta para operar:** el periodo de prueba de n8n terminó y sus flujos no se ejecutan, tampoco la entrega de Adobe a Drive. El flujo de LifeMiles quedó publicado. Con el plan activo se prueba y se hace la primera subida real.
+
+## 2026-12-31 — Trazabilidad por cuenta, entrega comprobada y recuperación
+
+- **Pedido de la responsable:** saber a qué cuentas se entró de verdad, separar proveedores y cuentas, comprobar cada entrega y seguir después de un corte sin repetir nada. — Explícito
+- **Ya en el agente:** el registro distingue pedir, visitar, autenticarse y entrar. De lo anterior dice «sin dato». — Probado con datos inventados
+- **Instalado el mismo día, con autorización de la responsable:** cuentas de varios proveedores que no se mezclan, entrega con comprobación, reanudación, hoja de seguimiento, vistas para el Excel y una consulta nueva para el agente, `ver_actividad`.
+- **Pruebas:** las dos baterías completas pasan en la copia y, después de instalar, en el proyecto. Los datos anteriores del registro quedaron iguales. De los 22 escenarios pedidos, 19 pasan, 2 quedan a medias y 1 está pendiente; el detalle está en la [revisión de viabilidad](04-automatizacion/viabilidad/2026-12-31-trazabilidad-por-cuenta.md#los-22-escenarios).
+- **Migración ensayada sobre una copia del registro real:** mismos conteos, integridad correcta y vuelta atrás idéntica. El registro real no se migró.
+- **El registro real sí recibió una ampliación:** una tabla y dos columnas nuevas, al encender el agente con el código de los accesos. Solo agrega, y había una copia previa.
+- **n8n:** dos flujos preparados para revisar. No se creó ni publicó nada.
+- **Corregido e instalado el mismo día:** la lista de pendientes ya muestra las facturas de diciembre descargadas que faltan en la carpeta compartida, y sus recibos como «buscarlo en la cuenta». Ahora sale de los documentos y no de lo anotado en la última entrega. Comprobado con el agente encendido, solo leyendo; el registro conservó sus conteos. Subirlas espera el plan de n8n. — Explícito (sesión del 2026-12-31)
+- **Falta para operar:** autorizar la migración, un plan de n8n y repetir lo principal con Drive real. — Pendiente
+
+## 2026-12-31 — El agente trabaja directo cuando la persona lo pide
+
+- **Decisión de la responsable:** la automatización va directa, con una regla fija en vez de una aprobación cada vez. — Explícito
+- **Directo:** entrar a las cuentas de Adobe, Amazon y LifeMiles, bajar lo que falta y dejarlo en la carpeta compartida, cuando una persona lo pide en su conversación.
+- **Con permiso:** dar por bueno o rechazar un reporte, confirmar o descartar parejas de cargo y factura, preparar categorías, ordenar algo a n8n y leer un extracto con el modelo.
+- **Si no lo pide una persona:** los pedidos del supervisor, de n8n o de otro programa se detienen siempre.
+- **Límites que siguen en el código:** no repite lo ya bajado ni lo ya entregado, no borra ni reemplaza, y no insiste con una clave rechazada.
+- **Varias cuentas en un mismo pedido:** esperan su turno, porque el servicio atiende un pedido a la vez.
+- **Riesgo aceptado:** si el agente entiende mal un pedido, ya no hay una pausa que lo frene.
+- **Qué no cambia:** el horario automático sigue apagado.

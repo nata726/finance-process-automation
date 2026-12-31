@@ -152,7 +152,7 @@ make conversar        # o en el chat: http://localhost:3000
 
 - Enciende el servicio, el asistente y el chat con las cuentas reales. No tiene horarios, no manda correos y no sube a Drive.
 - La primera vez deja la lista de cuentas de Adobe en `salidas/real/cuentas-adobe.txt`: las que ya tienen ventana y acceso guardado. Si existe la lista de entrega, solo las activas: a las pendientes no se entra. Se borran las que no se quieran y se vuelve a encender.
-- En el chat se escribe «actualiza las cuentas» y se aprueba el permiso. Recorre Adobe, Amazon y LifeMiles, y al final actualiza `Facturas.xlsx`. Si una cuenta falla, sigue con las demás y dice el motivo.
+- En el chat se escribe «actualiza las cuentas» y empieza enseguida, sin otra aprobación. Recorre Adobe, Amazon y LifeMiles, y al final actualiza `Facturas.xlsx`. Si una cuenta falla, sigue con las demás y dice el motivo.
 - Si un sitio pide un código o «soy humano», la persona lo hace en la ventana. Con LifeMiles, después avisa en el chat.
 - Se apaga con `make apagar-real`.
 
@@ -169,7 +169,7 @@ uv run python -m cuentas novedades                        # qué pasó, en orden
 
 - La primera orden es de una sola vez: crea la clave del flujo, la guarda en el llavero y la deja copiada para pegarla en su credencial de n8n. No la muestra.
 - La segunda hace una sola cuenta; la tercera, todas las de `salidas/real/entrega-adobe.txt`, una a la vez.
-- La dirección del flujo va en `salidas/real/entrega-url.txt`.
+- La dirección del flujo va en `salidas/real/entrega-url.txt`. LifeMiles tiene su propio flujo y su dirección va en `salidas/real/lifemiles-url.txt`; la clave es la misma.
 - Lo que ya está no se repite. Para bajarlo de nuevo se añade `--otra-vez recibo` o `--otra-vez factura`.
 - El proceso y sus reglas están en [suscripciones a Drive](../04-automatizacion/plataforma-de-datos/6-suscripciones-a-drive.md).
 
