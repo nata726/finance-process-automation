@@ -23,15 +23,21 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "navegador: abre un navegador real; se salta con SIN_NAVEGADOR=1")
 
 
+def _codigo(funcion):
+    try:
+        return inspect.getsource(funcion)
+    except (OSError, TypeError):
+        return ""
+
+
 def _usa_navegador(item):
     if item.path.name in CON_NAVEGADOR or ACCESORIOS_CON_NAVEGADOR & set(getattr(item, "fixturenames", ())):
         return True
     if item.get_closest_marker("navegador"):
         return True
-    try:
-        return "playwright" in inspect.getsource(item.function)
-    except (OSError, TypeError):
-        return False
+    if any("chromium.launch" in _codigo(f[-1].func) for f in item._fixtureinfo.name2fixturedefs.values()):
+        return True  # lo abre un accesorio, no la prueba
+    return "playwright" in _codigo(item.function)
 
 
 def pytest_collection_modifyitems(config, items):
