@@ -8,6 +8,7 @@ El importe se guarda aquí para poder emparejar la factura con su cargo, pero no
 """
 
 import copy
+import hashlib
 import re
 import sqlite3
 import uuid
@@ -15,7 +16,9 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .novedades import NOVEDAD, de_la_corrida, hora_local, juntar, limpiar, quien_pidio
+from .hechos import HECHO, SIN_DATO, TIPOS, contar, nuevo, palabra
+from .novedades import NOVEDAD, de_la_corrida, hora_local, juntar, limpiar, quien_pidio, trabajo_en_curso
+from .proveedores import exigir_destino
 
 VISIBLES = ("proveedor", "cuenta", "fecha", "numero", "desde", "hasta", "moneda", "archivo", "enlace", "lectura",
             "validacion", "motivo")
@@ -23,7 +26,17 @@ VISIBLES = ("proveedor", "cuenta", "fecha", "numero", "desde", "hasta", "moneda"
 CORRIDA = ("corrida", "proveedor", "cuenta", "inicio", "fin", "dias", "estado", "pantallas", "codigo_por", "motivo_codigo",
            "ejecucion", "comprobacion", "vistos", "nuevas", "ya_estaban", "digitales", "en_camino", "sin_leer", "por_revisar",
            # Quién la pidió; si se cayó, en qué pantalla y con qué clase de error; del código, cuánto tardó y si sirvió. Nunca el número.
-           "pidio", "paso", "error", "codigo_segundos", "codigo_sirvio")
+           "pidio", "paso", "error", "codigo_segundos", "codigo_sirvio", "alcance",
+           "trabajo")  # el pedido del que salió
+
+# La entrega de cada mes. La llave lleva el proveedor; un registro anterior conserva la suya hasta que se migre (`migrar.py`).
+ENTREGA = ("proveedor", "cuenta", "mes", "factura", "recibo", "motivo", "enlace_factura", "enlace_recibo", "actualizada", "claves")
+# La bandeja de salida: una fila por versión de documento y destino. Se escribe antes de enviar, así un corte no pierde el rastro.
+SALIDA = ("entrega", "destino", "empresa", "proveedor", "cuenta", "periodo", "tipo", "referencia", "version", "clave", "carpeta", "nombre", "archivo",
+          "huella", "estado", "resultado", "enlace", "remoto", "origen_huella", "motivo", "intentos", "trabajo", "corrida", "creada", "actualizada",
+          "confirmada")
+CUENTA = ("cuenta", "proveedor", "empresa", "carpeta", "estado", "motivo", "actualizada")
+MAXIMO_DE_ENVIOS = 5  # el horario no insiste más; una persona sí puede
 
 OTROS_DATOS = "Llegó otra vez con otros datos: hay que decidir cuál vale."
 
@@ -32,11 +45,21 @@ def _ahora():
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+def titular_de(correo):
+    """Distingue dos cuentas que al taparlas se ven igual, sin guardar el correo. Solo vive en el registro."""
+    return hashlib.sha256(f"finanzas|{str(correo).strip().lower()}".encode()).hexdigest()[:16]
+
+
+def crear_entregas(por_proveedor=True):
+    llave = "proveedor, cuenta, mes" if por_proveedor else "cuenta, mes"
+    return f"CREATE TABLE entregas ({', '.join(f'{c} TEXT' for c in ENTREGA)}, PRIMARY KEY ({llave}))"
+
+
 class Registro:
-    _corrida, _pidio, _vistas = None, None, None
+    _corrida, _pidio, _vistas, _cuenta, _trabajo, _titular = None, None, None, None, None, None
 
     def __init__(self, ruta):
-        self._ruta, self._pidio = str(ruta), quien_pidio()
+        self._ruta, self._pidio, self._trabajo = str(ruta), quien_pidio(), trabajo_en_curso()
         self._sql("CREATE TABLE IF NOT EXISTS facturas (proveedor TEXT NOT NULL, clave TEXT NOT NULL, cuenta TEXT, "
                   "fecha TEXT, numero TEXT, pedido TEXT, desde TEXT, hasta TEXT, moneda TEXT, total TEXT, archivo TEXT, "
                   "bajada TEXT, PRIMARY KEY (proveedor, clave))")
@@ -46,7 +69,7 @@ class Registro:
         # cargo y tarjeta: el cargo del módulo de gastos con el que se emparejó. lectura, validacion y motivo: cómo
         # se leyó (texto u OCR) y si sus sumas cuadran.
         for nueva in ("cargo", "tarjeta", "lectura", "validacion", "motivo", "corrida", "neto", "impuestos", "huella", "leida", "subida", "sincronizada",
-                      "entrega", "entregada"):  # entrega: su enlace en la carpeta compartida, por mes y cuenta
+                      "titular", "entrega", "entregada"):  # entrega: su enlace en la carpeta compartida, por mes y cuenta
             if nueva not in columnas:
                 self._sql(f"ALTER TABLE facturas ADD COLUMN {nueva} TEXT")
         # Lo que se aprende de cada emparejamiento: en qué tarjeta y qué día del mes cobra cada cuenta.
@@ -76,13 +99,26 @@ class Registro:
         # tarjeta y pagado: con qué tarjeta (su terminación) y qué día se pagó, para encontrar el cargo.
         self._agregar("recibos", "tarjeta", "pagado", "corrida")  # corrida: la que lo bajó
         # Cómo va la entrega de cada cuenta y mes, para el reporte. Sin importes ni correos.
-        self._sql("CREATE TABLE IF NOT EXISTS entregas (cuenta TEXT NOT NULL, mes TEXT NOT NULL, factura TEXT, recibo TEXT, motivo TEXT, "
-                  "enlace_factura TEXT, enlace_recibo TEXT, actualizada TEXT, PRIMARY KEY (cuenta, mes))")
+        if not self._sql("SELECT 1 FROM sqlite_master WHERE name = 'entregas'"):
+            self._sql(crear_entregas().replace("CREATE TABLE", "CREATE TABLE IF NOT EXISTS"))
         self._agregar("entregas", "proveedor", "claves")  # claves: las facturas de ese mes, una por línea
+
+        # Las cuentas autorizadas, su empresa y su carpeta; y cada documento que sale hacia una carpeta.
+        self._sql(f"CREATE TABLE IF NOT EXISTS cuentas ({', '.join(f'{c} TEXT' for c in CUENTA)}, PRIMARY KEY (cuenta))")
+        self._sql(f"CREATE TABLE IF NOT EXISTS salidas ({', '.join(c + (' INTEGER' if c in ('version', 'intentos') else ' TEXT') for c in SALIDA)}, "
+                  "PRIMARY KEY (entrega), UNIQUE (destino, proveedor, cuenta, periodo, tipo, referencia, version))")
+
+        # Qué filas de la hoja de seguimiento ya confirmó Drive, y con qué contenido.
+        self._sql("CREATE TABLE IF NOT EXISTS seguimiento (hoja TEXT, fila TEXT, huella TEXT, actualizada TEXT, PRIMARY KEY (hoja, fila))")
 
         # La traza: una fila por corrida, también de las que fallan. Sin clave, código ni importes.
         self._sql(f"CREATE TABLE IF NOT EXISTS corridas ({', '.join(f'{c} TEXT' for c in CORRIDA)}, PRIMARY KEY (corrida))")
-        self._agregar("corridas", *CORRIDA)
+        self._agregar("corridas", *CORRIDA, "con_hechos", "titular")  # con_hechos: desde que se anotan; de las anteriores no se sabe si entraron
+
+        # Los hechos de cada corrida (`hechos.py`). Solo se agregan.
+        self._sql(f"CREATE TABLE IF NOT EXISTS hechos ({', '.join(f'{c} TEXT' for c in HECHO)}, PRIMARY KEY (hecho))")
+        self._sql("CREATE INDEX IF NOT EXISTS hechos_por_cuenta ON hechos (cuenta, hora)")
+        self._sql("CREATE UNIQUE INDEX IF NOT EXISTS una_confirmacion ON hechos (entrega) WHERE tipo = 'entrega_confirmada'")
 
         # La bitácora: cada aviso, en orden. No se borra ni se reemplaza.
         self._sql(f"CREATE TABLE IF NOT EXISTS novedades (id INTEGER PRIMARY KEY AUTOINCREMENT, {', '.join(f'{c} TEXT' for c in NOVEDAD)})")
@@ -91,6 +127,24 @@ class Registro:
         with closing(sqlite3.connect(self._ruta, timeout=30)) as c, c:  # espera su turno: un aviso no se pierde por otro que escribe
             c.row_factory = sqlite3.Row
             return c.execute(consulta, valores).fetchall()
+
+    def _en_una(self, *pasos):
+        """Varias escrituras que valen todas o ninguna. Cada paso: la consulta y sus valores."""
+        with closing(sqlite3.connect(self._ruta, timeout=30)) as c, c:
+            for consulta, valores in pasos:
+                c.execute(consulta, valores)
+
+    def version(self):
+        """2: la entrega distingue el proveedor. 1: todavía no, y dos proveedores no pueden compartir nombre de cuenta."""
+        return 2 if any(c["name"] == "proveedor" and c["pk"] for c in self._sql("PRAGMA table_info(entregas)")) else 1
+
+    def de(self, correo):
+        """El mismo registro, que además marca de qué titular es lo que guarda."""
+        propio = copy.copy(self)
+        propio._titular = titular_de(correo)
+        if self._corrida:
+            self._sql("UPDATE corridas SET titular = ? WHERE corrida = ?", propio._titular, self._corrida)
+        return propio
 
     def _agregar(self, tabla, *columnas):
         hay = {c["name"] for c in self._sql(f"PRAGMA table_info({tabla})")}
@@ -152,10 +206,10 @@ class Registro:
         texto = lambda v: None if v is None else str(v)
         self.guardar_detalle(proveedor, clave, datos)  # antes que la factura: si algo se corta, el pedido se vuelve a bajar
         self._sql("INSERT INTO facturas (proveedor, clave, cuenta, fecha, numero, pedido, desde, hasta, moneda, total, "
-                  "archivo, neto, impuestos, huella, bajada, corrida) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", proveedor, clave, cuenta,
+                  "archivo, neto, impuestos, huella, bajada, corrida, titular) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", proveedor, clave, cuenta,
                   texto(datos.get("fecha")), datos.get("numero"), datos.get("pedido"), texto(datos.get("desde")),
                   texto(datos.get("hasta")), datos.get("moneda"), texto(datos.get("total")), archivo,
-                  texto(datos.get("neto")), texto(datos.get("impuestos")), huella, _ahora(), self._corrida)
+                  texto(datos.get("neto")), texto(datos.get("impuestos")), huella, _ahora(), self._corrida, self._titular)
         if lectura or validacion:
             self.anotar_validacion(proveedor, clave, lectura, validacion or {})
         return True
@@ -166,12 +220,20 @@ class Registro:
         filas = self._sql("SELECT clave FROM claves_vistas WHERE proveedor = ? AND vista = ?", proveedor, vista)
         return filas[0]["clave"] if filas else vista
 
-    def con_recibo(self, proveedor, cuenta):
-        """Las facturas de una cuenta con lo que se sabe de su recibo. Trae el total: no es para el modelo."""
+    def con_recibo(self, proveedor, cuenta, titular=None):
+        """Las facturas de una cuenta con lo que se sabe de su recibo. Trae el total: no es para el modelo.
+
+        `cuenta` es el correo tapado, y dos cuentas pueden verse igual: con `titular` no entran las que son de otra. Las que se
+        bajaron antes de guardarlo no lo dicen, y se siguen viendo."""
+        titular = titular or self._titular
         return [dict(f) for f in self._sql(
-            "SELECT f.*, r.estado AS r_estado, r.archivo AS r_archivo, r.motivo AS r_motivo, r.entrega AS r_entrega FROM facturas f "
+            "SELECT f.*, r.estado AS r_estado, r.archivo AS r_archivo, r.motivo AS r_motivo, r.entrega AS r_entrega, r.corrida AS r_corrida FROM facturas f "
             "LEFT JOIN recibos r ON r.proveedor = f.proveedor AND r.clave = f.clave WHERE f.proveedor = ? AND f.cuenta = ? "
-            "ORDER BY f.fecha, f.clave", proveedor, cuenta)]
+            "AND (? IS NULL OR f.titular IS NULL OR f.titular = ?) ORDER BY f.fecha, f.clave", proveedor, cuenta, titular, titular)]
+
+    def titular_de_la_corrida(self, corrida):
+        filas = self._sql("SELECT titular FROM corridas WHERE corrida = ?", corrida)
+        return filas[0]["titular"] if filas else None
 
     def anotar_recibo(self, proveedor, clave, estado, archivo=None, huella=None, motivo=None):
         self._sql("INSERT INTO recibos (proveedor, clave, estado, archivo, huella, motivo, vista, corrida) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
@@ -189,13 +251,18 @@ class Registro:
         self._sql(f"UPDATE {tabla} SET entrega = ?, entregada = ? WHERE proveedor = ? AND clave = ?", enlace, _ahora(), proveedor, clave)
 
     def anotar_situacion(self, filas):
+        vieja = self.version() == 1
         for f in filas:
-            self._sql("INSERT OR REPLACE INTO entregas (cuenta, mes, factura, recibo, motivo, enlace_factura, enlace_recibo, proveedor, claves, "
-                      "actualizada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", *(f.get(c) for c in (
-                          "cuenta", "mes", "factura", "recibo", "motivo", "enlace_factura", "enlace_recibo", "proveedor", "claves")), _ahora())
+            f = {**f, "proveedor": f.get("proveedor") or "", "actualizada": _ahora()}
+            if vieja and any(e["proveedor"] and f["proveedor"] and e["proveedor"] != f["proveedor"] for e in self._sql(
+                    "SELECT proveedor FROM entregas WHERE cuenta = ? AND mes = ?", f["cuenta"], f["mes"])):
+                self.anotar_novedad("necesita_persona", f"No se anotó la entrega de {f['proveedor']} {f['cuenta']} {f['mes']}: otro proveedor usa ese "
+                                    "nombre y el registro tiene la llave anterior. Qué hacer: migrarlo.", f["cuenta"], f["mes"], origen="entrega")
+                continue
+            self._sql(f"INSERT OR REPLACE INTO entregas ({', '.join(ENTREGA)}) VALUES ({', '.join('?' * len(ENTREGA))})", *(f.get(c) for c in ENTREGA))
 
     def entregas(self):
-        return [dict(f) for f in self._sql("SELECT * FROM entregas ORDER BY mes, cuenta")]
+        return [dict(f) for f in self._sql("SELECT * FROM entregas ORDER BY mes, cuenta, proveedor")]
 
     def recibos_sin_leer(self):
         """Los recibos comprobados a los que les falta la tarjeta o el día."""
@@ -212,6 +279,99 @@ class Registro:
             "f.corrida AS corrida_de_la_factura, r.corrida AS corrida_del_recibo FROM facturas f "
             "LEFT JOIN recibos r ON r.proveedor = f.proveedor AND r.clave = f.clave")}
         return [{**e, **pagos.get((e["proveedor"], clave), {})} for e in self.entregas() for clave in (e["claves"] or "").split("\n")]
+
+    # --- Las cuentas autorizadas ---------------------------------------------------------------------------------------
+
+    def anotar_cuentas(self, filas):
+        for f in filas:
+            f = {**f, "actualizada": _ahora()}
+            self._sql(f"INSERT OR REPLACE INTO cuentas ({', '.join(CUENTA)}) VALUES ({', '.join('?' * len(CUENTA))})", *(f.get(c) for c in CUENTA))
+
+    def cuentas(self):
+        return [dict(f) for f in self._sql("SELECT * FROM cuentas ORDER BY cuenta")]
+
+    # --- La bandeja de salida ------------------------------------------------------------------------------------------
+
+    def salidas(self, estado=None):
+        return [dict(f) for f in self._sql("SELECT * FROM salidas WHERE (? IS NULL OR estado = ?) ORDER BY rowid", estado, estado)]
+
+    def salida(self, entrega):
+        filas = self._sql("SELECT * FROM salidas WHERE entrega = ?", entrega)
+        return dict(filas[0]) if filas else None
+
+    def preparar_salida(self, **datos):
+        """La fila de ese documento para ese destino. La misma versión es siempre la misma fila, también después de un corte.
+
+        Otro contenido con la misma referencia es otra versión: si la anterior pudo llegar a Drive, la decide una persona."""
+        exigir_destino(datos["proveedor"], datos["destino"], datos["tipo"])
+        lugar = tuple(datos[c] for c in ("destino", "proveedor", "cuenta", "periodo", "tipo", "referencia"))
+        previas = self._sql("SELECT * FROM salidas WHERE destino = ? AND proveedor = ? AND cuenta = ? AND periodo = ? AND tipo = ? AND referencia = ? "
+                            "ORDER BY version", *lugar)
+        misma = next((p for p in previas if p["huella"] == datos["huella"]), None)
+        if misma:
+            return dict(misma)
+        choca = any(p["estado"] in ("confirmada", "enviando", "por_verificar") for p in previas)
+        empresa = self._sql("SELECT empresa FROM cuentas WHERE cuenta = ?", datos["cuenta"])
+        fila = {**dict.fromkeys(SALIDA), **datos, "entrega": f"e-{hashlib.sha256('|'.join((*lugar, datos['huella'])).encode()).hexdigest()[:16]}",
+                "empresa": empresa[0]["empresa"] if empresa else None, "version": len(previas) + 1, "intentos": 0, "trabajo": self._trabajo,
+                "estado": "conflicto" if choca else "pendiente", "motivo": "Ya se entregó otro archivo con esa referencia." if choca else None,
+                "creada": _ahora(), "actualizada": _ahora()}
+        self._sql(f"INSERT OR IGNORE INTO salidas ({', '.join(SALIDA)}) VALUES ({', '.join('?' * len(SALIDA))})", *(fila[c] for c in SALIDA))
+        if choca:
+            self.anotar_hecho("entrega_en_conflicto", fila["cuenta"], entrega=fila["entrega"], motivo="otra_version")
+        else:  # las que no salieron ya no van: vale el último contenido
+            self._sql("UPDATE salidas SET estado = 'descartada', actualizada = ? WHERE entrega <> ? AND destino = ? AND proveedor = ? AND cuenta = ? "
+                      "AND periodo = ? AND tipo = ? AND referencia = ? AND estado IN ('pendiente', 'fallida')", _ahora(), fila["entrega"], *lugar)
+        return fila
+
+    def es_del_horario(self):
+        return self._pidio == "horario"
+
+    def puede_salir(self, fila):
+        return not self.es_del_horario() or fila["intentos"] < MAXIMO_DE_ENVIOS
+
+    def empezar_salida(self, fila):
+        """Queda escrito antes de enviar: si algo se corta aquí, la próxima vez se pregunta en Drive antes de repetir."""
+        self._sql("UPDATE salidas SET estado = 'enviando', intentos = intentos + 1, actualizada = ? WHERE entrega = ?", _ahora(), fila["entrega"])
+        self.anotar_hecho("entrega_iniciada", fila["cuenta"], entrega=fila["entrega"], corrida=fila["corrida"])
+
+    def confirmar_salida(self, entrega, resultado, enlace, remoto, origen):
+        """Drive lo tiene. La entrega, la factura y el hecho se anotan juntos. Repetirlo no suma otra."""
+        fila, hora = dict(self._sql("SELECT * FROM salidas WHERE entrega = ?", entrega)[0]), _ahora()
+        hecho = self._hecho("entrega_confirmada", fila["cuenta"], entrega=entrega, corrida=fila["corrida"], motivo=resultado, evidencia=origen)
+        tabla = {"factura": "facturas", "recibo": "recibos"}.get(fila["tipo"])  # los movimientos de millas no tienen tabla aquí
+        suya = [(f"UPDATE {tabla} SET entrega = ?, entregada = ? WHERE proveedor = ? AND clave = ?",
+                 (enlace, hora, fila["proveedor"], fila["clave"]))] if tabla else []
+        self._en_una(
+            ("UPDATE salidas SET estado = 'confirmada', resultado = ?, enlace = ?, remoto = ?, origen_huella = ?, motivo = NULL, actualizada = ?, "
+             "confirmada = COALESCE(confirmada, ?) WHERE entrega = ?", (resultado, enlace, remoto, origen, hora, hora, entrega)),
+            *suya,
+            (f"INSERT OR IGNORE INTO hechos ({', '.join(HECHO)}) VALUES ({', '.join('?' * len(HECHO))})", [hecho[c] for c in HECHO]))
+
+    def dejar_salida(self, fila, estado, motivo, clase):
+        """No quedó confirmada. `motivo`: para la persona; `clase`: de la lista corta."""
+        self._sql("UPDATE salidas SET estado = ?, motivo = ?, actualizada = ? WHERE entrega = ?", estado, motivo, _ahora(), fila["entrega"])
+        self.anotar_hecho({"conflicto": "entrega_en_conflicto", "fallida": "entrega_fallida"}.get(estado, "entrega_por_verificar"), fila["cuenta"],
+                          entrega=fila["entrega"], corrida=fila["corrida"], motivo=clase)
+
+    # --- Las vistas y la hoja de seguimiento ---------------------------------------------------------------------------
+
+    def corridas_con_hechos(self):
+        return {f["corrida"] for f in self._sql("SELECT corrida FROM corridas WHERE con_hechos IS NOT NULL")}
+
+    def documentos(self):
+        """Cada factura y cada recibo que se bajó, con su entrega. Sin importes. `tapado`: el correo, que no debe salir en ninguna vista."""
+        return [dict(f) for f in self._sql(
+            "SELECT proveedor, clave, 'factura' AS tipo, substr(fecha, 1, 7) AS periodo, numero AS referencia, corrida, cuenta AS tapado, bajada, entrega, entregada, "
+            "CASE WHEN validacion IS NOT NULL AND validacion <> 'consistente' THEN 'por revisar' ELSE 'descargado' END AS estado FROM facturas "
+            "UNION ALL SELECT r.proveedor, r.clave, 'recibo', substr(f.fecha, 1, 7), f.numero, r.corrida, f.cuenta, r.vista, r.entrega, r.entregada, r.estado "
+            "FROM recibos r JOIN facturas f ON f.proveedor = r.proveedor AND f.clave = r.clave WHERE r.archivo IS NOT NULL OR r.entrega IS NOT NULL")]
+
+    def en_la_hoja(self):
+        return {(f["hoja"], f["fila"]): f["huella"] for f in self._sql("SELECT hoja, fila, huella FROM seguimiento")}
+
+    def anotar_en_la_hoja(self, filas):
+        self._en_una(*(("INSERT OR REPLACE INTO seguimiento VALUES (?, ?, ?, ?)", (*f, _ahora())) for f in filas))
 
     # --- La bitácora ---------------------------------------------------------------------------------------------------
 
@@ -247,9 +407,9 @@ class Registro:
     def empezar_corrida(self, proveedor, dias=None):
         """Anota que empezó y devuelve el registro que marca con ella cada factura nueva."""
         propio = copy.copy(self)
-        propio._corrida, propio._vistas = f"c-{uuid.uuid4().hex[:12]}", []
-        self._sql("INSERT INTO corridas (corrida, proveedor, inicio, dias, estado, pidio) VALUES (?, ?, ?, ?, 'en_curso', ?)", propio._corrida,
-                  proveedor, _ahora(), dias, self._pidio)
+        propio._corrida, propio._vistas, propio._cuenta = f"c-{uuid.uuid4().hex[:12]}", [], proveedor
+        self._sql("INSERT INTO corridas (corrida, proveedor, inicio, dias, estado, pidio, trabajo, con_hechos) VALUES (?, ?, ?, ?, 'en_curso', ?, ?, '1')",
+                  propio._corrida, proveedor, _ahora(), dias, self._pidio, self._trabajo)
         return propio, propio._corrida
 
     def cerrar_corrida(self, corrida, **datos):
@@ -277,19 +437,53 @@ class Registro:
         """Por dónde pasó esta corrida, aunque no haya terminado."""
         return list(self._vistas or [])
 
+    # --- Los hechos: visitas, intentos y accesos -----------------------------------------------------------------------
+
+    def anotar_hecho(self, tipo, cuenta=None, **datos):
+        """Agrega un hecho. Como la bitácora, si no se puede escribir el trabajo sigue: devuelve False."""
+        fila = self._hecho(tipo, cuenta, **datos)
+        try:
+            self._sql(f"INSERT INTO hechos ({', '.join(HECHO)}) VALUES ({', '.join('?' * len(HECHO))})", *(fila[c] for c in HECHO))
+        except sqlite3.Error:
+            return False
+        return True
+
+    def _hecho(self, tipo, cuenta=None, **datos):
+        if tipo not in TIPOS:
+            raise ValueError(f"No es un hecho conocido: {tipo}")
+        return {"hecho": nuevo("h"), "hora": datetime.now(UTC).isoformat(timespec="milliseconds"), "tipo": tipo, "cuenta": cuenta or self._cuenta,
+                "trabajo": self._trabajo, "corrida": datos.get("corrida") or self._corrida, **{c: datos.get(c) for c in ("visita", "intento", "reto", "entrega")},
+                **{c: palabra(datos.get(c)) for c in ("motivo", "evidencia", "responsable")}}
+
+    def hechos(self, cuenta=None, desde=None, corrida=None):
+        """En el orden en que pasaron. `desde`: una hora en UTC."""
+        return [dict(f) for f in self._sql("SELECT * FROM hechos WHERE (? IS NULL OR cuenta = ?) AND (? IS NULL OR hora >= ?) AND (? IS NULL OR "
+                                           "corrida = ?) ORDER BY rowid", cuenta, cuenta, desde, desde, corrida, corrida)]
+
     def resumen_por_cuenta(self):
-        """Cómo va cada cuenta: cuántas veces se entró, cómo terminó la última y cuántos fallos seguidos lleva."""
-        cuentas = {}
-        for f in self._sql("SELECT corrida, proveedor, inicio, fin, estado, nuevas, ya_estaban FROM corridas ORDER BY inicio, rowid"):
-            c = cuentas.setdefault(f["proveedor"], {"cuenta": f["proveedor"], "ingresos": 0, "bien": 0, "fallos_seguidos": 0, "ultimo_bueno": None})
-            c["ingresos"] += 1
+        """Cómo va cada cuenta: cuántas corridas hubo, cuántas de verdad entraron, cómo terminó la última y cuántos fallos seguidos lleva.
+
+        `corridas` no son accesos: también cuentan las que fallaron antes de abrir el portal. Los accesos salen de los hechos; de
+        las corridas anteriores a ellos no se sabe, y eso se dice en vez de suponerlo."""
+        cuentas, hechos = {}, {}
+        for h in self.hechos():
+            hechos.setdefault(h["cuenta"], []).append(h)
+        for f in self._sql("SELECT corrida, proveedor, inicio, fin, estado, nuevas, ya_estaban, con_hechos FROM corridas ORDER BY inicio, rowid"):
+            c = cuentas.setdefault(f["proveedor"], {"cuenta": f["proveedor"], "corridas": 0, "corridas_sin_dato": 0, "con_dato_desde": None, "bien": 0,
+                                                    "fallos_seguidos": 0, "ultimo_bueno": None})
+            c["corridas"] += 1
+            if f["con_hechos"]:
+                c["con_dato_desde"] = c["con_dato_desde"] or hora_local(f["inicio"])
+            else:
+                c["corridas_sin_dato"] += 1
             if f["estado"] == "completado":
                 c.update(bien=c["bien"] + 1, fallos_seguidos=0, ultimo_bueno=hora_local(f["fin"]))
             elif f["estado"] != "en_curso":
                 c["fallos_seguidos"] += 1
             c.update(ultimo=f["estado"], ultima_vez=hora_local(f["fin"] or f["inicio"]), _ultima=f)
         for c in cuentas.values():
-            f = c.pop("_ultima")
+            f, suyos = c.pop("_ultima"), contar(hechos.get(c["cuenta"], []))
+            c.update(suyos if c["con_dato_desde"] else dict.fromkeys(suyos, SIN_DATO))
             dicho = self._sql("SELECT mensaje FROM novedades WHERE corrida = ? AND origen = 'cuentas' AND tipo <> 'empezo' ORDER BY id DESC LIMIT 1",
                               f["corrida"]) if f["estado"] != "en_curso" else []
             c["que_paso"] = dicho[0]["mensaje"] if dicho else de_la_corrida(f["estado"], f["nuevas"], f["ya_estaban"])[1]

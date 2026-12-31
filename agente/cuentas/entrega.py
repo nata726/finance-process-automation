@@ -24,12 +24,15 @@ from .recibo import DE_OTRA, ES_LA_FACTURA, _fechas, completar_pagos, comprobar,
 
 MES = re.compile(r"20\d{2}-(0[1-9]|1[0-2])")
 NOMBRE = re.compile(r"[\w][\w .-]{0,39}")
+EMPRESA = re.compile(r"\s*\[([a-z0-9][a-z0-9-]{0,29})\]\s*$")
+DESTINO = "suscripciones"  # la carpeta autorizada para facturas y recibos; nómina y puntos no van aquí
 LISTO, FALTA, NO_TOCA, NO_HAY, REVISAR, BAJADO = "en Drive", "falta", "aún no toca", "no hay", "por revisar", "descargado"
 SIN_LISTA = "No cargó la lista de facturas."
 POR_QUE = {"lista_sin_entender": "Cargó la lista de facturas, pero no se entendió.",
            "clave_rechazada": "Adobe no aceptó la clave guardada.", "falta_codigo": "Adobe pidió un código y nadie lo escribió.",
            "captcha": "Adobe pidió comprobar que es una persona.", "sin_acceso": "No hay acceso guardado para esta cuenta.",
            "ventana_cerrada": "Se cerró la ventana.", "sin_ventana": "No se pudo abrir la ventana.", "lista_ilegible": SIN_LISTA,
+           "otra_cuenta": "La ventana tenía abierta la sesión de otra persona; no se bajó nada.",
            "otro_sitio": "Adobe llevó a otro sitio para entrar; ahí el agente no escribe nada.", "sin_terminar": "La página de entrada no terminó."}
 
 
@@ -38,22 +41,42 @@ class Cuenta:
     texto: str   # adobe:ana
     nombre: str  # el de su carpeta
     correo: str  # enmascarado, como está en el registro
+    titular: str = ""  # distingue dos correos que tapados se ven igual
+
+    @property
+    def proveedor(self):
+        return self.texto.partition(":")[0]
 
 
 def leer_lista(ruta):
-    """Las cuentas que se entregan y las pendientes. Una por línea: `adobe:ana = Ana`, o `adobe:x = X ! motivo`."""
-    activas, pendientes = [], []
+    """Las cuentas que se entregan y las pendientes. Una por línea: `adobe:ana = Ana`, o `adobe:x = X ! motivo`.
+
+    Con `[empresa]` después del nombre se dice de qué empresa es: `adobe:ana = Ana [norte]`."""
+    leidas = leer_cuentas(ruta)
+    return ([(c["cuenta"], c["carpeta"]) for c in leidas if c["estado"] == "activa"],
+            [(c["cuenta"], c["carpeta"], c["motivo"]) for c in leidas if c["estado"] != "activa"])
+
+
+def leer_cuentas(ruta):
+    """Cada cuenta de la lista con su proveedor, su empresa, su carpeta y si está activa."""
+    cuentas, carpetas = [], set()
     for linea in Path(ruta).read_text(encoding="utf-8").splitlines():
         linea = linea.strip()
         if not linea or linea.startswith("#"):
             continue
         resto, _, motivo = (x.strip() for x in linea.partition("!"))
-        texto, _, nombre = (x.strip() for x in resto.partition("="))
+        empresa = EMPRESA.search(resto)
+        texto, _, nombre = (x.strip() for x in (resto[:empresa.start()] if empresa else resto).partition("="))
         nombre = nombre or texto.partition(":")[2].capitalize()
         if not NOMBRE.fullmatch(nombre):
             raise ValueError(f"El nombre de la carpeta de {texto} solo puede llevar letras, números, espacios, puntos y guiones.")
-        (pendientes if motivo else activas).append((texto, nombre, motivo) if motivo else (texto, nombre))
-    return activas, pendientes
+        proveedor = texto.partition(":")[0]
+        if (proveedor, nombre.casefold()) in carpetas:
+            raise ValueError(f"Dos cuentas de {proveedor} usan la misma carpeta: sus documentos se mezclarían.")
+        carpetas.add((proveedor, nombre.casefold()))
+        cuentas.append({"cuenta": texto, "proveedor": proveedor, "empresa": empresa[1] if empresa else None, "carpeta": nombre,
+                        "estado": "pendiente" if motivo else "activa", "motivo": motivo or None})
+    return cuentas
 
 
 def dia_de_cobro(fechas, mes):
@@ -74,15 +97,15 @@ def _toca(facturas, mes, hoy):
 def _situacion(registro, cuenta, meses, carpeta, hoy, motivos=None):
     """Qué hay y qué falta de cada mes, solo con la memoria."""
     motivos = motivos or {}
-    facturas = registro.con_recibo(cuenta.texto.split(":")[0], cuenta.correo)
-    antes = {f["mes"]: f for f in registro.entregas() if f["cuenta"] == cuenta.nombre}
+    facturas = registro.con_recibo(cuenta.proveedor, cuenta.correo, cuenta.titular)
+    antes = {f["mes"]: f for f in registro.entregas() if f["cuenta"] == cuenta.nombre and f["proveedor"] in (None, "", cuenta.proveedor)}
     esta = lambda archivo: bool(archivo) and (carpeta / archivo).is_file()  # noqa: E731
     filas = []
     for mes in meses:
         del_mes = [f for f in facturas if (f["fecha"] or "").startswith(mes)]
         if not del_mes:
             estado = NO_HAY if antes.get(mes, {}).get("factura") == NO_HAY else FALTA if _toca(facturas, mes, hoy) else NO_TOCA
-            filas.append({"cuenta": cuenta.nombre, "mes": mes, "factura": estado, "recibo": estado, "motivo": None if estado != FALTA else motivos.get(
+            filas.append({"cuenta": cuenta.nombre, "proveedor": cuenta.proveedor, "mes": mes, "factura": estado, "recibo": estado, "motivo": None if estado != FALTA else motivos.get(
                 "cuenta") or motivos.get(mes) or "Adobe todavía no muestra la factura."})
             continue
         docs = [(LISTO if f["entrega"] else BAJADO if esta(f["archivo"]) else FALTA,
@@ -206,20 +229,56 @@ def _bajar_meses(meses, otra_vez, espera):
     return bajar
 
 
-def _subir(registro, cuenta, meses, carpeta, destino, proveedor):
+NO_QUEDO = {"fallida": "No se pudo guardar en Drive. Se reintenta sin volver a entrar a la cuenta.",
+            "por_verificar": "Drive no confirmó la entrega. Se comprueba allá antes de volver a enviar, sin entrar a la cuenta.",
+            "conflicto": "En Drive ya hay otro archivo con ese nombre. No se reemplazó: lo decide una persona.",
+            "destino_ambiguo": "En Drive hay dos carpetas con el mismo nombre. No se guardó: una persona debe dejar una sola.",
+            "de_mas": "Se intentó varias veces y Drive no lo recibió. Hay que revisar el flujo y pedirlo otra vez."}
+
+
+def una_salida(registro, fila, ruta, destino):
+    """Entrega un documento, o comprueba que ya llegó. Devuelve el motivo si no quedó."""
+    if fila["estado"] == "confirmada":
+        return None
+    # Lo decide una persona: el horario no insiste. Si ella lo pide otra vez, se mira de nuevo; el flujo anterior no sabe detectarlo.
+    if fila["estado"] == "conflicto" and (registro.es_del_horario() or destino.contrato < 2):
+        return fila["motivo"] or NO_QUEDO["conflicto"]
+    if not registro.puede_salir(fila):
+        return NO_QUEDO["de_mas"]
+    # Se cortó o se perdió la respuesta: primero se pregunta en Drive.
+    recibido = destino.buscar(fila) if fila["estado"] in ("enviando", "por_verificar", "conflicto") else None
+    if recibido is None:
+        registro.empezar_salida(fila)
+        recibido = destino.entregar(fila, ruta)
+    if recibido.estado == "confirmada":
+        registro.confirmar_salida(fila["entrega"], "creado" if recibido.creado else "ya_estaba", recibido.enlace, recibido.remoto, recibido.origen)
+        return None
+    motivo = NO_QUEDO.get(recibido.motivo) or NO_QUEDO[recibido.estado]
+    registro.dejar_salida(fila, recibido.estado, motivo, recibido.motivo or recibido.estado)
+    return motivo
+
+
+def _subir(registro, cuenta, meses, carpeta, destino):
     """Manda a su carpeta lo descargado, uno por uno. Devuelve el motivo si algo no quedó."""
-    for f in registro.con_recibo(cuenta.texto.split(":")[0], cuenta.correo):
+    problema = None
+    for f in registro.con_recibo(cuenta.proveedor, cuenta.correo, cuenta.titular):
         mes = (f["fecha"] or "")[:7]
         if mes not in meses:
             continue
-        for tipo, archivo, entrega, listo in (("factura", f["archivo"], f["entrega"], True), ("recibo", f["r_archivo"], f["r_entrega"], f["r_estado"] == BAJADO)):
+        for tipo, archivo, entrega, listo, corrida in (("factura", f["archivo"], f["entrega"], True, f["corrida"]),
+                                                       ("recibo", f["r_archivo"], f["r_entrega"], f["r_estado"] == BAJADO, f["r_corrida"])):
             if entrega or not listo or not archivo or not (carpeta / archivo).is_file():
                 continue
-            enlace = destino.guardar(carpeta / archivo, proveedor, mes, cuenta.nombre, f"{tipo.capitalize()}-{f['numero'] or 'sin-numero'}.pdf")
-            if not enlace:
-                return "No se pudo guardar en Drive. Se reintenta sin volver a entrar a la cuenta."
-            registro.anotar_entrega(f["proveedor"], f["clave"], tipo, enlace)
-    return None
+            huella = hashlib.sha256((carpeta / archivo).read_bytes()).hexdigest()
+            referencia = f["numero"] or f"sin-numero-{huella[:8]}"
+            fila = registro.preparar_salida(destino=DESTINO, proveedor=f["proveedor"], cuenta=cuenta.texto, periodo=mes, tipo=tipo, referencia=referencia,
+                                            clave=f["clave"], carpeta=cuenta.nombre, nombre=f"{tipo.capitalize()}-{referencia}.pdf", archivo=archivo,
+                                            huella=huella, corrida=corrida)
+            motivo = una_salida(registro, fila, carpeta / archivo, destino)
+            problema = problema or motivo
+            if motivo in (NO_QUEDO["fallida"], NO_QUEDO["por_verificar"]):  # Drive no responde bien: no se insiste con los demás
+                return problema
+    return problema
 
 
 def _tipo(fila):
@@ -228,11 +287,11 @@ def _tipo(fila):
     return "necesita_persona" if REVISAR in hay else "falta" if hay & {FALTA, BAJADO} else "aviso" if NO_TOCA in hay else "listo"
 
 
-def entregar(cuentas, meses, registro, carpeta, entrar, destino, decir=print, hoy=None, otra_vez=(), espera=30, proveedor="Adobe",
-             antes_de_subir=lambda: None, ocr=None):
+def entregar(cuentas, meses, registro, carpeta, entrar, destino, decir=print, hoy=None, otra_vez=(), espera=30,
+             antes_de_subir=lambda: None, ocr=None, sin_entrar=()):
     """Deja en Drive lo que falte de esas cuentas y meses. `entrar(cuenta, bajar)` abre la cuenta y corre `bajar` adentro.
 
-    Devuelve una fila por cuenta y mes, sin importes ni correos."""
+    `sin_entrar`: cuentas a las que solo se les entrega lo que ya está en el equipo. Devuelve una fila por cuenta y mes, sin importes ni correos."""
     hoy, carpeta, meses = hoy or date.today(), Path(carpeta), sorted(set(meses))
     motivo = destino.comprobar()
     if motivo:
@@ -245,7 +304,7 @@ def entregar(cuentas, meses, registro, carpeta, entrar, destino, decir=print, ho
         motivos, estado = {}, None
         try:
             filas = _situacion(registro, cuenta, meses, carpeta, hoy)
-            if otra_vez or any(FALTA in (f["factura"], f["recibo"]) for f in filas):
+            if cuenta.texto not in sin_entrar and (otra_vez or any(FALTA in (f["factura"], f["recibo"]) for f in filas)):
                 aviso("entrando por lo que falta")
                 visto = entrar(cuenta, _bajar_meses(meses, set(otra_vez), espera))
                 estado = visto["estado"]
@@ -254,15 +313,15 @@ def entregar(cuentas, meses, registro, carpeta, entrar, destino, decir=print, ho
                 if estado != "completado":
                     motivos["cuenta"] = POR_QUE.get(estado, f"No se pudo ({estado}).")
             else:
-                aviso("no hace falta entrar")
+                aviso("solo se entrega lo que ya estaba en el equipo" if cuenta.texto in sin_entrar else "no hace falta entrar")
             antes_de_subir()
-            motivos["drive"] = _subir(registro, cuenta, meses, carpeta, destino, proveedor)
+            motivos["drive"] = _subir(registro, cuenta, meses, carpeta, destino)
         except Exception as error:  # noqa: BLE001 - una cuenta que falla no frena a las demás; el detalle puede traer datos
             motivos["cuenta"] = f"Falló ({type(error).__name__})."
             aviso(motivos["cuenta"], "fallo")
         filas = _situacion(registro, cuenta, meses, carpeta, hoy, motivos)
         if estado == "completado":  # se vio la lista: si hay facturas posteriores y ninguna de ese mes, ese mes no tuvo
-            ultima = max((f["fecha"] or "" for f in registro.con_recibo(cuenta.texto.split(":")[0], cuenta.correo)), default="")
+            ultima = max((f["fecha"] or "" for f in registro.con_recibo(cuenta.proveedor, cuenta.correo, cuenta.titular)), default="")
             for f in filas:
                 if f["factura"] == FALTA and ultima[:7] > f["mes"] and "enlace_factura" not in f:
                     f.update(factura=NO_HAY, recibo=NO_HAY, motivo="Adobe no tiene factura de ese mes.")

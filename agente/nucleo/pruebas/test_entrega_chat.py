@@ -13,4 +13,4 @@ def test_pide_permiso_y_dice_lo_que_falta(monkeypatch):
     monkeypatch.setattr(herramientas.conexion.time, "sleep", lambda _s: None)
     assert json.loads(herramientas.entregar_a_drive.invoke({}))["mensaje"] == "Falta: Ana."
     assert pedidos[0]["data"] == {"ruta": "facturas", "proveedor": "adobe:entrega", "pidio": "chat"}
-    assert agente.PERMISOS["entregar_a_drive"] is True
+    assert "entregar_a_drive" in agente.PERMISOS

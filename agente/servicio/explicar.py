@@ -50,6 +50,7 @@ def explicar(trabajo, ruta, dia, url=None, espera=85):
                                  "metadata": {"titulo": f"n8n · {ruta} · {dia}", "origen": "n8n"}}, 15)
         estado = _post(f"{url}/threads/{hilo}/runs/wait", {
             "assistant_id": "finanzas",
+            "config": {"configurable": {"pedido_de": "programa"}},
             "input": {"messages": [{"role": "user", "content": PEDIDO.format(trabajo=trabajo, ruta=ruta)}]},
         }, espera)
     except (OSError, ValueError) as error:

@@ -157,8 +157,6 @@ sequenceDiagram
     participant N8n
     ProjectManager->>Chat: Pide las facturas de una cuenta
     Chat->>Asistente: Pasa el pedido
-    Asistente->>Chat: Pide permiso para entrar
-    ProjectManager->>Chat: Aprueba
     Asistente->>Servicio: Crea el trabajo de facturas
     Servicio->>AccesoCuentas: Pide la descarga
     AccesoCuentas->>Portal: Entra con la credencial del llavero
@@ -173,7 +171,7 @@ sequenceDiagram
     Asistente-->>Chat: Resume el resultado
 ```
 
-- El asistente se detiene y pide permiso antes de entrar a una cuenta. — Confirmado (`nucleo/agente.py`)
+- El asistente entra a una cuenta solo si una persona lo pide en su conversación; entonces trabaja directo. Si el pedido viene de otro programa, se detiene y pide permiso. — Confirmado (`nucleo/permisos.py`)
 - Cada cuenta usa su propia ventana de navegador, que queda abierta y conserva la sesión; por eso el sitio casi nunca vuelve a pedir código. — Confirmado (`cuentas/correr.py`)
 - Leer el código desde el buzón, por n8n, existe en el código pero su uso con buzones reales depende de la autorización de la Gerencia ([P-11](../01-contexto/preguntas-abiertas.md)). Mientras tanto, la persona escribe el código en la ventana. — Confirmado el mecanismo; Pendiente la autorización
 - Las mismas facturas no se descargan ni se suben dos veces: cada una se registra con una clave única. — Confirmado (`cuentas/registro.py`)
@@ -244,7 +242,8 @@ stateDiagram-v2
 |---|---|
 | Aplicar una regla, escribir, comprobar, recuperar | El código, siempre igual |
 | Redactar, resumir y explicar | El modelo de lenguaje |
-| Entrar a una cuenta, completar la entrega en Drive, mandar una orden a n8n, leer un extracto con el modelo, confirmar o descartar una pareja de cargo y factura, preparar un lote de categorías, dar por bueno o rechazar un reporte | Una persona: el asistente se detiene y pide permiso ([las diez herramientas con pausa](orquestacion-del-agente.md#las-herramientas)) |
+| Entrar a una cuenta, bajar lo que falta y dejarlo en Drive | Una persona lo pide en su conversación y el asistente trabaja directo, sin otra pausa. Si lo pide otro programa, se detiene |
+| Mandar una orden a n8n, leer un extracto con el modelo, confirmar o descartar una pareja de cargo y factura, preparar un lote de categorías, dar por bueno o rechazar un reporte | Una persona: el asistente se detiene y pide permiso ([las herramientas y su permiso](orquestacion-del-agente.md#las-herramientas)) |
 | Aprobar o rechazar lo que se va a publicar | El Project Manager |
 
 **Recuperación del supervisor.** — Confirmado

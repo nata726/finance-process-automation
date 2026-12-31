@@ -28,4 +28,4 @@ def test_si_espera_a_la_persona_dice_que_hacer(monkeypatch):
 def test_permisos():
     nombres = {h.name for h in herramientas.GENERALES}
     assert {"actualizar_cuentas", "ver_cuentas", "avisar_sesion_lista"} <= nombres
-    assert agente.PERMISOS["actualizar_cuentas"] is True and "ver_cuentas" not in agente.PERMISOS
+    assert "actualizar_cuentas" in agente.PERMISOS and "ver_cuentas" not in agente.PERMISOS

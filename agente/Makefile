@@ -20,7 +20,7 @@ DE_REAL         := PUERTO_SERVICIO=8780 PUERTO_AGENTE=2024 CORRIDA=salidas/real
 # «make conversar» va a lo real. Con PRACTICA=1, a los datos inventados.
 PUERTO_CONVERSAR = $(if $(PRACTICA),$(PUERTO_AGENTE),2024)
 
-.PHONY: ayuda preparar lint pruebas demo conversar configurar-practica datos-practica comparar practica real apagar-real salud salud-real informe ciclo apagar _terminal-limpia _servicio _agente _servicio-real _agente-real _chat _esperar
+.PHONY: ayuda preparar lint pruebas demo conversar configurar-practica datos-practica comparar practica real apagar-real salud salud-real informe ciclo apagar _terminal-limpia _servicio _agente _servicio-real _agente-real _chat _esperar _cerrar-ventana-practica
 
 ayuda: ## Muestra esta lista
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-20s %s\n", $$1, $$2}'
@@ -62,6 +62,7 @@ practica: _terminal-limpia ## Solo para revisar el código: enciende todo con da
 real: _terminal-limpia ## Enciende el chat con las cuentas reales: sin horarios, sin correos y sin subir a Drive
 	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1 || lsof -ti tcp:$(PUERTO_AGENTE) >/dev/null 2>&1; then \
 	  echo "La práctica estaba encendida: se apaga primero."; $(MAKE) --no-print-directory apagar; fi
+	@$(MAKE) --no-print-directory _cerrar-ventana-practica
 	@mkdir -p salidas/real
 	@uv run python practica.py configurar-real
 	@$(MAKE) --no-print-directory $(DE_REAL) _servicio-real _agente-real _chat _esperar
@@ -102,6 +103,7 @@ ciclo: _terminal-limpia ## Un ciclo del supervisor en seco: dice lo que haría, 
 	cd nucleo && uv run python supervisor.py ciclo --en-seco --env configuracion/practica/.env.prueba
 
 apagar: ## Apaga servicio, asistente y chat, y comprueba que los puertos queden libres
+	@$(MAKE) --no-print-directory _cerrar-ventana-practica
 	@for nombre in chat agente servicio; do \
 	  if [ -f $(CORRIDA)/$$nombre.pid ]; then p=$$(cat $(CORRIDA)/$$nombre.pid); pkill -P $$p 2>/dev/null; kill $$p 2>/dev/null; rm -f $(CORRIDA)/$$nombre.pid; fi; \
 	done; sleep 1; \
@@ -114,6 +116,11 @@ apagar: ## Apaga servicio, asistente y chat, y comprueba que los puertos queden 
 	[ -z "$$queda" ] && echo "Apagado: los tres puertos quedaron libres." || exit 1
 
 # --- piezas internas ---
+
+# La ventana de LifeMiles de la práctica sigue viva al apagar y ocupa la conexión de la real. Solo cierra la de esta carpeta.
+_cerrar-ventana-practica:
+	@pkill -f "$(CURDIR)/[s]alidas/practica/puntos/chrome-debug" || true
+	@pkill -f "$(CURDIR)/[p]untos/agente.py _portal" || true
 
 _terminal-limpia:
 	@malas=""; for v in $(RIESGO); do if [ -n "$${!v:-}" ]; then malas="$$malas $$v"; fi; done; \

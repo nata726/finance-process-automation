@@ -128,7 +128,7 @@ def test_vuelos_de_la_persona(base):
 def test_no_usa_una_ventana_ajena(base):
     _, opciones = base
     with socket.create_server(("127.0.0.1", opciones["puerto"])):
-        assert "Otro programa" in agente.ejecutar("leer")
+        assert "Otra ventana de Chrome" in agente.ejecutar("leer")
         assert "No había ninguna" in agente.ejecutar("cerrar")
 
 

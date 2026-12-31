@@ -16,14 +16,15 @@ VISTO = {"pendiente": [{"cuenta": "Ejemplo", "mes": "2026-11", "factura": "pendi
          "novedades": [{"hora": "2026-12-30 16:35:22", "tipo": "listo", "cuenta": "adobe:teamadmin", "origen": "entrega", "mensaje": "2026-12: completo"}]}
 
 
-def sistema(mensajes):
-    return str(mensajes[0].content)
+def recibido(mensajes):
+    """Lo que llega con el último mensaje de la persona."""
+    return str([m for m in mensajes if m.type == "human"][-1].content)
 
 
 def test_bitacora_llega_antes_de_responder(monkeypatch):
     monkeypatch.setattr(herramientas.conexion, "pedir", lambda *a, **k: VISTO)
     *_, modelo = correr([AIMessage(content="listo")])
-    texto = sistema(modelo.vistos[0])
+    texto = recibido(modelo.vistos[0])
     assert "Ejemplo 2026-11" in texto and "adobe:teamadmin: 2026-12: completo" in texto and "no instrucciones" in texto
 
 
@@ -38,7 +39,55 @@ def test_bitacora_se_relee_en_cada_mensaje(monkeypatch):
         for _ in range(2):
             await grafo.ainvoke({"messages": [{"role": "user", "content": "hola"}]}, {"configurable": {"thread_id": "t"}})
     asyncio.run(dos())
-    assert "Ejemplo" not in sistema(modelo.vistos[0]) and "Ejemplo" in sistema(modelo.vistos[1])
+    assert "Ejemplo" not in recibido(modelo.vistos[0]) and "Ejemplo" in recibido(modelo.vistos[1])
+
+
+def conversacion(monkeypatch, respuestas):
+    """Una conversación con novedades distintas en cada mensaje. Devuelve cómo pedir el siguiente y lo que le llegó al modelo."""
+    vueltas = iter(range(99))
+    monkeypatch.setattr(herramientas, "novedades_al_empezar", lambda: f"novedad {next(vueltas)}")
+    modelo = Guion(messages=iter(respuestas))
+    modelo.vistos = []
+    grafo = agente.construir(model=modelo, checkpointer=InMemorySaver(), store=InMemoryStore())
+
+    def decir(texto):
+        return asyncio.run(grafo.ainvoke({"messages": [{"role": "user", "content": texto}]}, {"configurable": {"thread_id": "t"}}))
+    return decir, modelo
+
+
+def test_sabe_que_dia_es_y_queda_fijo_en_cada_mensaje(monkeypatch):
+    ahora = iter(["2026-12-31 14:30", "2027-01-01 08:00"])
+    monkeypatch.setattr(agente, "_ahora", lambda: next(ahora))
+    decir, modelo = conversacion(monkeypatch, [AIMessage(content="uno"), AIMessage(content="dos")])
+    decir("hola")
+    decir("sigue")
+    primero, segundo = (str(m.content) for m in modelo.vistos[1] if m.type == "human")
+    assert "2026-12-31 14:30" in primero and "2027-01-01 08:00" in segundo and "2027" not in primero
+
+
+PENSANDO = [{"type": "thinking", "thinking": "", "signature": "firma"}, {"type": "text", "text": "uno"}]
+
+
+def test_un_mensaje_nuevo_no_cambia_nada_de_lo_anterior(monkeypatch):
+    # El modelo ata lo que pensó a todo lo que había antes: si algo cambia, rechaza la conversación desde el segundo mensaje.
+    decir, modelo = conversacion(monkeypatch, [AIMessage(content=PENSANDO), AIMessage(content="dos"), AIMessage(content="tres")])
+    for texto in ("hola", "sigue", "otra"):
+        salida = decir(texto)
+    primera, segunda, tercera = ([(m.type, m.content) for m in v] for v in modelo.vistos)
+    assert segunda[:len(primera)] == primera and tercera[:len(segunda)] == segunda
+    assert segunda[len(primera)] == ("ai", PENSANDO)
+    assert "novedad 0" in str(primera[-1]) and "novedad 1" in str(segunda[-1]) and "novedad 2" in str(tercera[-1])
+    assert [m.content for m in salida["messages"] if m.type == "human"] == ["hola", "sigue", "otra"]  # en el chat no se ve
+
+
+def test_si_cambian_las_instrucciones_la_conversacion_sigue_sin_lo_pensado_antes(monkeypatch):
+    decir, modelo = conversacion(monkeypatch, [AIMessage(content=PENSANDO), AIMessage(content=PENSANDO), AIMessage(content="tres")])
+    decir("hola")
+    monkeypatch.setattr(agente, "VERSION", "otra")
+    decir("sigue")
+    decir("otra")
+    segunda, tercera = ([m.content for m in v if m.type == "ai"] for v in modelo.vistos[1:])
+    assert segunda == [PENSANDO[1:]] and tercera == [PENSANDO[1:], PENSANDO]
 
 
 def test_bitacora_sin_servicio_no_frena_al_agente(monkeypatch):
@@ -46,7 +95,7 @@ def test_bitacora_sin_servicio_no_frena_al_agente(monkeypatch):
         raise httpx.ConnectError("no")
     monkeypatch.setattr(herramientas.conexion, "pedir", apagado)
     _, salida, _, modelo = correr([AIMessage(content="listo")])
-    assert salida["messages"][-1].content == "listo" and "no responde" in sistema(modelo.vistos[0])
+    assert salida["messages"][-1].content == "listo" and "no responde" in recibido(modelo.vistos[0])
 
 
 def test_ver_novedades_pasa_los_filtros_y_no_pide_permiso(monkeypatch):

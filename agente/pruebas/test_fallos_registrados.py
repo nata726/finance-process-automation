@@ -258,8 +258,8 @@ def test_el_resumen_dice_como_va_cada_cuenta(reg):
                            ("adobe:beto", "clave_rechazada")):
         corrida.con_traza(reg, cuenta, lambda _, estado=estado: {"estado": estado})
     ana, beto = reg.resumen_por_cuenta()
-    assert (ana["cuenta"], ana["ingresos"], ana["bien"], ana["fallos_seguidos"], ana["ultimo"]) == ("adobe:ana", 1, 1, 0, "completado")
-    assert (beto["ingresos"], beto["bien"], beto["fallos_seguidos"], beto["ultimo"]) == (3, 1, 2, "clave_rechazada")
+    assert (ana["cuenta"], ana["corridas"], ana["bien"], ana["fallos_seguidos"], ana["ultimo"]) == ("adobe:ana", 1, 1, 0, "completado")
+    assert (beto["corridas"], beto["bien"], beto["fallos_seguidos"], beto["ultimo"]) == (3, 1, 2, "clave_rechazada")
     assert beto["ultimo_bueno"] and "clave" in beto["que_paso"] and "Qué hacer" in beto["que_paso"]
 
 

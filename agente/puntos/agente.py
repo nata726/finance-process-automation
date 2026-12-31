@@ -123,7 +123,7 @@ def _conectar(pw, a, abrir_ventana=False):
     if not _escucha(a["puerto"]):
         raise Alto("No hay una ventana abierta. Escribe /abrir.")
     if not _es_nuestra(a["puerto"]):
-        raise Alto("Otro programa está usando la conexión del navegador. Ciérralo y escribe /abrir.")
+        raise Alto("Otra ventana de Chrome está usando la conexión del agente. Ciérrala del todo (Cmd + Q en esa ventana) y vuelve a pedirlo.")
     # En Mac, al cerrar la ventana el navegador sigue vivo sin ninguna, y así no admite conexiones.
     if not _hay_ventana(a):
         if not abrir_ventana:

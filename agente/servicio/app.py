@@ -260,7 +260,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             if pedido and not CLAVE_PEDIDO.fullmatch(pedido):
                 return JSONResponse({"error": "la clave del pedido lleva letras, números y «:._-»"}, status_code=422)
             quien = "horario" if pedido else "chat" if formulario.get("pidio") == "chat" else "servicio"
-            respuesta = await run_in_threadpool(*((facturas.retomar, retomar) if retomar else (facturas.iniciar, proveedor, pedido, quien)))
+            respuesta = await run_in_threadpool(*((facturas.retomar, retomar) if retomar else (facturas.iniciar, proveedor, pedido, quien, formulario.get("otra_vez") == "1")))
             return JSONResponse(respuesta, status_code=409 if respuesta.get("estado", "espera_turno") == "espera_turno" else 200)
         if ruta == "reporte":
             reporte, pedido = str(formulario.get("reporte") or ""), str(formulario.get("clave") or "") or None
@@ -379,12 +379,18 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         return JSONResponse({"total": len(filas), "facturas": filas})
 
     async def ver_cuentas(request):
-        """Por cuenta: cuántas facturas hay, cuántas en Drive y cuántas por revisar. Sin importes."""
+        """Por cuenta: cuántas facturas hay, cuántas en Drive y cuántas por revisar, y a cuáles no hace falta entrar. Sin importes."""
         def juntar():
             from sincronizar_facturas import por_cuenta
 
+            from cuentas.correr import base as carpeta_facturas
+            from cuentas.correr import cuentas_de
+            from cuentas.memoria import al_dia
+
+            listas = [] if practica else [al_dia(del_recorrido(), c, carpeta_facturas() / "adobe") for c in cuentas_de("adobe")]
+
             ultimo = recorrido.listar(limite=1)
-            return {**({"practica": AVISO} if practica else {}), "cuentas": por_cuenta(del_recorrido()), "entregas": [
+            return {**({"practica": AVISO} if practica else {}), "cuentas": por_cuenta(del_recorrido()), "al_dia": [c for c in listas if c], "entregas": [
                 {c: e[c] for c in ("cuenta", "mes", "factura", "recibo", "motivo", "actualizada")} for e in del_recorrido().entregas()], "ultimo": ultimo[0] if ultimo else None}
         return JSONResponse(await run_in_threadpool(juntar))
 
@@ -400,6 +406,14 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
                     "cuentas": anotado.resumen_por_cuenta(), "novedades": anotado.novedades(
                 consulta.get("desde") or None, consulta.get("cuenta") or None, limite, [de_n8n(e) for e in eventos.listar(limite=500)["eventos"]][::-1])}
         return JSONResponse(await run_in_threadpool(juntas))
+
+    async def ver_actividad(request):
+        """A qué cuentas se entró, qué pasó y desde dónde se sigue. Solo lee. Sin importes ni correos."""
+        from cuentas.actividad import ver
+
+        consulta = request.query_params
+        dice = await run_in_threadpool(lambda: ver(del_recorrido(), consulta.get("desde") or None, consulta.get("cuenta") or None))
+        return JSONResponse({**({"practica": AVISO} if practica else {}), **dice})
 
     async def ver_cruce(request):
         proveedor = request.query_params.get("proveedor") or ""
@@ -438,6 +452,19 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         else:
             codigo, dice = await run_in_threadpool(cruce.confirmar, proveedor, una, quien)
         return JSONResponse(dice, status_code=codigo)
+
+    async def millas_a_drive(request):
+        from cuentas import millas_drive
+
+        if practica:
+            return JSONResponse({"error": "en práctica no se sube nada a la carpeta compartida"}, status_code=409)
+        try:
+            nombres = (await request.json()).get("archivos")
+        except (ValueError, AttributeError):
+            nombres = None
+        if not isinstance(nombres, list) or not all(isinstance(n, str) for n in nombres):
+            return JSONResponse({"error": "faltan los nombres de los archivos"}, status_code=422)
+        return JSONResponse(await run_in_threadpool(millas_drive.entregar_guardados, nombres))
 
     async def exportar_cruce(request):
         proveedor = await _proveedor_del_cuerpo(request)
@@ -594,8 +621,10 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         Route("/gastos/pendientes/exportar", con_clave(exportar_pendientes), methods=["POST"]),
         Route("/pedidos", con_clave(ver_pedidos)),
         Route("/pedidos/exportar", con_clave(exportar_pedidos), methods=["POST"]),
+        Route("/millas/drive", con_clave(millas_a_drive), methods=["POST"]),
         Route("/cuentas", con_clave(ver_cuentas)),
         Route("/novedades", con_clave(ver_novedades)),
+        Route("/actividad", con_clave(ver_actividad)),
         Route("/cruce", con_clave(ver_cruce)),
         Route("/cruce/confirmar", con_clave(decidir_cruce), methods=["POST"]),
         Route("/cruce/rechazar", con_clave(decidir_cruce), methods=["POST"]),

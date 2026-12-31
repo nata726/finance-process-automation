@@ -55,7 +55,7 @@ flowchart TB
 
 ## Las herramientas
 
-«Permiso» dice si se detiene hasta que una persona apruebe. Ninguna devuelve claves ni códigos. — Confirmado (código)
+«Permiso» dice si se detiene hasta que una persona apruebe. «Directo»: corre sin pausa cuando una persona lo pide en su conversación; si el pedido viene del supervisor, de n8n o de otro programa, se detiene. Ninguna devuelve claves ni códigos. — Confirmado (código)
 
 ### Los reportes del Gerente
 
@@ -72,9 +72,9 @@ flowchart TB
 
 | Herramienta | Qué hace | A quién llama | Qué no hace | Permiso |
 |---|---|---|---|---|
-| `obtener_facturas` | Entra a una cuenta de Adobe o Amazon, o a todas las de la lista, y baja lo que falta | Servicio, portal y n8n | No repite lo ya bajado ni insiste si el sitio lo frena | **Sí** |
-| `entregar_a_drive` | Completa la factura y el recibo pendientes en la carpeta compartida | Servicio, portal y n8n | No reemplaza ni pide meses nuevos | **Sí** |
-| `actualizar_cuentas` | Actualiza todas las cuentas en un solo pedido: Adobe, Amazon y LifeMiles | Servicio, portales y n8n | Si una falla, sigue con las demás | **Sí** |
+| `obtener_facturas` | Entra a una cuenta de Adobe o Amazon, o a todas las de la lista, y baja lo que falta | Servicio, portal y n8n | No entra a una cuenta que ya está al día, no repite lo ya bajado ni insiste si el sitio lo frena | Directo |
+| `entregar_a_drive` | Completa la factura y el recibo pendientes en la carpeta compartida | Servicio, portal y n8n | No reemplaza ni pide meses nuevos | Directo |
+| `actualizar_cuentas` | Actualiza todas las cuentas en un solo pedido: Adobe, Amazon y LifeMiles | Servicio, portales y n8n | Si una falla, sigue con las demás | Directo |
 | `ver_cuentas` | Dice cómo está cada cuenta y qué meses faltan | Servicio | No entra a la cuenta | No |
 | `ver_facturas` | Lista las facturas ya bajadas | Servicio | Sin importes | No |
 | `ver_pedidos_amazon` | Muestra los pedidos bajados y con qué cargo se unen | Servicio | No escribe en el inventario | No |
@@ -92,10 +92,11 @@ flowchart TB
 
 | Herramienta | Qué hace | A quién llama | Qué no hace | Permiso |
 |---|---|---|---|---|
-| `revisar_millas` | Entra a LifeMiles, lee la actividad y compara los vuelos | Servicio y portal | Solo LifeMiles | **Sí** |
+| `revisar_millas` | Entra a LifeMiles, lee la actividad y compara los vuelos | Servicio y portal | Solo LifeMiles | Directo |
 | `avisar_sesion_lista` | Avisa que la persona ya escribió el código y sigue | Servicio | No recibe el código | No |
 | `movimientos_millas` | Lee los movimientos ya guardados | Memoria de millas | No entra a la cuenta | No |
 | `exportar_millas` | Deja las millas en CSV y Excel | Memoria de millas y n8n | No cambia cifras | No |
+| `subir_millas_a_drive` | Deja los movimientos de LifeMiles en la carpeta compartida, por mes y persona | Memoria de millas, servicio y n8n | No entra a la cuenta, no reemplaza ni repite | Directo |
 | `revisar_aadvantage` | Revisa la actividad que copió la persona | Servicio | Nunca abre el sitio de la aerolínea | No |
 
 ### QuickBooks
@@ -111,6 +112,7 @@ flowchart TB
 | Herramienta | Qué hace | A quién llama | Qué no hace | Permiso |
 |---|---|---|---|---|
 | `ver_novedades` | Lee la bitácora: qué pasó, qué falló y qué hacer | Servicio | Solo lee | No |
+| `ver_actividad` | Dice a qué cuentas se entró, qué falta y desde dónde se sigue | Servicio | Solo lee. Una corrida no cuenta como acceso | No |
 | `informe_operativo` | Resume cómo va todo hoy | Supervisor y servicio | Solo lee | No |
 | `revisar_salud` | Comprueba servicio, correo, avisos y trabajos colgados | Supervisor | No repara nada | No |
 | `estado_finanzas` | Dice qué está habilitado y qué falta | Servicio | Solo lee | No |

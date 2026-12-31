@@ -44,8 +44,9 @@ class Drive:
                 else:
                     ruta = (campos["proveedor"], campos["mes"], campos["cuenta"], campos["nombre"])
                     drive.orden.append(ruta)
+                    ya_estaba = ruta in drive.guardado
                     drive.guardado.setdefault(ruta, campos["huella"])
-                    dato = {"enlace": f"https://drive.ejemplo/{len(drive.guardado)}", "huella": campos["huella"]}
+                    dato = {"enlace": f"https://drive.ejemplo/{len(drive.guardado)}", "huella": campos["huella"], "ya_estaba": ya_estaba}
                 datos = json.dumps(dato).encode()
                 self.send_response(200)
                 self.send_header("Content-Length", str(len(datos)))
@@ -102,7 +103,7 @@ def test_deja_la_factura_y_el_recibo_en_su_carpeta(todo, forma):
     todo.portal.recibo = forma
     r = todo.correr()
     assert _estados(r) == COMPLETO and r["estado"] == "completado"
-    assert todo.drive.orden == [("Adobe", m, "Ana", n) for m, f in (("2026-10", "9990000002"), ("2026-11", "9990000003"))
+    assert todo.drive.orden == [("Practica", m, "Ana", n) for m, f in (("2026-10", "9990000002"), ("2026-11", "9990000003"))
                                 for n in (f"Factura-{f}.pdf", f"Recibo-{f}.pdf")]
 
 
@@ -140,7 +141,7 @@ def test_el_recibo_de_otro_mes_no_pasa_aunque_el_pedido_y_el_valor_sean_iguales(
     todo.portal.recibo_sin_numero, todo.portal.recibo_de = True, 2  # siempre entrega el de octubre
     r = todo.correr()
     assert _estados(r) == [("2026-10", "en Drive", "en Drive"), ("2026-11", "en Drive", "por revisar")]
-    assert [x for x in todo.drive.orden if x[3].startswith("Recibo")] == [("Adobe", "2026-10", "Ana", "Recibo-9990000002.pdf")]
+    assert [x for x in todo.drive.orden if x[3].startswith("Recibo")] == [("Practica", "2026-10", "Ana", "Recibo-9990000002.pdf")]
 
 
 @pytest.mark.parametrize("numeros", [True, False])

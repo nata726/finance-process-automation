@@ -79,8 +79,20 @@ La lista completa, con quién decide cada punto, está en la [plataforma de dato
 | ¿Los procesos 2 y 3 admiten laboratorio con datos inventados antes de validar su modelo? | En el 2, sí para el reporte en modo de lectura, registrado como excepción igual que la del proceso 1. En el 3, primero completar el modelo de datos. Ver la [auditoría](04-automatizacion/auditoria-y-hoja-de-ruta.md) |
 | ¿Se crean tablas locales con el diseño de datos para probar la sincronización? | No todavía: las ocho propiedades del proceso 1 se prueban sin tablas nuevas, y el [modelo de datos](04-automatizacion/plataforma-de-datos/1-modelo-de-datos.md) pide decidir antes la base |
 
+### De la trazabilidad por cuenta
+
+Vienen de la [revisión del 2026-12-31](04-automatizacion/viabilidad/2026-12-31-trazabilidad-por-cuenta.md).
+
+| Decisión pendiente | Recomendación |
+|---|---|
+| ¿Se migra el registro real para que la entrega distinga el proveedor? | Sí, antes de entregar un segundo proveedor por mes y cuenta. Con Adobe solo no hace falta. Se hace en una copia, con el servicio apagado |
+| ¿Un documento por revisar se sube a Drive? | Hoy se sube y queda marcado. Decide el Project Manager si prefiere que espere |
+| ¿Quién puede retirar el permiso de una cuenta y ver el resumen? | Definirlo antes de que lo use más de una persona |
+| ¿Dónde vive la hoja de seguimiento? | En la misma carpeta compartida, visible solo para Finanzas |
+
 ### Flujos de n8n
 
 | Decisión pendiente | Recomendación |
 |---|---|
+| ¿Se publica el flujo de entrega que comprueba y se detiene ante carpetas repetidas? | Sí, cuando n8n tenga plan: primero se instala el agente y después el flujo, con una prueba de un solo documento |
 | ¿El rediseño reemplaza al Flujo principal que hay en n8n? | Evaluar después de que el proceso 1 esté validado; hoy los dos se conservan rotulados |

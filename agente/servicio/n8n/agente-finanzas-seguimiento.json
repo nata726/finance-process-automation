@@ -1,0 +1,400 @@
+{
+  "name": "Finanzas · Hoja de seguimiento (propuesto)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "finanzas-seguimiento",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c2-01",
+      "name": "Llegan filas",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Solo las dos pestañas conocidas y sus columnas. Una fila sin identificador no pasa.\nconst columnas = {\"Ingresos\": [\"Identificador de corrida\", \"Fecha\", \"Hora de inicio\", \"Hora de finalización\", \"Proveedor\", \"Cuenta\", \"Solicitante\", \"Modalidad de acceso\", \"Resultado de autenticación\", \"Resultado de extracción\", \"Nuevos\", \"Repetidos\", \"Pendientes\", \"Resultado de entrega\", \"Próxima acción\"], \"Documentos\": [\"Identificador de documento\", \"Identificador de corrida\", \"Proveedor\", \"Cuenta\", \"Periodo\", \"Tipo documental\", \"Referencia\", \"Fecha de extracción\", \"Fecha de entrega\", \"Estado\", \"Creado o reutilizado\", \"Referencia autorizada de Drive\", \"Estado de verificación\"]};\nconst b = $input.first().json.body || {};\nconst suyas = Object.hasOwn(columnas, b.hoja) ? columnas[b.hoja] : null;\nconst filas = suyas && Array.isArray(b.filas) && b.filas.length <= 50 ? b.filas : [];\nconst buenas = filas.filter((f) => f && /^[cd]-[0-9a-f]{12}$/.test(f[suyas[0]]));\nif (b.contrato !== 1 || !buenas.length || buenas.length !== filas.length) return [{ json: { ruta: 'rechazar' } }];\nreturn buenas.map((f) => ({ json: { ruta: b.hoja, fila: Object.fromEntries(suyas.map((c) => [c, String(f[c] ?? '')])) } }));"
+      },
+      "id": "c2-02",
+      "name": "Revisar las filas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "outputKey": "Ingresos",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ruta }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "Ingresos"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "Documentos",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ruta }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "Documentos"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "rechazar",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.ruta }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "rechazar"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2-03",
+      "name": "¿Qué pestaña?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.all().map((i) => ({ json: i.json.fila }));"
+      },
+      "id": "c2-04",
+      "name": "Solo la fila de Ingresos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID-DE-LA-HOJA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Ingresos"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Identificador de corrida"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "c2-05",
+      "name": "Escribir en Ingresos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { contrato: 1, hoja: 'Ingresos', escritas: $('Solo la fila de Ingresos').all().map((i) => i.json['Identificador de corrida']) } }];"
+      },
+      "id": "c2-06",
+      "name": "Decir cuáles de Ingresos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return $input.all().map((i) => ({ json: i.json.fila }));"
+      },
+      "id": "c2-07",
+      "name": "Solo la fila de Documentos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ID-DE-LA-HOJA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Documentos"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Identificador de documento"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "c2-08",
+      "name": "Escribir en Documentos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "return [{ json: { contrato: 1, hoja: 'Documentos', escritas: $('Solo la fila de Documentos').all().map((i) => i.json['Identificador de documento']) } }];"
+      },
+      "id": "c2-09",
+      "name": "Decir cuáles de Documentos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "c2-10",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Las filas no traen los datos completos.' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "c2-11",
+      "name": "Responder que no sirve",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Llegan filas": {
+      "main": [
+        [
+          {
+            "node": "Revisar las filas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar las filas": {
+      "main": [
+        [
+          {
+            "node": "¿Qué pestaña?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué pestaña?": {
+      "main": [
+        [
+          {
+            "node": "Solo la fila de Ingresos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Solo la fila de Documentos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder que no sirve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo la fila de Ingresos": {
+      "main": [
+        [
+          {
+            "node": "Escribir en Ingresos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escribir en Ingresos": {
+      "main": [
+        [
+          {
+            "node": "Decir cuáles de Ingresos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decir cuáles de Ingresos": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo la fila de Documentos": {
+      "main": [
+        [
+          {
+            "node": "Escribir en Documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escribir en Documentos": {
+      "main": [
+        [
+          {
+            "node": "Decir cuáles de Documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decir cuáles de Documentos": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Bogota",
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}

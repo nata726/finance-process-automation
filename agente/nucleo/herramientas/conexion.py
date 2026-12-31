@@ -65,5 +65,15 @@ def esperar(trabajo, dormir=time.sleep, reloj=time.monotonic):
         dormir(3)
 
 
+def pedir_en_turno(datos, turnos=8):
+    """Pide un trabajo de facturas. El servicio atiende uno a la vez: si hay otro en curso, espera a que termine y pide el suyo."""
+    inicio = pedir("POST", "/trabajos", data=datos)
+    while inicio.get("estado") == "espera_turno" and inicio.get("trabajo") and turnos:
+        if esperar(inicio["trabajo"]).get("estado") in ACTIVOS:
+            break  # el otro no terminó en el plazo
+        inicio, turnos = pedir("POST", "/trabajos", data=datos), turnos - 1
+    return inicio
+
+
 def abrir_en_finder(ruta):
     exportar.abrir_en_finder(ruta)

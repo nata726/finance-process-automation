@@ -111,3 +111,18 @@ def exportar_millas(trabajo: str = "", programa: str = "lifemiles") -> str:
     drive = exportar.subir(rutas, os.environ.get("N8N_SUBIR_URL", ""), conexion.clave())
     return json.dumps({"archivos": rutas, "carpeta": str(exportar.CARPETA), "movimientos": len(movimientos),
                        "vuelos": len(sobre.get("resultados") or []), "trabajo": trabajo, **drive}, ensure_ascii=False)
+
+
+@tool
+def subir_millas_a_drive() -> str:
+    """Sube a la carpeta compartida los movimientos de LifeMiles ya guardados, en CSV y Excel, a LifeMiles / mes / persona, junto
+    a la carpeta de Adobe. No entra a la cuenta y no reemplaza nada: si esos mismos movimientos ya están ese mes, no los repite.
+    Úsala cuando pidan dejar LifeMiles o las millas en Drive. Para leer la cuenta antes, `revisar_millas`."""
+    movimientos = exportar.leer_memoria(MEMORIA_MILLAS, "lifemiles")[0] if MEMORIA_MILLAS.exists() else []
+    if not movimientos:
+        return json.dumps({"error": "Todavía no hay movimientos guardados: falta una revisión de millas."}, ensure_ascii=False)
+    nombres = [Path(r).name for r in exportar.para_drive(exportar.CARPETA, movimientos)]
+    dice = conexion.pedir("POST", "/millas/drive", json={"archivos": nombres}, plazo=300)
+    return json.dumps({**dice, "movimientos": len(movimientos),
+                       "siguiente": "Di en qué carpeta quedó y qué ya estaba, o el motivo tal cual si no se pudo. No lo repitas por tu cuenta."},
+                      ensure_ascii=False)

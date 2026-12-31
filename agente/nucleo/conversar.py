@@ -11,6 +11,7 @@ import time
 
 from langgraph_sdk.client import get_sync_client
 
+from permisos import DE_UNA_PERSONA
 from traza import NOMBRES
 
 SERVIDOR = os.environ.get("AGENTE_SERVIDOR", "http://127.0.0.1:2024")
@@ -39,6 +40,9 @@ def _mostrar(mensajes, desde):
                 extra = (f" → {args.get('subagent_type')}" if llamada["name"] == "task"
                          else f" → {args.get('file_path')}" if llamada["name"] in ("write_file", "edit_file") else "")
                 print(f"{MAR}  · {NOMBRES.get(llamada['name'], llamada['name'])}{extra}{FIN}")
+                if llamada["name"] == "task" and args.get("subagent_type") == "millas":
+                    print(f"{GRIS}    Si entra a LifeMiles, lo verás en la ventana de Chrome del agente. Tarda unos minutos.{FIN}")
+                    _ventana_al_frente()
             if m.get("tool_calls") and m.get("type") == "ai" and llamada.get("name") == "write_todos":
                 for t in llamada["args"].get("todos", []):
                     print(f"{GRIS}      {'●' if t['status'] == 'completed' else '◐' if t['status'] == 'in_progress' else '○'} {t['content']}{FIN}")
@@ -62,12 +66,16 @@ def _esperar(cliente, hilo, vistos):
             respuesta = input(f"{NARANJA}{NEGRITA}El agente pide permiso para: {nombres}. ¿Apruebas? (s/n) {FIN}").strip().lower()
             aprobar = respuesta.startswith("s")
             decision = {"type": "approve"} if aprobar else {"type": "reject", "message": "La persona no lo aprobó."}
-            if aprobar and any(a["name"] == "revisar_millas" for a in pedidos):
-                print(f"{GRIS}  Mira la ventana de Chrome del agente: ahí abre LifeMiles. Tarda unos minutos.{FIN}")
-                _ventana_al_frente()
-            cliente.runs.create(hilo, "finanzas", command={"resume": {"decisions": [decision]}})
+            # Sin la marca de `permisos.py`: vale la del pedido que se detuvo, y la respuesta cae en lo que se preguntó.
+            cliente.runs.create(hilo, "finanzas", command={"resume": {"decisions": [decision] * max(1, len(pedidos))}})
             time.sleep(1)
             continue
+        if info["status"] == "error":
+            fallo = info.get("error") or {}
+            tipo, detalle = (fallo.get("error", ""), str(fallo.get("message") or "")) if isinstance(fallo, dict) else ("", str(fallo))
+            print(f"\n{NARANJA}{NEGRITA}El agente se detuvo por un fallo del programa.{FIN} Lo ya hecho quedó guardado. Escribe «salir» y empieza otra "
+                  f"conversación.\n{GRIS}  {tipo}: {(detalle.splitlines() or ['sin detalle'])[0][:160]}{FIN}\n")
+            return vistos
         if info["status"] != "busy":
             return vistos
         time.sleep(1.5)
@@ -87,7 +95,7 @@ def main():
         if pedido.lower() in ("salir", "chao", "exit"):
             return
         if pedido:
-            cliente.runs.create(hilo, "finanzas", input={"messages": [{"role": "user", "content": pedido}]})
+            cliente.runs.create(hilo, "finanzas", input={"messages": [{"role": "user", "content": pedido}]}, config=DE_UNA_PERSONA)
             time.sleep(1)
             vistos = _esperar(cliente, hilo, vistos)
         pedido = ""

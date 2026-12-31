@@ -75,7 +75,7 @@ flowchart LR
 | Qué sabe del proceso | [`nucleo/conocimiento/proceso.md`](nucleo/conocimiento/proceso.md) |
 | Cómo trabaja cada reporte | [`nucleo/skills/`](nucleo/skills/README.md), una guía por proceso |
 | Sus herramientas | [`nucleo/herramientas/`](nucleo/herramientas/), un archivo por tema |
-| Qué pide permiso | `PERMISOS`, en [`nucleo/agente.py`](nucleo/agente.py) |
+| Qué corre directo y qué pide permiso | [`nucleo/permisos.py`](nucleo/permisos.py) y `PERMISOS`, en [`nucleo/agente.py`](nucleo/agente.py) |
 | Qué queda escrito de cada sesión | [`nucleo/traza.py`](nucleo/traza.py) |
 | El horario y la vigilancia | [`nucleo/supervisor.py`](nucleo/supervisor.py). El horario está apagado |
 | Práctica o cuentas reales | [`nucleo/configuracion/`](nucleo/configuracion/), una carpeta para cada una |
