@@ -59,10 +59,11 @@ Una **corrida** es una cuenta, un proceso y una ventana de tiempo. Si una falla,
 
 | Fuente | Canal hoy | Canal propuesto | Qué falta |
 |---|---|---|---|
-| Módulo de gastos | Exportación a mano | Exportación autorizada; después, API o MCP de solo lectura | TI-1.1, P-05 |
+| Módulo de gastos | Exportación a mano | Lectura directa del ERP, de solo lectura. Ya responde en desarrollo. Mientras falte el permiso, la exportación | P-74, P-65, P-03 |
+| Inventario del ERP | Búsqueda, pocos equipos por consulta | Listado completo, de solo lectura | P-60, P-74 |
 | QuickBooks, Pending | Pantalla, con la sesión del Project Manager | Por resolver | P-51 |
 | Libros de categorización | Excel en Drive | Copia de solo lectura | PM-1.4, PM-2.2 |
-| Amazon Business | Pantalla y PDF | Reporte o API oficial. Sus términos prohíben robots | P-59 |
+| Amazon Business | Pantalla y PDF | Navegador, solo para leer, como Adobe. Riesgo aceptado el 2026-12-30: sus términos prohíben robots | El usuario (P-59) y la primera corrida real |
 | Millas de la empresa | Pantalla, con captcha y código | Una persona entra y entrega la actividad | PM-4.5, TI-4.1 y un suplente |
 | Adobe | Navegador, por cuenta | El mismo, ya construido | Dónde corre (P-61) |
 
@@ -92,12 +93,31 @@ En PostgreSQL, `INSERT ... ON CONFLICT DO NOTHING` sirve para reconocer repetido
 
 Lo que cuenta como cambio debe ser un dato de negocio. En el CSV de Adobe, la fecha de descarga entra en el cálculo de la versión. El registro no la cambia al repetir una descarga, pero si se rehace, todas las facturas contarían como «modificadas». Conviene sacarla de ese cálculo.
 
+### Cómo se cumple hoy con las facturas
+
+Construido el 2026-12-30 para Adobe y Amazon, en el registro local. Probado con facturas inventadas; falta la corrida real.
+
+| Regla | Qué hace |
+|---|---|
+| Una factura es única | Por proveedor y número, o por la huella del PDF. Si dos cuentas ven la misma factura, cuenta una sola vez |
+| Ya registrada | No se descarga, aunque la página cambie de idioma. Si el PDF local se borró pero está en Drive, tampoco |
+| Descargada y sin subir | Solo se sube |
+| Llega con otros datos | Se conserva la primera, la otra queda como versión y va a «Por revisar» |
+| Las sumas no cuadran | Se guarda, pero va a «Por revisar» y no suma en el reporte |
+| Registrada antes de estas reglas | Se completa leyendo el PDF guardado, sin descargarlo otra vez |
+
+Cada factura pasa por `descargada → leída → en Drive → sincronizada`, o queda `por revisar`, con la fecha de cada paso y su corrida.
+
+**El Excel** es un solo libro, `Facturas.xlsx`, que se rehace después de cada corrida: Cuentas, Facturas, Detalle, Por revisar y Corridas. Antes de reemplazarlo se vuelve a leer y se comprueban la cantidad y el total por moneda. Si algo no coincide, o al registro le faltan facturas que ya estaban, se conserva el anterior.
+
 ## Entregar y comprobar
 
 1. Buscar si el archivo ya está en el destino.
 2. Entregarlo, si no está.
 3. Leerlo de nuevo y comparar la huella.
 4. Registrar la entrega en `automation.deliveries`.
+
+Con las facturas ya funciona así: el flujo de n8n busca la huella en la carpeta antes de guardar, y la factura queda «en Drive» solo si la huella coincide.
 
 El último paso importa: ya se perdió un lote que parecía guardado en Drive. La guía lo atribuye, como causa probable, a una resincronización [LLC L182]. Durante el laboratorio los CSV quedan en una carpeta local.
 

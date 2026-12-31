@@ -11,6 +11,8 @@ Cómo se guarda la contraseña de una cuenta para que la automatización entre s
 
 Las opciones para el futuro (1Password, passkeys, gestor en la nube) están comparadas en [credenciales](../archivo/06-propuesta-final/credenciales.md).
 
+QuickBooks no usa contraseña: un administrador autoriza la aplicación y se guarda una clave que se renueva ([conexión de QuickBooks](../procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/1-como-funciona.md)).
+
 ## Quién hace qué
 
 | Quién | Qué hace |
@@ -60,6 +62,24 @@ uv run python -m cuentas adobe:<nombre>
 
 La primera vez, macOS pregunta si se permite leer el ítem.
 
+**Amazon** sigue los mismos pasos, con el ítem `finanzas-amazon`. La primera corrida se hace con pocos días:
+
+```bash
+FACTURAS_DIAS=7 uv run python -m cuentas amazon
+```
+
+**El código que Amazon manda al correo.** Apenas el agente ve esa pantalla, activa el flujo «Finanzas · Códigos de Amazon» de n8n, que busca el código y se lo devuelve; el agente lo escribe y sigue. Pregunta cada 15 segundos, hasta 90. Si no llega, lo escribe una persona en la ventana.
+
+| Dato | Dónde queda |
+|---|---|
+| Dirección del flujo | `N8N_CODIGOS_AMAZON_URL`, en `servicio/.env`, que no se versiona |
+| Clave del flujo, distinta de la de Adobe | Ítem `finanzas-n8n-amazon` del Llavero y credencial «Finanzas Amazon» en n8n |
+| El código | En ningún lado: ni el registro, ni los mensajes, ni n8n, que no guarda las ejecuciones de este flujo |
+
+El flujo lee el buzón conectado a n8n y solo los correos del remitente de códigos de Amazon. El remitente exacto está **Por confirmar** con el primer correo real. Para la cuenta oficial hace falta la autorización de quien recibe el código. La comprobación «soy humano» y la aprobación en el celular las hace una persona.
+
+**Qué pasó en cada corrida:** `uv run python -m cuentas corridas amazon`.
+
 **4. Corregir una contraseña:** repetir el paso 1. `-U` reemplaza la anterior.
 
 **5. Retirar una cuenta:**
@@ -77,6 +97,8 @@ security delete-generic-password -s finanzas-adobe-<nombre>
 | `clave_rechazada` | El sitio no aceptó la contraseña | Pedir la correcta y repetir el paso 1. No se reintenta sola, para no bloquear la cuenta |
 | `falta_codigo` | El sitio pidió un código y no llegó a tiempo | Volver a correr y escribirlo en la ventana |
 | `captcha` | El sitio pidió una comprobación humana | La resuelve la persona. La automatización se detiene y no insiste |
+| `sesion_cerrada` | Amazon volvió a pedir el ingreso a mitad de la descarga | Volver a correr: sigue con lo que falta |
+| `lista_ilegible` | Entró, pero la lista de pedidos no tiene la forma esperada | Avisar para ajustar el agente |
 | `otro_sitio` | El ingreso llevó a una página que no es del proveedor | No se escribió la contraseña. La cuenta entra con un tercero: ver «Lo aprendido» |
 
 ## Qué se hizo el 2026-12-28

@@ -36,6 +36,9 @@ Decisiones vigentes del proyecto y decisiones abiertas que esperan resolución. 
 | Una carpeta por proceso, archivo sin borrar nada | 2026-12-28 | Responsable del proyecto | [Bitácora, 28 de dic.](00-bitacora.md) |
 | LangGraph es el coordinador del agente | 2026-12-29 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) |
 | Proceso 2: solo el reporte de los lunes, de lectura. El lote que escribe categorías en QuickBooks queda para después | 2026-12-29 | Responsable del proyecto | [Bitácora, 29 de dic.](00-bitacora.md) |
+| Amazon se actualiza con la misma metodología de Adobe: el agente entra con acceso guardado, solo lee y baja lo que falta. Riesgo aceptado: las condiciones del sitio prohíben los robots | 2026-12-30 | Responsable del proyecto | [Bitácora, 30 de dic.](00-bitacora.md) |
+| La factura y el recibo de Adobe de noviembre y diciembre van a la carpeta compartida, por mes y por cuenta. Se empieza con las ocho cuentas que funcionan | 2026-12-30 | Project Manager y responsable del proyecto | [Suscripciones a Drive](04-automatizacion/plataforma-de-datos/6-suscripciones-a-drive.md) |
+| QuickBooks se lee por su API, con una aplicación propia y solo de lectura. Primero la compañía de prueba | 2026-12-30 | Responsable del proyecto, con la recomendación de Tecnología | [Conexión con QuickBooks](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/README.md) |
 
 ## Abiertas
 
@@ -61,7 +64,7 @@ Registradas en la [bitácora, entrada del laboratorio de Finanzas](00-bitacora.m
 |---|---|
 | ¿La exportación de millas se sube a Drive sin pedir permiso cada vez? | Pedir permiso al menos la primera vez por periodo; después, automático si el Project Manager lo aprueba |
 | ¿El lote se detiene cuando el extracto no llega hasta la fecha del corte? | Sí: sin el extracto completo, el saldo no se puede comparar con el libro |
-| ¿Se usa el ingreso automático con una cuenta personal de millas? | No, por coherencia con la contradicción 6: la persona entra y el programa lee |
+| ~~¿Se usa el ingreso automático en LifeMiles?~~ | **Resuelta (2026-12-30):** sí. Lo decidió la responsable del proyecto. El agente entra con el acceso guardado y solo lee; el código y «soy humano» los pasa una persona. Qué cuenta de la empresa se usa sigue abierto, y la regla de accesos (contradicción 6) la revisa Tecnología |
 
 ### De la plataforma de datos
 

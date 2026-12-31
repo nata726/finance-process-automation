@@ -9,6 +9,8 @@ vigencia: vigente
 
 Cómo se coordinan las piezas que ya existen: quién pide, quién decide, quién ejecuta y quién vigila. Sigue los cuatro modelos de la [metodología](../00-metodologia.md): proceso, datos, reglas y control. La guía para operarlo está en [operación desde la terminal](operacion-desde-la-terminal.md) y el resumen general en [qué tenemos hoy](../00-que-tenemos-hoy.md).
 
+> **Cada herramienta y la traza.** Qué hace cada herramienta del asistente, cuáles piden permiso y la hoja que deja cada sesión: [la orquestación del agente](orquestacion-del-agente.md).
+
 > **Dónde vive cada cosa.** El código que orquesta está en [`laboratorio/finanzas/`](../../laboratorio/finanzas/README.md), y los flujos, en su [índice](../../laboratorio/finanzas/servicio/n8n/README.md). El código se cita como ruta.
 
 **Cómo se hizo (2026-12-28).** Lectura completa del código y de la documentación previa de orquestación, con una verificación independiente que intentó refutar cada afirmación: de 21, quedaron 13 confirmadas, 6 precisadas y 2 corregidas. Después, una corrida de práctica local.
@@ -136,13 +138,13 @@ flowchart LR
     asistente -.->|"Redacta y explica"| modelo
 ```
 
-Todo lo de adentro corre hoy en un solo equipo. La versión con servidor es *Propuesta* (sección 9).
+Todo lo de adentro corre hoy en un solo equipo. La versión con servidor es *Propuesta* (sección 9). El diseño, con lo que se registra en cada paso, está en [el agente en un servidor](agente-en-servidor.md).
 
 ## 3. Modelo de proceso
 
 ### 3.1 Descarga de facturas de una cuenta
 
-Es el recorrido más completo que existe y el que se probó con cuentas reales.
+Es el recorrido más completo que existe y el que se probó con cuentas reales. La ruta común a todos los proveedores, con lo que se registra de cada ingreso, está en [el recorrido de una cuenta](recorrido-de-una-cuenta.md).
 
 ```mermaid
 sequenceDiagram
@@ -242,7 +244,7 @@ stateDiagram-v2
 |---|---|
 | Aplicar una regla, escribir, comprobar, recuperar | El código, siempre igual |
 | Redactar, resumir y explicar | El modelo de lenguaje |
-| Entrar a una cuenta, mandar una orden a n8n, leer un extracto con el modelo, confirmar un cruce de facturas, preparar un lote de categorías, dar por bueno o rechazar un reporte | Una persona: el asistente se detiene y pide permiso (siete herramientas con pausa) |
+| Entrar a una cuenta, completar la entrega en Drive, mandar una orden a n8n, leer un extracto con el modelo, confirmar o descartar una pareja de cargo y factura, preparar un lote de categorías, dar por bueno o rechazar un reporte | Una persona: el asistente se detiene y pide permiso ([las diez herramientas con pausa](orquestacion-del-agente.md#las-herramientas)) |
 | Aprobar o rechazar lo que se va a publicar | El Project Manager |
 
 **Recuperación del supervisor.** — Confirmado

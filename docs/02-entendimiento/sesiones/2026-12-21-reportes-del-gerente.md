@@ -280,6 +280,8 @@ Se revisaron las otras vías que ofrece el proveedor, a partir del aviso visto e
 
 Todas se consultaron el 2026-12-21.
 
+> **Actualización (2026-12-31):** el MCP alojado ya no es por invitación. El proveedor lo publicó en beta el 2026-12-16, para clientes y contadores. Queda confirmado que ninguna de sus herramientas llega a los movimientos pendientes del banco ([análisis](../../procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/5-mcp-del-proveedor.md)). — Explícito (documentación del proveedor)
+
 **Límites del conector, según la misma ayuda** — Explícito:
 
 - Solo está disponible para clientes de Estados Unidos.

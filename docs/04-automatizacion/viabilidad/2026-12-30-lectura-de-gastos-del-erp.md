@@ -35,6 +35,14 @@ Solo catálogos; no se consultó ningún gasto. — Explícito (lectura)
 - La ficha de un equipo tiene campos para serial, precio y fecha de compra, tienda, número de pedido, garantía, vida útil y depreciación. Todos son opcionales: falta saber cuántos están llenos. Sirve al proceso 3.
 - Las herramientas que escriben quedaron bloqueadas en el equipo de la responsable del proyecto.
 
+## Segunda lectura en desarrollo (2026-12-31)
+
+Solo catálogos, una consulta a la vez. No se consultaron gastos, personas ni artículos. — Explícito (lectura)
+
+- **Organizaciones:** la lista llegó **vacía**, igual que el 30 de diciembre. Puede ser que el usuario no tenga organizaciones asignadas o que la consulta pida otro permiso. — Por confirmar (P-65)
+- **Categorías de gasto:** sin cambios frente al 30 de diciembre. Incluye las cuentas de equipo que usa el inventario.
+- **Inventario:** cinco categorías (cómputo, drones, equipo de campo, oficina y servidores), con sus subcategorías. Sirven de lista cerrada para clasificar un equipo nuevo.
+
 ## Para qué se necesita la conexión
 
 Para una sola cosa: **leer los gastos con su titular y su estado de recibo sin que el Project Manager exporte el archivo a mano.** Es lo que piden TI-1.1 y TI-1.2 en los [requisitos por reporte](../../02-entendimiento/requisitos-por-reporte.md), y es la parte del acceso que seguía abierta en [P-05](../../01-contexto/preguntas-abiertas.md).
@@ -121,9 +129,22 @@ El criterio 6 no se cumple hoy para operar, pero sí alcanza para una lectura de
 | 2 | Un permiso de solo lectura para la lista, que también pueda tener un acceso de servicio | [P-74](../../01-contexto/preguntas-abiertas.md) | Equipo de TI |
 | 3 | Saber qué compañías están como organización en el módulo | [P-65](../../01-contexto/preguntas-abiertas.md) | Equipo de TI y Gerente |
 | 4 | Si desarrollo tiene datos reales: la autorización para que pasen por un asistente externo | [P-03](../../01-contexto/preguntas-abiertas.md) | Gerente |
-| 5 | Mejoras a la lista: filtro por fechas, estado del banco, fecha del recibo y el estado nuevo en el filtro | [P-74](../../01-contexto/preguntas-abiertas.md) | Equipo de TI |
+| 5 | Mejoras a la lista: filtro por fechas, estado del banco, fecha del recibo, y si es cargo o abono | [P-74](../../01-contexto/preguntas-abiertas.md) | Equipo de TI |
+| 6 | Pasar la lista de gastos y la de titulares a producción | [P-73](../../01-contexto/preguntas-abiertas.md) | Equipo de TI |
+| 7 | Que cada tarjeta tenga su persona asignada. El ERP las crea sin titular al traerlas del banco | [P-73](../../01-contexto/preguntas-abiertas.md) | Equipo de TI |
 
-Las condiciones 1 a 3 van antes de construir. La 5 mejora el resultado, pero no bloquea, y es un ajuste acotado: el ERP ya tiene esos datos. — Explícito (código) lo que tiene el ERP; Inferido el tamaño del ajuste
+Las condiciones 6 y 7 se añadieron el 2026-12-31, al releer el código. — Explícito (código)
+
+**Tamaño de cada ajuste,** según el código:
+
+| Ajuste | Qué hay que hacer |
+|---|---|
+| Estado del banco, fecha del recibo, y cargo o abono | El ERP ya los devuelve: falta que el MCP los pase |
+| Filtro por fechas | El ERP ya sabe filtrar por dentro: falta abrirlo en el ERP y en el MCP |
+| Permiso de solo lectura para un agente | Hay que construirlo. Es la condición para que el reporte corra solo |
+| Archivo del recibo | Hay que construirlo. No hace falta para contar |
+
+Las condiciones 1 a 3 van antes de construir. La 6 hace falta para comparar con el reporte real. La 5 mejora el resultado, pero no bloquea, y es un ajuste acotado: el ERP ya tiene esos datos. — Explícito (código) lo que tiene el ERP; Inferido el tamaño del ajuste
 
 ## Qué cambia en la propuesta
 

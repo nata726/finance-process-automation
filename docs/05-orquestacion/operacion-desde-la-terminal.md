@@ -71,7 +71,9 @@ make practica
 ```bash
 make datos-practica CORTE=1        # el primero
 make datos-practica CORTE=2        # más nuevo: cambia el recuento
+make datos-practica CORTE=3        # casos raros: pagos, reembolsos, sin titular, por revisar
 make datos-practica CORTE=danado   # incompleto: el reporte se detiene
+make comparar                      # compara el corte 3 con un reporte inventado del Project Manager
 ```
 
 **Ver el informe del supervisor.** Solo lee; no actúa:
@@ -133,6 +135,37 @@ FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python -m cuent
 - Si una falla, las demás siguen, y al final se dice qué pasó con cada una.
 - Si un sitio pide un código, la persona lo escribe en la ventana de esa cuenta. Con varias a la vez no se busca en el correo, para no dárselo a otra.
 - La subida a Drive es una sola, al final, y solo ocurre si está puesta la dirección de n8n (`FACTURAS_SUBIR_URL`). Sube **todas** las facturas que aún no tengan enlace, no solo las de esa corrida.
+
+**4. O todo desde el chat, con un solo pedido:**
+
+```bash
+cd "$LAB"
+make apagar
+make real
+```
+
+- Enciende el servicio, el asistente y el chat con las cuentas reales. No tiene horarios, no manda correos y no sube a Drive.
+- La primera vez deja la lista de cuentas de Adobe en `salidas/real/cuentas-adobe.txt`: las que ya tienen ventana y acceso guardado. Se borran las que no se quieran y se vuelve a encender.
+- En el chat se escribe «actualiza las cuentas» y se aprueba el permiso. Recorre Adobe, Amazon y LifeMiles, y al final actualiza `Facturas.xlsx`. Si una cuenta falla, sigue con las demás y dice el motivo.
+- Si un sitio pide un código o «soy humano», la persona lo hace en la ventana. Con LifeMiles, después avisa en el chat.
+- Se apaga con `make apagar-real`.
+
+**5. O llevar factura y recibo a la carpeta compartida**, por mes y por cuenta:
+
+```bash
+cd "$LAB"
+uv run python -m cuentas clave-drive
+uv run python -m cuentas entregar 2026-11 2026-12 adobe:<nombre>
+uv run python -m cuentas entregar 2026-11 2026-12
+uv run python -m cuentas resumen                          # cómo va cada cuenta: última vez, fallos seguidos y qué hacer
+uv run python -m cuentas novedades                        # qué pasó, en orden; acepta un día y una cuenta
+```
+
+- La primera orden es de una sola vez: crea la clave del flujo, la guarda en el llavero y la deja copiada para pegarla en su credencial de n8n. No la muestra.
+- La segunda hace una sola cuenta; la tercera, todas las de `salidas/real/entrega-adobe.txt`, una a la vez.
+- La dirección del flujo va en `salidas/real/entrega-url.txt`.
+- Lo que ya está no se repite. Para bajarlo de nuevo se añade `--otra-vez recibo` o `--otra-vez factura`.
+- El proceso y sus reglas están en [suscripciones a Drive](../04-automatizacion/plataforma-de-datos/6-suscripciones-a-drive.md).
 
 **Qué puede pasar:**
 

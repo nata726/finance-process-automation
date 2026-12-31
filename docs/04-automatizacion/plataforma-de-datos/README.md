@@ -21,6 +21,7 @@ Cómo funcionarían los reportes de la Gerencia si los datos salieran de cada cu
 | [3. Excel y Power Query](3-excel-y-power-query.md) | A dónde va cada columna del libro y cómo se prueba en Excel |
 | [4. Plataformas de Microsoft](4-plataformas-microsoft.md) | Qué herramienta se adapta mejor a cada paso y qué papel tendría Microsoft |
 | [5. Recorrido de Adobe a Excel](5-recorrido-adobe-a-excel.md) | Cómo llega una factura descargada hasta el libro, qué funciona y qué falta |
+| [6. Suscripciones a Drive](6-suscripciones-a-drive.md) | Cómo llegan la factura y el recibo de cada cuenta a la carpeta compartida |
 
 Un modelo por proceso, con los mismos nueve puntos:
 
@@ -114,6 +115,9 @@ Todo vive en [`laboratorio/finanzas/`](../../../laboratorio/finanzas/). La últi
 | [`analitica/powerquery/`](../../../laboratorio/finanzas/analitica/powerquery/) | Cinco consultas: origen, nombres de cuenta, reporte mensual, reporte por cuenta y controles | Presentación en Excel | Preparadas, sin ejecutar en Excel |
 | [`procesos/cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py) | Une factura y cargo por importe, moneda y fecha; lo dudoso queda ambiguo | `finance.reconciliations` | Datos ficticios |
 | [`procesos/gastos_csv.py`](../../../laboratorio/finanzas/procesos/gastos_csv.py) y [`reporte_gastos.py`](../../../laboratorio/finanzas/procesos/reporte_gastos.py) | Leen la exportación del módulo y cuentan pendientes por titular | `reporting.vw_missing_receipts` | Datos ficticios |
+| [`procesos/comparar_reporte.py`](../../../laboratorio/finanzas/procesos/comparar_reporte.py) | Compara el recuento con el reporte del Project Manager y da la causa probable de cada diferencia | Etapa 1, modo sombra | Datos ficticios |
+| [`procesos/lectura_erp.py`](../../../laboratorio/finanzas/procesos/lectura_erp.py) | Convierte las páginas de la lectura del ERP en un corte; si llega incompleta, no publica | Lote y publicación | Datos ficticios. Sin conectar |
+| [`servicio/decisiones.py`](../../../laboratorio/finanzas/servicio/decisiones.py) | Guarda qué se mostró, quién decidió, cuándo y por qué | `finance.decisions` | Datos ficticios |
 | [`servicio/categorias.py`](../../../laboratorio/finanzas/servicio/categorias.py) | Prepara un lote y no escribe sin aprobación; anota quién y cuándo | Patrón para `finance.decisions` y `automation.audit_log` | Datos ficticios |
 | [`cerebro/supervisor.py`](../../../laboratorio/finanzas/cerebro/supervisor.py) | Vigila el servicio, cumple la agenda y avisa | `automation.jobs` | Servicio simulado |
 
@@ -125,17 +129,17 @@ El diseño previo de la base está en [Base central y siguiente etapa](../../../
 2. **Una exportación real del módulo de gastos**, con su diccionario de columnas (TI-1.1, P-47). El 21 de diciembre se decidió «no por ahora»: hay que **reabrir esa decisión**.
 3. **Saber qué hará el ERP:** cuándo saldrá su propio reporte de recibos (TI-1.2), si asume el inventario (TI-3.2) y si será la fuente común (P-69). Según la respuesta, una parte de este diseño puede no hacer falta.
 4. **Probar el CSV en Excel**, con la [guía](3-excel-y-power-query.md#guía-de-la-prueba-en-excel). Es una prueba técnica aparte y no frena nada.
-5. **Corregir estos comportamientos del código** antes de usar datos reales. La última columna dice qué bloquea cada uno: solo los dos primeros tocan la etapa 1. Con una sola compañía y moneda, y fechas sin ambigüedad, el recuento se puede hacer sin esperarlos.
+5. **Corregir estos comportamientos del código** antes de usar datos reales. La última columna dice qué bloquea cada uno: los dos que tocan la etapa 1 ya están corregidos, y los del cruce de recibos también. Los demás siguen abiertos.
 
 | Hoy | Riesgo | Cambio propuesto | Antes de |
 |---|---|---|---|
-| La huella de un gasto no incluye compañía ni moneda ([`gastos_csv.py`](../../../laboratorio/finanzas/procesos/gastos_csv.py)) | Confundir cargos de dos compañías | Añadirlas | Contar recibos |
-| Una fecha como `03/04/2026` se lee siempre como mes y día ([`gastos_csv.py`](../../../laboratorio/finanzas/procesos/gastos_csv.py), `FECHAS`) | Mover un gasto de mes sin avisar | Fijar el formato por fuente y rechazar lo ambiguo | Contar recibos |
+| La huella de un gasto no incluía compañía ni moneda ([`gastos_csv.py`](../../../laboratorio/finanzas/procesos/gastos_csv.py)) | Confundir cargos de dos compañías | **Corregido el 2026-12-31.** Las incluye | Contar recibos |
+| Una fecha como `03/04/2026` se leía siempre como mes y día ([`gastos_csv.py`](../../../laboratorio/finanzas/procesos/gastos_csv.py)) | Mover un gasto de mes sin avisar | **Corregido el 2026-12-31.** El formato se declara por fuente y lo ambiguo detiene el corte | Contar recibos |
 | Sin una fuente real, el cruce y el lote de categorías usan datos ficticios sin avisar ([`app.py`](../../../laboratorio/finanzas/servicio/app.py), líneas 110 a 125). El reporte de pendientes sí avisa | Cruzar facturas reales con cargos inventados | Responder «sin fuente». Los datos ficticios, solo en un modo de práctica visible | Cruzar facturas |
-| El cruce compara el importe sin su signo ([`cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py), líneas 31 a 33) | Emparejar un reembolso con una factura del mismo valor | Separar cargos y reembolsos antes de comparar (P-64) | Cruzar facturas |
-| Un cargo sin moneda se empareja igual ([`cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py), línea 80) | Unir importes de monedas distintas | Sin moneda, pasa a revisión | Cruzar facturas |
-| El proveedor se reconoce si su nombre aparece dentro de otro texto ([`cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py), línea 66) | Tomar por propio un comercio de nombre parecido | Alias aprobados, comparados como palabra completa | Cruzar facturas |
-| Al confirmar un cruce se vuelve a calcular todo el proveedor ([`servicio/cruce.py`](../../../laboratorio/finanzas/servicio/cruce.py), `confirmar`) | Dar por aprobada una pareja que la persona no vio | Confirmar parejas concretas y la versión de su evidencia | Cruzar facturas |
+| El cruce comparaba el importe sin su signo ([`cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py)) | Emparejar un reembolso con una factura del mismo valor | **Corregido el 2026-12-31.** Los reembolsos van aparte. Si salen del total lo dice la P-64 | Cruzar facturas |
+| Un cargo sin moneda se emparejaba igual ([`cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py)) | Unir importes de monedas distintas | **Corregido el 2026-12-31.** Sin moneda, pasa a revisión | Cruzar facturas |
+| El proveedor se reconocía si su nombre aparecía dentro de otro texto ([`cruce_facturas.py`](../../../laboratorio/finanzas/procesos/cruce_facturas.py)) | Tomar por propio un comercio de nombre parecido | **Corregido el 2026-12-31.** Se compara con sus nombres conocidos completos | Cruzar facturas |
+| Al confirmar un cruce se volvía a calcular todo el proveedor ([`servicio/cruce.py`](../../../laboratorio/finanzas/servicio/cruce.py)) | Dar por aprobada una pareja que la persona no vio | **Corregido el 2026-12-31.** Se confirma solo lo mostrado; lo que cambió vuelve a revisión | Cruzar facturas |
 | La subida a Drive toma todo lo pendiente del proveedor, no solo la cuenta que corre ([`registro.py`](../../../laboratorio/finanzas/cuentas/registro.py), líneas 68 a 70) | Mezclar cuentas y subir facturas por revisar | Limitar a la cuenta y excluir lo que está en revisión | Entregar o programar |
 | La subida no pregunta si el archivo ya está ([`drive.py`](../../../laboratorio/finanzas/cuentas/drive.py), líneas 29 a 37) | Duplicar si se pierde la respuesta | Buscar antes y releer después | Entregar o programar |
 | El registro no guarda versiones ni compañía | Perder el historial y no poder asignar empresa | Añadir versión y relación cuenta y compañía | Entregar o programar |
@@ -190,7 +194,7 @@ La revisión formal, con su plantilla, se hace antes de construir. Esta es una p
 | Seguridad | Con condiciones | Qué datos pueden pasar por servicios externos (Gerente, P-03) |
 | Operación | Con condiciones | Dónde corre sin depender de un equipo personal (Tecnología, P-61) y quién lo mantiene. QuickBooks y puntos dependen de que una persona entre: hace falta un **suplente**, o no cumplen este criterio |
 | Autonomía | Cumple en el diseño | Lectura y propuesta. Todo envío o escritura pide aprobación |
-| Prueba mínima | Parcial | El recuento de recibos pasa con datos ficticios; falta una exportación real. Los demás procesos tienen casos definidos |
+| Prueba mínima | Parcial | El recuento de recibos y su comparación con el reporte del Project Manager pasan con datos ficticios; falta una fuente real. Los demás procesos tienen casos definidos |
 
 Por proceso:
 

@@ -11,7 +11,7 @@ vigencia: vigente
 
 Recorre el diagrama de cada proceso caja por caja y dice, en cada una, si el dato se puede leer del ERP. Sale de los diagramas del modelo actual, del expediente de cada proceso y de la descripción de las lecturas que ofrece el ERP. No se consultó ningún dato.
 
-- **«Se puede leer» es una hipótesis:** la descripción de la lectura incluye el dato, pero no se ha probado con gastos reales. — Por confirmar
+- **«Se puede leer» es una hipótesis:** la descripción de la lectura incluye el dato. Una lectura de prueba posterior mostró que varios campos llegan vacíos en desarrollo: [qué llena la lectura del ERP](plataforma-de-datos/1-modelo-de-datos.md#qué-llena-la-lectura-del-erp). — Por confirmar en operación
 - La fuente de cada paso, con su minuto y su etiqueta, está en el expediente del proceso.
 - Las condiciones de la conexión están en la [revisión de viabilidad](viabilidad/2026-12-30-lectura-de-gastos-del-erp.md).
 
