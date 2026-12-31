@@ -107,7 +107,7 @@ flowchart TD
 
 ## 3. Qué hace cada rama
 
-**Explícito · [Catálogo](../../../laboratorio/finanzas/catalogo.json), [paquete financiero](../../../laboratorio/finanzas/README.md) y [orden de ejecución](../../../laboratorio/finanzas/finanzas.py).** Hay lógica de prueba para T4, T9 y T6. El paquete usa la copia de T4 al día y evalúa T9 antes de T6. Pedir T6 no garantiza que las entradas estén listas. El [servicio del laboratorio](../../../laboratorio/finanzas/conductores/servidor.py) incluye una lectura de saldo de prueba. El [evaluador de millas](../../../laboratorio/finanzas/procesos/t6.py) recibe evidencia por cargo. Un saldo total no acredita un vuelo concreto.
+**Explícito · [Catálogo](../../../agente/catalogo.json), [paquete financiero](../../../agente/README.md) y [orden de ejecución](../../../agente/finanzas.py).** Hay lógica de prueba para T4, T9 y T6. El paquete usa la copia de T4 al día y evalúa T9 antes de T6. Pedir T6 no garantiza que las entradas estén listas. El [servicio del laboratorio](../../../laboratorio/ciclo-anterior/conductores/servidor.py) incluye una lectura de saldo de prueba. El [evaluador de millas](../../../agente/procesos/t6.py) recibe evidencia por cargo. Un saldo total no acredita un vuelo concreto.
 
 ### Millas · T6 primero
 
@@ -132,7 +132,7 @@ flowchart TD
 
 ### ERP y archivos · Otros procesos
 
-**Inferido · Láminas de archivos y requisitos, [catálogo](../../../laboratorio/finanzas/catalogo.json) y [mapa](../../../docs/02-entendimiento/mapa-de-procesos.md).** El ERP también puede alimentar T4, T6 y T9. Reutilizar la lectura por API o MCP cuando Tecnología la habilite. Sin esa conexión, probar con exportaciones identificadas por fecha. Un segundo Switch dentro de Archivos selecciona la tarea y entidad.
+**Inferido · Láminas de archivos y requisitos, [catálogo](../../../agente/catalogo.json) y [mapa](../../../docs/02-entendimiento/mapa-de-procesos.md).** El ERP también puede alimentar T4, T6 y T9. Reutilizar la lectura por API o MCP cuando Tecnología la habilite. Sin esa conexión, probar con exportaciones identificadas por fecha. Un segundo Switch dentro de Archivos selecciona la tarea y entidad.
 
 | Proceso | Entrada y operación propuesta | Salida y condición pendiente |
 |---|---|---|
@@ -202,13 +202,13 @@ flowchart TD
 | T4 · Movimientos | Entidad, cuenta e identificador bancario. Si falta, revisar la coincidencia con otras fuentes y filas anteriores. | Contar dos veces un cargo recibido en el extracto y por el ERP o fusionar dos compras distintas del mismo valor. |
 | T9 · Devoluciones | Caso por entidad, reserva y tramo. Cada abono lleva su propio identificador y se aplica una sola vez. | Sumar dos veces un abono o descartar un segundo reembolso parcial. |
 
-**Explícito · Evidencia de laboratorio, 17 dic. 2026.** Pasaron 37 pruebas locales con datos de prueba. Se ejecutaron las [pruebas de lote T4](../../../laboratorio/finanzas/pruebas/test_lote.py) y la prueba de repetición del [paquete completo](../../../laboratorio/finanzas/pruebas/test_paquete.py). Incluyen repetición de archivo y movimiento, conflicto de contenido, escritura simultánea y recuperación tras guardar la copia. El [registro actual de T4](../../../laboratorio/finanzas/procesos/t4.py) conserva lotes, claves vistas y huella del original en SQLite.
+**Explícito · Evidencia de laboratorio, 17 dic. 2026.** Pasaron 37 pruebas locales con datos de prueba. Se ejecutaron las [pruebas de lote T4](../../../agente/pruebas/test_lote.py) y la prueba de repetición del [paquete completo](../../../agente/pruebas/test_paquete.py). Incluyen repetición de archivo y movimiento, conflicto de contenido, escritura simultánea y recuperación tras guardar la copia. El [registro actual de T4](../../../agente/procesos/t4.py) conserva lotes, claves vistas y huella del original en SQLite.
 
 **Por confirmar · Integración.** Falta conectar el agente de registro común a n8n, persistir la actividad detallada de T6 y probar el libro compartido. Criterio de aceptación para T6 · repetir la misma evidencia en ejecuciones distintas, interrumpir el proceso después de escribir y comprobar que queda una sola fila por tramo, con las fórmulas intactas. Verificar además que dos tramos diferentes del mismo billete se conservan.
 
 ## 5. Orden de implementación y responsables
 
-**Inferido · Secuencia propuesta sobre el [catálogo](../../../laboratorio/finanzas/catalogo.json).** Las etapas se cierran con evidencia del resultado. Un flujo que terminó correctamente todavía puede tener casos de negocio pendientes.
+**Inferido · Secuencia propuesta sobre el [catálogo](../../../agente/catalogo.json).** Las etapas se cierran con evidencia del resultado. Un flujo que terminó correctamente todavía puede tener casos de negocio pendientes.
 
 | Etapa | Qué montamos | Criterio de avance |
 |---|---|---|

@@ -62,7 +62,7 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 
 ## Qué hay construido
 
-- Un lote semanal que **corrige categorías** de gastos ya registrados, con aprobación. Usa **datos ficticios**, en una sola compañía, y está en `laboratorio/finanzas/`.
+- Un lote semanal que **corrige categorías** de gastos ya registrados, con aprobación. Usa **datos ficticios**, en una sola compañía, y está en `agente/`.
 - **No hace el recuento que pide el Gerente:** no lee los pendientes ni detecta un banco desconectado.
 - **La conexión por la API,** solo de lectura. Desde el 2026-12-31 lee la compañía de prueba del proveedor y el asistente la ve. Falta la primera compañía real ([carpeta de la conexión](conexion-quickbooks/README.md)).
 - Son dos productos distintos: el lote queda para después ([decisiones](../../00-decisiones.md)).

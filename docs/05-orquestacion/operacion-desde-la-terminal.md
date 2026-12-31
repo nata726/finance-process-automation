@@ -17,7 +17,7 @@ Cómo encender, comprobar, correr y apagar lo que existe, en orden y sin sorpres
 | B · Asistente y chat en práctica | Servicio de práctica, asistente y chat en el equipo; el asistente usa el modelo de lenguaje | Encendido y comprobado |
 | C · Cuentas reales | El portal del proveedor, con la credencial del llavero | Probado por la responsable, cuenta por cuenta |
 
-En los ejemplos, `LAB` es la carpeta `laboratorio/finanzas` y `CHAT` es la carpeta del repositorio del chat.
+**Todo se corre desde `agente/`,** la carpeta del agente. `make`, sin nada más, muestra la lista de órdenes. En los ejemplos, `AGENTE` es esa carpeta y `CHAT` es la del repositorio del chat.
 
 ## 0. Antes de empezar
 
@@ -35,7 +35,7 @@ En los ejemplos, `LAB` es la carpeta `laboratorio/finanzas` y `CHAT` es la carpe
 Sin modelo, sin red externa y sin cuentas. Es la primera comprobación de cualquier cambio.
 
 ```bash
-cd "$LAB"
+cd "$AGENTE"
 ./finanzas.sh catalogo        # qué existe y qué falta, por proceso
 ./finanzas.sh demo directo    # crea un caso inventado, corre dos vueltas y deja el informe
 ```
@@ -45,18 +45,18 @@ La demostración termina con un informe (pendientes, terminados y comprobaciones
 **Pruebas automáticas**, como las corre la integración continua:
 
 ```bash
-cd "$LAB"         && SIN_NAVEGADOR=1 uv run pytest -q --ignore=pruebas/test_hermes.py
-cd "$LAB/cerebro" && uv run pytest -q
+cd "$AGENTE"
+make pruebas
 ```
 
-Resultado del 2026-12-28: 528 pasan y 105 se saltan (las que necesitan navegador) en el laboratorio; 101 pasan en el asistente. — Probado
+Corre tres grupos: el servicio, el agente y el ciclo anterior. Resultado del 2026-12-31: pasan 906, 211 y 81. Las que necesitan un navegador se saltan. — Probado
 
 ## Nivel B · Asistente y chat en práctica
 
 Desde el 2026-12-30 basta con dos órdenes. La primera se corre una sola vez:
 
 ```bash
-cd "$LAB"
+cd "$AGENTE"
 make configurar-practica MODELO=<proveedor:modelo>
 make practica
 ```
@@ -65,6 +65,15 @@ make practica
 - **`practica`** enciende el servicio, el asistente y el chat, y comprueba que respondan. Si no encuentra el chat, lo dice y se detiene: su carpeta se indica con `CHAT=/ruta/al/chat`. Todo se lee y se escribe en `salidas/`, no en las carpetas de trabajo. En práctica, el servicio rechaza la descarga de una cuenta real.
 
 **Pedir el reporte.** Abrir `http://localhost:3000` y escribir «prepara el reporte de recibos». Con `127.0.0.1` la página abre, pero no responde.
+
+**O desde la terminal, sin el chat:**
+
+```bash
+make conversar
+make conversar PEDIDO="¿cómo van los reportes?"
+```
+
+Habla con el agente que esté encendido, y dice si es el de práctica o el de las cuentas reales. Para salir, escribir «salir».
 
 **Probar otros cortes.** Después de cada orden, pedir el reporte otra vez:
 
@@ -79,18 +88,18 @@ make comparar                      # compara el corte 3 con un reporte inventado
 **Ver el informe del supervisor.** Solo lee; no actúa:
 
 ```bash
-cd "$LAB/cerebro"
-uv run python supervisor.py informe --env prueba/.env.prueba
+cd "$AGENTE"
+make informe
 ```
 
-— Probado el 2026-12-28. Un aviso:
+— Probado el 2026-12-28.
 
-- Si el servicio de práctica está apagado, el informe termina con un error de conexión, sin mensaje claro.
+- Si el servicio de práctica está apagado, lo dice y no sigue.
 
 ## El ciclo del supervisor no es práctica
 
 ```bash
-uv run python supervisor.py ciclo --env prueba/.env.prueba   # NO correr sin leer esto
+uv run python supervisor.py ciclo --env configuracion/practica/.env.prueba   # NO correr sin leer esto
 ```
 
 Con un archivo de variables que traiga agenda, buzón u órdenes, un ciclo puede **pedir facturas a una cuenta real, leer el buzón y mandar correos**. El archivo solo carga variables. Para ver qué haría sin hacerlo está `make ciclo`, que solo consulta.
@@ -99,10 +108,10 @@ Si hiciera falta correrlo sin esos efectos, las variables de riesgo se dejan vac
 
 ```bash
 FACTURAS_AGENDA= REPORTES_AGENDA= N8N_ORDENES_URL= GMAIL_ETIQUETA= SUPERVISOR_TUNEL_URL= CATEGORIAS_LUNES_HORA= \
-  uv run python supervisor.py ciclo --env prueba/.env.prueba
+  uv run python supervisor.py ciclo --env configuracion/practica/.env.prueba
 ```
 
-— Deducido del código (`cerebro/supervisor.py`); **sin ejecutar**. Aun así, el ciclo consulta al asistente y escribe en la base de supervisión. El ciclo completo lo corre una persona que sabe qué va a pasar.
+— Deducido del código (`nucleo/supervisor.py`); **sin ejecutar**. Aun así, el ciclo consulta al asistente y escribe en la base de supervisión. El ciclo completo lo corre una persona que sabe qué va a pasar.
 
 ## Nivel C · Cuentas reales
 
@@ -117,7 +126,7 @@ security add-generic-password -U -s finanzas-adobe-<nombre> -a "<correo de la cu
 **2. Descargar las facturas de esa cuenta:**
 
 ```bash
-cd "$LAB"
+cd "$AGENTE"
 uv run python -m cuentas adobe:<nombre>
 ```
 
@@ -126,7 +135,7 @@ Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un códi
 **3. O todas las cuentas de una lista, varias a la vez:**
 
 ```bash
-cd "$LAB"
+cd "$AGENTE"
 FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python -m cuentas adobe:todas
 ```
 
@@ -139,7 +148,7 @@ FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python -m cuent
 **4. O todo desde el chat, con un solo pedido:**
 
 ```bash
-cd "$LAB"
+cd "$AGENTE"
 make apagar
 make real
 ```
@@ -153,7 +162,7 @@ make real
 **5. O llevar factura y recibo a la carpeta compartida**, por mes y por cuenta:
 
 ```bash
-cd "$LAB"
+cd "$AGENTE"
 uv run python -m cuentas clave-drive
 uv run python -m cuentas entregar 2026-11 2026-12 adobe:<nombre>
 uv run python -m cuentas entregar 2026-11 2026-12

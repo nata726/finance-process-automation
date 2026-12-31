@@ -27,7 +27,7 @@ Las marcas [hh:mm] son la hora del reloj de la [sesión del 21](../../02-entendi
 
 ## 2. Requisitos
 
-Cada requisito cita la parte del modelo de la que sale. La prueba está en `laboratorio/finanzas/pruebas/` de la rama del laboratorio; los datos de las pruebas son inventados.
+Cada requisito cita la parte del modelo de la que sale. La prueba está en `agente/pruebas/` de la rama del laboratorio; los datos de las pruebas son inventados.
 
 | # | Requisito | Criterio de aceptación | De dónde sale | Prueba |
 |---|---|---|---|---|

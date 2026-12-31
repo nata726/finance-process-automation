@@ -1,0 +1,8 @@
+# Solo ajustes de pruebas y estilo: usa el entorno de agente/.
+#   uv run --project ../../agente pytest
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]
+pythonpath = ["conductores", "registro", ".", "../../agente/comun", "../../agente/procesos", "../../agente/portales", "../../agente/conectores", "../../agente"]
+
+[tool.ruff]
+extend = "../../agente/pyproject.toml"

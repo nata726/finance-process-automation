@@ -12,7 +12,7 @@ vigencia: vigente
 **Antes de empezar:**
 
 - el acceso al portal de desarrolladores del proveedor. Puede pedir un código que llega al celular de quien es dueño de la cuenta: conviene avisarle;
-- un Mac con el laboratorio instalado (`make preparar`, desde `laboratorio/finanzas`);
+- un Mac con el laboratorio instalado (`make preparar`, desde `agente`);
 - hacer todo en ese mismo equipo, porque `localhost` significa «este equipo».
 
 ## Parte 1. En el portal, una sola vez
@@ -38,7 +38,7 @@ El botón **Get production keys** no se usa aquí: es para las compañías reale
 
 ## Parte 2. Autorizar la compañía
 
-Desde la carpeta `laboratorio/finanzas`:
+Desde la carpeta `agente`:
 
 ```bash
 uv run python -m conectores.quickbooks_api conectar

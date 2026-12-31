@@ -156,7 +156,7 @@ Se muestran por separado: **pendientes** (el total), cuántos de ellos tienen un
 
 ## 8. Con qué se prueba
 
-Todos con datos ficticios. Desde el 2026-12-31, **20 de los 22 casos tienen su prueba**, en [`pruebas/`](../../../laboratorio/finanzas/pruebas/test_recibos_modelo.py). Los otros dos esperan algo de fuera. Que pasen no valida el modelo: eso lo hace el Project Manager.
+Todos con datos ficticios. Desde el 2026-12-31, **20 de los 22 casos tienen su prueba**, en [`pruebas/`](../../../agente/pruebas/test_recibos_modelo.py). Los otros dos esperan algo de fuera. Que pasen no valida el modelo: eso lo hace el Project Manager.
 
 | # | Entrada | Resultado esperado | ¿Existe la prueba? |
 |---|---|---|---|
@@ -206,9 +206,9 @@ Es la [primera etapa](../../04-automatizacion/plataforma-de-datos/README.md#etap
 | Punto | Cómo se hace |
 |---|---|
 | **Qué entra** | Un corte del módulo, por la lectura del ERP o por exportación, y el reporte del Project Manager, del mismo día y de la misma compañía. Los dos fuera del repositorio |
-| **Qué se usa** | El [lector](../../../laboratorio/finanzas/procesos/gastos_csv.py) y el [recuento por titular](../../../laboratorio/finanzas/procesos/reporte_gastos.py). Sin base de datos, Power Query ni n8n |
+| **Qué se usa** | El [lector](../../../agente/procesos/gastos_csv.py) y el [recuento por titular](../../../agente/procesos/reporte_gastos.py). Sin base de datos, Power Query ni n8n |
 | **Antes de contar** | Revisar las columnas que el lector no reconoce, las filas ilegibles y los estados desconocidos. Exportar una sola compañía y comprobar que haya una sola moneda. Si el formato de fecha es ambiguo, el lector se detiene y lo pide. Contar los `Matched` sin adjunto, si la exportación lo dice |
-| **Con qué se compara** | El [comparador](../../../laboratorio/finanzas/procesos/comparar_reporte.py), con la orden `make comparar`. En pantalla da recuentos; el detalle va en un Excel local. Construido el 2026-12-31 y probado con datos ficticios |
+| **Con qué se compara** | El [comparador](../../../agente/procesos/comparar_reporte.py), con la orden `make comparar`. En pantalla da recuentos; el detalle va en un Excel local. Construido el 2026-12-31 y probado con datos ficticios |
 | **Formato del reporte** | Las columnas Titular y Pendientes, o una fila por cargo con Titular, Fecha e Importe. Es una propuesta hasta ver el reporte real |
 | **Qué se compara** | Pendientes por titular. Donde no coincida, cargo por cargo |
 | **Qué se registra** | Si coincidió y la causa de cada diferencia, sin nombres, importes ni recuentos |

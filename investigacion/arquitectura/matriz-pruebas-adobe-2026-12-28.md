@@ -7,7 +7,7 @@ vigencia: vigente
 
 # Matriz de pruebas del recorrido de Adobe
 
-Fuente: pedido de continuidad de la responsable del proyecto, sección 19. **Probado** se limita a la capa indicada; una simulación no acredita el sistema real. [Diagnóstico](continuidad-datos-2026-12-28.md) y [pruebas ejecutables](../../laboratorio/finanzas/pruebas/test_adobe_csv.py).
+Fuente: pedido de continuidad de la responsable del proyecto, sección 19. **Probado** se limita a la capa indicada; una simulación no acredita el sistema real. [Diagnóstico](continuidad-datos-2026-12-28.md) y [pruebas ejecutables](../../agente/pruebas/test_adobe_csv.py).
 
 | # | Caso | Estado y evidencia | Falta para aceptación completa |
 |---|---|---|---|

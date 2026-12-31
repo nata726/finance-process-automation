@@ -101,7 +101,7 @@ La última columna es una propuesta. — Inferido. La valida el Project Manager 
 | 1 | Acceso | Con condiciones | Es la vía oficial del equipo de TI | La documentación del servidor dice que aún no está desplegado; el aviso dice que está en desarrollo. Falta confirmarlo y tener la dirección ([P-73](../../01-contexto/preguntas-abiertas.md)) |
 | 2 | Integración | Cumple | Usa lo que el equipo de TI ya construyó | No duplica nada |
 | 3 | Datos | Con condiciones | Forma y campos conocidos por el código | Faltan el volumen, las compañías cubiertas ([P-65](../../01-contexto/preguntas-abiertas.md)) y si desarrollo tiene datos reales ([P-73](../../01-contexto/preguntas-abiertas.md)) |
-| 4 | Cálculo | Cumple | El [lector](../../../laboratorio/finanzas/procesos/gastos_csv.py) y el [recuento](../../../laboratorio/finanzas/procesos/reporte_gastos.py) son código con pruebas | El modelo de lenguaje no lee ni cuenta |
+| 4 | Cálculo | Cumple | El [lector](../../../agente/procesos/gastos_csv.py) y el [recuento](../../../agente/procesos/reporte_gastos.py) son código con pruebas | El modelo de lenguaje no lee ni cuenta |
 | 5 | Seguridad | Con condiciones | La lista solo lee | Exige un permiso de edición, y con el acceso de una persona quedarían a la vista sus herramientas de escritura. Hace falta un permiso de solo lectura ([P-74](../../01-contexto/preguntas-abiertas.md)) |
 | 6 | Operación | No cumple todavía | Solo entra una persona con su usuario, y la sesión dura un día | No sirve para correr a una hora fija sin esa persona. Hace falta un acceso de servicio de solo lectura ([P-74](../../01-contexto/preguntas-abiertas.md)) |
 | 7 | Autonomía | Cumple | Solo lectura | El reporte sigue pasando por «por revisar» antes de publicarse |

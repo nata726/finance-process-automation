@@ -114,7 +114,7 @@ Las fichas tienen los datos de cada cuenta por confirmar. Todas son respaldo.
 
 ### Código
 
-[Finanzas](../laboratorio/finanzas/README.md) (T4, T9 y T6), [facturas](../laboratorio/facturas/README.md) (T7) y [pruebas de viabilidad](../laboratorio/viabilidad/README.md). Todo con datos ficticios.
+[Finanzas](../agente/README.md) (T4, T9 y T6), [facturas](../laboratorio/facturas/README.md) (T7) y [pruebas de viabilidad](../laboratorio/viabilidad/README.md). Todo con datos ficticios.
 
 ## Histórico
 

@@ -147,10 +147,10 @@ Todos con datos ficticios. Hoy tienen prueba los casos 9 y 10, y en parte los ca
 
 **Existe**, sin validar por el Project Manager:
 
-- [`t6.py`](../../../laboratorio/finanzas/procesos/t6.py): aplica las reglas sobre evidencia que anota una persona. Aún no incluye la selección del 21.
-- [`comprobador.html`](../../../laboratorio/finanzas/puntos/comprobador.html): compara vuelos con la actividad pegada, sin conexión ni claves. Es la base del canal propuesto.
-- [`memoria.py`](../../../laboratorio/finanzas/puntos/memoria.py) y [`normalizar_millas.py`](../../../laboratorio/finanzas/puntos/normalizar_millas.py): guardan y clasifican movimientos.
-- [`servicio/millas.py`](../../../laboratorio/finanzas/servicio/millas.py): trabajo que se recupera tras un corte. En LifeMiles entra con el acceso guardado y espera a la persona si piden un código. Ese ingreso automático **está sin decidir** (contradicción 6 de las [decisiones](../../00-decisiones.md)).
+- [`t6.py`](../../../agente/procesos/t6.py): aplica las reglas sobre evidencia que anota una persona. Aún no incluye la selección del 21.
+- [`comprobador.html`](../../../agente/puntos/comprobador.html): compara vuelos con la actividad pegada, sin conexión ni claves. Es la base del canal propuesto.
+- [`memoria.py`](../../../agente/puntos/memoria.py) y [`normalizar_millas.py`](../../../agente/puntos/normalizar_millas.py): guardan y clasifican movimientos.
+- [`servicio/millas.py`](../../../agente/servicio/millas.py): trabajo que se recupera tras un corte. En LifeMiles entra con el acceso guardado y espera a la persona si piden un código. Ese ingreso automático **está sin decidir** (contradicción 6 de las [decisiones](../../00-decisiones.md)).
 
 **Hay que corregir antes de usarlo:** la memoria no guarda la cuenta, la vía de AAdvantage trata la actividad como si fuera del viajero, y el comprobador concluye «No registrado» con plazos que nadie ha aprobado (P-T6-M03).
 

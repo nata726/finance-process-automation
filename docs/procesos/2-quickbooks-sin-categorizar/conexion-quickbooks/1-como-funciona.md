@@ -88,7 +88,7 @@ sequenceDiagram
 
 | Dato | Dónde | Quién lo pone |
 |---|---|---|
-| Client ID y Client secret de la aplicación | `laboratorio/finanzas/conectores/.env`, que git ignora. En un servidor, variables de entorno | Una persona, una vez |
+| Client ID y Client secret de la aplicación | `agente/conectores/.env`, que git ignora. En un servidor, variables de entorno | Una persona, una vez |
 | Clave de renovación de cada compañía | Llavero de macOS | El programa; nadie la copia a mano |
 | Acceso de una hora | Solo en memoria | El programa |
 | Nombre e identificador de cada compañía conectada | Un registro en el equipo, fuera del repositorio | El programa |

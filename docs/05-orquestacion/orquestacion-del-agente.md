@@ -9,7 +9,7 @@ vigencia: vigente
 
 Reúne en un solo lugar qué puede hacer el agente, a quién llama en cada caso, dónde se detiene a pedir permiso y qué deja escrito. Lo pidió la responsable del proyecto el 2026-12-31. — Explícito
 
-**Fuente:** el código de `laboratorio/finanzas/cerebro/`. Una prueba automática compara este documento con el código: si aparece una herramienta nueva o cambia un permiso, la prueba falla hasta que se actualice aquí.
+**Fuente:** el código de [`agente/nucleo/`](../../agente/nucleo/README.md). El agente se llama desde `agente.py`, y sus herramientas están en `herramientas/`, un archivo por tema. Una prueba automática compara este documento con el código: si aparece una herramienta nueva o cambia un permiso, la prueba falla hasta que se actualice aquí.
 
 **Validación:** pendiente del Project Manager y de la contraparte técnica.
 
@@ -151,7 +151,7 @@ Una sesión es una conversación. Cada una deja una hoja que se actualiza con ca
 |---|---|---|
 | Este documento | `docs/05-orquestacion/` | Sí |
 | Las sesiones reales | `Documentos/Finanzas/Agente/sesiones/<día>/`, en el equipo que corre el agente | No |
-| Las sesiones de práctica | `laboratorio/finanzas/salidas/practica/sesiones/<día>/` | No |
+| Las sesiones de práctica | `agente/salidas/practica/sesiones/<día>/` | No |
 
 - **Fuera del repositorio** porque es público y una sesión real nombra cuentas y archivos.
 - **Práctica y real nunca se mezclan:** van a carpetas distintas.

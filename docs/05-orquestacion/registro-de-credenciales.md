@@ -54,7 +54,7 @@ security add-generic-password -U -s finanzas-adobe-<nombre> -a "<correo de la cu
 security find-generic-password -s finanzas-adobe-<nombre>
 ```
 
-**3. Probar la cuenta,** desde `laboratorio/finanzas`:
+**3. Probar la cuenta,** desde `agente`:
 
 ```bash
 uv run python -m cuentas adobe:<nombre>

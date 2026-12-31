@@ -40,12 +40,13 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 | Si buscas… | Abre |
 |---|---|
 | Qué existe hoy y qué falta | [Qué tenemos hoy](00-que-tenemos-hoy.md) |
+| Dónde está el agente y desde dónde se llama | [`agente/`](../agente/README.md), el mapa de su carpeta |
 | Cómo se coordinan las piezas y cómo se opera | [Orquestación](05-orquestacion/README.md), [acceso del agente](05-orquestacion/acceso-del-agente.md) y [operación desde la terminal](05-orquestacion/operacion-desde-la-terminal.md) |
 | Qué hace el agente en cada cuenta y qué queda registrado | [El recorrido de una cuenta](05-orquestacion/recorrido-de-una-cuenta.md) (2026-12-31, propuesto) |
 | Todas las herramientas del agente y la hoja que deja cada sesión | [La orquestación del agente](05-orquestacion/orquestacion-del-agente.md) (2026-12-31, borrador) |
 | Cómo se registran las contraseñas y qué cuentas ya funcionan | [Registro de credenciales](05-orquestacion/registro-de-credenciales.md) |
 | Cómo se conecta QuickBooks y qué lee | [Conexión con QuickBooks](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/README.md) |
-| Qué flujos de n8n hay | [Índice de flujos](../laboratorio/finanzas/servicio/n8n/README.md) |
+| Qué flujos de n8n hay | [Índice de flujos](../agente/servicio/n8n/README.md) |
 | Qué falta y a quién pedírselo | [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) |
 | Cómo observar y validar con Daniel | [Guía de observación](02-entendimiento/guia-observacion-daniel.md) |
 | Qué está sin responder | [Preguntas abiertas](01-contexto/preguntas-abiertas.md) |
@@ -86,7 +87,7 @@ El [tablero](00-tablero.base) las agrupa por proceso y por vigencia.
 
 1. Lo que se decide o se aprende se escribe aquí primero: en el proceso, en su expediente y en la bitácora.
 2. Al cerrar cada bloque se actualizan esta página y la nota del proceso.
-3. Lo que está en una rama sin integrar no cuenta como vigente hasta traerlo a la bóveda. El laboratorio de Finanzas ya está dentro desde el 2026-12-28: es un prototipo que funciona en pruebas y espera la validación de Finanzas.
+3. Lo que está en una rama sin integrar no cuenta como vigente hasta traerlo a la bóveda. El código del agente ya está dentro desde el 2026-12-28: es un prototipo que funciona en pruebas y espera la validación de Finanzas.
 
 ## Tablero de los procesos
 

@@ -162,7 +162,7 @@ Todos con datos ficticios. Ninguna de estas pruebas existe todavía.
 
 ## 9. Qué existe, qué falta y quién responde
 
-**Existe**, con datos ficticios: el [lote semanal de categorías](../../../laboratorio/finanzas/procesos/sincronizar_categorias.py). Trabaja sobre gastos **ya registrados** y no cuenta Pending: es otro producto y queda para después. Se aprovechan su política de no elegir entre varios candidatos y la agenda de los lunes. Para este reporte habría que cambiar dos cosas: hoy descarta la pareja si las dos tarjetas están y son distintas, y compara importes sin signo.
+**Existe**, con datos ficticios: el [lote semanal de categorías](../../../agente/procesos/sincronizar_categorias.py). Trabaja sobre gastos **ya registrados** y no cuenta Pending: es otro producto y queda para después. Se aprovechan su política de no elegir entre varios candidatos y la agenda de los lunes. Para este reporte habría que cambiar dos cosas: hoy descarta la pareja si las dos tarjetas están y son distintas, y compara importes sin signo.
 
 | Falta | Quién responde |
 |---|---|

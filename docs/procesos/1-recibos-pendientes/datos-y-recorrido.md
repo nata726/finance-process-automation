@@ -134,7 +134,7 @@ El Project Manager cuenta los importes en rosado del libro [H 14]. El programa c
 
 ## Qué está probado y qué falta
 
-La prueba está en [`analitica/recibos/`](../../../laboratorio/finanzas/analitica/recibos/): publica dos cortes inventados, genera el Excel y trae las dos consultas de Power Query. Sus pruebas automáticas pasan (2026-12-29).
+La prueba está en [`analitica/recibos/`](../../../agente/analitica/recibos/): publica dos cortes inventados, genera el Excel y trae las dos consultas de Power Query. Sus pruebas automáticas pasan (2026-12-29).
 
 | Qué | Estado |
 |---|---|

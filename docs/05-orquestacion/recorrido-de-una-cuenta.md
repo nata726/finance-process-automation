@@ -219,7 +219,7 @@ El número vence en minutos y no sirve para seguir el rastro. Guardarlo dejaría
 
 ## Qué queda escrito de cada ingreso
 
-Una fila por ingreso, también si falla. Todo lo demás se une a ella por su número de corrida. — Confirmado en [`registro.py`](../../laboratorio/finanzas/cuentas/registro.py)
+Una fila por ingreso, también si falla. Todo lo demás se une a ella por su número de corrida. — Confirmado en [`registro.py`](../../agente/cuentas/registro.py)
 
 | Pregunta | Dato | Hoy |
 |---|---|---|
@@ -278,8 +278,8 @@ El detalle de las tres memorias está en [el agente en un servidor](agente-en-se
 
 | Hoy | Riesgo | Cambio propuesto |
 |---|---|---|
-| El control mensual usa cuenta y mes como llave, sin el proveedor ([`registro.py`](../../laboratorio/finanzas/cuentas/registro.py)) | Dos proveedores con el mismo nombre de cuenta se pisan. Con Adobe solo no pasa | Añadir el proveedor a la llave, sin perder lo guardado |
-| El [flujo que ordena por mes y cuenta](../../laboratorio/finanzas/servicio/n8n/README.md) acepta únicamente Adobe | Amazon va a otra carpeta, sin ese orden | Sumar el proveedor a la lista permitida |
+| El control mensual usa cuenta y mes como llave, sin el proveedor ([`registro.py`](../../agente/cuentas/registro.py)) | Dos proveedores con el mismo nombre de cuenta se pisan. Con Adobe solo no pasa | Añadir el proveedor a la llave, sin perder lo guardado |
+| El [flujo que ordena por mes y cuenta](../../agente/servicio/n8n/README.md) acepta únicamente Adobe | Amazon va a otra carpeta, sin ese orden | Sumar el proveedor a la lista permitida |
 | La entrega da por hecho una factura y un recibo por mes | En Amazon hay muchos pedidos por mes, y no se sabe si se pedirá recibo | Definir qué documentos completan el mes de cada proveedor |
 
 ## En qué orden se construye

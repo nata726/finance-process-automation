@@ -34,7 +34,7 @@ Fuente: la salida de `conectar` y `probar`, corridas por la responsable del proy
 
 ## Con datos inventados
 
-Las pruebas están en [test_quickbooks_api.py](../../../../laboratorio/finanzas/pruebas/test_quickbooks_api.py) y, las del asistente, en [test_quickbooks.py](../../../../laboratorio/finanzas/cerebro/pruebas/test_quickbooks.py). Todas pasaron el 2026-12-31.
+Las pruebas están en [test_quickbooks_api.py](../../../../agente/pruebas/test_quickbooks_api.py) y, las del asistente, en [test_quickbooks.py](../../../../agente/nucleo/pruebas/test_quickbooks.py). Todas pasaron el 2026-12-31.
 
 | Requisito | De dónde sale | Prueba |
 |---|---|---|
@@ -52,7 +52,7 @@ Las pruebas están en [test_quickbooks_api.py](../../../../laboratorio/finanzas/
 | El asistente avisa que es la compañía de prueba | Regla de práctica | `test_el_servicio_rotula_la_compania_de_prueba_como_practica` |
 | Esta lectura no cuenta como fuente del reporte | P-51, G-2.1 | `test_leer_quickbooks_no_convierte_el_reporte_de_los_lunes_en_uno_con_fuente` |
 
-**Para repetirlas,** desde `laboratorio/finanzas`. No usan red ni cuentas:
+**Para repetirlas,** desde `agente`. No usan red ni cuentas:
 
 ```bash
 uv run pytest -q pruebas/test_quickbooks_api.py

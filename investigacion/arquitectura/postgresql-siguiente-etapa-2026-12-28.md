@@ -7,7 +7,7 @@ vigencia: vigente
 
 # Base central y siguiente etapa
 
-**Propuesto.** Preparación del laboratorio 2; no es una base implementada, migración ejecutada ni decisión de despliegue. Depende de completar la prueba de Power Query del [laboratorio 1](../../laboratorio/finanzas/analitica/README.md) y confirmar con Tecnología el contrato del ERP. [Diagnóstico y procedencia](continuidad-datos-2026-12-28.md).
+**Propuesto.** Preparación del laboratorio 2; no es una base implementada, migración ejecutada ni decisión de despliegue. Depende de completar la prueba de Power Query del [laboratorio 1](../../agente/analitica/README.md) y confirmar con Tecnología el contrato del ERP. [Diagnóstico y procedencia](continuidad-datos-2026-12-28.md).
 
 ## Decisión a validar
 

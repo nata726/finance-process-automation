@@ -61,7 +61,7 @@ Es insumo, no decisión. Recomendación preliminar: automatizar una parte.
 
 ## Qué hay construido
 
-- Un recuento por titular y por mes, y un cruce de cargos con facturas, en el laboratorio y con **datos ficticios**. Está en `laboratorio/finanzas/`. Falta probarlo con datos reales.
+- Un recuento por titular y por mes, y un cruce de cargos con facturas, en el laboratorio y con **datos ficticios**. Está en `agente/`. Falta probarlo con datos reales.
 - **Desde el 2026-12-31 el código sigue el modelo automatizado:** 20 de sus 22 casos tienen prueba. Incluye un comparador que explica cada diferencia con el reporte de Daniel ([qué se decidió](modelo-automatizado.md#qué-se-decidió-al-construirlo)). Todo con datos ficticios y sin validar. — Explícito (pruebas)
 - **No mide lo mismo que Daniel.** El código cuenta lo que dice el módulo; Daniel cuenta lo rosado del libro. No se espera que cuadren: cada diferencia hay que explicarla.
 - Es un puente. Si el ERP entrega pronto su reporte, no pasa del laboratorio.
