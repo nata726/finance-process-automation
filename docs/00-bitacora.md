@@ -2672,3 +2672,12 @@ La responsable del proyecto pidió organizar las carpetas para reconocer de inme
 - **Pruebas de concepto:** el ciclo con Hermes quedó en [`laboratorio/ciclo-anterior/`](../laboratorio/ciclo-anterior/README.md), con sus pruebas. No se borró nada.
 - **Orden nueva:** `make conversar` habla con el agente encendido desde la terminal.
 - **Las entradas anteriores** de esta bitácora conservan los nombres de carpeta de su fecha; sus enlaces ya llevan al lugar nuevo.
+
+## 2026-12-31 — Las pruebas de uso, solo con páginas reales
+
+La responsable del proyecto pidió que las pruebas se hagan con las páginas oficiales y dejar de usar datos inventados. — Explícito
+
+- **Terminal:** `make real` enciende el agente con las cuentas reales y `make conversar` habla con él. La práctica hay que pedirla aparte.
+- **Cuentas pendientes:** el agente ya no entra a las cuentas de Adobe marcadas como pendientes en la lista de entrega.
+- **Se quedan con datos inventados** las pruebas automáticas del código, que corren en GitHub: allí no hay cuentas ni claves.
+- **Todavía sin fuente real:** recibos espera la autorización de la Gerencia (P-03), y QuickBooks solo lee la compañía de prueba.

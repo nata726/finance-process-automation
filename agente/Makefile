@@ -17,8 +17,10 @@ CORRIDA         := salidas/practica
 RIESGO          := N8N_ORDENES_URL GMAIL_ETIQUETA SUPERVISOR_TUNEL_URL FACTURAS_AGENDA REPORTES_AGENDA CATEGORIAS_LUNES_HORA AGENTE_MODELO
 
 DE_REAL         := PUERTO_SERVICIO=8780 PUERTO_AGENTE=2024 CORRIDA=salidas/real
+# «make conversar» va a lo real. Con PRACTICA=1, a los datos inventados.
+PUERTO_CONVERSAR = $(if $(PRACTICA),$(PUERTO_AGENTE),2024)
 
-.PHONY: ayuda preparar lint pruebas demo conversar configurar-practica datos-practica comparar practica real apagar-real salud informe ciclo apagar _terminal-limpia _servicio _agente _servicio-real _agente-real _chat _esperar
+.PHONY: ayuda preparar lint pruebas demo conversar configurar-practica datos-practica comparar practica real apagar-real salud salud-real informe ciclo apagar _terminal-limpia _servicio _agente _servicio-real _agente-real _chat _esperar
 
 ayuda: ## Muestra esta lista
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-20s %s\n", $$1, $$2}'
@@ -50,7 +52,7 @@ comparar: ## Compara un corte con el reporte del Project Manager: EXPORTACION=�
 	@if [ -z "$(EXPORTACION)$(REPORTE)" ]; then uv run python practica.py datos 3 && uv run python procesos/comparar_reporte.py $(CORRIDA)/gastos/corte-3.csv $(CORRIDA)/reporte-inventado.csv || echo "En la práctica es a propósito: hay un cargo inventado sin explicación."; \
 	else uv run python procesos/comparar_reporte.py "$(EXPORTACION)" "$(REPORTE)" $(if $(SALIDA),--salida "$(SALIDA)"); fi
 
-practica: _terminal-limpia ## Enciende servicio de práctica, asistente y chat, y comprueba que respondan
+practica: _terminal-limpia ## Solo para revisar el código: enciende todo con datos inventados
 	@mkdir -p $(CORRIDA)
 	@ls $(CORRIDA)/gastos/*.csv >/dev/null 2>&1 || $(MAKE) --no-print-directory datos-practica
 	@$(MAKE) --no-print-directory _servicio _agente _chat _esperar
@@ -58,8 +60,8 @@ practica: _terminal-limpia ## Enciende servicio de práctica, asistente y chat, 
 	@[ ! -f "$(CHAT)/package.json" ] || echo "Chat: http://localhost:$(PUERTO_CHAT)  (con «localhost»: en 127.0.0.1 abre, pero no responde)"
 
 real: _terminal-limpia ## Enciende el chat con las cuentas reales: sin horarios, sin correos y sin subir a Drive
-	@for puerto in $(PUERTO_SERVICIO) $(PUERTO_AGENTE); do \
-	  if lsof -ti tcp:$$puerto >/dev/null 2>&1; then echo "La práctica está encendida. Apágala primero: make apagar"; exit 1; fi; done
+	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1 || lsof -ti tcp:$(PUERTO_AGENTE) >/dev/null 2>&1; then \
+	  echo "La práctica estaba encendida: se apaga primero."; $(MAKE) --no-print-directory apagar; fi
 	@mkdir -p salidas/real
 	@uv run python practica.py configurar-real
 	@$(MAKE) --no-print-directory $(DE_REAL) _servicio-real _agente-real _chat _esperar
@@ -67,18 +69,19 @@ real: _terminal-limpia ## Enciende el chat con las cuentas reales: sin horarios,
 	@echo "Cuentas de Adobe que se actualizan: salidas/real/cuentas-adobe.txt"
 	@[ ! -f "$(CHAT)/package.json" ] || echo "Chat: http://localhost:$(PUERTO_CHAT)  ·  pide «actualiza las cuentas»  ·  para apagar: make apagar-real"
 
-conversar: ## Habla con el agente encendido desde la terminal: la práctica o lo real, el que esté encendido. PEDIDO="…" es opcional
-	@for puerto in $(PUERTO_AGENTE) 2024; do \
-	  if curl -s -o /dev/null -m 3 "http://127.0.0.1:$$puerto/ok"; then \
-	    [ "$$puerto" = 2024 ] && echo "Estás hablando con el agente de las cuentas reales." || echo "Estás hablando con el agente de práctica."; \
-	    cd nucleo && AGENTE_SERVIDOR="http://127.0.0.1:$$puerto" exec uv run python conversar.py $(if $(PEDIDO),"$(PEDIDO)"); \
-	  fi; done; \
-	echo "El agente está apagado. Enciéndelo con: make practica"; exit 1
+conversar: ## Habla con el agente de las cuentas reales, desde la terminal. PEDIDO="…" es opcional
+	@if ! curl -s -o /dev/null -m 3 "http://127.0.0.1:$(PUERTO_CONVERSAR)/ok"; then \
+	  echo "El agente está apagado. Enciéndelo con: $(if $(PRACTICA),make practica,make real)"; exit 1; fi
+	@echo "$(if $(PRACTICA),Agente de práctica: los datos son inventados.,Agente con las cuentas reales.)"
+	@cd nucleo && AGENTE_SERVIDOR="http://127.0.0.1:$(PUERTO_CONVERSAR)" exec uv run python conversar.py $(if $(PEDIDO),"$(PEDIDO)")
 
 apagar-real: ## Apaga lo que encendió «make real»
 	@$(MAKE) --no-print-directory $(DE_REAL) apagar
 
-salud: ## Comprueba que servicio, asistente y chat respondan, y que la terminal esté limpia
+salud-real: ## Comprueba que respondan el servicio, el asistente y el chat de las cuentas reales
+	@$(MAKE) --no-print-directory $(DE_REAL) salud
+
+salud: ## En la práctica: comprueba que servicio, asistente y chat respondan, y que la terminal esté limpia
 	@mal=""; \
 	piezas="servicio:$(PUERTO_SERVICIO)/salud asistente:$(PUERTO_AGENTE)/ok"; \
 	if [ -f "$(CHAT)/package.json" ]; then piezas="$$piezas chat:$(PUERTO_CHAT)/"; else echo "  (sin chat: no está en $(CHAT))"; fi; \

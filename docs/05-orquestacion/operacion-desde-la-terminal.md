@@ -17,6 +17,8 @@ Cómo encender, comprobar, correr y apagar lo que existe, en orden y sin sorpres
 | B · Asistente y chat en práctica | Servicio de práctica, asistente y chat en el equipo; el asistente usa el modelo de lenguaje | Encendido y comprobado |
 | C · Cuentas reales | El portal del proveedor, con la credencial del llavero | Probado por la responsable, cuenta por cuenta |
 
+**Las pruebas de uso se hacen con las páginas y cuentas reales,** en el [nivel C](#nivel-c--cuentas-reales). Lo decidió la responsable del proyecto el 2026-12-31. Los niveles A y B, con datos inventados, quedan solo para revisar el código. — Explícito
+
 **Todo se corre desde `agente/`,** la carpeta del agente. `make`, sin nada más, muestra la lista de órdenes. En los ejemplos, `AGENTE` es esa carpeta y `CHAT` es la del repositorio del chat.
 
 ## 0. Antes de empezar
@@ -66,14 +68,7 @@ make practica
 
 **Pedir el reporte.** Abrir `http://localhost:3000` y escribir «prepara el reporte de recibos». Con `127.0.0.1` la página abre, pero no responde.
 
-**O desde la terminal, sin el chat:**
-
-```bash
-make conversar
-make conversar PEDIDO="¿cómo van los reportes?"
-```
-
-Habla con el agente que esté encendido, y dice si es el de práctica o el de las cuentas reales. Para salir, escribir «salir».
+**O desde la terminal, sin el chat:** `make conversar PRACTICA=1`. Sin `PRACTICA=1`, la orden va al agente de las cuentas reales.
 
 **Probar otros cortes.** Después de cada orden, pedir el reporte otra vez:
 
@@ -149,12 +144,14 @@ FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python -m cuent
 
 ```bash
 cd "$AGENTE"
-make apagar
 make real
+make conversar        # o en el chat: http://localhost:3000
 ```
 
+- Si la práctica está encendida, `make real` la apaga primero.
+
 - Enciende el servicio, el asistente y el chat con las cuentas reales. No tiene horarios, no manda correos y no sube a Drive.
-- La primera vez deja la lista de cuentas de Adobe en `salidas/real/cuentas-adobe.txt`: las que ya tienen ventana y acceso guardado. Se borran las que no se quieran y se vuelve a encender.
+- La primera vez deja la lista de cuentas de Adobe en `salidas/real/cuentas-adobe.txt`: las que ya tienen ventana y acceso guardado. Si existe la lista de entrega, solo las activas: a las pendientes no se entra. Se borran las que no se quieran y se vuelve a encender.
 - En el chat se escribe «actualiza las cuentas» y se aprueba el permiso. Recorre Adobe, Amazon y LifeMiles, y al final actualiza `Facturas.xlsx`. Si una cuenta falla, sigue con las demás y dice el motivo.
 - Si un sitio pide un código o «soy humano», la persona lo hace en la ventana. Con LifeMiles, después avisa en el chat.
 - Se apaga con `make apagar-real`.

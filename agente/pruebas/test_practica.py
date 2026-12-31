@@ -78,7 +78,7 @@ def test_configurar_real_copia_solo_el_modelo_y_arma_la_lista_de_cuentas(tmp_pat
     for nombre in ("uno", "dos", "sin-clave"):
         (casa / nombre / "chrome").mkdir(parents=True)
     (casa / "sin-ventana").mkdir()
-    practica.configurar_real(prueba, real, lista, casa, tiene_acceso=lambda c: c not in ("adobe:sin-clave", "adobe"))
+    practica.configurar_real(prueba, real, lista, casa, tiene_acceso=lambda c: c not in ("adobe:sin-clave", "adobe"), entrega=tmp_path / "no-hay")
     v = variables(real)
     assert (v["AGENTE_MODELO"], v["SERVICIO_URL"], v["N8N_ORDENES_URL"]) == ("proveedor:modelo", "http://127.0.0.1:8780", "")
     assert "practica" not in v["MEMORIA_MILLAS"] and "@" not in real.read_text()
@@ -86,6 +86,24 @@ def test_configurar_real_copia_solo_el_modelo_y_arma_la_lista_de_cuentas(tmp_pat
     lista.write_text("# solo una\nadobe:uno\n")
     practica.configurar_real(prueba, real, lista, casa, tiene_acceso=lambda c: True)
     assert practica.cuentas_adobe(lista) == "adobe:uno"  # lo que la persona recortó se respeta
+
+
+def test_lo_real_no_entra_a_las_cuentas_pendientes(tmp_path):
+    prueba, lista, casa, entrega = tmp_path / ".env.prueba", tmp_path / "cuentas.txt", tmp_path / "hermes", tmp_path / "entrega.txt"
+    prueba.write_text("AGENTE_MODELO=proveedor:modelo\n")
+    for nombre in ("uno", "dos", "tres"):
+        (casa / nombre / "chrome").mkdir(parents=True)
+    (casa / "chrome").mkdir()
+    entrega.write_text("adobe:uno = Uno\nadobe:dos = Dos ! clave rechazada\nadobe:tres = Tres\n")
+    practica.configurar_real(prueba, tmp_path / ".env.real", lista, casa, tiene_acceso=lambda c: c != "adobe:tres", entrega=entrega)
+    assert practica.cuentas_adobe(lista) == "adobe:uno"
+
+
+def test_conversar_va_a_lo_real_y_la_practica_hay_que_pedirla():
+    def destino(*extra):
+        return subprocess.run(["make", "-n", "conversar", *extra], cwd=LAB, capture_output=True, text=True).stdout
+    assert "127.0.0.1:2024" in destino() and "2025" not in destino()
+    assert "127.0.0.1:2025" in destino("PRACTICA=1") and "2024" not in destino("PRACTICA=1")
 
 
 def test_make_real_no_usa_la_practica_ni_enciende_lo_que_no_toca():

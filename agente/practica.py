@@ -16,6 +16,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from cuentas.entrega import leer_lista
 from cuentas.registro import Registro
 
 LAB = Path(__file__).resolve().parent
@@ -97,7 +98,8 @@ def _acceso_en_el_llavero(cuenta):
 
 
 def configurar_real(prueba=LAB / "nucleo/configuracion/practica/.env.prueba", real=LAB / "nucleo/configuracion/real/.env.real",
-                    lista=LAB / "salidas/real/cuentas-adobe.txt", casa=None, tiene_acceso=_acceso_en_el_llavero):
+                    lista=LAB / "salidas/real/cuentas-adobe.txt", casa=None, tiene_acceso=_acceso_en_el_llavero,
+                    entrega=LAB / "salidas/real/entrega-adobe.txt"):
     """El asistente con cuentas reales usa el mismo modelo de la práctica, y nada más de ella."""
     casa = casa or Path.home() / "hermes-adobe"
     if not prueba.exists():
@@ -113,6 +115,9 @@ def configurar_real(prueba=LAB / "nucleo/configuracion/practica/.env.prueba", re
     propias = sorted(f"adobe:{c.name}" for c in casa.iterdir() if c.name != "chrome" and (c / "chrome").is_dir()) if casa.exists() else []
     if (casa / "chrome").is_dir():
         propias.insert(0, "adobe")
+    if entrega.exists():  # si ya hay lista de entrega, manda ella: a las pendientes no se entra
+        activas = {texto for texto, _ in leer_lista(entrega)[0]}
+        propias = [c for c in propias if c in activas]
     _escribir(lista, "\n".join(["# Las cuentas de Adobe que se actualizan, una por línea. Borra las que no quieras.",
                                 *(c for c in propias if tiene_acceso(c))]) + "\n")
 

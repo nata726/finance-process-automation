@@ -11,7 +11,7 @@ vigencia: vigente
 
 Aquí está todo lo del agente: el agente, su orquestación, sus herramientas, las conexiones y las pruebas. Las pruebas de concepto viven aparte, en [`laboratorio/`](../laboratorio/README.md).
 
-**El agente se llama desde [`nucleo/agente.py`](nucleo/agente.py).** `make practica` y `make real` encienden un servidor de LangGraph, que lee [`langgraph.json`](nucleo/langgraph.json) y carga de ahí la variable `graph`.
+**El agente se llama desde [`nucleo/agente.py`](nucleo/agente.py).** `make real` y `make practica` encienden un servidor de LangGraph, que lee [`langgraph.json`](nucleo/langgraph.json) y carga de ahí la variable `graph`.
 
 Las reglas son una propuesta: falta que el Project Manager las valide.
 
@@ -21,15 +21,14 @@ Se corren desde esta carpeta. `make`, sin nada más, muestra la lista completa.
 
 ```bash
 make preparar      # la primera vez: instala las dependencias
-make practica      # enciende el agente con datos inventados
-make real          # lo enciende con las cuentas reales; lo corre una persona autorizada
-make conversar     # habla con el agente encendido, desde la terminal
-make salud         # comprueba que todo responda
-make pruebas       # corre las pruebas automáticas
-make apagar        # apaga la práctica; «make apagar-real», lo real
+make real          # enciende el agente con las cuentas reales; lo corre una persona autorizada
+make conversar     # habla con él, desde la terminal
+make salud-real    # comprueba que todo responda
+make apagar-real   # lo apaga
+make pruebas       # corre las pruebas automáticas del código
 ```
 
-La práctica necesita una configuración que se crea una sola vez: `make configurar-practica MODELO=<proveedor:modelo>`. El paso a paso está en la [guía de la terminal](../docs/05-orquestacion/operacion-desde-la-terminal.md).
+**El uso normal es con las cuentas reales.** Los datos inventados quedan solo para revisar el código, aquí y en GitHub: `make practica`, `make conversar PRACTICA=1` y `make apagar`. La práctica necesita una configuración que se crea una sola vez: `make configurar-practica MODELO=<proveedor:modelo>`. El paso a paso está en la [guía de la terminal](../docs/05-orquestacion/operacion-desde-la-terminal.md).
 
 ## Qué llama a qué
 
