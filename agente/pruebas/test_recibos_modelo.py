@@ -366,6 +366,7 @@ def test_en_lo_que_se_responde_no_van_importes(dos_cargos):
 
 def test_la_practica_recorre_tres_cortes_conserva_la_decision_y_rechaza_el_danado(mesa):
     import practica
+
     from integraciones.cuentas.registro import Registro
 
     mesa.gastos.rmdir()  # la práctica arma su propia carpeta
