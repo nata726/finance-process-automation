@@ -11,11 +11,11 @@ from cruce_pedidos import cruzar_pedidos, filas_inventario
 from playwright.sync_api import sync_playwright
 from validar_factura import validar
 
-from cuentas import correr as corrida
-from cuentas import portal_amazon
-from cuentas.factura_pdf import leer_amazon
-from cuentas.navegacion import PROVEEDORES, obtener
-from cuentas.registro import Registro
+from integraciones.cuentas import correr as corrida
+from integraciones.cuentas import portal_amazon
+from integraciones.cuentas.factura_pdf import leer_amazon
+from integraciones.cuentas.navegacion import PROVEEDORES, obtener
+from integraciones.cuentas.registro import Registro
 
 DOS_ENVIOS = """Final Details for Order #000-0000001-0000001
 Order Placed: November 18, 2026
@@ -356,7 +356,7 @@ def test_dice_cuantos_pedidos_vio_y_separa_los_digitales(practica):
 
 
 def test_para_mas_de_tres_meses_pide_la_lista_por_anio(monkeypatch):
-    from cuentas import amazon
+    from integraciones.cuentas import amazon
 
     monkeypatch.setenv("FACTURAS_DIAS", "365")
     assert amazon.dias() == 365

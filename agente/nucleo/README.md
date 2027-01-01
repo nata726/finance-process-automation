@@ -14,7 +14,7 @@ El agente persistente:
 Las demás piezas son sus entradas y sus manos:
 - **n8n** trae el trabajo: correo, carpeta y horario.
 - **El [servicio de Finanzas](../servicio/README.md)** lo hace con reglas fijas.
-- **[`puntos/`](../puntos/README.md)** entra a LifeMiles.
+- **[`integraciones/puntos/`](../integraciones/puntos/README.md)** entra a LifeMiles.
 
 El núcleo **nunca calcula ni escribe cifras, nunca aprueba y nunca cambia reglas.**
 
@@ -59,18 +59,20 @@ El circuito completo con n8n está en [Cómo se sostiene la lógica](../../docs/
 | Archivo | Responsabilidad |
 |---|---|
 | `agente.py` | Arma el agente con el harness de agente profundo (deepagents sobre LangGraph): instrucciones, herramientas, subagente `millas`, plan (`write_todos`), memoria `/memories/`, permisos y pausas antes de decidir o publicar. Con cada mensaje de la persona le da la bitácora: lo pendiente y las últimas novedades. Va pegada a ese mensaje y nunca cambia lo anterior, porque el modelo rechaza una conversación modificada. Exporta `graph` para el servidor |
-| `herramientas/` | Las herramientas, un archivo por tema: `reportes`, `cuentas`, `cruces`, `gastos`, `millas`, `quickbooks`, `extractos`, `n8n` y `vigilancia`. Todas salen por `conexion.py`, que llama al servicio y da las órdenes a n8n. Sin lógica de negocio |
+| `../herramientas/` | Las herramientas, un archivo por tema: `reportes`, `cuentas`, `cruces`, `gastos`, `millas`, `quickbooks`, `extractos`, `n8n` y `vigilancia`. Todas salen por `conexion.py`, que llama al servicio y da las órdenes a n8n. Sin lógica de negocio |
 | `supervisor.py` | El supervisor: cada 15 minutos, sin n8n y sin modelo, revisa servicio, túnel, correos de la etiqueta frente a los procesados, avisos, errores y trabajos colgados. Recupera solo lo seguro, con límites, y avisa una vez por problema. Guarda cada ciclo (memoria operativa). `vigilar` lo repite |
 | `supervisar.sh` e `instalar-supervisor.sh` | Un ciclo y su instalación como tarea del Mac (launchd). Ver la nota sobre la carpeta Documentos |
 | `permisos.py` | Qué corre directo cuando lo pide una persona y qué espera un sí |
 | `traza.py` | La traza de cada sesión: un `.md` y un `.jsonl` con lo pedido, cada paso, los permisos y lo que quedó pendiente. La escribe el código, no el modelo |
 | `exportar.py` | CSV y Excel normalizados desde la memoria de millas, de forma determinista, sin pasar por el modelo. Abre Finder y sube a Drive por n8n |
-| `instrucciones.md` | Cómo trabaja el agente y lo que nunca hace |
-| `conocimiento/proceso.md` | El mapa del proceso: workflows de n8n, franjas, estados de cada trabajo, problemas frecuentes y cómo responder. Se carga siempre junto a las instrucciones |
+| `../instrucciones/agente.md` | Cómo trabaja el agente y lo que nunca hace |
+| `../instrucciones/proceso.md` | El mapa del proceso: workflows de n8n, franjas, estados de cada trabajo, problemas frecuentes y cómo responder. Se carga siempre junto a las instrucciones |
 | `panel.py` y `panel.html` | Panel local en el puerto 8791: conversaciones, plan, pasos, permisos y lecciones. `/salud` dice si el servidor del agente contesta |
 | `conversar.py` | La misma conversación desde la terminal |
 | `configuracion/` | `practica/` (puerto 2025, datos inventados) y `real/` (puerto 2024, cuentas reales). Cada una tiene su `langgraph.json` y su archivo de variables, que no se versiona |
-| `pruebas/` | Pruebas con un modelo falso que sigue un guion. No llaman a ningún modelo ni a ninguna cuenta |
+| `../modelos/` | Qué modelo se usa, el de transcribir extractos y de dónde sale la clave |
+| `raiz.py` | Deja a la mano las carpetas de `agente/` y lee las instrucciones |
+| `../pruebas/nucleo/` | Pruebas con un modelo falso que sigue un guion. No llaman a ningún modelo ni a ninguna cuenta |
 
 ## Herramientas y su contrato
 
@@ -85,7 +87,7 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 | `ordenar_a_n8n` | Webhook `N8N_ORDENES_URL` | `leer_correo`, `notificar` o `reenviar` | **Sí**, pausa |
 | `ver_comprobantes` | `GET /comprobantes?estado=` | Comprobantes de pago o cobro y si están en el ERP, **sin importes** | No |
 | `ver_eventos` | `GET /eventos?desde=` | Igual que `ver_actividad_n8n`; se mantiene por compatibilidad | No |
-| `ver_reportes` | `catalogo.json` y `GET /fuentes` | Cómo va cada reporte: si tiene datos, qué falta y quién lo resuelve | No |
+| `ver_reportes` | `procesos/catalogo.json` y `GET /fuentes` | Cómo va cada reporte: si tiene datos, qué falta y quién lo resuelve | No |
 | `ver_quickbooks` | `GET /quickbooks` | Lo que lee la API de QuickBooks en la compañía de prueba, **sin importes**. No es el reporte de los lunes | No |
 | `ver_pedidos_amazon` | `GET /pedidos` y `POST /pedidos/exportar` | Pedidos de Amazon ya bajados, con qué cargo se unen y cuántas filas de inventario proponen, **sin importes**. El Excel queda en el equipo | No |
 | `estado_finanzas` | `GET /estado` | Comprobaciones de la copia y trabajos | No |
@@ -106,7 +108,7 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 | Conversaciones | Cada hilo con sus pasos. Las vueltas de n8n quedan como «n8n · ruta · fecha» | Servidor de LangGraph. Hoy, `langgraph dev` en `.langgraph_api/`, que no se versiona | El servidor |
 | Sesiones | Una hoja por conversación, con todo lo que hizo el agente | `SESIONES_AGENTE`: la práctica y lo real van a carpetas distintas. No se versiona | `traza.py`, sola |
 | Lecciones | `/memories/propuestas/` (propone el agente) y `/memories/aprobadas/lecciones.md` (lo que se usa) | Store del servidor de LangGraph | Propone el agente, aprueba una persona. El agente no puede escribir en `aprobadas/` |
-| Mapa del proceso | `conocimiento/proceso.md` | El repositorio | Una persona, con revisión |
+| Mapa del proceso | `instrucciones/proceso.md` | El repositorio | Una persona, con revisión |
 | Millas | Movimientos sin duplicados | SQLite del equipo, `MEMORIA_MILLAS` | El agente de login |
 | Memoria operativa | Cada ciclo del supervisor: hallazgos, recuperaciones, avisos y correos | `SUPERVISION_DB` (SQLite, no se versiona) | El supervisor |
 
@@ -115,7 +117,7 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 - **Permiso:** lo que una persona pide sobre las cuentas corre directo; decidir, publicar o mandar algo espera su sí. Lo que pide el supervisor, n8n u otro programa siempre espera. La regla está en `permisos.py`.
 - **Cifras:** salen de las herramientas tal cual. Los archivos los escribe `exportar.py` sin pasar por el modelo. Que el modelo no pegue tablas es una instrucción, no un bloqueo.
 - **Lecciones:** solo se usan las aprobadas.
-- **AAdvantage:** nunca abre el sitio de American, porque sus condiciones exigen un permiso escrito. La persona entra, copia su actividad y corre `../puntos/aadvantage_paso_a_paso.sh`.
+- **AAdvantage:** nunca abre el sitio de American, porque sus condiciones exigen un permiso escrito. La persona entra, copia su actividad y corre `../integraciones/puntos/aadvantage_paso_a_paso.sh`.
 - **Secretos:**
   - la clave del modelo está en el Llavero del Mac (`finanzas-modelo`);
   - la clave del servicio está en `servicio/.env`;

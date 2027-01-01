@@ -9,9 +9,9 @@ import pytest
 from playwright.sync_api import Error
 from starlette.testclient import TestClient
 
-from cuentas import correr, memoria
-from cuentas.factura_pdf import leer_adobe
-from cuentas.novedades import pidiendo
+from integraciones.cuentas import correr, memoria
+from integraciones.cuentas.factura_pdf import leer_adobe
+from integraciones.cuentas.novedades import pidiendo
 from servicio.app import crear_app
 from servicio.facturas import Facturas
 
@@ -153,7 +153,7 @@ def test_si_cierran_la_ventana_al_abrir_se_dice_asi(entorno, monkeypatch, texto)
 
 
 def test_los_flujos_que_guardan_en_drive_solo_buscan_y_agregan():
-    flujos = Path(__file__).resolve().parents[1] / "servicio" / "n8n"
+    flujos = Path(__file__).resolve().parents[1] / "integraciones" / "n8n"
     vistos = 0
     for ruta in flujos.glob("*.json"):
         for nodo in json.loads(ruta.read_text(encoding="utf-8")).get("nodes", []):

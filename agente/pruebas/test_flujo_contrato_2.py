@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from cuentas.drive import Destino
+from integraciones.cuentas.drive import Destino
 
 AQUI = Path(__file__).resolve().parent
-N8N = AQUI.parent / "servicio" / "n8n"
+N8N = AQUI.parent / "integraciones" / "n8n"
 FLUJO = json.loads((N8N / "agente-finanzas-suscripciones-drive-contrato-2.json").read_text(encoding="utf-8"))
 HOJA = json.loads((N8N / "agente-finanzas-seguimiento.json").read_text(encoding="utf-8"))
 RAIZ, CARPETA, PDF = "ID-DE-LA-CARPETA", "application/vnd.google-apps.folder", "%PDF de prueba"

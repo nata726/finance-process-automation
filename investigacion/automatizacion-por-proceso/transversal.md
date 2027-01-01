@@ -751,5 +751,5 @@ Solo se inventaría qué existe y con qué permiso. No es un diseño.
 - **[I4]** `laboratorio/viabilidad/pausa-y-reanudacion/README.md` (rama del agente)
 - **[I5]** `agente/servicio/README.md` (rama del agente)
 - **[I6]** `agente/nucleo/README.md` (rama del agente)
-- **[I7]** `agente/puntos/README.md` (rama del agente)
+- **[I7]** `agente/integraciones/puntos/README.md` (rama del agente)
 - **[I8]** `docs/archivo/06-propuesta-final/README.md` y `docs/archivo/06-propuesta-final/agentcore.md` (rama del agente)

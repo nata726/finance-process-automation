@@ -26,7 +26,8 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["pruebas"]
-pythonpath = ["comun", "procesos", "portales", "conectores", "puntos", "."]
+addopts = "--ignore=pruebas/nucleo"  # esas usan el entorno de nucleo/
+pythonpath = ["comun", "procesos", "procesos/demo", "integraciones/portales", "integraciones/conectores", "integraciones/puntos", "."]
 
 [tool.ruff]
 line-length = 120

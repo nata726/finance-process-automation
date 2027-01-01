@@ -14,7 +14,7 @@ def _proceso(*senales):
 
 def test_se_cierra_la_ventana_de_la_practica_y_no_la_real(tmp_path):
     practica = _proceso(f"--user-data-dir={tmp_path}/salidas/practica/puntos/chrome-debug")
-    portal = _proceso(f"{tmp_path}/puntos/agente.py", "_portal")
+    portal = _proceso(f"{tmp_path}/integraciones/puntos/agente_millas.py", "_portal")
     real = _proceso(f"--user-data-dir={tmp_path}/hermes-lifemiles/chrome-debug")
     try:
         time.sleep(0.5)

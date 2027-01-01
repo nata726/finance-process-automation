@@ -34,7 +34,7 @@ Fuente: la salida de `conectar` y `probar`, corridas por la responsable del proy
 
 ## Con datos inventados
 
-Las pruebas están en [test_quickbooks_api.py](../../../../agente/pruebas/test_quickbooks_api.py) y, las del asistente, en [test_quickbooks.py](../../../../agente/nucleo/pruebas/test_quickbooks.py). Todas pasaron el 2026-12-31.
+Las pruebas están en [test_quickbooks_api.py](../../../../agente/pruebas/test_quickbooks_api.py) y, las del asistente, en [test_quickbooks.py](../../../../agente/pruebas/nucleo/test_quickbooks.py). Todas pasaron el 2026-12-31.
 
 | Requisito | De dónde sale | Prueba |
 |---|---|---|

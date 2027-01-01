@@ -1,10 +1,9 @@
 """El agente profundo de Finanzas: planifica, delega en subagentes, usa las herramientas del servicio y aprende.
 
-- El modelo se elige en `.env` (`AGENTE_MODELO`), que no se versiona. Su clave sale del Llavero del Mac
-  (`finanzas-modelo`) y se entrega en la variable que diga `AGENTE_CLAVE_ENV`.
+- El modelo y su clave se eligen en `modelos/`; lo que el agente puede pedir está en `herramientas/`, y sus textos, en `instrucciones/`.
 - La memoria de largo plazo vive en `/memories/`: lo que propone el agente va a `/memories/propuestas/`;
   lo aprobado por una persona, a `/memories/aprobadas/lecciones.md`, que el agente lee en cada conversación.
-- Las skills viven en `skills/`: una carpeta por proceso, con su `SKILL.md`. El agente recibe siempre el nombre y la
+- Las skills viven en `instrucciones/skills/`: una carpeta por proceso, con su `SKILL.md`. El agente recibe siempre el nombre y la
   descripción de cada una y abre el archivo completo cuando lo necesita. Las lee, pero no puede cambiarlas.
 - La bitácora: con cada mensaje de la persona recibe lo pendiente y las últimas novedades, para saber qué pasó sin que se lo cuenten.
 - La traza (`traza.py`): cada sesión deja un archivo con lo que hizo, escrito por el código y no por el modelo.
@@ -14,11 +13,8 @@
 import asyncio
 import hashlib
 import json
-import os
-import subprocess
 from datetime import datetime
 from importlib import metadata
-from pathlib import Path
 from typing import NotRequired
 
 from deepagents import create_deep_agent
@@ -27,15 +23,18 @@ from deepagents.backends.filesystem import FilesystemBackend
 from deepagents.middleware.filesystem import FilesystemPermission
 from langchain.agents.middleware import AgentMiddleware, AgentState, TodoListMiddleware
 
+from raiz import INSTRUCCIONES as TEXTOS
+from raiz import instruccion
+
+# isort: split
 import herramientas
+import modelos
 import permisos
 from herramientas import DE_MILLAS, GENERALES
 from traza import Traza
 
-AQUI = Path(__file__).resolve().parent
 # Las instrucciones y el mapa del proceso (n8n, rutas, estados, qué hacer ante cada error): el agente los lee siempre.
-INSTRUCCIONES = "\n\n".join((AQUI / nombre).read_text(encoding="utf-8")
-                              for nombre in ("instrucciones.md", "conocimiento/proceso.md"))
+INSTRUCCIONES = "\n\n".join((TEXTOS / nombre).read_text(encoding="utf-8") for nombre in ("agente.md", "proceso.md"))
 NAMESPACE = ("finanzas",)
 LECCIONES = "/memories/aprobadas/lecciones.md"
 SKILLS = "/skills/"
@@ -51,12 +50,7 @@ MILLAS = {
     "description": "Lanza una revisión de LifeMiles, espera y trae el resultado vuelo por vuelo y los movimientos "
                    "guardados. Antes de usarlo, sigue la guía `puntos-de-fidelidad`: para preguntar cómo va ese reporte "
                    "o qué le falta no hace falta lanzar nada.",
-    "system_prompt": (
-        "Eres el subagente de millas. Lanza la revisión con `revisar_millas`, espera su resultado "
-        "y devuélvelo completo: estado, mensaje, resumen y cada vuelo con su resultado y motivo. Si el resultado pide "
-        "un código, dilo tal cual y no sigas. Si te piden contexto, usa `movimientos_millas`. Si piden los datos o un CSV, "
-        "usa `exportar_millas` y devuelve la ruta y el enlace. No inventes ni copies cifras: nunca pegues tablas de "
-        "movimientos; para el detalle, `exportar_millas`."),
+    "system_prompt": instruccion("millas.md"),
     "tools": DE_MILLAS,
     "interrupt_on": {"revisar_millas": permisos.regla("revisar_millas")},
     "middleware": [Traza(permisos=("revisar_millas",), quien="millas")],
@@ -65,7 +59,7 @@ MILLAS = {
 
 def _version():
     """Una huella de lo que el modelo recibe antes de la conversación. Si cambia, lo que pensó antes ya no le sirve."""
-    piezas = [os.environ.get("AGENTE_MODELO", ""), metadata.version("deepagents"), INSTRUCCIONES, str(MILLAS["description"]),
+    piezas = [modelos.elegido(), metadata.version("deepagents"), INSTRUCCIONES, str(MILLAS["description"]),
               *(json.dumps([h.name, h.description, h.args], sort_keys=True, default=str) for h in GENERALES)]
     return hashlib.sha256("\n".join(piezas).encode()).hexdigest()[:12]
 
@@ -124,19 +118,9 @@ class Bitacora(AgentMiddleware):
         return await handler(self._con_novedades(request))
 
 
-def preparar_clave_del_modelo(buscar=subprocess.run):
-    """Pone la clave del modelo en la variable que espera su proveedor, tomándola del Llavero si hace falta."""
-    variable = os.environ.get("AGENTE_CLAVE_ENV")
-    if not variable or os.environ.get(variable):
-        return
-    leida = buscar(["security", "find-generic-password", "-s", "finanzas-modelo", "-w"], capture_output=True, text=True)
-    if leida.returncode == 0 and leida.stdout.strip():
-        os.environ[variable] = leida.stdout.strip()
-
-
 def construir(model=None, checkpointer=None, store=None):
     return create_deep_agent(
-        model=model or os.environ["AGENTE_MODELO"],
+        model=model or modelos.elegido(),
         tools=GENERALES,
         system_prompt=INSTRUCCIONES,
         subagents=[MILLAS],
@@ -145,7 +129,7 @@ def construir(model=None, checkpointer=None, store=None):
         skills=[SKILLS],
         backend=CompositeBackend(default=StateBackend(), routes={
             "/memories/": StoreBackend(namespace=lambda _rt: NAMESPACE),
-            SKILLS: FilesystemBackend(root_dir=AQUI / "skills", virtual_mode=True)}),
+            SKILLS: FilesystemBackend(root_dir=TEXTOS / "skills", virtual_mode=True)}),
         permissions=[FilesystemPermission(operations=["write"], paths=["/memories/aprobadas/**", "/skills/**"],
                                           mode="deny")],
         interrupt_on=PERMISOS,
@@ -156,9 +140,9 @@ def construir(model=None, checkpointer=None, store=None):
 
 
 def _para_el_servidor():
-    if not os.environ.get("AGENTE_MODELO"):
+    if not modelos.elegido():
         return None  # en las pruebas se construye con un modelo falso
-    preparar_clave_del_modelo()
+    modelos.preparar_clave()
     return construir()
 
 

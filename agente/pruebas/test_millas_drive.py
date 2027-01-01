@@ -10,12 +10,12 @@ import pytest
 from starlette.testclient import TestClient
 from test_entrega import Drive
 
-from cuentas import millas_drive
-from cuentas.drive import Destino
-from cuentas.registro import Registro
+from integraciones.cuentas import millas_drive
+from integraciones.cuentas.drive import Destino
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 
-FLUJO = Path(__file__).resolve().parent.parent / "servicio/n8n/agente-finanzas-lifemiles-drive.json"
+FLUJO = Path(__file__).resolve().parent.parent / "integraciones/n8n/agente-finanzas-lifemiles-drive.json"
 NOMBRES = ["LifeMiles-2026-12-31-1430.csv", "LifeMiles-2026-12-31-1430.xlsx"]
 CLAVE = "clave-inventada-de-prueba"
 EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -111,7 +111,7 @@ def test_el_flujo_solo_agrega_en_drive():
 
 
 def test_usa_la_direccion_de_su_propio_flujo(tmp_path, monkeypatch):
-    from cuentas import correr
+    from integraciones.cuentas import correr
     propia = tmp_path / "lifemiles-url.txt"
     monkeypatch.setenv("FACTURAS_ENTREGA_URL", "https://ejemplo.test/adobe")
     monkeypatch.setattr(correr, "acceso_guardado", lambda _: ("agente", "clave-inventada"))

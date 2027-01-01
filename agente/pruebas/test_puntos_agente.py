@@ -12,7 +12,7 @@ import pytest
 
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path.home() / "hermes-ensayo-t4/navegadores"))
 
-import agente
+import agente_millas as agente
 from playwright.sync_api import sync_playwright
 from portal_millas import CLAVE, CODIGO, USUARIO
 
@@ -139,7 +139,7 @@ def test_por_la_linea_de_ordenes(base):
 
 
 def test_el_modelo_no_recibe_el_resultado():
-    from herramientas import sin_detalle
+    from acciones import sin_detalle
     assert sin_detalle("1 de 3 vuelos tienen sus puntos registrados.\n\nNO REGISTRADO  2026-11-12  BOG-CTG") == \
         "Revisión hecha. El resultado se ve escribiendo /puntos."
     assert sin_detalle("Leí 3 movimientos, desde el 2026-09-01.") == "Lectura hecha. El resumen se ve escribiendo /leer."

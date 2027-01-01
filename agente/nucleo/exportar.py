@@ -16,7 +16,7 @@ from pathlib import Path
 import httpx
 from openpyxl import Workbook
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "puntos"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integraciones" / "puntos"))
 from normalizar_millas import COLUMNAS as NORMALIZADAS  # noqa: E402
 from normalizar_millas import normalizar_todo
 

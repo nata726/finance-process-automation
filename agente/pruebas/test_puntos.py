@@ -11,7 +11,7 @@ os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path.home() / "hermes-ensa
 
 from playwright.sync_api import sync_playwright
 
-PAGINA = Path(__file__).resolve().parents[1] / "puntos" / "comprobador.html"
+PAGINA = Path(__file__).resolve().parents[1] / "integraciones" / "puntos" / "comprobador.html"
 HOY = "2026-12-21"
 AJUSTES = {"hoy": HOY, "programas": {"lifemiles": {"espera": 8, "meses": 12, "empresa": False},
                                      "aadvantage": {"espera": 5, "meses": 12, "empresa": True}}}

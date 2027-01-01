@@ -14,7 +14,7 @@ from pathlib import Path
 from cruce_pedidos import MARGEN, confiable, cruzar_pedidos, filas_inventario
 from openpyxl import Workbook
 
-from cuentas.registro import CORRIDA
+from integraciones.cuentas.registro import CORRIDA
 
 from .origen import REAL, marca
 

@@ -122,7 +122,7 @@ security add-generic-password -U -s finanzas-adobe-<nombre> -a "<correo de la cu
 
 ```bash
 cd "$AGENTE"
-uv run python -m cuentas adobe:<nombre>
+uv run python principal.py cuentas adobe:<nombre>
 ```
 
 Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un código, la persona lo escribe ahí. Al terminar imprime un resumen con el estado, cuántas facturas nuevas hubo y cuántas ya estaban.
@@ -131,7 +131,7 @@ Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un códi
 
 ```bash
 cd "$AGENTE"
-FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python -m cuentas adobe:todas
+FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python principal.py cuentas adobe:todas
 ```
 
 - En la lista van solo las cuentas que ya funcionan. No se deduce del llavero, para no insistir con claves rechazadas.
@@ -160,11 +160,11 @@ make conversar        # o en el chat: http://localhost:3000
 
 ```bash
 cd "$AGENTE"
-uv run python -m cuentas clave-drive
-uv run python -m cuentas entregar 2026-11 2026-12 adobe:<nombre>
-uv run python -m cuentas entregar 2026-11 2026-12
-uv run python -m cuentas resumen                          # cómo va cada cuenta: última vez, fallos seguidos y qué hacer
-uv run python -m cuentas novedades                        # qué pasó, en orden; acepta un día y una cuenta
+uv run python principal.py cuentas clave-drive
+uv run python principal.py cuentas entregar 2026-11 2026-12 adobe:<nombre>
+uv run python principal.py cuentas entregar 2026-11 2026-12
+uv run python principal.py cuentas resumen                          # cómo va cada cuenta: última vez, fallos seguidos y qué hacer
+uv run python principal.py cuentas novedades                        # qué pasó, en orden; acepta un día y una cuenta
 ```
 
 - La primera orden es de una sola vez: crea la clave del flujo, la guarda en el llavero y la deja copiada para pegarla en su credencial de n8n. No la muestra.

@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 PROGRAMA = Path(__file__).resolve().parent
 # Las piezas comunes viven en agente/. Instalado con instalar-local.sh, todo queda en una sola carpeta.
 AGENTE = PROGRAMA if (PROGRAMA / "procesos").is_dir() else PROGRAMA.parents[1] / "agente"
-for carpeta in (AGENTE / "comun", AGENTE / "procesos", AGENTE / "conectores", AGENTE / "portales", AGENTE, PROGRAMA / "conductores", PROGRAMA / "registro"):
+for carpeta in (AGENTE / "comun", AGENTE / "procesos", AGENTE / "procesos/demo", AGENTE / "integraciones/conectores", AGENTE / "integraciones/portales", AGENTE, PROGRAMA / "conductores", PROGRAMA / "registro"):
     sys.path.insert(0, str(carpeta))
 
 import gmail  # noqa: E402
@@ -38,7 +38,7 @@ PARTES = ("", ".recoger", ".avisar")
 FICHAS = Path.home() / "Library/LaunchAgents"
 DOMINIO = f"gui/{os.getuid()}"
 
-# La persona entra y descarga, o mira y anota. Aquí no hay automatización: ver portales/ENLACES.md.
+# La persona entra y descarga, o mira y anota. Aquí no hay automatización: ver integraciones/portales/ENLACES.md.
 PLATAFORMAS = {
     "chase": ("https://www.chase.com/", "Descarga la actividad de la tarjeta y de la cuenta corriente en CSV. Después: finanzas ahora"),
     "lifemiles": ("https://www.lifemiles.com/account/overview", "Mira si aparece el vuelo y anótalo con: finanzas anotar"),

@@ -9,8 +9,8 @@ from pathlib import Path
 
 from playwright.sync_api import Error
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "puntos"))
-import agente  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integraciones" / "puntos"))
+import agente_millas as agente  # noqa: E402
 
 INICIO = "https://www.lifemiles.com/"
 ACTIVIDAD = "https://www.lifemiles.com/account/activity"

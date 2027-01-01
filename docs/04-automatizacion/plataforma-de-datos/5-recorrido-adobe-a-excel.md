@@ -44,7 +44,7 @@ flowchart TB
 | Abrir y actualizar en Excel | **Por probar** | Las consultas están listas para pegar; Excel aún no las ha ejecutado |
 | Descarga programada | Pendiente | Falta decidir quién lleva el calendario |
 
-El código está en [`cuentas/correr.py`](../../../agente/cuentas/correr.py), [`servicio/facturas.py`](../../../agente/servicio/facturas.py) y [`analitica/`](../../../agente/analitica/README.md).
+El código está en [`integraciones/cuentas/correr.py`](../../../agente/integraciones/cuentas/correr.py), [`servicio/facturas.py`](../../../agente/servicio/facturas.py) y [`procesos/analitica/`](../../../agente/procesos/analitica/README.md).
 
 ## Qué pasa si algo falla
 

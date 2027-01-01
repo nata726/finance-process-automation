@@ -3,7 +3,7 @@
     abrir → revisar la sesión → (si falta) entrar, una vez → (si piden un código) esperar a la persona,
     hasta 3 veces → leer y comparar
 
-El navegador lo maneja `puntos/agente.py` (Playwright). El acceso sale del Llavero del Mac y no se guarda en
+El navegador lo maneja `integraciones/puntos/agente_millas.py` (Playwright). El acceso sale del Llavero del Mac y no se guarda en
 ningún otro lado. El código de verificación lo escribe la persona. Si el sitio bloquea o rechaza el acceso,
 se detiene y no insiste.
 Es un trabajo largo: el servicio responde enseguida y avisa a n8n cuando hace falta la persona y cuando termina.
@@ -69,7 +69,7 @@ def aviso_permitido(url, permitidos):
 
 
 class LectorPuntos:
-    """El lector real, `puntos/agente.py`. Usa la cuenta de práctica o LifeMiles, según sus ajustes o `modo`.
+    """El lector real, `integraciones/puntos/agente_millas.py`. Usa la cuenta de práctica o LifeMiles, según sus ajustes o `modo`.
 
     Las páginas reales tardan en cargar y redirigen al ingreso: si la página todavía está en blanco, espera
     y vuelve a mirar antes de decidir, hasta `espera` segundos.
@@ -89,7 +89,7 @@ class LectorPuntos:
                 self.dormir(self.pausa)
 
     def _lector(self):
-        import agente  # se importa al usarlo: el contenedor no trae el navegador
+        import agente_millas as agente  # se importa al usarlo: el contenedor no trae el navegador
         ajustes = {**agente.ajustes(), "abrir_archivos": False}
         if self.modo:
             ajustes["modo"] = self.modo

@@ -40,16 +40,16 @@ pruebas: _terminal-limpia ## Corre las pruebas automáticas: modelo falso, sin r
 	cd ../laboratorio/ciclo-anterior && SIN_NAVEGADOR=1 uv run --project ../../agente pytest -q --ignore=pruebas/test_hermes.py
 
 demo: ## Demostración completa con un caso inventado; no usa modelo, red ni cuentas
-	./finanzas.sh demo directo
+	./procesos/demo/finanzas.sh demo directo
 
 configurar-practica: ## Crea la configuración local de práctica, sin mostrar claves ni pisar la que haya: MODELO=proveedor:modelo
-	@uv run python practica.py configurar "$(MODELO)"
+	@uv run python comun/practica.py configurar "$(MODELO)"
 
 datos-practica: ## Deja una exportación de gastos inventada: CORTE=1, 2 (más nueva), 3 (casos raros) o danado (incompleta)
-	@uv run python practica.py datos "$(CORTE)"
+	@uv run python comun/practica.py datos "$(CORTE)"
 
 comparar: ## Compara un corte con el reporte del Project Manager: EXPORTACION=… REPORTE=… SALIDA=…. Sin nada, usa los de práctica
-	@if [ -z "$(EXPORTACION)$(REPORTE)" ]; then uv run python practica.py datos 3 && uv run python procesos/comparar_reporte.py $(CORRIDA)/gastos/corte-3.csv $(CORRIDA)/reporte-inventado.csv || echo "En la práctica es a propósito: hay un cargo inventado sin explicación."; \
+	@if [ -z "$(EXPORTACION)$(REPORTE)" ]; then uv run python comun/practica.py datos 3 && uv run python procesos/comparar_reporte.py $(CORRIDA)/gastos/corte-3.csv $(CORRIDA)/reporte-inventado.csv || echo "En la práctica es a propósito: hay un cargo inventado sin explicación."; \
 	else uv run python procesos/comparar_reporte.py "$(EXPORTACION)" "$(REPORTE)" $(if $(SALIDA),--salida "$(SALIDA)"); fi
 
 practica: _terminal-limpia ## Solo para revisar el código: enciende todo con datos inventados
@@ -64,7 +64,7 @@ real: _terminal-limpia ## Enciende el chat con las cuentas reales: sin horarios,
 	  echo "La práctica estaba encendida: se apaga primero."; $(MAKE) --no-print-directory apagar; fi
 	@$(MAKE) --no-print-directory _cerrar-ventana-practica
 	@mkdir -p salidas/real
-	@uv run python practica.py configurar-real
+	@uv run python comun/practica.py configurar-real
 	@$(MAKE) --no-print-directory $(DE_REAL) _servicio-real _agente-real _chat _esperar
 	@$(MAKE) --no-print-directory $(DE_REAL) salud
 	@echo "Cuentas de Adobe que se actualizan: salidas/real/cuentas-adobe.txt"
@@ -120,7 +120,7 @@ apagar: ## Apaga servicio, asistente y chat, y comprueba que los puertos queden 
 # La ventana de LifeMiles de la práctica sigue viva al apagar y ocupa la conexión de la real. Solo cierra la de esta carpeta.
 _cerrar-ventana-practica:
 	@pkill -f "$(CURDIR)/[s]alidas/practica/puntos/chrome-debug" || true
-	@pkill -f "$(CURDIR)/[p]untos/agente.py _portal" || true
+	@pkill -f "$(CURDIR)/[i]ntegraciones/puntos/agente_millas.py _portal" || true
 
 _terminal-limpia:
 	@malas=""; for v in $(RIESGO); do if [ -n "$${!v:-}" ]; then malas="$$malas $$v"; fi; done; \
@@ -143,7 +143,7 @@ _servicio-real:
 	else \
 	  ( set -a; . servicio/.env; set +a; \
 	    export AGENTE_PUERTO=$(PUERTO_SERVICIO) AGENTE_DATOS="$$PWD/salidas/agente-real" AGENTE_MILLAS_MODO=lifemiles FACTURAS_PERSONA=1 PLAYWRIGHT_BROWSERS_PATH="$(NAVEGADORES)"; \
-	    export FACTURAS_CUENTAS="$$(uv run python practica.py cuentas-adobe)" AGENTE_CEREBRO_URL="http://127.0.0.1:$(PUERTO_AGENTE)"; \
+	    export FACTURAS_CUENTAS="$$(uv run python comun/practica.py cuentas-adobe)" AGENTE_CEREBRO_URL="http://127.0.0.1:$(PUERTO_AGENTE)"; \
 	    export AGENTE_PRACTICA= FACTURAS_PRACTICA= AGENTE_AVISOS= N8N_CODIGOS_URL= FACTURAS_SUBIR_URL= FACTURAS_VISTA= ; \
 	    unset FACTURAS_BASE PUNTOS_BASE; \
 	    nohup uv run python -m servicio > $(CORRIDA)/servicio.log 2>&1 < /dev/null & echo $$! > $(CORRIDA)/servicio.pid ); \

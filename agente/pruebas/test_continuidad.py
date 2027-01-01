@@ -13,8 +13,8 @@ from starlette.testclient import TestClient
 from test_entrega import Drive
 from test_millas import LectorFalso
 
-from cuentas import correr
-from cuentas.registro import Registro
+from integraciones.cuentas import correr
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 from servicio.facturas import Facturas
 
@@ -28,8 +28,8 @@ import os, signal, sys
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from cuentas import entrega
-from cuentas.registro import Registro
+from integraciones.cuentas import entrega
+from integraciones.cuentas.registro import Registro
 
 carpeta, url, corte = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 registro = Registro(carpeta / "facturas.sqlite")
@@ -95,7 +95,7 @@ def carpeta(tmp_path, monkeypatch):
 def test_la_segunda_espera_y_si_la_primera_muere_queda_libre(carpeta, monkeypatch):
     monkeypatch.setattr(correr, "_entregar_suscripciones", lambda *_: {"estado": "completado", "entregas": []})
     monkeypatch.setattr(correr, "_una_cuenta", lambda *_: pytest.fail("no debía entrar"))
-    otra = en_otro_proceso("import time\nfrom cuentas.correr import turno\nwith turno() as mio:\n    print(mio, flush=True)\n    time.sleep(60)",
+    otra = en_otro_proceso("import time\nfrom integraciones.cuentas.correr import turno\nwith turno() as mio:\n    print(mio, flush=True)\n    time.sleep(60)",
                            FACTURAS_BASE=str(carpeta))
     assert otra.stdout.readline().strip() == "True"
     assert correr.entregar_suscripciones(["2026-11"])["estado"] == "espera_turno"

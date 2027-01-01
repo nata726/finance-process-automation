@@ -8,7 +8,7 @@ from decimal import Decimal
 
 from validar_factura import validar
 
-from cuentas.factura_pdf import leer_adobe
+from integraciones.cuentas.factura_pdf import leer_adobe
 
 SIN_DESCUENTO = """Receptor de factura
 PERSONA FICTICIA

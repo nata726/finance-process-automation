@@ -6,7 +6,6 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-
 from analitica.adobe_csv import ControlError, extract, normalize, publish, read_csv, totals
 
 

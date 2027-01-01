@@ -9,7 +9,6 @@ from pathlib import Path
 
 import pytest
 from datos_ficticios import DATOS, crear_entrada, crear_politica
-
 from finanzas import Caso, NoDisponible, catalogo
 
 ESPERADO = json.loads((DATOS / "completo/esperado.json").read_text(encoding="utf-8"))
@@ -87,7 +86,7 @@ def test_catalogo_empieza_por_los_seis_reportes_y_conserva_lo_demas():
 
 @pytest.mark.skipif(not INSTALADO.exists(), reason="Necesita la instalación local del laboratorio")
 def test_linea_de_comandos(caso, tmp_path):
-    orden = [LAB / "finanzas.sh"]
+    orden = [LAB / "procesos/demo/finanzas.sh"]
     assert "Recibos" in subprocess.run([*orden, "catalogo"], capture_output=True, text=True, check=True).stdout
     assert subprocess.run([*orden, "correr", "inventario", "--caso", tmp_path], capture_output=True).returncode == 2
     bien = subprocess.run([*orden, "correr", "todo", "--caso", tmp_path, "--hoy", "2026-12-15"], capture_output=True, text=True)

@@ -5,7 +5,7 @@
   `validar_factura` y espera la revisión de una persona antes de usarse.
 - `sin_texto`: no tiene texto y no hay OCR, o el OCR no pudo. No se inventa nada.
 
-El OCR es Docling, en un proyecto aparte (`ocr/`), porque es pesado. Se enciende a propósito con `OCR_DOCLING=1`,
+El OCR es Docling, en un proyecto aparte (`integraciones/ocr/`), porque es pesado. Se enciende a propósito con `OCR_DOCLING=1`,
 después de instalarlo una vez con `uv sync --project ocr`. Nada sale del equipo.
 """
 
@@ -45,7 +45,7 @@ def _con_docling(contenido, nombre):
     with tempfile.TemporaryDirectory() as carpeta:
         ruta = Path(carpeta) / ("documento" + (Path(nombre).suffix.lower() or ".pdf"))
         ruta.write_bytes(contenido)
-        salida = subprocess.run(["uv", "run", "--project", str(RAIZ / "ocr"), "python", str(RAIZ / "ocr" / "leer.py"),
+        salida = subprocess.run(["uv", "run", "--project", str(RAIZ / "integraciones" / "ocr"), "python", str(RAIZ / "integraciones" / "ocr" / "leer.py"),
                                  str(ruta)], capture_output=True, text=True, timeout=600, check=True)
     for linea in reversed(salida.stdout.splitlines()):
         if linea.startswith("{"):

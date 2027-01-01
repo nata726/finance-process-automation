@@ -9,9 +9,9 @@ import pytest
 from starlette.testclient import TestClient
 from test_millas import LectorFalso
 
-from cuentas import correr as corrida
-from cuentas.novedades import de_la_corrida, pidiendo, razon
-from cuentas.registro import Registro
+from integraciones.cuentas import correr as corrida
+from integraciones.cuentas.novedades import de_la_corrida, pidiendo, razon
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 from servicio.facturas import FINALES, Facturas
 

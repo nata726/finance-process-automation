@@ -25,7 +25,7 @@ from sincronizar_categorias import MARGEN, armar_lote
 
 from .origen import REAL, SIN_FUENTE, marca
 
-_CONECTORES = str(Path(__file__).resolve().parents[1] / "conectores")
+_CONECTORES = str(Path(__file__).resolve().parents[1] / "integraciones" / "conectores")
 if _CONECTORES not in sys.path:
     sys.path.insert(0, _CONECTORES)
 from quickbooks import ConflictoDeVersion, QuickBooksFicticio  # noqa: E402

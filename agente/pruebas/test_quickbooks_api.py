@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from conectores import quickbooks_api as qb
+from integraciones.conectores import quickbooks_api as qb
 
 COMPANIA = "1000000000000000001"
 CUENTAS = [{"Id": "1", "Name": "Checking", "AccountType": "Bank"}, {"Id": "2", "Name": "Visa", "AccountType": "Credit Card"},

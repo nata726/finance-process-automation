@@ -104,8 +104,8 @@ flowchart LR
 
 | Capa | Qué hace | Dónde está |
 |---|---|---|
-| **Entradas** | Lee el correo con su credencial, vigila la carpeta Entrada y dispara por horario. Reparte por proceso y avisa | n8n ([flujos](../../../agente/servicio/n8n)) |
-| **Manos** | Lee, normaliza, aplica las reglas, escribe la copia, entra a LifeMiles y compara las millas. Siempre igual, sin modelo de lenguaje | [Servicio](../../../agente/servicio/README.md) y [puntos](../../../agente/puntos) |
+| **Entradas** | Lee el correo con su credencial, vigila la carpeta Entrada y dispara por horario. Reparte por proceso y avisa | n8n ([flujos](../../../agente/integraciones/n8n)) |
+| **Manos** | Lee, normaliza, aplica las reglas, escribe la copia, entra a LifeMiles y compara las millas. Siempre igual, sin modelo de lenguaje | [Servicio](../../../agente/servicio/README.md) y [puntos](../../../agente/integraciones/puntos) |
 | **Cerebro** | Planifica, decide qué herramienta usar, explica el resultado, pide permiso y propone lo que aprendió | [Agente](../../../agente/nucleo) |
 | **Memoria** | Movimientos de millas sin duplicados; lecciones que una persona aprobó | En el equipo, fuera del repositorio |
 | **Ver** | Panel con la conversación, el plan, cada paso, los permisos y las lecciones; también la terminal | Panel local del agente |
@@ -148,7 +148,7 @@ Las piezas forman un solo circuito, y cada una tiene un trabajo que no hace ning
 |---|---|---|
 | Conversaciones | Cada conversación, con sus pasos; cada vuelta de n8n queda como «n8n · ruta · fecha» | Servidor local del agente, en modo de desarrollo |
 | Lecciones | Lo que propone el agente y lo que una persona aprobó; el agente solo usa lo aprobado y no puede escribir ahí | Memoria de largo plazo del agente |
-| Mapa del proceso | Los workflows, las rutas, los estados y qué hacer ante cada error | [Conocimiento](../../../agente/nucleo/conocimiento/proceso.md), en el repositorio |
+| Mapa del proceso | Los workflows, las rutas, los estados y qué hacer ante cada error | [Conocimiento](../../../agente/instrucciones/proceso.md), en el repositorio |
 | Millas | Cada movimiento, sin duplicados | SQLite del equipo |
 | Trabajos y eventos | Cada trabajo con su estado y su resultado, y los errores que cuenta n8n | SQLite del servicio |
 

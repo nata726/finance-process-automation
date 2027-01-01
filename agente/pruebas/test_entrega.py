@@ -12,9 +12,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from playwright.sync_api import sync_playwright
 
-from cuentas import entrega, portal_practica
-from cuentas.navegacion import obtener
-from cuentas.registro import Registro
+from integraciones.cuentas import entrega, portal_practica
+from integraciones.cuentas.navegacion import obtener
+from integraciones.cuentas.registro import Registro
 
 MESES = ["2026-10", "2026-11"]
 HOY = date(2026, 12, 10)
@@ -176,7 +176,7 @@ def test_encuentra_el_recibo_por_lo_que_dice_al_pasar_el_cursor(todo, gris):
     ("12/11/2026", True), ("11/12/2026", True), ("11/11/2026", False), ("Dec 12, 2026", True), ("11 de diciembre de 2026", True),
     ("11 nov 2026 - 10 dic 2026", False), ("11 dic 2026 - 10 ene 2027", True), ("", False)])
 def test_la_fecha_dice_de_que_mes_es(monkeypatch, texto, bien):
-    from cuentas import recibo
+    from integraciones.cuentas import recibo
     monkeypatch.setattr(recibo, "leer_documento", lambda *_: {"texto": f"AB1 US$10.70 {texto}"})
     factura = {"numero": "99", "pedido": "AB1", "fecha": "2026-12-11", "total": "10.70"}
     assert (recibo.comprobar(b"", factura) is None) is bien
@@ -217,7 +217,7 @@ def test_si_no_entiende_la_unica_fila_dice_su_forma_sin_datos(todo):
 
 
 def test_la_fecha_de_pago_como_la_escribe_adobe_en_espanol():
-    from cuentas.recibo import leer_pago
+    from integraciones.cuentas.recibo import leer_pago
     texto = "Fecha de factura 18 dic 2026\nPagado 19 dic 2026, 3:00 p. m. GMT-5\nVisa terminada en 4242"
     assert leer_pago(texto) == {"tarjeta": "4242", "pagado": "2026-12-19"}
 
@@ -321,14 +321,14 @@ def test_un_recibo_ya_bajado_se_completa_sin_entrar(todo):
     ("Payment date: 03/04/2026", None, None),  # no se sabe cuál es el mes
     ("Visa\n2026-12-01", None, None)])
 def test_lee_la_tarjeta_y_el_dia_solo_si_estan_claros(texto, tarjeta, pagado):
-    from cuentas.recibo import leer_pago
+    from integraciones.cuentas.recibo import leer_pago
     assert leer_pago(texto) == {"tarjeta": tarjeta, "pagado": pagado}
 
 
 def test_sin_la_clave_de_drive_no_se_entra(monkeypatch, tmp_path):
-    from agente import SinAcceso
+    from agente_millas import SinAcceso
 
-    from cuentas import correr
+    from integraciones.cuentas import correr
 
     lista = tmp_path / "entrega.txt"
     lista.write_text("adobe:ana = Ana\n")
@@ -345,7 +345,7 @@ def test_sin_la_clave_de_drive_no_se_entra(monkeypatch, tmp_path):
 
 
 def test_la_bitacora_cuenta_que_fallo_y_despues_salio_bien(todo):
-    from cuentas.novedades import limpiar
+    from integraciones.cuentas.novedades import limpiar
     todo.portal.solo_una, dicho = "Total 10.70 de Ana", []
     todo.correr(decir=dicho.append)
     todo.portal.solo_una = True

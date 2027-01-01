@@ -6,9 +6,9 @@ import pytest
 from starlette.testclient import TestClient
 from test_millas import LectorFalso
 
-from cuentas.correr import con_traza
-from cuentas.novedades import juntar, limpiar, momento
-from cuentas.registro import Registro
+from integraciones.cuentas.correr import con_traza
+from integraciones.cuentas.novedades import juntar, limpiar, momento
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 
 CLAVE = "clave-de-prueba-que-no-sirve-fuera"

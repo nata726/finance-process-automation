@@ -12,11 +12,11 @@ from openpyxl import load_workbook
 from playwright.sync_api import sync_playwright
 from sincronizar_facturas import ControlError, sincronizar
 
-from cuentas import portal_practica
-from cuentas.correr import revalidar
-from cuentas.drive import subir_pendientes
-from cuentas.navegacion import obtener
-from cuentas.registro import Registro
+from integraciones.cuentas import portal_practica
+from integraciones.cuentas.correr import revalidar
+from integraciones.cuentas.drive import subir_pendientes
+from integraciones.cuentas.navegacion import obtener
+from integraciones.cuentas.registro import Registro
 
 CLAVE = "clave-de-prueba-que-no-sirve-fuera"
 

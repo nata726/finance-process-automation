@@ -26,7 +26,7 @@ El [servicio de gastos](../../../agente/servicio/gastos.py) toma la exportación
 
 ### Qué falta para tomar el mismo corte por MCP
 
-La [viabilidad del ERP](../../../docs/04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md) describe el servidor de desarrollo `erp-dev`. El [cliente genérico](../../../agente/conectores/mcp_lectura.py) permite `listar_gastos`, `listar_ingresos` y `listar_inventario`. No equivale a una integración activa de la lista de Finanzas. El [adaptador de páginas](../../../agente/procesos/lectura_erp.py) ya transforma páginas normalizadas en una exportación compatible, sin conectarse al servidor.
+La [viabilidad del ERP](../../../docs/04-automatizacion/viabilidad/2026-12-30-lectura-de-gastos-del-erp.md) describe el servidor de desarrollo `erp-dev`. El [cliente genérico](../../../agente/integraciones/conectores/mcp_lectura.py) permite `listar_gastos`, `listar_ingresos` y `listar_inventario`. No equivale a una integración activa de la lista de Finanzas. El [adaptador de páginas](../../../agente/procesos/lectura_erp.py) ya transforma páginas normalizadas en una exportación compatible, sin conectarse al servidor.
 
 | Secuencia propuesta | Qué devuelve o qué se comprueba | Si falla |
 |---|---|---|
@@ -73,9 +73,9 @@ El [recorrido de Adobe](../../../docs/04-automatizacion/plataforma-de-datos/5-re
 | Evidencia y entrega | tipo factura o recibo, huella, ID de entrega, verificación y enlace restringido si corresponde | Diferenciar descargado, validado y entregado. Ruta observada `Subscription Receipts/Adobe/AAAA-MM/<alias>/` |
 | Relación | ID de cargo, estado propuesto/confirmado/rechazado, motivo y versión | Permite seguir la decisión. La subida a Drive no cambia el estado en el ERP |
 
-[adobe_csv.normalize](../../../agente/analitica/adobe_csv.py) usa proveedor, cuenta y número para la identidad, revisa fecha, escala de moneda, validación y PDF. Su salida contiene `id` de factura, `cuenta_id`, `importe`, `documento_sha256`, `version`, `con_enlace` y `cargo_vinculado`. **Este último es un indicador**. Ni el ID de factura ni ese indicador son la llave del cargo. Hace falta la relación controlada del servicio y la correspondencia de compañía. Si faltan, mostrar Adobe por separado.
+[adobe_csv.normalize](../../../agente/procesos/analitica/adobe_csv.py) usa proveedor, cuenta y número para la identidad, revisa fecha, escala de moneda, validación y PDF. Su salida contiene `id` de factura, `cuenta_id`, `importe`, `documento_sha256`, `version`, `con_enlace` y `cargo_vinculado`. **Este último es un indicador**. Ni el ID de factura ni ese indicador son la llave del cargo. Hace falta la relación controlada del servicio y la correspondencia de compañía. Si faltan, mostrar Adobe por separado.
 
-**Por qué interesan ambos PDF** · En la [sesión del 30 de diciembre](../../../docs/02-entendimiento/sesiones/2026-12-30-suscripciones-y-quickbooks.md) Daniel necesitaba identificar qué cuenta de Adobe originó un pago. La factura da el detalle y el recibo puede aportar fecha de pago, total y terminación de tarjeta. La hoja local `Entrega` de `Facturas.xlsx` está documentada como referencia. Contrastar la pareja validada en el [registro de entrega](../../../agente/cuentas/entrega.py) y solicitar esos campos como evidencia opcional. Una terminación incompatible manda la pareja a revisión. Un dato ilegible queda vacío. No asumir que el CSV de facturas ya lo incluye.
+**Por qué interesan ambos PDF** · En la [sesión del 30 de diciembre](../../../docs/02-entendimiento/sesiones/2026-12-30-suscripciones-y-quickbooks.md) Daniel necesitaba identificar qué cuenta de Adobe originó un pago. La factura da el detalle y el recibo puede aportar fecha de pago, total y terminación de tarjeta. La hoja local `Entrega` de `Facturas.xlsx` está documentada como referencia. Contrastar la pareja validada en el [registro de entrega](../../../agente/integraciones/cuentas/entrega.py) y solicitar esos campos como evidencia opcional. Una terminación incompatible manda la pareja a revisión. Un dato ilegible queda vacío. No asumir que el CSV de facturas ya lo incluye.
 
 **Cobertura de partida** · El encargo documental de noviembre y diciembre de 2026 priorizó ocho cuentas operables de diez. Ese antecedente no fija los meses ni las compañías de T10. Para cada cuenta, mes y factura efectiva comprobar por separado `Factura-<número>.pdf` y `Recibo-<número>.pdf` de la misma fila. Si solo se entregó la factura, el par sigue incompleto. No multiplicar cuentas por meses para dar por hecho cuántos cobros hubo.
 
@@ -91,7 +91,7 @@ La [matriz de columnas y colores](../../../docs/04-automatizacion/plataforma-de-
 
 ## 4. QuickBooks Online · contraste posterior
 
-La conexión del proyecto es **API directa de Intuit**. [Evidencia de la compañía de prueba](../../../docs/procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/3-pruebas-y-resultados.md) · [Código de la conexión](../../../agente/conectores/quickbooks_api.py).
+La conexión del proyecto es **API directa de Intuit**. [Evidencia de la compañía de prueba](../../../docs/procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/3-pruebas-y-resultados.md) · [Código de la conexión](../../../agente/integraciones/conectores/quickbooks_api.py).
 
 La ficha 8, apartado 9, consigna 89 cuentas activas, 3 candidatas y 0 filas en el mayor filtrado de prueba. Son antecedentes de esa consulta, no métricas actuales. La [guía técnica](../../../docs/procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/1-como-funciona.md) documenta la restricción de lectura en código. Reutilizar la aplicación y el mecanismo de renovación existentes, sin copiar credenciales a consultas o tablas.
 

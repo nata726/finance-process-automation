@@ -1,6 +1,6 @@
 """El trabajo «obtener facturas de una cuenta»: entra a la cuenta del proveedor y baja las facturas que faltan.
 
-Es un trabajo largo: el servicio responde enseguida y el navegador corre en un hilo aparte (`cuentas/`).
+Es un trabajo largo: el servicio responde enseguida y el navegador corre en un hilo aparte (`integraciones/cuentas/`).
 Si el sitio pide un código de verificación, el trabajo queda en `esperando_codigo` y el servicio avisa una vez a n8n
 (`pedir_codigo_a`), que lo busca en el correo de la cuenta. Espera hasta que alguien lo entrega por
 `POST /trabajos/{id}/codigo`, o hasta que la persona lo escribe en la ventana. El código vive solo en memoria,
@@ -16,7 +16,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
-from cuentas.novedades import de_la_caida, pidiendo
+from integraciones.cuentas.novedades import de_la_caida, pidiendo
 
 ACTIVOS = ("en_proceso", "esperando_codigo")
 MENSAJES = {
@@ -73,7 +73,7 @@ def _de_la_entrega(resultado):
 
 
 def correr_con_navegador(proveedor, pedir_codigo):
-    from cuentas.correr import correr  # el navegador solo se carga cuando hace falta
+    from integraciones.cuentas.correr import correr  # el navegador solo se carga cuando hace falta
 
     return correr(proveedor, pedir_codigo, decir=lambda _: None)
 

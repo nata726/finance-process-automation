@@ -78,7 +78,7 @@ def comparar(comprobante, erp):
 
 def leer_erp_ficticio(ruta):
     """Lee gastos e ingresos del ERP ficticio con el cliente MCP de solo lectura que ya usa el laboratorio."""
-    conectores = str(Path(__file__).resolve().parents[1] / "conectores")
+    conectores = str(Path(__file__).resolve().parents[1] / "integraciones" / "conectores")
     if conectores not in sys.path:
         sys.path.insert(0, conectores)
     import mcp_lectura

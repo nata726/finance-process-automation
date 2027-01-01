@@ -12,7 +12,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-for carpeta in ("comun", "procesos", "conectores"):
+for carpeta in ("comun", "procesos", "integraciones/conectores"):
     sys.path.insert(0, str(RAIZ / carpeta))
 
 from chase import COLUMNAS, leer_csv  # noqa: E402

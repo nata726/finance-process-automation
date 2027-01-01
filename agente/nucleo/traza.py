@@ -25,6 +25,9 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.config import get_config
 from langgraph.errors import GraphBubbleUp
 
+import raiz  # noqa: F401 - encuentra las carpetas hermanas
+
+# isort: split
 from herramientas import conexion
 from permisos import espera
 
@@ -57,8 +60,8 @@ SIN_TERMINAR = ("en_proceso", "espera_turno", "esperando_codigo", "esperando_ini
 
 
 def _tapar():
-    """Las mismas reglas de la bitácora de las cuentas (`cuentas/novedades.py`), para no tener dos listas."""
-    origen = importlib.util.spec_from_file_location("_novedades_de_cuentas", AQUI.parent / "cuentas/novedades.py")
+    """Las mismas reglas de la bitácora de las cuentas (`integraciones/cuentas/novedades.py`), para no tener dos listas."""
+    origen = importlib.util.spec_from_file_location("_novedades_de_cuentas", AQUI.parent / "integraciones/cuentas/novedades.py")
     modulo = importlib.util.module_from_spec(origen)
     origen.loader.exec_module(modulo)
     return modulo._TAPAR

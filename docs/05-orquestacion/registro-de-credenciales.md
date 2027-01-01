@@ -57,7 +57,7 @@ security find-generic-password -s finanzas-adobe-<nombre>
 **3. Probar la cuenta,** desde `agente`:
 
 ```bash
-uv run python -m cuentas adobe:<nombre>
+uv run python principal.py cuentas adobe:<nombre>
 ```
 
 La primera vez, macOS pregunta si se permite leer el ítem.
@@ -65,7 +65,7 @@ La primera vez, macOS pregunta si se permite leer el ítem.
 **Amazon** sigue los mismos pasos, con el ítem `finanzas-amazon`. La primera corrida se hace con pocos días:
 
 ```bash
-FACTURAS_DIAS=7 uv run python -m cuentas amazon
+FACTURAS_DIAS=7 uv run python principal.py cuentas amazon
 ```
 
 **El código que Amazon manda al correo.** Apenas el agente ve esa pantalla, activa el flujo «Finanzas · Códigos de Amazon» de n8n, que busca el código y se lo devuelve; el agente lo escribe y sigue. Pregunta cada 15 segundos, hasta 90. Si no llega, lo escribe una persona en la ventana.
@@ -78,7 +78,7 @@ FACTURAS_DIAS=7 uv run python -m cuentas amazon
 
 El flujo lee el buzón conectado a n8n y solo los correos del remitente de códigos de Amazon. El remitente exacto está **Por confirmar** con el primer correo real. Para la cuenta oficial hace falta la autorización de quien recibe el código. La comprobación «soy humano» y la aprobación en el celular las hace una persona.
 
-**Qué pasó en cada corrida:** `uv run python -m cuentas corridas amazon`.
+**Qué pasó en cada corrida:** `uv run python principal.py cuentas corridas amazon`.
 
 **4. Corregir una contraseña:** repetir el paso 1. `-U` reemplaza la anterior.
 

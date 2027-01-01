@@ -36,6 +36,8 @@ from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import raiz  # noqa: F401 - encuentra las carpetas hermanas
+
 AQUI = Path(__file__).resolve().parent
 MINUTOS_PARA_PENDIENTE = 30     # un correo de la etiqueta que n8n no contó en este tiempo es un pendiente
 MINUTOS_ENTRE_LECTURAS = 60     # como mucho una orden de leer el correo por hora
@@ -379,7 +381,7 @@ LLAVERO_GMAIL = "finanzas-gmail-lectura"
 
 
 def _gmail():
-    sys.path.insert(0, str(AQUI.parent / "conectores"))
+    sys.path.insert(0, str(AQUI.parent / "integraciones" / "conectores"))
     import gmail
     return gmail
 

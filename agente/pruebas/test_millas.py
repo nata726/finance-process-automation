@@ -14,7 +14,7 @@ from starlette.testclient import TestClient
 
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(Path.home() / "hermes-ensayo-t4/navegadores"))
 
-import agente as lector_puntos  # noqa: E402
+import agente_millas as lector_puntos  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from portal_millas import CLAVE, CODIGO, USUARIO  # noqa: E402
 

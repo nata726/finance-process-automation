@@ -16,7 +16,7 @@ pedido: trazabilidad de acceso y entrega por cuenta
 
 **Explícito.** El [tablero de 25 pasos](https://app.excalidraw.com/s/1j9WfGqAFYY/7Lr9A3lexIW) y el [recorrido de una cuenta](../../docs/05-orquestacion/recorrido-de-una-cuenta.md) describen el proceso. Esta nota cubre la diferencia entre el recorrido deseado y lo que se puede demostrar con los registros. La revisión corresponde a la versión de escena `48c8b8ed`. La fuente del estado operativo es el registro del servicio.
 
-**Hallazgo.** En [registro.py](../../agente/cuentas/registro.py), `resumen_por_cuenta` suma una unidad por fila de corridas, incluidas las fallidas y las abiertas. Su indicador de éxito corresponde a una corrida completada. Esto impide saber con precisión cuántas veces se autenticó la cuenta. En [correr.py](../../agente/cuentas/correr.py), `con_traza` infiere el resultado de la verificación con la secuencia de pantallas. Que cambie la pantalla no demuestra por sí solo la identidad final.
+**Hallazgo.** En [registro.py](../../agente/integraciones/cuentas/registro.py), `resumen_por_cuenta` suma una unidad por fila de corridas, incluidas las fallidas y las abiertas. Su indicador de éxito corresponde a una corrida completada. Esto impide saber con precisión cuántas veces se autenticó la cuenta. En [correr.py](../../agente/integraciones/cuentas/correr.py), `con_traza` infiere el resultado de la verificación con la secuencia de pantallas. Que cambie la pantalla no demuestra por sí solo la identidad final.
 
 **Propuesta.** Conservar el histórico y denominar su métrica «corridas registradas». Contar las entradas confirmadas desde la primera fecha con evidencia del portal y de la identidad. Indicar «sin dato» para periodos anteriores. Si el acceso tuvo éxito y más tarde falló Drive, contar una entrada y una entrega por verificar.
 
@@ -57,7 +57,7 @@ Cada documento se resuelve por separado. El cierre espera el resultado de todas 
 
 ## Agentes y etapas
 
-**Lectura del árbol actual.** El [núcleo](../../agente/README.md) interpreta el pedido. El [supervisor](../../agente/nucleo/supervisor.py) separa vigilancia y agenda diaria. El [servicio](../../agente/servicio/recorrido.py) ordena Adobe, Amazon, LifeMiles, Drive y Excel. Una recuperación tras reinicio puede requerir pedir de nuevo el recorrido. El [navegador](../../agente/cuentas/navegacion.py) reconoce pantallas y dirige la descarga. La persona atiende controles de seguridad. El modelo explica excepciones con datos filtrados. Las decisiones de permiso, cálculo, validación y entrega corresponden al código.
+**Lectura del árbol actual.** El [núcleo](../../agente/README.md) interpreta el pedido. El [supervisor](../../agente/nucleo/supervisor.py) separa vigilancia y agenda diaria. El [servicio](../../agente/servicio/recorrido.py) ordena Adobe, Amazon, LifeMiles, Drive y Excel. Una recuperación tras reinicio puede requerir pedir de nuevo el recorrido. El [navegador](../../agente/integraciones/cuentas/navegacion.py) reconoce pantallas y dirige la descarga. La persona atiende controles de seguridad. El modelo explica excepciones con datos filtrados. Las decisiones de permiso, cálculo, validación y entrega corresponden al código.
 
 | Paso del tablero | Control propuesto y evidencia de aceptación |
 |---|---|
@@ -105,7 +105,7 @@ Cada documento se resuelve por separado. El cierre espera el resultado de todas 
 
 **Explícito.** El tablero muestra la agenda diaria apagada. Confirmar la configuración efectiva antes de tocarla. Mantener un único responsable del horario. La vigilancia periódica del supervisor no justifica entradas repetidas. El [diseño de servidor](../../docs/05-orquestacion/agente-en-servidor.md) requiere responsable, continuidad, copias y recuperación probada.
 
-**Inferido.** El flujo mensual de [n8n](../../agente/servicio/n8n/README.md) limita el destino organizado a Adobe. Conservar `Subscription Receipts / proveedor / AAAA-MM / alias`. Resolver por carpeta aprobada y no por el primer nombre encontrado. En [drive.py](../../agente/cuentas/drive.py) verificar por separado si el archivo ya existía y si la huella procede del destino. Un nombre igual con contenido diferente exige revisión. Ante caída, conciliar lo enviado antes de repetir. Conservar el último corte válido. Si el servicio está caído, avisar al responsable y seguir el procedimiento manual.
+**Inferido.** El flujo mensual de [n8n](../../agente/integraciones/n8n/README.md) limita el destino organizado a Adobe. Conservar `Subscription Receipts / proveedor / AAAA-MM / alias`. Resolver por carpeta aprobada y no por el primer nombre encontrado. En [drive.py](../../agente/integraciones/cuentas/drive.py) verificar por separado si el archivo ya existía y si la huella procede del destino. Un nombre igual con contenido diferente exige revisión. Ante caída, conciliar lo enviado antes de repetir. Conservar el último corte válido. Si el servicio está caído, avisar al responsable y seguir el procedimiento manual.
 
 ## Prueba mínima propuesta
 

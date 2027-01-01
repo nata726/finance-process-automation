@@ -170,7 +170,7 @@ Todos con datos ficticios. Ninguna de estas pruebas existe todavía.
 
 ## 9. Qué existe, qué falta y quién responde
 
-**Existe, probado solo con datos inventados:** la [descarga de los pedidos de Amazon](../../../agente/cuentas/amazon.py), su [cruce con los cargos](../../../agente/procesos/cruce_pedidos.py) y un Excel con una fila propuesta por unidad. Subcategoría, estado, ubicación y serial salen vacíos, y los paquetes quedan por revisar. Para lo demás se pueden reutilizar el [lector de facturas en PDF](../../../agente/procesos/lector_documentos.py), el [cruce por importe y fecha](../../../agente/procesos/cruce_facturas.py) y la [lectura del libro](../../../agente/comun/libro_llc.py). Ninguno se ha probado con compras de equipo.
+**Existe, probado solo con datos inventados:** la [descarga de los pedidos de Amazon](../../../agente/integraciones/cuentas/amazon.py), su [cruce con los cargos](../../../agente/procesos/cruce_pedidos.py) y un Excel con una fila propuesta por unidad. Subcategoría, estado, ubicación y serial salen vacíos, y los paquetes quedan por revisar. Para lo demás se pueden reutilizar el [lector de facturas en PDF](../../../agente/procesos/lector_documentos.py), el [cruce por importe y fecha](../../../agente/procesos/cruce_facturas.py) y la [lectura del libro](../../../agente/comun/libro_llc.py). Ninguno se ha probado con compras de equipo.
 
 | Falta | Quién responde |
 |---|---|

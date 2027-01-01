@@ -1093,13 +1093,13 @@ La propuesta parte del [informe de procesos](archivo/02-entendimiento/IFCORE-619
 
 **Pedidos a Natalia:** enviar el enlace de la reunión [V 52:13] y la lista por dependencia [V 37:58].
 
-**Decisión de Natalia (2026-12-16):** construir un [comprobador de puntos](../agente/puntos/README.md) como demostración con datos ficticios. La persona entra a la cuenta y copia su actividad; la página compara. — Explícito (Natalia, aprobación del plan)
+**Decisión de Natalia (2026-12-16):** construir un [comprobador de puntos](../agente/integraciones/puntos/README.md) como demostración con datos ficticios. La persona entra a la cuenta y copia su actividad; la página compara. — Explícito (Natalia, aprobación del plan)
 
 **Desviación del método, registrada:** T6 sigue en la fase 1 y su modelo no está validado. La demostración sirve para validarlo con Daniel; no es el producto.
 
 **Hallazgos:** — Explícito (páginas públicas, 2026-12-16)
 
-- American Airlines prohíbe usar herramientas de IA sin autorización escrita para administrar una cuenta AAdvantage, y extraer contenido sin acuerdo ([enlaces y condiciones](../agente/portales/ENLACES.md)).
+- American Airlines prohíbe usar herramientas de IA sin autorización escrita para administrar una cuenta AAdvantage, y extraer contenido sin acuerdo ([enlaces y condiciones](../agente/integraciones/portales/ENLACES.md)).
 - Los plazos para reclamar puntos son públicos. Dan un valor de partida al margen de espera de T6, que sigue por decidir (P-T6-M03).
 
 **Comprobaciones:** 341 pruebas pasan en el laboratorio, 56 de ellas nuevas. No se usó ninguna cuenta real.
@@ -1251,7 +1251,7 @@ La propuesta parte del [informe de procesos](archivo/02-entendimiento/IFCORE-619
 - Natalia decidió esperar la lectura del módulo de gastos por API para los cargos reales. Mientras tanto el cruce se prueba con cargos inventados. — Explícito (Natalia, 2026-12-21)
 - Prueba en vivo: con las facturas reales de la cuenta ya bajada y cargos de prueba con sus fechas, el agente emparejó los que correspondían y dejó sin factura el de otro día de cobro, sin mostrar importes. — Explícito
 - Natalia trajo una propuesta de OCR con Docling. Revisión: las facturas descargadas ya traen texto y se leen exactas sin OCR; el error de lectura que citaba la propuesta venía de leer una captura de video, no el PDF. Se adoptó Docling como respaldo local para documentos sin texto, y la validación de sumas para todo lo leído. — Explícito
-- Medición del OCR con las facturas reales convertidas en imagen: ver [`laboratorio/finanzas/ocr/README.md`](../agente/ocr/README.md). Lo leído con OCR espera la revisión de una persona. — Explícito
+- Medición del OCR con las facturas reales convertidas en imagen: ver [`laboratorio/finanzas/ocr/README.md`](../agente/integraciones/ocr/README.md). Lo leído con OCR espera la revisión de una persona. — Explícito
 - Pendiente: lectura de los cargos reales y forma de adjuntar el recibo (Tecnología); validación de la regla (Project Manager); cómo aprueba una persona una factura leída con OCR. — Por confirmar
 
 **Gastos del módulo como fuente oficial (2026-12-21, noche):**
@@ -1261,7 +1261,7 @@ La propuesta parte del [informe de procesos](archivo/02-entendimiento/IFCORE-619
 - Probado con un archivo inventado. La exportación real todavía no se ha hecho: los nombres de sus columnas y el reporte de los dos meses están por confirmar. — Por confirmar
 
 **Skills del agente (2026-12-21, noche):**
-- Natalia mostró las seis skills que el Project Manager tiene en su asistente y pidió que el agente tenga skills de ese tipo. Se revisó qué dice de cada una la documentación que él envió: la categorización bancaria y la tarea de recibos y PO contra el ERP están documentadas a fondo; las demás, poco o nada. — Explícito ([`laboratorio/finanzas/cerebro/skills/README.md`](../agente/nucleo/skills/README.md))
+- Natalia mostró las seis skills que el Project Manager tiene en su asistente y pidió que el agente tenga skills de ese tipo. Se revisó qué dice de cada una la documentación que él envió: la categorización bancaria y la tarea de recibos y PO contra el ERP están documentadas a fondo; las demás, poco o nada. — Explícito ([`laboratorio/finanzas/cerebro/skills/README.md`](../agente/instrucciones/skills/README.md))
 - Decisiones de Natalia: las skills son para el agente persistente; se empieza por tres (recibos de proveedores, recibos y PO contra el ERP, y categorización bancaria); las demás se las pide ella al Project Manager. — Explícito (Natalia, 2026-12-21)
 - Cada proceso quedó en su propio archivo, que el agente abre cuando lo necesita y no puede cambiar. Lo específico de esos procesos salió del texto fijo del agente. — Explícito (código y pruebas)
 - La skill de categorización quedó marcada como incompleta: faltan las reglas vigentes (P-34). La de recibos y PO, parcial: falta la regla del falso pendiente, la lectura por API y cómo se elige el PO. — Explícito
@@ -1782,7 +1782,7 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 **Pedido de Natalia:** que todos los flujos existentes queden en el repositorio y que el registro de contraseñas quede documentado con lo que se hizo. — Explícito
 
 **Hecho:**
-- **Flujos:** los ocho que hay en n8n tienen copia limpia y un [índice](../agente/servicio/n8n/README.md), con una prueba que rechaza copias con correos, direcciones o claves. n8n no se modificó.
+- **Flujos:** los ocho que hay en n8n tienen copia limpia y un [índice](../agente/integraciones/n8n/README.md), con una prueba que rechaza copias con correos, direcciones o claves. n8n no se modificó.
 - **Hallazgo:** el Flujo principal del repositorio y el de n8n son versiones distintas. El del repositorio es un rediseño que separa la aprobación y las millas. Se conservan los dos, rotulados. — Explícito
 - **Credenciales:** el [registro](05-orquestacion/registro-de-credenciales.md) reúne el paso a paso, el resultado de las diez cuentas, sin nombres, y la lista para una cuenta nueva.
 
@@ -1799,7 +1799,7 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 
 **Qué entra** con el pull request 24, integrado con la autorización de Natalia:
 - el asistente, el servicio y el acceso a cuentas;
-- el Flujo principal de n8n, que lee el correo y la carpeta Entrada, y los otros siete flujos, con su [índice](../agente/servicio/n8n/README.md);
+- el Flujo principal de n8n, que lee el correo y la carpeta Entrada, y los otros siete flujos, con su [índice](../agente/integraciones/n8n/README.md);
 - la lectura del correo de solo lectura (`laboratorio/finanzas/conectores/gmail.py`);
 - el recuento de recibos por titular, corregido: lee bien el estado, no cambia al reordenar el archivo y no cuenta dos veces una fila repetida.
 
@@ -1835,7 +1835,7 @@ Corregido en [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-
 
 **Pedido de la responsable del proyecto:** reconstruir contexto y ampliar los ensayos existentes hasta Power Query y Excel, usando localmente la información de Adobe ya descargada sin modificar originales (apartados 6, 15 y 25 del pedido adjunto). — Explícito
 
-**Probado:** auditoría de los PDF con lectores existentes, con los mismos recuentos del corte anterior; reproducción de los ensayos de normalización y del agente con servicios simulados. La [vista nueva](../agente/analitica/README.md) publica el CSV fuera del repositorio y una segunda ejecución no duplica ni reescribe el mismo corte. La huella del SQLite original se conservó durante la repetición. Pasan las pruebas nuevas y la regresión seleccionada; no se afirma que sea toda la suite. — Explícito, ejecución local del 2026-12-28
+**Probado:** auditoría de los PDF con lectores existentes, con los mismos recuentos del corte anterior; reproducción de los ensayos de normalización y del agente con servicios simulados. La [vista nueva](../agente/procesos/analitica/README.md) publica el CSV fuera del repositorio y una segunda ejecución no duplica ni reescribe el mismo corte. La huella del SQLite original se conservó durante la repetición. Pasan las pruebas nuevas y la regresión seleccionada; no se afirma que sea toda la suite. — Explícito, ejecución local del 2026-12-28
 
 **Documentado:** [diagnóstico e inventario](../investigacion/arquitectura/continuidad-datos-2026-12-28.md), [matriz documental de campos](../investigacion/arquitectura/trazabilidad-excel-2026-12-28.csv), [matriz de pruebas](../investigacion/arquitectura/matriz-pruebas-adobe-2026-12-28.md) y [modelo candidato para la siguiente etapa](../investigacion/arquitectura/postgresql-siguiente-etapa-2026-12-28.md). Se conciliaron las rutas reorganizadas durante esta sesión sin revertir cambios ajenos. — Explícito
 
@@ -2119,7 +2119,7 @@ El resultado está en la [auditoría y hoja de ruta](04-automatizacion/auditoria
 
 **Pedido.** La responsable del proyecto pidió hacer la prueba en un entorno de desarrollo y que funcione. — Explícito
 
-**Qué se construyó.** Un programa del laboratorio que toma una exportación inventada, la controla, publica un corte y genera el Excel de recibos pendientes por titular. Deja listas dos consultas de Power Query y un comando que compara el libro con el corte ([guía](../agente/analitica/recibos/README.md)).
+**Qué se construyó.** Un programa del laboratorio que toma una exportación inventada, la controla, publica un corte y genera el Excel de recibos pendientes por titular. Deja listas dos consultas de Power Query y un comando que compara el libro con el corte ([guía](../agente/procesos/analitica/recibos/README.md)).
 
 **Qué se comprobó.** Las 17 pruebas de esta pieza pasan. El segundo corte agrega los cargos nuevos y retira los recibos que llegaron; un corte dañado no reemplaza al anterior. — Probado (ficticio)
 
@@ -2513,7 +2513,7 @@ El detalle está en [facturas y recibos de suscripciones](04-automatizacion/plat
 
 **Pedido.** No construir nada nuevo por ahora, dejar guardados los flujos de n8n como están y corregir el modelo de los procesos con lo que ya entrega la lectura del ERP. — Explícito (responsable del proyecto)
 
-**Flujos de n8n.** Los diez tienen su copia limpia en el [índice](../agente/servicio/n8n/README.md). No se creó ni se cambió ninguno.
+**Flujos de n8n.** Los diez tienen su copia limpia en el [índice](../agente/integraciones/n8n/README.md). No se creó ni se cambió ninguno.
 
 **Qué cambió en los modelos:**
 
@@ -2737,3 +2737,14 @@ Lo encontró Natalia al usar el agente con las cuentas reales. Son dos fallos di
 - **Varias cuentas en un mismo pedido:** esperan su turno, porque el servicio atiende un pedido a la vez.
 - **Riesgo aceptado:** si el agente entiende mal un pedido, ya no hay una pausa que lo frene.
 - **Qué no cambia:** el horario automático sigue apagado.
+
+## 2026-12-31 — La carpeta del agente, una carpeta por responsabilidad
+
+- **Pedido de la responsable:** organizar el agente según una estructura de referencia para proyectos de agentes, adaptada a este proyecto y con nombres en español. — Explícito
+- **Cómo queda:** el agente, sus herramientas, el modelo, las instrucciones, el servicio, las integraciones y los procesos tienen cada uno su carpeta. El [mapa](../agente/README.md#carpetas) dice a qué equivale cada una.
+- **Entrada única:** `agente/principal.py`, que llama a las órdenes que ya existían. Las órdenes de `make` no cambian.
+- **Qué no cambia:** lo que hace el agente, sus permisos, sus instrucciones, las conversaciones guardadas, el registro de facturas y lo que está en Drive.
+- **Diferencias a propósito:** sin carpeta `src/`, dos instalaciones de dependencias y las claves donde estaban.
+- **Pruebas:** pasan las mismas de antes y 36 nuevas, que avisan si falta una carpeta, si una ruta deja de existir o si un programa no arranca al correrlo. — Explícito (sesión del 2026-12-31)
+- **Detectado de paso:** la imagen del contenedor no arranca, porque no incluye las conexiones. Ya pasaba antes de este cambio y hoy no se usa; se corrige al preparar el servidor. — Pendiente
+- **En las entradas anteriores,** los nombres de carpeta son los de su fecha; solo se corrigieron los enlaces.

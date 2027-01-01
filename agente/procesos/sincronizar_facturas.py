@@ -16,9 +16,18 @@ from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
 
-from cuentas.actividad import DOCUMENTO, ESTADO, INGRESO, PENDIENTE, cuentas, documentos, ingresos, pendientes
-from cuentas.novedades import NOVEDAD, hora_local
-from cuentas.registro import CORRIDA
+from integraciones.cuentas.actividad import (
+    DOCUMENTO,
+    ESTADO,
+    INGRESO,
+    PENDIENTE,
+    cuentas,
+    documentos,
+    ingresos,
+    pendientes,
+)
+from integraciones.cuentas.novedades import NOVEDAD, hora_local
+from integraciones.cuentas.registro import CORRIDA
 from servicio.pedidos import _hoja
 
 DE_CUENTA = ("proveedor", "nombre", "cuenta", "ultima_corrida", "ultimo_resultado", "registradas", "nuevas", "en_drive",

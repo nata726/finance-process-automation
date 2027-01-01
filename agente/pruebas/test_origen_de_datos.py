@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 from starlette.testclient import TestClient
 
-from cuentas.registro import Registro
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 from servicio.facturas import Facturas
 
