@@ -10,10 +10,10 @@ from openpyxl import load_workbook
 from starlette.testclient import TestClient
 from test_multicuenta import bajar
 
-from cuentas import actividad, correr, seguimiento
-from cuentas.navegacion import enmascarar
-from cuentas.novedades import pidiendo
-from cuentas.registro import Registro
+from integraciones.cuentas import actividad, correr, seguimiento
+from integraciones.cuentas.navegacion import enmascarar
+from integraciones.cuentas.novedades import pidiendo
+from integraciones.cuentas.registro import Registro
 from procesos.sincronizar_facturas import sincronizar
 from servicio.app import crear_app
 

@@ -9,7 +9,7 @@ import openpyxl
 import pytest
 
 from analitica import adobe_csv, adobe_excel
-from cuentas import correr
+from integraciones.cuentas import correr
 from servicio.facturas import Facturas
 
 

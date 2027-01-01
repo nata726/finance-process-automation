@@ -14,7 +14,7 @@ from openpyxl import load_workbook
 from reporte_gastos import pendientes_por_titular, reportar
 from starlette.testclient import TestClient
 
-from cuentas.registro import Registro
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 
 CLAVE = "clave-de-prueba-que-no-sirve-fuera"
@@ -366,7 +366,7 @@ def test_en_lo_que_se_responde_no_van_importes(dos_cargos):
 
 def test_la_practica_recorre_tres_cortes_conserva_la_decision_y_rechaza_el_danado(mesa):
     import practica
-    from cuentas.registro import Registro
+    from integraciones.cuentas.registro import Registro
 
     mesa.gastos.rmdir()  # la práctica arma su propia carpeta
     practica.sembrar("1", mesa.base)

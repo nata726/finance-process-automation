@@ -72,7 +72,7 @@ def base(tmp_path):
     politica["modo"] = "copia"
     politica["fuentes"].update(servidor_de_correo="mx.google.com", portal=False)
     (caso / "politica-ciclo.json").write_text(json.dumps(politica), encoding="utf-8")
-    (caso / "accesos.json").write_text((AGENTE / "conectores/accesos.ejemplo.json").read_text(encoding="utf-8"), encoding="utf-8")
+    (caso / "accesos.json").write_text((AGENTE / "integraciones/conectores/accesos.ejemplo.json").read_text(encoding="utf-8"), encoding="utf-8")
     (tmp_path / "bandeja").mkdir()
     return tmp_path
 

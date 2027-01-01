@@ -6,7 +6,7 @@ código cada vez. Sin navegador ni Llavero: solo nombres y carpetas.
 
 import pytest
 
-from cuentas import correr
+from integraciones.cuentas import correr
 
 
 @pytest.fixture

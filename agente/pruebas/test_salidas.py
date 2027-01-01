@@ -9,10 +9,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from test_multicuenta import bajar, cuenta
 
-from cuentas import correr as corrida
-from cuentas import entrega
-from cuentas.drive import Destino
-from cuentas.registro import Registro
+from integraciones.cuentas import correr as corrida
+from integraciones.cuentas import entrega
+from integraciones.cuentas.drive import Destino
+from integraciones.cuentas.registro import Registro
 
 ANA = "ana@empresa.test"
 
@@ -173,7 +173,7 @@ def test_una_confirmacion_repetida_no_suma_dos_veces(todo):
 
 
 def test_el_horario_no_insiste_sin_limite(todo):
-    from cuentas.registro import MAXIMO_DE_ENVIOS
+    from integraciones.cuentas.registro import MAXIMO_DE_ENVIOS
     todo.reg._sql("DELETE FROM salidas")
     todo.entregar(antes_de_subir=lambda: setattr(todo.drive, "caido", True))
     todo.drive.caido = False

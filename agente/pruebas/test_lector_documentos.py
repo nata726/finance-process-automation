@@ -11,8 +11,8 @@ from lector_documentos import leer, ocr_del_entorno
 from PIL import Image
 from validar_factura import validar
 
-from cuentas.factura_pdf import leer_adobe
-from cuentas.registro import Registro
+from integraciones.cuentas.factura_pdf import leer_adobe
+from integraciones.cuentas.registro import Registro
 
 LINEAS = ("INVOICE", "Numero de factura 9990001234", "Fecha de la factura 23-NOV-2026", "Orden de compra AB00000000000CUS",
           "Service Term: 23-NOV-2026 to 22-DEC-2026", "65000001   Plan de practica   2 EA   5.00   10.00   7.00%   0.70   10.70",
@@ -93,7 +93,7 @@ def test_el_registro_guarda_como_se_leyo_y_solo_cruza_lo_confiable(tmp_path):
     assert {f["numero"]: f for f in r.listar("adobe")}["904"]["validacion"] == "consistente"
 
 
-@pytest.mark.skipif(os.environ.get("OCR_DOCLING") != "1" or not (Path(__file__).resolve().parents[1] / "ocr" / ".venv").exists(),
+@pytest.mark.skipif(os.environ.get("OCR_DOCLING") != "1" or not (Path(__file__).resolve().parents[1] / "integraciones" / "ocr" / ".venv").exists(),
                     reason="El OCR real es pesado: solo con OCR_DOCLING=1 y el proyecto ocr instalado.")
 def test_el_ocr_real_lee_una_factura_inventada_en_imagen(tmp_path):
     import subprocess
@@ -101,7 +101,7 @@ def test_el_ocr_real_lee_una_factura_inventada_en_imagen(tmp_path):
     origen = tmp_path / "inventada.pdf"
     origen.write_bytes(con_texto())
     raiz = Path(__file__).resolve().parents[1]
-    salida = subprocess.run(["uv", "run", "--project", str(raiz / "ocr"), "python", str(raiz / "ocr" / "leer.py"),
+    salida = subprocess.run(["uv", "run", "--project", str(raiz / "integraciones" / "ocr"), "python", str(raiz / "integraciones" / "ocr" / "leer.py"),
                              "--como-imagen", str(origen)], capture_output=True, text=True, timeout=600, check=True)
     import json
     datos = leer_adobe(json.loads(salida.stdout.splitlines()[-1])["texto"])

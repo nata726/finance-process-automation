@@ -2,7 +2,7 @@
 #   uv run --project ../../agente pytest
 [tool.pytest.ini_options]
 testpaths = ["pruebas"]
-pythonpath = ["conductores", "registro", ".", "../../agente/comun", "../../agente/procesos", "../../agente/portales", "../../agente/conectores", "../../agente"]
+pythonpath = ["conductores", "registro", ".", "../../agente/comun", "../../agente/procesos", "../../agente/integraciones/portales", "../../agente/integraciones/conectores", "../../agente/procesos/demo", "../../agente"]
 
 [tool.ruff]
 extend = "../../agente/pyproject.toml"

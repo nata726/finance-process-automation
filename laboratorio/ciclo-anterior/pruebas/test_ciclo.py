@@ -27,7 +27,7 @@ def base(tmp_path):
     (entrada / "correos").mkdir()
     crear_politica(tmp_path / "politica.json", entrada / "reglas.json")
     poner_politica(tmp_path, modo="copia")
-    shutil.copy(AGENTE / "conectores/accesos.ejemplo.json", tmp_path / "accesos.json")
+    shutil.copy(AGENTE / "integraciones/conectores/accesos.ejemplo.json", tmp_path / "accesos.json")
     return tmp_path
 
 
@@ -150,7 +150,7 @@ def test_muerte_a_mitad_se_recupera_sin_duplicar(base, paso):
     correo(base, "uno")
     programa = ("import os,sys; [sys.path.insert(0,p) for p in sys.argv[2].split(':')]; from datetime import date;"
                 "from ciclo import un_ciclo; un_ciclo(sys.argv[1], date(2026,12,15), al_pasar=lambda p: os._exit(9) if p==sys.argv[3] else None)")
-    rutas = ":".join([str(AGENTE / c) for c in ("comun", "procesos", "portales", "conectores", ".")] + [str(LAB / "conductores")])
+    rutas = ":".join([str(AGENTE / c) for c in ("comun", "procesos", "procesos/demo", "integraciones/portales", "integraciones/conectores", ".")] + [str(LAB / "conductores")])
     assert subprocess.run([sys.executable, "-c", programa, base, rutas, paso]).returncode == 9
     cierre = un_ciclo(base, HOY)
     assert "se cortó" in (base / "salida/registro" / cierre["carpeta"] / "RECORRIDO.md").read_text(encoding="utf-8")
@@ -212,7 +212,7 @@ def test_no_corren_dos_a_la_vez(base):
 
 
 def poner_acceso(base, fuente, **cambios):
-    fichas = json.loads((AGENTE / "conectores/accesos.ejemplo.json").read_text(encoding="utf-8"))
+    fichas = json.loads((AGENTE / "integraciones/conectores/accesos.ejemplo.json").read_text(encoding="utf-8"))
     for ficha in fichas:
         if ficha["fuente"] == fuente:
             ficha.update(cambios)

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-CARPETA = Path(__file__).resolve().parent.parent / "servicio" / "n8n"
+CARPETA = Path(__file__).resolve().parent.parent / "integraciones" / "n8n"
 FLUJOS = sorted(CARPETA.rglob("*.json"))
 NOMBRES = [str(f.relative_to(CARPETA)) for f in FLUJOS]
 

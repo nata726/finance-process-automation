@@ -12,9 +12,9 @@ import pytest
 from starlette.testclient import TestClient
 from test_cuentas_drive import CLAVE, n8n  # noqa: F401 - el n8n inventado que recibe las facturas
 
-from cuentas import correr
-from cuentas.factura_pdf import leer_adobe
-from cuentas.registro import Registro
+from integraciones.cuentas import correr
+from integraciones.cuentas.factura_pdf import leer_adobe
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 
 CON_CLAVE = {"Authorization": f"Bearer {CLAVE}"}

@@ -2,7 +2,7 @@
 
 import pytest
 
-from cuentas import correr
+from integraciones.cuentas import correr
 from servicio.facturas import _de_la_entrega
 
 

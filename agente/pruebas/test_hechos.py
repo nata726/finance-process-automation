@@ -9,12 +9,12 @@ from playwright.sync_api import sync_playwright
 from starlette.testclient import TestClient
 from test_millas import LectorFalso
 
-from cuentas import correr as corrida
-from cuentas import portal_practica
-from cuentas.hechos import SIN_DATO, TIPOS
-from cuentas.navegacion import obtener
-from cuentas.novedades import pidiendo
-from cuentas.registro import Registro
+from integraciones.cuentas import correr as corrida
+from integraciones.cuentas import portal_practica
+from integraciones.cuentas.hechos import SIN_DATO, TIPOS
+from integraciones.cuentas.navegacion import obtener
+from integraciones.cuentas.novedades import pidiendo
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 
 ANA = "adobe:ana"

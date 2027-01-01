@@ -6,10 +6,10 @@ from datetime import date
 
 import pytest
 
-from cuentas import correr as corrida
-from cuentas import entrega, migrar
-from cuentas.navegacion import enmascarar
-from cuentas.registro import Registro, titular_de
+from integraciones.cuentas import correr as corrida
+from integraciones.cuentas import entrega, migrar
+from integraciones.cuentas.navegacion import enmascarar
+from integraciones.cuentas.registro import Registro, titular_de
 
 HOY = date(2026, 12, 10)
 FACTURA = {"moneda": "USD", "total": "1"}
@@ -30,7 +30,7 @@ class Destino:
         return None
 
     def entregar(self, fila, ruta):
-        from cuentas.drive import Recibido
+        from integraciones.cuentas.drive import Recibido
         self.guardado.append((fila["proveedor"], fila["periodo"], fila["carpeta"], fila["nombre"]))
         return Recibido("confirmada", f"https://drive.ejemplo/{len(self.guardado)}", f"id-{len(self.guardado)}", "drive", True)
 

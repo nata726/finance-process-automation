@@ -19,7 +19,7 @@ case "$ORDEN" in
   preparar)
     (cd "$AGENTE" && PYTHONPATH=comun:procesos "$PY" comun/datos_ficticios.py "$CASO" completo)
     cp "$LAB/conductores/politica.json" "$CASO/politica-ciclo.json"; mkdir -p "$CASO/entrada/correos"
-    cp "$AGENTE/conectores/accesos.ejemplo.json" "$CASO/accesos.json"; cp "$AGENTE/datos/erp-ficticio.json" "$CASO/"
+    cp "$AGENTE/integraciones/conectores/accesos.ejemplo.json" "$CASO/accesos.json"; cp "$AGENTE/datos/erp-ficticio.json" "$CASO/"
     mv "$CASO/entrada/tarjeta.csv" "$CASO/extracto-por-llegar.csv"
     head -1 "$CASO/extracto-por-llegar.csv" > "$CASO/entrada/tarjeta.csv" ;;
   ensayar)

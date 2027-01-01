@@ -76,7 +76,7 @@ flowchart TB
 
 Usa el formato supuesto de Chase, las pestañas CC y ChK y las reglas del modelo. [Guía completa](../../docs/archivo/05-prueba-de-concepto/5-instalar-y-usar.md).
 
-Con Hermes, la demostración se corre desde `agente/`: `./finanzas.sh demo hermes`.
+Con Hermes, la demostración se corre desde `agente/`: `./procesos/demo/finanzas.sh demo hermes`.
 
 ## Quién hace qué
 

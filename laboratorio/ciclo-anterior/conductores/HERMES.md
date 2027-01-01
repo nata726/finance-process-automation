@@ -89,7 +89,7 @@ Hermes pide «trae el extracto» y un recorrido fijo lo hace: solo entra a un si
 - **Qué no demuestra:** que el sitio permita automatizar, que funcione cuando venza la sesión o pida un código, ni que sirva para la cuenta de la empresa. Una cuenta personal no es evidencia para T6, que queda limitada a la de la empresa.
 - **Riesgos vistos:** la clave quedó en la bóveda de Hermes, el modelo elegido parecía estar en la nube, y Hermes creó y modificó por su cuenta una habilidad para iniciar sesión.
 
-**American Airlines no permite este uso sin autorización escrita,** ni a un programa ni a un agente ([enlaces y condiciones](../../../agente/portales/ENLACES.md)). Para T6, la persona abre el enlace, entra y aporta el dato, o se pide el permiso. — Explícito lo que dicen las condiciones
+**American Airlines no permite este uso sin autorización escrita,** ni a un programa ni a un agente ([enlaces y condiciones](../../../agente/integraciones/portales/ENLACES.md)). Para T6, la persona abre el enlace, entra y aporta el dato, o se pide el permiso. — Explícito lo que dicen las condiciones
 
 **Qué se propone, solo donde el sitio lo permita** — Inferido: la persona entra en una ventana visible, o el código usa un acceso guardado si Miki lo autoriza; el código de verificación siempre lo pone la persona; nuestro programa lee los datos. Ya está probado en un sitio inventado ([README](../README.md)). No se disfraza el navegador para evitar un bloqueo.
 

@@ -6,12 +6,12 @@ Las cuentas son funciones falsas y las facturas, inventadas. Un problema en una 
 import time
 from datetime import date
 
-import agente as lector_puntos
+import agente_millas as lector_puntos
 import pytest
 from starlette.testclient import TestClient
 from test_millas import LectorFalso
 
-from cuentas.registro import Registro
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 from servicio.recorrido import Recorrido
 

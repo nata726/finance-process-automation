@@ -61,7 +61,7 @@ def test_no_guarda_nombres_ni_textos_sueltos(tmp_path):
 
 
 def test_un_mes_completo_sin_movimientos_tambien_se_recuerda(tmp_path, monkeypatch):
-    import agente
+    import agente_millas as agente
     monkeypatch.setattr(agente, "BASE", tmp_path)
     (tmp_path / "datos").mkdir()
     leida = {"filas": [BOG_MDE], "sinEntender": [], "mesesSinDetalle": ["2026-09"],

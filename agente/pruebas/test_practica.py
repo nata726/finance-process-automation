@@ -4,12 +4,12 @@ import os
 import subprocess
 from pathlib import Path
 
+import practica
 from gastos_csv import leer, mas_reciente
 
-import practica
-from cuentas.registro import Registro
+from integraciones.cuentas.registro import Registro
 
-LAB = Path(practica.__file__).resolve().parent
+LAB = Path(practica.__file__).resolve().parents[1]
 
 
 def variables(ruta):
