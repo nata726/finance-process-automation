@@ -11,6 +11,12 @@ pedido: "IFCORE-619 · Proceso 1 · conciliación de recibos por titular"
 
 [Base central · siete puntos de ingeniería, SQL y pruebas](base-central/README.md) · Referencia de diseño probada con datos ficticios. Alojamiento pendiente de P-69.
 
+[Conectores e ingesta · ERP, Adobe, Excel del Project Manager y QuickBooks](conectores-ingesta/README.md) · Adaptadores, controles y prueba reproducible con datos ficticios.
+
+[PostgreSQL local · instalación y primera ingesta documental](postgresql-local/README.md) · Instancia aislada, verificación de Adobe, recuperación y preparación del corte del Project Manager.
+
+[Excel del Project Manager · ingeniería inversa y modelo relacional](excel-daniel/README.md) · Diccionario de tarjeta y cuenta corriente, control mensual y evidencia de PostgreSQL local.
+
 **Pregunta de Daniel** · ¿Cuántos cargos siguen sin recibo por titular a la hora del corte y por qué difiere el resultado de mi Excel?
 
 **Respuesta corta** · Tomamos una foto del módulo de gastos y otra del reporte de Daniel, de la misma compañía y hora. Buscamos cada cargo en ambas direcciones. Para los de Adobe mostramos si ya existe evidencia y si está vinculada. Una factura y su recibo pueden respaldar un solo cargo. Si el ERP sigue esperando el recibo, ese cargo sigue visible. Cada diferencia queda con motivo, evidencia y responsable.
