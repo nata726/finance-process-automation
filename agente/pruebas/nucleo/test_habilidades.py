@@ -49,3 +49,9 @@ def test_solo_lee_los_borradores_y_no_las_lecciones(monkeypatch):
                           {"key": "/propuestas/leccion.md", "value": {"content": "otra"}}]}
     cliente = SimpleNamespace(store=SimpleNamespace(search_items=buscar))
     assert asyncio.run(habilidades.borradores(cliente)) == {"revision-diaria": "uno\ndos"}
+
+
+def test_avisa_si_ya_hay_una_en_uso_con_ese_nombre(tmp_path):
+    """El borrador sigue en la memoria del agente después de aprobarlo: que no parezca pendiente."""
+    vistas = habilidades.guardar({"revision-diaria": BUENA, "cuentas-y-entrega": BUENA}, tmp_path)
+    assert {v["nombre"]: v["en_uso"] for v in vistas} == {"cuentas-y-entrega": True, "revision-diaria": False}

@@ -13,7 +13,7 @@ import httpx
 import yaml
 from langgraph_sdk import get_client
 
-from raiz import AGENTE
+from raiz import AGENTE, INSTRUCCIONES
 
 # isort: split
 from herramientas import DE_MILLAS, GENERALES
@@ -75,7 +75,8 @@ def guardar(borradores, carpeta=DESTINO):
             if archivo.exists() and archivo.read_text(encoding="utf-8") != texto:
                 archivo.replace(archivo.with_name("SKILL.anterior.md"))
             archivo.write_text(texto, encoding="utf-8")
-        vistas.append({"nombre": nombre, "archivo": archivo, "problemas": revisar(nombre, texto)})
+        vistas.append({"nombre": nombre, "archivo": archivo, "problemas": revisar(nombre, texto),
+                       "en_uso": nombre_valido(nombre) and (INSTRUCCIONES / "skills" / nombre).is_dir()})
     return vistas
 
 
@@ -96,10 +97,12 @@ def main():
         print(f"\n{v['nombre']!r}: {'tiene la forma correcta' if not v['problemas'] else 'le falta'}")
         for p in v["problemas"]:
             print(f"  - {p}")
+        if v["en_uso"]:
+            print("  Ya hay una en uso con ese nombre: compara antes de cambiarla.")
         if v["archivo"]:
             print(f"  Para leerla: {v['archivo']}")
     if vistas:
-        print("\nNinguna está en uso. La que apruebes se pasa a instrucciones/skills/ con sus pruebas.")
+        print("\nSon borradores: no se usan. El que apruebes se pasa a instrucciones/skills/ con sus pruebas.")
 
 
 if __name__ == "__main__":

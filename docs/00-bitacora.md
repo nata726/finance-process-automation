@@ -2759,3 +2759,19 @@ Lo encontró Natalia al usar el agente con las cuentas reales. Son dos fallos di
 - **Qué no cambia:** los permisos, las herramientas, las cuentas, lo que está en Drive ni el horario, que sigue apagado. Las reglas que protegen siguen en el texto que el agente lee siempre.
 - **Probadas el mismo día con el agente real:** en cuatro preguntas abrió la habilidad que tocaba, no entró a ninguna cuenta y dejó un borrador sin activarlo. Lo que dijo de las cuentas y de los fallos coincide con el registro. — Explícito (sesión del 2026-12-31)
 - **Corregido después de la prueba:** contaba como faltantes en Drive facturas antiguas que no son parte de la entrega pedida. Falta repetir esa pregunta. — Pendiente
+
+## 2026-12-31 — Primera habilidad propuesta por el agente
+
+- **Propuesta por el agente y aprobada por la responsable:** `revision-de-la-manana`, que responde qué falta hoy. — Explícito
+- **Alcance decidido:** solo cuentas de proveedores y Drive. LifeMiles y los reportes quedan fuera. — Explícito
+- **Qué se ajustó del borrador:** menos consultas, sin contar facturas antiguas como faltantes y una respuesta de diez líneas como máximo.
+- **Solo mira:** no entra a cuentas ni sube nada. Tampoco llega sola: el horario sigue apagado.
+- **Apagado corregido:** `make apagar-real` cerraba también la terminal de la conversación y podía cerrar el navegador. Ahora encender y apagar miran solo a quien atiende cada puerto.
+- **Falta:** probarla. El agente ya se reinició con ella. — Pendiente
+
+## 2026-12-31 — Cómo se crean y se documentan las habilidades
+
+- **Pedido de la responsable:** saber dónde están las habilidades, tener a mano lo que trae el repositorio del formato y poder crear una cada vez que el proyecto avance. — Explícito
+- **Carpeta nueva:** [las habilidades del agente](05-orquestacion/habilidades/README.md), con la guía, el registro de las diez y qué se usa del repositorio.
+- **En el método:** al cerrar la ficha de un producto se pregunta si merece una habilidad. Siempre se propone; la aprueba la responsable.
+- **Qué muestra el registro:** cinco se abrieron en una conversación real, una falta probarla y de cuatro no hay dato. Ninguna valida un proceso.
