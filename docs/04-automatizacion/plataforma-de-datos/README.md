@@ -110,9 +110,9 @@ Todo vive en [`agente/`](../../../agente/). La última columna separa lo probado
 
 | Pieza | Qué hace | A qué parte corresponde | Prueba |
 |---|---|---|---|
-| [`cuentas/registro.py`](../../../agente/cuentas/registro.py) | Guarda cada factura una sola vez y aprende en qué tarjeta cobra cada cuenta | `finance.invoices`, `finance.documents` | Descarga y registro, con cuentas reales autorizadas. Aprender la tarjeta, con datos ficticios |
-| [`analitica/adobe_csv.py`](../../../agente/analitica/adobe_csv.py) | Relee los PDF, bloquea lotes dañados y publica un CSV de una vez | Lote, publicación y versiones | Extracción y CSV, con datos reales |
-| [`analitica/powerquery/`](../../../agente/analitica/powerquery/) | Cinco consultas: origen, nombres de cuenta, reporte mensual, reporte por cuenta y controles | Presentación en Excel | Preparadas, sin ejecutar en Excel |
+| [`integraciones/cuentas/registro.py`](../../../agente/integraciones/cuentas/registro.py) | Guarda cada factura una sola vez y aprende en qué tarjeta cobra cada cuenta | `finance.invoices`, `finance.documents` | Descarga y registro, con cuentas reales autorizadas. Aprender la tarjeta, con datos ficticios |
+| [`procesos/analitica/adobe_csv.py`](../../../agente/procesos/analitica/adobe_csv.py) | Relee los PDF, bloquea lotes dañados y publica un CSV de una vez | Lote, publicación y versiones | Extracción y CSV, con datos reales |
+| [`procesos/analitica/powerquery/`](../../../agente/procesos/analitica/powerquery/) | Cinco consultas: origen, nombres de cuenta, reporte mensual, reporte por cuenta y controles | Presentación en Excel | Preparadas, sin ejecutar en Excel |
 | [`procesos/cruce_facturas.py`](../../../agente/procesos/cruce_facturas.py) | Une factura y cargo por importe, moneda y fecha; lo dudoso queda ambiguo | `finance.reconciliations` | Datos ficticios |
 | [`procesos/gastos_csv.py`](../../../agente/procesos/gastos_csv.py) y [`reporte_gastos.py`](../../../agente/procesos/reporte_gastos.py) | Leen la exportación del módulo y cuentan pendientes por titular | `reporting.vw_missing_receipts` | Datos ficticios |
 | [`procesos/comparar_reporte.py`](../../../agente/procesos/comparar_reporte.py) | Compara el recuento con el reporte del Project Manager y da la causa probable de cada diferencia | Etapa 1, modo sombra | Datos ficticios |
@@ -140,12 +140,12 @@ El diseño previo de la base está en [Base central y siguiente etapa](../../../
 | Un cargo sin moneda se emparejaba igual ([`cruce_facturas.py`](../../../agente/procesos/cruce_facturas.py)) | Unir importes de monedas distintas | **Corregido el 2026-12-31.** Sin moneda, pasa a revisión | Cruzar facturas |
 | El proveedor se reconocía si su nombre aparecía dentro de otro texto ([`cruce_facturas.py`](../../../agente/procesos/cruce_facturas.py)) | Tomar por propio un comercio de nombre parecido | **Corregido el 2026-12-31.** Se compara con sus nombres conocidos completos | Cruzar facturas |
 | Al confirmar un cruce se volvía a calcular todo el proveedor ([`servicio/cruce.py`](../../../agente/servicio/cruce.py)) | Dar por aprobada una pareja que la persona no vio | **Corregido el 2026-12-31.** Se confirma solo lo mostrado; lo que cambió vuelve a revisión | Cruzar facturas |
-| La subida a Drive toma todo lo pendiente del proveedor, no solo la cuenta que corre ([`registro.py`](../../../agente/cuentas/registro.py), líneas 68 a 70) | Mezclar cuentas y subir facturas por revisar | Limitar a la cuenta y excluir lo que está en revisión | Entregar o programar |
-| La subida no pregunta si el archivo ya está ([`drive.py`](../../../agente/cuentas/drive.py), líneas 29 a 37) | Duplicar si se pierde la respuesta | Buscar antes y releer después | Entregar o programar |
+| La subida a Drive toma todo lo pendiente del proveedor, no solo la cuenta que corre ([`registro.py`](../../../agente/integraciones/cuentas/registro.py), líneas 68 a 70) | Mezclar cuentas y subir facturas por revisar | Limitar a la cuenta y excluir lo que está en revisión | Entregar o programar |
+| La subida no pregunta si el archivo ya está ([`drive.py`](../../../agente/integraciones/cuentas/drive.py), líneas 29 a 37) | Duplicar si se pierde la respuesta | Buscar antes y releer después | Entregar o programar |
 | El registro no guarda versiones ni compañía | Perder el historial y no poder asignar empresa | Añadir versión y relación cuenta y compañía | Entregar o programar |
 | La agenda pide la descarga y después la anota ([`supervisor.py`](../../../agente/nucleo/supervisor.py), `_cumplir_agenda`) | Pedirla otra vez si se corta en medio | Anotar primero la intención y consultar antes de repetir | Entregar o programar |
-| La memoria de millas no guarda la cuenta ([`memoria.py`](../../../agente/puntos/memoria.py), líneas 44 a 59) | Mezclar millas de la empresa y del viajero | Añadir cuenta y dueño a la llave | Puntos |
-| El comprobador de millas concluye «No registrado» con plazos ya cargados ([`comprobador.html`](../../../agente/puntos/comprobador.html)) | Dar por perdidos unos puntos con un margen que nadie aprobó | No concluir hasta tener el margen (P-T6-M03) | Puntos |
+| La memoria de millas no guarda la cuenta ([`memoria.py`](../../../agente/integraciones/puntos/memoria.py), líneas 44 a 59) | Mezclar millas de la empresa y del viajero | Añadir cuenta y dueño a la llave | Puntos |
+| El comprobador de millas concluye «No registrado» con plazos ya cargados ([`comprobador.html`](../../../agente/integraciones/puntos/comprobador.html)) | Dar por perdidos unos puntos con un margen que nadie aprobó | No concluir hasta tener el margen (P-T6-M03) | Puntos |
 
 ## Qué hace cada herramienta
 

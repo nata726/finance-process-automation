@@ -7,9 +7,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from cuentas.drive import subir_pendientes
-from cuentas.factura_pdf import leer_adobe
-from cuentas.registro import Registro
+from integraciones.cuentas.drive import subir_pendientes
+from integraciones.cuentas.factura_pdf import leer_adobe
+from integraciones.cuentas.registro import Registro
 
 CLAVE = "clave-de-prueba-que-no-sirve-fuera"
 

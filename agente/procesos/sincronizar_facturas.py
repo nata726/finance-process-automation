@@ -10,13 +10,24 @@ Trae importes: es para personas, no para el modelo. No escribe en el libro del P
 """
 
 from collections import Counter
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
 
-from cuentas.novedades import NOVEDAD, hora_local
-from cuentas.registro import CORRIDA
+from integraciones.cuentas.actividad import (
+    DOCUMENTO,
+    ESTADO,
+    INGRESO,
+    PENDIENTE,
+    cuentas,
+    documentos,
+    ingresos,
+    pendientes,
+)
+from integraciones.cuentas.novedades import NOVEDAD, hora_local
+from integraciones.cuentas.registro import CORRIDA
 from servicio.pedidos import _hoja
 
 DE_CUENTA = ("proveedor", "nombre", "cuenta", "ultima_corrida", "ultimo_resultado", "registradas", "nuevas", "en_drive",
@@ -48,7 +59,7 @@ def _cuentas(facturas, corridas):
     for f in facturas:
         fila = filas.setdefault((f["proveedor"], f["cuenta"]), Counter())
         fila["registradas"] += 1
-        fila["en_drive" if f["enlace"] else "pendientes_de_drive"] += 1
+        fila["en_drive" if f["enlace"] or f["entrega"] else "pendientes_de_drive"] += 1
         fila["por_revisar"] += f["estado"] == "por revisar"
     ultimas = {}
     for c in corridas:
@@ -101,7 +112,7 @@ def sincronizar(registro, ruta):
     revisar = [{**f, "motivo": f["motivo"] or ("Se leyó con OCR." if f["lectura"] not in (None, "texto") else "Falta leer el PDF.")}
                for f in facturas if f["estado"] in ("por revisar", "descargada")]
     for f in buenas:
-        f["estado"] = "sincronizada" if f["enlace"] else f["estado"]
+        f["estado"] = "sincronizada" if f["enlace"] or f["entrega"] else f["estado"]
     esperado = _resumen(buenas, "proveedor", "numero", "moneda", "total")
     if any(veces > 1 for veces in esperado[0].values()):
         raise ControlError("Hay una factura repetida en el registro.")
@@ -112,10 +123,10 @@ def sincronizar(registro, ruta):
             raise ControlError("No se pudo leer el Excel anterior. Muévelo a otra carpeta y vuelve a sincronizar.") from None
         if antes - {(f["proveedor"], f["numero"]) for f in facturas}:
             raise ControlError("Al registro le faltan facturas que estaban en el Excel anterior.")
-    cuentas = _cuentas(facturas, corridas)
+    por_cuenta_ = _cuentas(facturas, corridas)
     libro = Workbook()
     libro.remove(libro.active)
-    _hoja(libro, "Cuentas", DE_CUENTA, _con_hora(cuentas))
+    _hoja(libro, "Cuentas", DE_CUENTA, _con_hora(por_cuenta_))
     entregas = registro.entregas_con_pago()
     if entregas:
         _hoja(libro, "Entrega", DE_ENTREGA, _con_hora(entregas), IMPORTES)
@@ -125,6 +136,13 @@ def sincronizar(registro, ruta):
     _hoja(libro, "Por revisar", POR_REVISAR, revisar, IMPORTES)
     _hoja(libro, "Corridas", CORRIDA, _con_hora(corridas))
     _hoja(libro, "Bitácora", NOVEDAD, _con_hora(registro.novedades(limite=1000)[::-1]))  # lo más nuevo arriba
+    # Para Power Query: una tabla por tema, con los mismos nombres siempre. «Corte» dice de cuándo es lo que se ve.
+    vistas = (("Estado", ESTADO, cuentas(registro)), ("Ingresos", INGRESO, ingresos(registro)), ("Documentos", DOCUMENTO, documentos(registro)),
+              ("Pendientes", PENDIENTE, pendientes(registro)))
+    for titulo, columnas, filas in vistas:
+        _hoja(libro, titulo, columnas, filas)
+    _hoja(libro, "Corte", ("vista", "filas", "corte"), [{"vista": t, "filas": len(f), "corte": hora_local(datetime.now(UTC).isoformat())} for t, _, f in vistas],
+          ("filas",))
     ruta.parent.mkdir(parents=True, exist_ok=True)
     temporal = ruta.with_name(f".{ruta.stem}.parcial.xlsx")
     try:
@@ -136,5 +154,5 @@ def sincronizar(registro, ruta):
     finally:
         temporal.unlink(missing_ok=True)
     registro.anotar_sincronizadas((f["proveedor"], f["clave"]) for f in buenas)
-    return {"estado": "publicado", "excel": str(ruta), "cuentas": len(cuentas), "facturas": len(buenas), "por_revisar": len(revisar),
-            "en_drive": sum(1 for f in facturas if f["enlace"])}
+    return {"estado": "publicado", "excel": str(ruta), "cuentas": len(por_cuenta_), "facturas": len(buenas), "por_revisar": len(revisar),
+            "en_drive": sum(1 for f in facturas if f["enlace"] or f["entrega"])}

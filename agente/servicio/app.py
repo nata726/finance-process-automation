@@ -117,13 +117,13 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
     def bajadas():
         if registro_facturas is not None:
             return registro_facturas
-        from cuentas.correr import registro  # el registro real vive fuera del repositorio
+        from integraciones.cuentas.correr import registro  # el registro real vive fuera del repositorio
 
         return registro()
 
     def del_recorrido():
         """El registro y las carpetas del recorrido: los de trabajo, o los inventados de la práctica."""
-        from cuentas import correr
+        from integraciones.cuentas import correr
 
         return bajadas() if registro_facturas is not None else correr.registro_practica() if practica else correr.registro()
 
@@ -174,28 +174,28 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
     gastos.conectar(cruce, corridas.reabiertos)
 
     def destinos():
-        from cuentas.correr import destinos_del_recorrido
+        from integraciones.cuentas.correr import destinos_del_recorrido
 
         return destinos_del_recorrido(practica)
 
     def subir():
-        from cuentas.correr import subir_todo
+        from integraciones.cuentas.correr import subir_todo
 
         return subir_todo(del_recorrido(), practica)
 
     def publicar():
-        from cuentas.correr import publicar_reporte
+        from integraciones.cuentas.correr import publicar_reporte
 
         return publicar_reporte(del_recorrido(), practica)
     recorrido = Recorrido(Path(base) / "recorrido", pasos_de_cuentas(facturas, millas, destinos, subir, publicar),
                           a_la_bitacora("recorrido"))
 
     def pedidos_en_practica():
-        from cuentas.correr import registro_practica_amazon
+        from integraciones.cuentas.correr import registro_practica_amazon
 
         return registro_practica_amazon()[0]
     if practica:
-        from cuentas.portal_amazon import cargos as cargos_inventados
+        from integraciones.cuentas.portal_amazon import cargos as cargos_inventados
 
         pedidos = Pedidos(bajadas if registro_facturas is not None else pedidos_en_practica, cargos_inventados, carpeta_cruce, PRACTICA)
     else:
@@ -242,8 +242,8 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             respuesta = await run_in_threadpool(recorrido.iniciar)
             return JSONResponse(respuesta, status_code=409 if respuesta["estado"] == "espera_turno" else 200)
         if ruta == "facturas":
-            from cuentas.correr import valido
-            from cuentas.navegacion import PROVEEDORES
+            from integraciones.cuentas.correr import valido
+            from integraciones.cuentas.navegacion import PROVEEDORES
 
             retomar = str(formulario.get("retomar") or "")
             cortado = await run_in_threadpool(facturas.ver, retomar) if retomar else None
@@ -260,7 +260,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
             if pedido and not CLAVE_PEDIDO.fullmatch(pedido):
                 return JSONResponse({"error": "la clave del pedido lleva letras, números y «:._-»"}, status_code=422)
             quien = "horario" if pedido else "chat" if formulario.get("pidio") == "chat" else "servicio"
-            respuesta = await run_in_threadpool(*((facturas.retomar, retomar) if retomar else (facturas.iniciar, proveedor, pedido, quien)))
+            respuesta = await run_in_threadpool(*((facturas.retomar, retomar) if retomar else (facturas.iniciar, proveedor, pedido, quien, formulario.get("otra_vez") == "1")))
             return JSONResponse(respuesta, status_code=409 if respuesta.get("estado", "espera_turno") == "espera_turno" else 200)
         if ruta == "reporte":
             reporte, pedido = str(formulario.get("reporte") or ""), str(formulario.get("clave") or "") or None
@@ -379,18 +379,24 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         return JSONResponse({"total": len(filas), "facturas": filas})
 
     async def ver_cuentas(request):
-        """Por cuenta: cuántas facturas hay, cuántas en Drive y cuántas por revisar. Sin importes."""
+        """Por cuenta: cuántas facturas hay, cuántas en Drive y cuántas por revisar, y a cuáles no hace falta entrar. Sin importes."""
         def juntar():
             from sincronizar_facturas import por_cuenta
 
+            from integraciones.cuentas.correr import base as carpeta_facturas
+            from integraciones.cuentas.correr import cuentas_de
+            from integraciones.cuentas.memoria import al_dia
+
+            listas = [] if practica else [al_dia(del_recorrido(), c, carpeta_facturas() / "adobe") for c in cuentas_de("adobe")]
+
             ultimo = recorrido.listar(limite=1)
-            return {**({"practica": AVISO} if practica else {}), "cuentas": por_cuenta(del_recorrido()), "entregas": [
+            return {**({"practica": AVISO} if practica else {}), "cuentas": por_cuenta(del_recorrido()), "al_dia": [c for c in listas if c], "entregas": [
                 {c: e[c] for c in ("cuenta", "mes", "factura", "recibo", "motivo", "actualizada")} for e in del_recorrido().entregas()], "ultimo": ultimo[0] if ultimo else None}
         return JSONResponse(await run_in_threadpool(juntar))
 
     async def ver_novedades(request):
         """La bitácora: lo que avisaron las corridas y n8n, en orden de hora, y lo que sigue pendiente. Sin importes ni correos."""
-        from cuentas.novedades import de_n8n, pendientes
+        from integraciones.cuentas.novedades import de_n8n, pendientes
         consulta = request.query_params
         limite = min(200, int(consulta["limite"])) if consulta.get("limite", "").isdigit() else 50
 
@@ -400,6 +406,14 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
                     "cuentas": anotado.resumen_por_cuenta(), "novedades": anotado.novedades(
                 consulta.get("desde") or None, consulta.get("cuenta") or None, limite, [de_n8n(e) for e in eventos.listar(limite=500)["eventos"]][::-1])}
         return JSONResponse(await run_in_threadpool(juntas))
+
+    async def ver_actividad(request):
+        """A qué cuentas se entró, qué pasó y desde dónde se sigue. Solo lee. Sin importes ni correos."""
+        from integraciones.cuentas.actividad import ver
+
+        consulta = request.query_params
+        dice = await run_in_threadpool(lambda: ver(del_recorrido(), consulta.get("desde") or None, consulta.get("cuenta") or None))
+        return JSONResponse({**({"practica": AVISO} if practica else {}), **dice})
 
     async def ver_cruce(request):
         proveedor = request.query_params.get("proveedor") or ""
@@ -438,6 +452,19 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         else:
             codigo, dice = await run_in_threadpool(cruce.confirmar, proveedor, una, quien)
         return JSONResponse(dice, status_code=codigo)
+
+    async def millas_a_drive(request):
+        from integraciones.cuentas import millas_drive
+
+        if practica:
+            return JSONResponse({"error": "en práctica no se sube nada a la carpeta compartida"}, status_code=409)
+        try:
+            nombres = (await request.json()).get("archivos")
+        except (ValueError, AttributeError):
+            nombres = None
+        if not isinstance(nombres, list) or not all(isinstance(n, str) for n in nombres):
+            return JSONResponse({"error": "faltan los nombres de los archivos"}, status_code=422)
+        return JSONResponse(await run_in_threadpool(millas_drive.entregar_guardados, nombres))
 
     async def exportar_cruce(request):
         proveedor = await _proveedor_del_cuerpo(request)
@@ -561,7 +588,7 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         if leer_quickbooks:
             companias = leer_quickbooks()
         else:
-            from conectores.quickbooks_api import leer_todas
+            from integraciones.conectores.quickbooks_api import leer_todas
 
             companias = leer_todas("desarrollo")
         rotulo = {"origen": PRACTICA, "aviso": QUICKBOOKS_DE_PRUEBA}
@@ -594,8 +621,10 @@ def crear_app(base, clave, hoy=date.today, lector_millas=None, avisar=None, avis
         Route("/gastos/pendientes/exportar", con_clave(exportar_pendientes), methods=["POST"]),
         Route("/pedidos", con_clave(ver_pedidos)),
         Route("/pedidos/exportar", con_clave(exportar_pedidos), methods=["POST"]),
+        Route("/millas/drive", con_clave(millas_a_drive), methods=["POST"]),
         Route("/cuentas", con_clave(ver_cuentas)),
         Route("/novedades", con_clave(ver_novedades)),
+        Route("/actividad", con_clave(ver_actividad)),
         Route("/cruce", con_clave(ver_cruce)),
         Route("/cruce/confirmar", con_clave(decidir_cruce), methods=["POST"]),
         Route("/cruce/rechazar", con_clave(decidir_cruce), methods=["POST"]),

@@ -1,6 +1,6 @@
 """El trabajo «obtener facturas de una cuenta»: entra a la cuenta del proveedor y baja las facturas que faltan.
 
-Es un trabajo largo: el servicio responde enseguida y el navegador corre en un hilo aparte (`cuentas/`).
+Es un trabajo largo: el servicio responde enseguida y el navegador corre en un hilo aparte (`integraciones/cuentas/`).
 Si el sitio pide un código de verificación, el trabajo queda en `esperando_codigo` y el servicio avisa una vez a n8n
 (`pedir_codigo_a`), que lo busca en el correo de la cuenta. Espera hasta que alguien lo entrega por
 `POST /trabajos/{id}/codigo`, o hasta que la persona lo escribe en la ventana. El código vive solo en memoria,
@@ -16,7 +16,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
-from cuentas.novedades import de_la_caida, pidiendo
+from integraciones.cuentas.novedades import de_la_caida, pidiendo
 
 ACTIVOS = ("en_proceso", "esperando_codigo")
 MENSAJES = {
@@ -34,6 +34,7 @@ FINALES = {
     "falta_codigo": ("detenido", "El código de verificación no llegó a tiempo. Se puede pedir otra vez."),
     "otro_sitio": ("detenido", "El ingreso llevó a un sitio que no es el del proveedor. No se escribió el acceso: "
                                "esa cuenta entra con otro servicio y hay que revisarla."),
+    "otra_cuenta": ("detenido", "La ventana tenía abierta la sesión de otra persona. No se bajó nada: hay que cerrar esa sesión y pedirla otra vez."),
     "no_se_pudo_escribir": ("detenido", "No se pudo escribir en el formulario de ingreso. Hay que revisarlo en la "
                                         "ventana."),
     "lista_ilegible": ("detenido", "Entró, pero la lista de pedidos no tiene la forma esperada. Hay que ajustar el agente."),
@@ -72,7 +73,7 @@ def _de_la_entrega(resultado):
 
 
 def correr_con_navegador(proveedor, pedir_codigo):
-    from cuentas.correr import correr  # el navegador solo se carga cuando hace falta
+    from integraciones.cuentas.correr import correr  # el navegador solo se carga cuando hace falta
 
     return correr(proveedor, pedir_codigo, decir=lambda _: None)
 
@@ -92,6 +93,8 @@ class Facturas:
             self._sql("ALTER TABLE trabajos ADD COLUMN retomado INTEGER")
         if "pidio" not in {c["name"] for c in self._sql("PRAGMA table_info(trabajos)")}:
             self._sql("ALTER TABLE trabajos ADD COLUMN pidio TEXT")
+        if "otra_vez" not in {c["name"] for c in self._sql("PRAGMA table_info(trabajos)")}:
+            self._sql("ALTER TABLE trabajos ADD COLUMN otra_vez INTEGER")
         for f in self._sql(f"SELECT * FROM trabajos WHERE estado IN ({', '.join('?' * len(ACTIVOS))})", *ACTIVOS):
             self._cortado(f)
 
@@ -153,8 +156,8 @@ class Facturas:
                   "WHERE trabajo = ?", estado, mensaje, json.dumps(resumen) if resumen is not None else None,
                   _ahora(), trabajo)
 
-    def iniciar(self, proveedor, clave=None, pidio="servicio"):
-        """`pidio`: quién lo pidió, para la traza. `clave` identifica el pedido (la agenda usa cuenta y día): repetirla devuelve el mismo trabajo, haya
+    def iniciar(self, proveedor, clave=None, pidio="servicio", otra_vez=False):
+        """`otra_vez`: entrar aunque la cuenta ya esté al día, porque la persona insistió. `pidio`: quién lo pidió, para la traza. `clave` identifica el pedido (la agenda usa cuenta y día): repetirla devuelve el mismo trabajo, haya
         terminado como haya terminado. Sin clave, como cuando lo pide una persona, siempre es un trabajo nuevo."""
         with self._cerrojo:
             previo = clave and self._sql("SELECT * FROM trabajos WHERE clave = ? AND proveedor = ?", clave, proveedor)
@@ -166,9 +169,9 @@ class Facturas:
                 return {"ruta": "facturas", "estado": "espera_turno", "trabajo": activos[0]["trabajo"],
                         "mensaje": MENSAJES["espera_turno"]}
             trabajo, ahora = f"f-{uuid.uuid4().hex[:12]}", _ahora()
-            self._sql("INSERT INTO trabajos (trabajo, proveedor, estado, mensaje, resumen, creado, actualizado, clave, pidio) "
-                      "VALUES (?, ?, 'en_proceso', ?, '{}', ?, ?, ?, ?)", trabajo, proveedor, MENSAJES["en_proceso"], ahora,
-                      ahora, clave, pidio)
+            self._sql("INSERT INTO trabajos (trabajo, proveedor, estado, mensaje, resumen, creado, actualizado, clave, pidio, otra_vez) "
+                      "VALUES (?, ?, 'en_proceso', ?, '{}', ?, ?, ?, ?, ?)", trabajo, proveedor, MENSAJES["en_proceso"], ahora,
+                      ahora, clave, pidio, int(bool(otra_vez)))
             sobre = self.ver(trabajo)  # la respuesta se arma antes de lanzar: siempre dice «en_proceso»
         threading.Thread(target=self._correr, args=(trabajo, proveedor), daemon=True).start()
         return sobre
@@ -203,9 +206,9 @@ class Facturas:
                                   "Qué hacer: escribirlo en la ventana y revisar que n8n esté encendido.", aviso["proveedor"])
 
     def _correr(self, trabajo, proveedor):
-        pidio = self._sql("SELECT pidio FROM trabajos WHERE trabajo = ?", trabajo)[0]["pidio"] or "servicio"
+        pedido = self._sql("SELECT pidio, otra_vez FROM trabajos WHERE trabajo = ?", trabajo)[0]
         try:
-            with pidiendo(pidio):
+            with pidiendo(pedido["pidio"] or "servicio", pedido["otra_vez"], trabajo):
                 resultado = self._correr_cuenta(proveedor, lambda simulado=None: self._pedir_codigo(trabajo, simulado))
         except Exception as error:  # noqa: BLE001 - un fallo del navegador no debe dejar el trabajo colgado
             if not getattr(error, "anotado", None):  # si la corrida ya lo dejó en la bitácora, no se repite
@@ -233,10 +236,15 @@ class Facturas:
                    "drive": drive.get("drive", "pendiente"), "subidas": drive.get("subidas", 0)}
         mensaje = (f"{_plural(resumen['nuevas'], 'factura nueva', 'facturas nuevas')}; "
                    f"{resumen['ya_estaban']} ya estaban. Drive: {resumen['drive']}.")
+        if resultado.get("al_dia"):  # se respondió de memoria
+            mensaje = resultado["al_dia"]
         if cuentas:
             resumen["cuentas"] = cuentas
             faltan = [c["cuenta"] for c in cuentas if c["estado"] != "completado"]
             mensaje = f"{len(cuentas) - len(faltan)} de {len(cuentas)} cuentas terminaron. {mensaje}"
+            de_memoria = [c["cuenta"] for c in cuentas if c.get("al_dia")]
+            if de_memoria:
+                mensaje += f" No se entró a {', '.join(de_memoria)}: ya se habían pedido y están al día."
             if faltan:
                 mensaje += f" No terminaron: {', '.join(faltan)}."
         if resultado.get("por_revisar"):  # no cuadran o se leyeron con OCR: las mira una persona antes de usarlas

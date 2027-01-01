@@ -6,7 +6,7 @@ el mismo día de la factura o pocos días después. Lo que no es claro no se adi
 
 from cruce_facturas import cruzar
 
-from cuentas.registro import Registro
+from integraciones.cuentas.registro import Registro
 
 A, B = "aa…@ejemplo.com", "bb…@ejemplo.com"
 

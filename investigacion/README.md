@@ -26,6 +26,7 @@ El proceso 6, caja semanal, todavía no tiene informe. Lo que tiene que decidir 
 
 **También vigentes:**
 
+- [Ingeniería de datos financieros · Proceso 1](arquitectura/ingenieria-datos-financieros/README.md) · Conciliación de recibos por titular entre ERP, Adobe y el reporte de Daniel, con ejemplo de Power Query y controles de cierre.
 - [Pendientes para la documentación](pendientes-para-documentacion.md): lista abierta de lo que debería cambiar en `docs/`.
 - Plantillas: [modelos de tarea](plantillas/plantilla-modelos-tarea.md), [ficha de cuenta](plantillas/ficha-de-cuenta.md) y [nota de reunión](plantillas/nota-de-reunion.md).
 - [Tablero](tablero.base): todas las notas, por proceso, por vigencia y por tema.

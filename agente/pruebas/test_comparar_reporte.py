@@ -4,11 +4,10 @@ import csv
 import json
 from collections import Counter
 
+import practica
 import pytest
 from comparar_reporte import comparar, escribir, leer_reporte, main
 from openpyxl import Workbook, load_workbook
-
-import practica
 
 
 def gasto(ident, persona="Persona Uno", fecha="2026-12-01", importe="-10.00", comercio="COMERCIO", tarjeta="1111", recibo="falta",

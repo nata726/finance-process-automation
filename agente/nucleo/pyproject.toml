@@ -20,12 +20,14 @@ dev = ["pytest>=8,<10"]
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["pruebas"]
-pythonpath = ["."]
+testpaths = ["../pruebas/nucleo"]
+addopts = "--confcutdir=../pruebas/nucleo"
+pythonpath = [".", ".."]
 
 [tool.ruff]
 line-length = 120
 target-version = "py312"
+src = [".", ".."]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

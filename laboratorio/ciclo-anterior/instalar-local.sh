@@ -36,13 +36,13 @@ import json, sys
 from datetime import date, timedelta
 from pathlib import Path
 base = Path(sys.argv[1])
-sys.path[:0] = [str(base / "programa" / c) for c in ("comun", "procesos", "conectores")]
+sys.path[:0] = [str(base / "programa" / c) for c in ("comun", "procesos", "integraciones/conectores")]
 from caso_llc import extractos
 politica = json.loads((base / "programa/conductores/politica.json").read_text(encoding="utf-8"))
 politica["version"] = "local-ficticia-1"
 politica["fuentes"].update(servidor_de_correo="mx.google.com", portal=False)
 (base / "caso/politica-ciclo.json").write_text(json.dumps(politica, ensure_ascii=False, indent=2), encoding="utf-8")
-fichas = json.loads((base / "programa/conectores/accesos.ejemplo.json").read_text(encoding="utf-8"))
+fichas = json.loads((base / "programa/integraciones/conectores/accesos.ejemplo.json").read_text(encoding="utf-8"))
 for f in fichas:
     f["vence"] = (date.today() + timedelta(days=90)).isoformat()
 (base / "caso/accesos.json").write_text(json.dumps(fichas, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -19,7 +19,7 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parent.parent
 # Las piezas comunes viven en agente/. Instalado con instalar-local.sh, todo queda en una sola carpeta.
 AGENTE = LAB if (LAB / "procesos").is_dir() else LAB.parents[1] / "agente"
-for carpeta in (AGENTE, AGENTE / "comun", AGENTE / "procesos", AGENTE / "conectores", LAB / "registro"):
+for carpeta in (AGENTE, AGENTE / "comun", AGENTE / "procesos", AGENTE / "procesos/demo", AGENTE / "integraciones/conectores", LAB / "registro"):
     sys.path.insert(0, str(carpeta))
 
 from caso_llc import crear_caso, extractos  # noqa: E402
@@ -43,7 +43,7 @@ def preparar(base):
     politica = json.loads((LAB / "conductores/politica.json").read_text(encoding="utf-8"))
     politica["modo"], politica["fuentes"]["portal"] = "copia", False
     (base / "politica-ciclo.json").write_text(json.dumps(politica), encoding="utf-8")
-    (base / "accesos.json").write_text((AGENTE / "conectores/accesos.ejemplo.json").read_text(encoding="utf-8"), encoding="utf-8")
+    (base / "accesos.json").write_text((AGENTE / "integraciones/conectores/accesos.ejemplo.json").read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def correo(base, clase):

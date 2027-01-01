@@ -112,8 +112,104 @@ Una decisión guarda autor, fecha, motivo, valor anterior y la evidencia que se 
 | `lineas` y `articulos` | El detalle de cada factura |
 | `versiones` | `finance.invoice_versions` |
 | `corridas` | `automation.extraction_batches` |
+| `hechos` | `automation.audit_log`, solo de los ingresos y las entregas |
+| `cuentas` (sin instalar) | Las cuentas autorizadas, con su empresa y su carpeta |
+| `entregas` y `salidas` (la segunda, sin instalar) | `automation.deliveries`: el control de cada mes y cada documento enviado |
+| `seguimiento` (sin instalar) | Qué filas ya tiene la hoja de Drive |
 
 Es una base en un archivo. Cuando se decida dónde vive la base común, se pasa con esta correspondencia.
+
+### El registro local, tabla por tabla
+
+Lo que hay hoy más lo que está listo para instalar (2026-12-31). No es la base común, que sigue sin decidir (P-69).
+
+```mermaid
+erDiagram
+    CUENTAS ||--o{ CORRIDAS : "se pide"
+    CORRIDAS ||--o{ HECHOS : "deja"
+    CORRIDAS ||--o{ FACTURAS : "baja"
+    FACTURAS ||--o| RECIBOS : "tiene"
+    FACTURAS ||--o{ VERSIONES : "cambia"
+    CUENTAS ||--o{ ENTREGAS : "debe cada mes"
+    CUENTAS ||--o{ SALIDAS : "envía"
+    FACTURAS ||--o{ SALIDAS : "sale como"
+    CUENTAS {
+        text cuenta PK
+        text proveedor
+        text empresa
+        text carpeta
+        text estado
+    }
+    CORRIDAS {
+        text corrida PK
+        text proveedor
+        text trabajo
+        text titular
+        text estado
+        text inicio
+        text fin
+    }
+    HECHOS {
+        text hecho PK
+        text corrida FK
+        text tipo
+        text visita
+        text intento
+        text reto
+        text hora
+    }
+    FACTURAS {
+        text proveedor PK
+        text clave PK
+        text titular
+        text huella
+        text corrida FK
+    }
+    RECIBOS {
+        text proveedor PK
+        text clave PK
+        text estado
+        text huella
+        text corrida FK
+    }
+    VERSIONES {
+        text proveedor FK
+        text clave FK
+        text huella
+        text corrida FK
+    }
+    ENTREGAS {
+        text proveedor PK
+        text cuenta PK
+        text mes PK
+        text factura
+        text recibo
+    }
+    SALIDAS {
+        text entrega PK
+        text cuenta FK
+        text periodo
+        text tipo
+        int version
+        text estado
+        text huella
+    }
+```
+
+| Tema | Cómo se resuelve |
+|---|---|
+| **Identificadores** | No cambian. El de una entrega sale de destino, proveedor, cuenta, mes, tipo, referencia y huella: repetirla da el mismo |
+| **No se repite** | Una factura por proveedor y clave; una entrega por mes, cuenta y proveedor; una salida por documento, destino y versión; una sola confirmación por entrega |
+| **Versiones** | Otro contenido con la misma referencia es una versión nueva. Si la anterior pudo llegar a Drive, decide una persona |
+| **De dónde salió** | Cada fila lleva su corrida, y la corrida, el trabajo que la pidió |
+| **Actualizar** | Los hechos y la bitácora solo se agregan. Las demás filas cambian de estado |
+| **Borrar** | Nada se borra. Por cuánto tiempo se guarda está sin decidir |
+| **Titular** | Una marca que distingue dos cuentas sin guardar el correo. No sale en ninguna vista |
+| **Cambios de estructura** | Solo agregan. El único que no, la llave de las entregas, se hace en una copia y se revierte |
+
+**Las diez capas, de la fuente a la auditoría:** fuentes (portales, ERP y QuickBooks) → pedido → corrida y hechos → documento guardado en el equipo → lectura y validación → registro → salida hacia Drive → comprobación → vistas del Excel y de la hoja → bitácora.
+
+**Las vistas para Power Query** van en el mismo `Facturas.xlsx`: Estado, Ingresos, Documentos, Pendientes y Corte. Siempre con los mismos nombres. Si algo no cuadra, queda el archivo anterior con su fecha.
 
 ### Qué llena la lectura del ERP
 

@@ -122,7 +122,7 @@ security add-generic-password -U -s finanzas-adobe-<nombre> -a "<correo de la cu
 
 ```bash
 cd "$AGENTE"
-uv run python -m cuentas adobe:<nombre>
+uv run python principal.py cuentas adobe:<nombre>
 ```
 
 Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un código, la persona lo escribe ahí. Al terminar imprime un resumen con el estado, cuántas facturas nuevas hubo y cuántas ya estaban.
@@ -131,7 +131,7 @@ Se abre una ventana de navegador propia de esa cuenta. Si el sitio pide un códi
 
 ```bash
 cd "$AGENTE"
-FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python -m cuentas adobe:todas
+FACTURAS_CUENTAS="adobe:<nombre-uno>, adobe:<nombre-dos>" uv run python principal.py cuentas adobe:todas
 ```
 
 - En la lista van solo las cuentas que ya funcionan. No se deduce del llavero, para no insistir con claves rechazadas.
@@ -152,7 +152,7 @@ make conversar        # o en el chat: http://localhost:3000
 
 - Enciende el servicio, el asistente y el chat con las cuentas reales. No tiene horarios, no manda correos y no sube a Drive.
 - La primera vez deja la lista de cuentas de Adobe en `salidas/real/cuentas-adobe.txt`: las que ya tienen ventana y acceso guardado. Si existe la lista de entrega, solo las activas: a las pendientes no se entra. Se borran las que no se quieran y se vuelve a encender.
-- En el chat se escribe «actualiza las cuentas» y se aprueba el permiso. Recorre Adobe, Amazon y LifeMiles, y al final actualiza `Facturas.xlsx`. Si una cuenta falla, sigue con las demás y dice el motivo.
+- En el chat se escribe «actualiza las cuentas» y empieza enseguida, sin otra aprobación. Recorre Adobe, Amazon y LifeMiles, y al final actualiza `Facturas.xlsx`. Si una cuenta falla, sigue con las demás y dice el motivo.
 - Si un sitio pide un código o «soy humano», la persona lo hace en la ventana. Con LifeMiles, después avisa en el chat.
 - Se apaga con `make apagar-real`.
 
@@ -160,16 +160,16 @@ make conversar        # o en el chat: http://localhost:3000
 
 ```bash
 cd "$AGENTE"
-uv run python -m cuentas clave-drive
-uv run python -m cuentas entregar 2026-11 2026-12 adobe:<nombre>
-uv run python -m cuentas entregar 2026-11 2026-12
-uv run python -m cuentas resumen                          # cómo va cada cuenta: última vez, fallos seguidos y qué hacer
-uv run python -m cuentas novedades                        # qué pasó, en orden; acepta un día y una cuenta
+uv run python principal.py cuentas clave-drive
+uv run python principal.py cuentas entregar 2026-11 2026-12 adobe:<nombre>
+uv run python principal.py cuentas entregar 2026-11 2026-12
+uv run python principal.py cuentas resumen                          # cómo va cada cuenta: última vez, fallos seguidos y qué hacer
+uv run python principal.py cuentas novedades                        # qué pasó, en orden; acepta un día y una cuenta
 ```
 
 - La primera orden es de una sola vez: crea la clave del flujo, la guarda en el llavero y la deja copiada para pegarla en su credencial de n8n. No la muestra.
 - La segunda hace una sola cuenta; la tercera, todas las de `salidas/real/entrega-adobe.txt`, una a la vez.
-- La dirección del flujo va en `salidas/real/entrega-url.txt`.
+- La dirección del flujo va en `salidas/real/entrega-url.txt`. LifeMiles tiene su propio flujo y su dirección va en `salidas/real/lifemiles-url.txt`; la clave es la misma.
 - Lo que ya está no se repite. Para bajarlo de nuevo se añade `--otra-vez recibo` o `--otra-vez factura`.
 - El proceso y sus reglas están en [suscripciones a Drive](../04-automatizacion/plataforma-de-datos/6-suscripciones-a-drive.md).
 

@@ -21,8 +21,8 @@ Qué hace el agente en cada cuenta, de principio a fin, y qué tiene que quedar 
 | 4 | Cada ingreso queda registrado: cuándo, qué se extrajo y qué resultado hubo | Una fila por ingreso, también si falla, con quién lo pidió y por qué falló | El alias del buzón de cada código, [abajo](#qué-queda-escrito-de-cada-ingreso) |
 | 5 | El agente recuerda lo que ya hizo | Lo lee del registro antes de entrar. No repite lo que ya está | Copia de seguridad del registro |
 | 6 | Se registran todos los códigos | Su uso, en la fila del ingreso: quién lo resolvió, cuánto tardó y si sirvió. [Nunca el número](#el-código-se-registra-su-uso-no-el-número) | De qué buzón salió |
-| 7 | Sirve para varios proveedores, cada uno con varias cuentas: Adobe, Amazon, Uber y los que sigan | El ingreso ya separa proveedor y cuenta. Drive y el control mensual todavía dan por hecho Adobe | [Una estructura que admita más](#varios-proveedores-y-varias-cuentas) |
-| 8 | n8n deja anotado al final qué se extrajo, con fecha y hora | **No existe.** El flujo guarda el PDF y responde con el enlace. El rastro está en el registro del agente | [La fila al final del flujo](#la-fila-que-deja-n8n-al-final) |
+| 7 | Sirve para varios proveedores, cada uno con varias cuentas: Adobe, Amazon, Uber y los que sigan | El ingreso ya separa proveedor y cuenta. El control mensual y las carpetas ya distinguen el proveedor en una copia probada, sin instalar | Instalarlo y autorizar la [migración del registro](../04-automatizacion/viabilidad/2026-12-31-trazabilidad-por-cuenta.md) |
+| 8 | n8n deja anotado al final qué se extrajo, con fecha y hora | Construido en una copia y probado con una hoja inventada. El rastro real sigue en el registro del agente | [Crear la hoja y su flujo](#la-fila-que-deja-n8n-al-final) en n8n, con autorización |
 
 ## El mapa completo
 
@@ -82,16 +82,16 @@ Tres niveles, siempre los mismos. — Propuesto
 
 ## La fila que deja n8n al final
 
-Pedido de la responsable del proyecto (2026-12-31): que el mismo flujo registre qué se extrajo, la fecha y la hora. — Explícito · Diseño propuesto, sin construir
+Pedido de la responsable del proyecto (2026-12-31): que el mismo flujo registre qué se extrajo, la fecha y la hora. — Explícito · Instalado en el agente el 2026-12-31; la hoja falta crearla en n8n
 
 Una hoja en la carpeta compartida, con dos pestañas unidas por el número de corrida:
 
 | Pestaña | Una fila por | Columnas |
 |---|---|---|
-| **Ingresos** | Cada vez que se intenta entrar, también si falla | Fecha y hora, proveedor, cuenta, quién lo pidió, resultado, cuántos documentos nuevos y repetidos, qué hacer, corrida |
-| **Documentos** | Cada documento que llega a Drive | Fecha y hora, proveedor, cuenta, mes, tipo, nombre, si se guardó o ya estaba, enlace, corrida |
+| **Ingresos** | Cada vez que se intenta entrar, también si falla | Corrida, fecha, inicio y fin, proveedor, cuenta, quién lo pidió, cómo entró, si se comprobó el acceso, resultado de la extracción, nuevos, repetidos, pendientes, resultado de la entrega y próxima acción |
+| **Documentos** | Cada documento, llegue o no a Drive | Documento, corrida, proveedor, cuenta, mes, tipo, referencia, cuándo se extrajo y se entregó, estado, si se creó o ya estaba, referencia de Drive y quién lo comprobó |
 
-- **El agente avisa el cierre de cada ingreso.** n8n solo se entera de lo que le llega: sin ese aviso, un ingreso que falla o que no trae nada nuevo no dejaría fila.
+- **El agente manda las filas al terminar la entrega.** Van también los ingresos que fallan o no traen nada nuevo. Cada fila tiene su identificador: si algo cambia después, se actualiza la misma.
 - **Es la copia para mirar.** La versión que manda es el registro del agente, que también guarda lo que pasa si n8n se cae.
 - **Si la hoja falla, el documento se guarda igual** y la fila se envía después, sin repetirla.
 - **Nunca lleva** importes, correos, claves ni el número del código.
@@ -219,7 +219,7 @@ El número vence en minutos y no sirve para seguir el rastro. Guardarlo dejaría
 
 ## Qué queda escrito de cada ingreso
 
-Una fila por ingreso, también si falla. Todo lo demás se une a ella por su número de corrida. — Confirmado en [`registro.py`](../../agente/cuentas/registro.py)
+Una fila por ingreso, también si falla. Todo lo demás se une a ella por su número de corrida. — Confirmado en [`registro.py`](../../agente/integraciones/cuentas/registro.py)
 
 | Pregunta | Dato | Hoy |
 |---|---|---|
@@ -235,7 +235,22 @@ Una fila por ingreso, también si falla. Todo lo demás se une a ella por su nú
 | ¿Dónde quedó? | El enlace de Drive, tras comprobar que llegó idéntico | Sí |
 | ¿Cómo terminó? | Un estado con nombre, qué pasó y qué hacer | Sí |
 | Si se cayó, ¿dónde? | La última pantalla y la clase de error, sin copiar su texto | Sí |
-| ¿Cuántas veces se entró a cada cuenta? | Un resumen por cuenta: ingresos, última vez y último resultado | Sí. También cuenta los fallos seguidos |
+| ¿Cuántas veces se entró a cada cuenta? | Un resumen por cuenta: corridas, visitas, autenticaciones y accesos, cada uno por separado | Sí. De lo anterior al 2026-12-31 dice «sin dato» |
+
+### Una corrida no es un acceso
+
+Desde el 2026-12-31 cada cosa se anota por separado, con su hora. — Confirmado en [`hechos.py`](../../agente/integraciones/cuentas/hechos.py) · Probado con datos inventados
+
+| Qué pasó | Visitas | Autenticaciones | Accesos |
+|---|---|---|---|
+| Falló antes de abrir la página | 0 | 0 | 0 |
+| La sesión seguía abierta | 1 | 0 | 1 |
+| El sitio rechazó la clave | 1 | 1 | 0 |
+| Entró y bajó diez documentos | 1 | 1 | 1 |
+| Entró, y después se cayó Drive | 1 | 1 | 1 |
+| Solo se revisó que todo funcione | 0 | 0 | 0 |
+
+**Un acceso está confirmado si se sabe de quién es la sesión:** porque se escribió la clave de esa cuenta o porque la página muestra su correo. Si no, queda «sin comprobar». En Adobe y Amazon falta confirmar en qué parte de la página se lee.
 
 ## Si algo deja de funcionar
 
@@ -255,6 +270,35 @@ Pedido de la responsable del proyecto (2026-12-31): que quede en el registro y q
 - **El agente lo sabe antes de responder:** recibe las cuentas que no funcionaron la última vez, con cuántos fallos seguidos llevan, qué pasó, qué hacer y cuándo entraron bien por última vez.
 - **Una persona lo ve en la terminal,** con [una orden](operacion-desde-la-terminal.md).
 - **Lo que no cubre:** si el equipo o el servicio están apagados, nadie escribe. El agente dice entonces que no pudo leer el registro.
+
+## Si se corta a mitad de una entrega
+
+Cada documento se anota antes de enviarlo. Al volver, el agente mira en qué quedó y sigue desde ahí. — Instalado el 2026-12-31
+
+```mermaid
+stateDiagram-v2
+    state "Por enviar" as porEnviar
+    state "Enviando" as enviando
+    state "Confirmada" as confirmada
+    state "Por verificar" as porVerificar
+    state "En conflicto" as conflicto
+    state "Fallida" as fallida
+    [*] --> porEnviar
+    porEnviar --> enviando: Se anota y se envía
+    enviando --> confirmada: Drive tiene lo mismo
+    enviando --> porVerificar: Se perdió la respuesta
+    enviando --> conflicto: Hay otro con ese nombre
+    enviando --> fallida: No salió del equipo
+    porVerificar --> confirmada: Se encontró en Drive
+    porVerificar --> enviando: No estaba en Drive
+    fallida --> enviando: Se reintenta
+    conflicto --> enviando: Una persona lo resolvió
+    confirmada --> [*]
+```
+
+- **Con el documento en el equipo no se vuelve a entrar** a la cuenta.
+- **El horario insiste cinco veces como máximo.** Después espera a una persona.
+- **Si solo falla la hoja de seguimiento,** se repite solo la hoja.
 
 ## La memoria
 
@@ -278,8 +322,8 @@ El detalle de las tres memorias está en [el agente en un servidor](agente-en-se
 
 | Hoy | Riesgo | Cambio propuesto |
 |---|---|---|
-| El control mensual usa cuenta y mes como llave, sin el proveedor ([`registro.py`](../../agente/cuentas/registro.py)) | Dos proveedores con el mismo nombre de cuenta se pisan. Con Adobe solo no pasa | Añadir el proveedor a la llave, sin perder lo guardado |
-| El [flujo que ordena por mes y cuenta](../../agente/servicio/n8n/README.md) acepta únicamente Adobe | Amazon va a otra carpeta, sin ese orden | Sumar el proveedor a la lista permitida |
+| El control mensual usa cuenta y mes como llave, sin el proveedor ([`registro.py`](../../agente/integraciones/cuentas/registro.py)) | Dos proveedores con el mismo nombre de cuenta se pisan. Con Adobe solo no pasa | **Hecho en una copia.** La migración conserva todo y se puede revertir. Aplicarla al registro real necesita autorización |
+| El [flujo que ordena por mes y cuenta](../../agente/integraciones/n8n/README.md) acepta únicamente Adobe | Amazon va a otra carpeta, sin ese orden | **Preparado:** en el flujo propuesto cada destino tiene su carpeta y sus documentos. Falta decidir la carpeta de Amazon |
 | La entrega da por hecho una factura y un recibo por mes | En Amazon hay muchos pedidos por mes, y no se sabe si se pedirá recibo | Definir qué documentos completan el mes de cada proveedor |
 
 ## En qué orden se construye
@@ -289,8 +333,8 @@ Primero con datos inventados y con su prueba. — Propuesto
 | Orden | Qué | Se da por hecho cuando |
 |---|---|---|
 | 1 — **hecho** con datos inventados | Completar el rastro: quién pidió, por qué falló, detalle del código y resumen por cuenta | De un archivo de Drive se llega a quién lo pidió, y nada de lo escrito trae el número del código |
-| 2 | Los tres niveles: proveedor, cuenta y documento, en la lista, el control del mes y Drive | Dos proveedores con la misma cuenta y mes conviven, y lo de Adobe sigue igual |
-| 3 | La fila que deja n8n al final | Un ingreso bueno, uno sin novedades y uno que falla dejan su fila; repetir no la duplica |
+| 2 — **hecho**, instalado el 2026-12-31 | Los tres niveles: proveedor, cuenta y documento, en la lista, el control del mes y Drive | Dos proveedores con la misma cuenta y mes conviven, y lo de Adobe sigue igual |
+| 3 — **hecho** en una copia, sin crear en n8n | La fila que deja n8n al final | Un ingreso bueno, uno sin novedades y uno que falla dejan su fila; repetir no la duplica |
 | 4 | Amazon en el mismo orden de Drive, y su primera corrida real con pocos días | La persona compara lo bajado con la página |
 | 5 | Uber | Está decidida la vía y se conocen las cuentas |
 | 6 | Código por n8n para otro proveedor | Hay autorización del buzón, y si n8n falla la persona puede seguir |

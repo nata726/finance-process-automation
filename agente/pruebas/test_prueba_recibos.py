@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from openpyxl import Workbook, load_workbook
 
-CARPETA = Path(__file__).resolve().parents[1] / "analitica" / "recibos"
+CARPETA = Path(__file__).resolve().parents[1] / "procesos" / "analitica" / "recibos"
 sys.path.insert(0, str(CARPETA))
 import prueba_recibos as pr
 

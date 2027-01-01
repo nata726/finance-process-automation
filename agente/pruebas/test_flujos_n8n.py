@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-CARPETA = Path(__file__).resolve().parent.parent / "servicio" / "n8n"
+CARPETA = Path(__file__).resolve().parent.parent / "integraciones" / "n8n"
 FLUJOS = sorted(CARPETA.rglob("*.json"))
 NOMBRES = [str(f.relative_to(CARPETA)) for f in FLUJOS]
 
@@ -25,6 +25,7 @@ EN_N8N = {
     "Finanzas · Consultar al agente", "Finanzas · Órdenes del agente", "Finanzas · Errores del agente",
     "Finanzas · Facturas de proveedores", "Finanzas · Facturas a Drive",
     "Finanzas · Códigos de Amazon", "Finanzas · Suscripciones a Drive",
+    "Finanzas · LifeMiles a Drive",
 }
 
 

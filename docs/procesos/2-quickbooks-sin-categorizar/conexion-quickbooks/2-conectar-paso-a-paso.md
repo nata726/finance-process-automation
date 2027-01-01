@@ -27,7 +27,7 @@ http://localhost:8790/quickbooks
 
 4. Pulsar **Save**, recargar la página y comprobar que siguen las dos.
 5. En **Keys and credentials**, sección de desarrollo, encender «Show credentials» y copiar Client ID y Client secret.
-6. Copiar `conectores/.env.example` como `conectores/.env` y pegar los dos datos después del `=`:
+6. Copiar `integraciones/conectores/.env.example` como `integraciones/conectores/.env` y pegar los dos datos después del `=`:
 
 ```
 QUICKBOOKS_DESARROLLO_CLIENT_ID=
@@ -41,7 +41,7 @@ El botón **Get production keys** no se usa aquí: es para las compañías reale
 Desde la carpeta `agente`:
 
 ```bash
-uv run python -m conectores.quickbooks_api conectar
+uv run python -m integraciones.conectores.quickbooks_api conectar
 ```
 
 1. Se abre el navegador. Hay 15 minutos para terminar.
@@ -54,7 +54,7 @@ Se hace una vez por compañía. No hay que repetirlo en cada consulta.
 ## Parte 3. Comprobar
 
 ```bash
-uv run python -m conectores.quickbooks_api probar
+uv run python -m integraciones.conectores.quickbooks_api probar
 ```
 
 Si salió bien, muestra algo así. Los números son inventados:
@@ -75,8 +75,8 @@ La última línea **no es un error**: es un límite de la API. No muestra import
 | Qué dice | Dónde | Qué hacer |
 |---|---|---|
 | «El valor del parámetro de consulta redirect_uri no es válido» | Navegador | La dirección no está registrada o no es idéntica. Repetir la parte 1, pasos 2 a 4. Pasó el 2026-12-31 y así se resolvió |
-| «Falta llenar en conectores/.env» | Terminal | Pegar los datos que nombra el mensaje |
-| «QuickBooks no reconoce la aplicación» | Terminal | Los datos están incompletos o son de producción: corregirlos en `conectores/.env` |
+| «Falta llenar en integraciones/conectores/.env» | Terminal | Pegar los datos que nombra el mensaje |
+| «QuickBooks no reconoce la aplicación» | Terminal | Los datos están incompletos o son de producción: corregirlos en `integraciones/conectores/.env` |
 | «Ya hay otra conexión esperando en este equipo» | Terminal | Terminarla en el navegador o cerrarla con Control + C |
 | «No se autorizó: no llegó una respuesta válida» | Terminal | Se canceló o pasaron los 15 minutos: repetir `conectar` |
 | «Todavía no hay compañías conectadas» | Terminal | Hacer la parte 2 |
@@ -90,7 +90,7 @@ Vale para un chat, un correo, una captura o un documento.
 
 1. Borrar el mensaje o el archivo.
 2. Generar otro Client secret en **Keys and credentials**. — Por confirmar en pantalla
-3. Cambiarlo en `conectores/.env`.
+3. Cambiarlo en `integraciones/conectores/.env`.
 4. Correr `probar`. Si pide volver a conectar, repetir la parte 2.
 
 Las claves nunca se envían por chat ni se copian en un documento.

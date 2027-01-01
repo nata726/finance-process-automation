@@ -8,9 +8,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 from openpyxl import load_workbook
 
-from cuentas import codigo_correo, portal_amazon
-from cuentas import correr as corrida
-from cuentas.registro import Registro
+from integraciones.cuentas import codigo_correo, portal_amazon
+from integraciones.cuentas import correr as corrida
+from integraciones.cuentas.registro import Registro
 
 CLAVE, CODIGO = "clave-inventada-de-n8n", "918273"
 

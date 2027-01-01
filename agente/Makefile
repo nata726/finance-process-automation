@@ -20,7 +20,7 @@ DE_REAL         := PUERTO_SERVICIO=8780 PUERTO_AGENTE=2024 CORRIDA=salidas/real
 # «make conversar» va a lo real. Con PRACTICA=1, a los datos inventados.
 PUERTO_CONVERSAR = $(if $(PRACTICA),$(PUERTO_AGENTE),2024)
 
-.PHONY: ayuda preparar lint pruebas demo conversar configurar-practica datos-practica comparar practica real apagar-real salud salud-real informe ciclo apagar _terminal-limpia _servicio _agente _servicio-real _agente-real _chat _esperar
+.PHONY: ayuda preparar lint pruebas demo conversar habilidades configurar-practica datos-practica comparar practica real apagar-real salud salud-real informe ciclo apagar _terminal-limpia _servicio _agente _servicio-real _agente-real _chat _esperar _cerrar-ventana-practica
 
 ayuda: ## Muestra esta lista
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-20s %s\n", $$1, $$2}'
@@ -40,16 +40,16 @@ pruebas: _terminal-limpia ## Corre las pruebas automáticas: modelo falso, sin r
 	cd ../laboratorio/ciclo-anterior && SIN_NAVEGADOR=1 uv run --project ../../agente pytest -q --ignore=pruebas/test_hermes.py
 
 demo: ## Demostración completa con un caso inventado; no usa modelo, red ni cuentas
-	./finanzas.sh demo directo
+	./procesos/demo/finanzas.sh demo directo
 
 configurar-practica: ## Crea la configuración local de práctica, sin mostrar claves ni pisar la que haya: MODELO=proveedor:modelo
-	@uv run python practica.py configurar "$(MODELO)"
+	@uv run python comun/practica.py configurar "$(MODELO)"
 
 datos-practica: ## Deja una exportación de gastos inventada: CORTE=1, 2 (más nueva), 3 (casos raros) o danado (incompleta)
-	@uv run python practica.py datos "$(CORTE)"
+	@uv run python comun/practica.py datos "$(CORTE)"
 
 comparar: ## Compara un corte con el reporte del Project Manager: EXPORTACION=… REPORTE=… SALIDA=…. Sin nada, usa los de práctica
-	@if [ -z "$(EXPORTACION)$(REPORTE)" ]; then uv run python practica.py datos 3 && uv run python procesos/comparar_reporte.py $(CORRIDA)/gastos/corte-3.csv $(CORRIDA)/reporte-inventado.csv || echo "En la práctica es a propósito: hay un cargo inventado sin explicación."; \
+	@if [ -z "$(EXPORTACION)$(REPORTE)" ]; then uv run python comun/practica.py datos 3 && uv run python procesos/comparar_reporte.py $(CORRIDA)/gastos/corte-3.csv $(CORRIDA)/reporte-inventado.csv || echo "En la práctica es a propósito: hay un cargo inventado sin explicación."; \
 	else uv run python procesos/comparar_reporte.py "$(EXPORTACION)" "$(REPORTE)" $(if $(SALIDA),--salida "$(SALIDA)"); fi
 
 practica: _terminal-limpia ## Solo para revisar el código: enciende todo con datos inventados
@@ -60,10 +60,11 @@ practica: _terminal-limpia ## Solo para revisar el código: enciende todo con da
 	@[ ! -f "$(CHAT)/package.json" ] || echo "Chat: http://localhost:$(PUERTO_CHAT)  (con «localhost»: en 127.0.0.1 abre, pero no responde)"
 
 real: _terminal-limpia ## Enciende el chat con las cuentas reales: sin horarios, sin correos y sin subir a Drive
-	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1 || lsof -ti tcp:$(PUERTO_AGENTE) >/dev/null 2>&1; then \
+	@if lsof -ti tcp:$(PUERTO_SERVICIO) -sTCP:LISTEN >/dev/null 2>&1 || lsof -ti tcp:$(PUERTO_AGENTE) -sTCP:LISTEN >/dev/null 2>&1; then \
 	  echo "La práctica estaba encendida: se apaga primero."; $(MAKE) --no-print-directory apagar; fi
+	@$(MAKE) --no-print-directory _cerrar-ventana-practica
 	@mkdir -p salidas/real
-	@uv run python practica.py configurar-real
+	@uv run python comun/practica.py configurar-real
 	@$(MAKE) --no-print-directory $(DE_REAL) _servicio-real _agente-real _chat _esperar
 	@$(MAKE) --no-print-directory $(DE_REAL) salud
 	@echo "Cuentas de Adobe que se actualizan: salidas/real/cuentas-adobe.txt"
@@ -74,6 +75,9 @@ conversar: ## Habla con el agente de las cuentas reales, desde la terminal. PEDI
 	  echo "El agente está apagado. Enciéndelo con: $(if $(PRACTICA),make practica,make real)"; exit 1; fi
 	@echo "$(if $(PRACTICA),Agente de práctica: los datos son inventados.,Agente con las cuentas reales.)"
 	@cd nucleo && AGENTE_SERVIDOR="http://127.0.0.1:$(PUERTO_CONVERSAR)" exec uv run python conversar.py $(if $(PEDIDO),"$(PEDIDO)")
+
+habilidades: ## Muestra las habilidades que propuso el agente y las copia para revisarlas. No activa ninguna
+	@cd nucleo && AGENTE_SERVIDOR="http://127.0.0.1:$(PUERTO_CONVERSAR)" uv run python habilidades.py
 
 apagar-real: ## Apaga lo que encendió «make real»
 	@$(MAKE) --no-print-directory $(DE_REAL) apagar
@@ -102,25 +106,31 @@ ciclo: _terminal-limpia ## Un ciclo del supervisor en seco: dice lo que haría, 
 	cd nucleo && uv run python supervisor.py ciclo --en-seco --env configuracion/practica/.env.prueba
 
 apagar: ## Apaga servicio, asistente y chat, y comprueba que los puertos queden libres
+	@$(MAKE) --no-print-directory _cerrar-ventana-practica
 	@for nombre in chat agente servicio; do \
 	  if [ -f $(CORRIDA)/$$nombre.pid ]; then p=$$(cat $(CORRIDA)/$$nombre.pid); pkill -P $$p 2>/dev/null; kill $$p 2>/dev/null; rm -f $(CORRIDA)/$$nombre.pid; fi; \
 	done; sleep 1; \
 	for puerto in $(PUERTO_CHAT) $(PUERTO_AGENTE) $(PUERTO_SERVICIO); do \
-	  p=$$(lsof -ti tcp:$$puerto 2>/dev/null); [ -z "$$p" ] || kill $$p 2>/dev/null; \
+	  p=$$(lsof -ti tcp:$$puerto -sTCP:LISTEN 2>/dev/null); [ -z "$$p" ] || kill $$p 2>/dev/null; \
 	done; sleep 1; \
 	queda=""; for puerto in $(PUERTO_CHAT) $(PUERTO_AGENTE) $(PUERTO_SERVICIO); do \
-	  if lsof -ti tcp:$$puerto >/dev/null 2>&1; then echo "  sigue ocupado el puerto $$puerto"; queda=1; fi; \
+	  if lsof -ti tcp:$$puerto -sTCP:LISTEN >/dev/null 2>&1; then echo "  sigue ocupado el puerto $$puerto"; queda=1; fi; \
 	done; \
 	[ -z "$$queda" ] && echo "Apagado: los tres puertos quedaron libres." || exit 1
 
 # --- piezas internas ---
+
+# La ventana de LifeMiles de la práctica sigue viva al apagar y ocupa la conexión de la real. Solo cierra la de esta carpeta.
+_cerrar-ventana-practica:
+	@pkill -f "$(CURDIR)/[s]alidas/practica/puntos/chrome-debug" || true
+	@pkill -f "$(CURDIR)/[i]ntegraciones/puntos/agente_millas.py _portal" || true
 
 _terminal-limpia:
 	@malas=""; for v in $(RIESGO); do if [ -n "$${!v:-}" ]; then malas="$$malas $$v"; fi; done; \
 	if [ -n "$$malas" ]; then echo "Esta terminal tiene variables que pisan a las de práctica:$$malas"; echo "Abre una terminal nueva o quítalas con: unset$$malas"; exit 1; fi
 
 _servicio:
-	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; \
+	@if lsof -ti tcp:$(PUERTO_SERVICIO) -sTCP:LISTEN >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; \
 	elif [ ! -f servicio/.env ]; then echo "Falta servicio/.env. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
 	else \
 	  ( set -a; . servicio/.env; set +a; \
@@ -131,12 +141,12 @@ _servicio:
 	  echo "  servicio: encendiendo en $(PUERTO_SERVICIO)"; fi
 
 _servicio-real:
-	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; exit 1; \
+	@if lsof -ti tcp:$(PUERTO_SERVICIO) -sTCP:LISTEN >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; exit 1; \
 	elif [ ! -f servicio/.env ]; then echo "Falta servicio/.env. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
 	else \
 	  ( set -a; . servicio/.env; set +a; \
 	    export AGENTE_PUERTO=$(PUERTO_SERVICIO) AGENTE_DATOS="$$PWD/salidas/agente-real" AGENTE_MILLAS_MODO=lifemiles FACTURAS_PERSONA=1 PLAYWRIGHT_BROWSERS_PATH="$(NAVEGADORES)"; \
-	    export FACTURAS_CUENTAS="$$(uv run python practica.py cuentas-adobe)" AGENTE_CEREBRO_URL="http://127.0.0.1:$(PUERTO_AGENTE)"; \
+	    export FACTURAS_CUENTAS="$$(uv run python comun/practica.py cuentas-adobe)" AGENTE_CEREBRO_URL="http://127.0.0.1:$(PUERTO_AGENTE)"; \
 	    export AGENTE_PRACTICA= FACTURAS_PRACTICA= AGENTE_AVISOS= N8N_CODIGOS_URL= FACTURAS_SUBIR_URL= FACTURAS_VISTA= ; \
 	    unset FACTURAS_BASE PUNTOS_BASE; \
 	    nohup uv run python -m servicio > $(CORRIDA)/servicio.log 2>&1 < /dev/null & echo $$! > $(CORRIDA)/servicio.pid ); \
@@ -150,7 +160,7 @@ _agente-real:
 	echo "  asistente: encendiendo en $(PUERTO_AGENTE)"
 
 _agente:
-	@if lsof -ti tcp:$(PUERTO_AGENTE) >/dev/null 2>&1; then echo "  asistente: ya hay algo escuchando en $(PUERTO_AGENTE)"; \
+	@if lsof -ti tcp:$(PUERTO_AGENTE) -sTCP:LISTEN >/dev/null 2>&1; then echo "  asistente: ya hay algo escuchando en $(PUERTO_AGENTE)"; \
 	elif [ ! -f nucleo/configuracion/practica/.env.prueba ]; then echo "Falta nucleo/configuracion/practica/.env.prueba. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
 	elif ! grep -qE '^AGENTE_MODELO=.+:.+' nucleo/configuracion/practica/.env.prueba; then echo "Falta el modelo: escribe AGENTE_MODELO=proveedor:modelo en nucleo/configuracion/practica/.env.prueba"; exit 1; \
 	else \
@@ -160,7 +170,7 @@ _agente:
 	  echo "  asistente: encendiendo en $(PUERTO_AGENTE)"; fi
 
 _chat:
-	@if lsof -ti tcp:$(PUERTO_CHAT) >/dev/null 2>&1; then echo "  chat: ya hay algo escuchando en $(PUERTO_CHAT)"; \
+	@if lsof -ti tcp:$(PUERTO_CHAT) -sTCP:LISTEN >/dev/null 2>&1; then echo "  chat: ya hay algo escuchando en $(PUERTO_CHAT)"; \
 	elif [ ! -f "$(CHAT)/package.json" ]; then echo "  chat: no está en $(CHAT). Indica su carpeta con: make practica CHAT=/ruta/al/chat"; exit 1; \
 	else \
 	  registro="$$PWD/$(CORRIDA)"; \

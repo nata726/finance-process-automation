@@ -59,9 +59,9 @@ Los dos recuentos miden cosas distintas. La bandeja se muestra como «sin dato»
 
 | Qué | Dónde |
 |---|---|
-| La conexión y sus dos órdenes | [quickbooks_api.py](../../../../agente/conectores/quickbooks_api.py) |
-| El modelo del archivo de configuración, sin datos | [.env.example](../../../../agente/conectores/.env.example) |
+| La conexión y sus dos órdenes | [quickbooks_api.py](../../../../agente/integraciones/conectores/quickbooks_api.py) |
+| El modelo del archivo de configuración, sin datos | [.env.example](../../../../agente/integraciones/conectores/.env.example) |
 | Las pruebas | [test_quickbooks_api.py](../../../../agente/pruebas/test_quickbooks_api.py) |
-| Lo que sabe el asistente de este reporte | [Guía del asistente](../../../../agente/nucleo/skills/quickbooks-sin-categorizar/SKILL.md) |
+| Lo que sabe el asistente de este reporte | [Guía del asistente](../../../../agente/instrucciones/skills/quickbooks-sin-categorizar/SKILL.md) |
 
 El proceso completo está en [QuickBooks sin categorizar](../README.md).

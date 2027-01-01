@@ -62,7 +62,7 @@ flowchart TB
     anota -->|"No"| sigue["Sigue en la lista"]
 ```
 
-El agente no entra a las cuentas. American Airlines exige permiso escrito para usar herramientas de IA y Expedia no admite robots (P-31): [enlaces y condiciones](../../../agente/portales/ENLACES.md).
+El agente no entra a las cuentas. American Airlines exige permiso escrito para usar herramientas de IA y Expedia no admite robots (P-31): [enlaces y condiciones](../../../agente/integraciones/portales/ENLACES.md).
 
 ## En qué orden se miran los pendientes
 

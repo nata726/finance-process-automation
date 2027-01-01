@@ -15,9 +15,9 @@ Cómo se coordinan las piezas, de punta a punta. La propuesta completa está en 
 | Pieza | Papel | Dónde | Etiqueta |
 |---|---|---|---|
 | **Núcleo: agente persistente** | Orquesta, vigila, explica, responde al Project Manager y aprende con aprobación. Nunca calcula cifras ni aprueba | [`cerebro/`](../../../agente/nucleo/README.md) | Explícito |
-| **n8n** | Entrada: lee el correo y la carpeta, dispara por horario, reparte por ruta y envía los correos | [`servicio/n8n/`](../../../agente/servicio/n8n) | Explícito |
+| **n8n** | Entrada: lee el correo y la carpeta, dispara por horario, reparte por ruta y envía los correos | [`servicio/n8n/`](../../../agente/integraciones/n8n) | Explícito |
 | **Servicio de Finanzas** | Manos con reglas fijas: copia de Excel, aprobación, cancelaciones, millas y eventos | [`servicio/`](../../../agente/servicio/README.md) | Explícito |
-| **Agente de login de millas** | Entra a LifeMiles con el acceso del Llavero, lee 12 meses, normaliza y compara | [`puntos/`](../../../agente/puntos/README.md) | Explícito |
+| **Agente de login de millas** | Entra a LifeMiles con el acceso del Llavero, lee 12 meses, normaliza y compara | [`puntos/`](../../../agente/integraciones/puntos/README.md) | Explícito |
 | **Project Manager** | Aprueba copias y lecciones; pregunta al núcleo | Correo y chat | Explícito |
 
 ## 2. Arquitectura

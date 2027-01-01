@@ -65,7 +65,7 @@ Cada vez que se abre, la dirección cambia. Cuando exista el servidor, el túnel
 
 ## Conectarlo a n8n
 
-Todos los flujos, con lo que hace cada uno y cuáles hay hoy en n8n, están en el [índice de flujos](n8n/README.md).
+Todos los flujos, con lo que hace cada uno y cuáles hay hoy en n8n, están en el [índice de flujos](../integraciones/n8n/README.md).
 
 1. Importar en n8n los cinco workflows, desde el menú de tres puntos, «Import from File»: `n8n/agente-finanzas.json`, `n8n/agente-finanzas-aprobar.json`, `n8n/agente-finanzas-millas.json`, `n8n/agente-finanzas-errores.json` y `n8n/agente-finanzas-consultar.json`. En «Lanzar aprobación» y «Lanzar millas» del principal, elegir «Finanzas · Aprobar copia» y «Finanzas · Millas». En los ajustes del primero, elegir el segundo como «Error Workflow».
    **Para analizar la plantilla de extractos en PDF:** `n8n/agente-finanzas-extractos-pdf.json` («Finanzas · Extractos PDF») tiene la forma de la plantilla pública «Extracto bancario PDF a Google Sheets con IA». La diferencia es que n8n solo trae el PDF, y leerlo y controlar los saldos lo hace el servicio. Cada franja tiene una nota que compara la plantilla con la adaptación. No se publica junto al principal, porque los dos leen la carpeta Entrada; en operación, los PDF entran por el principal.
@@ -143,15 +143,15 @@ El «Financial agent» de n8n responde en Slack cómo va la automatización. Usa
 Es la ruta de millas. **Corre en el equipo, no en Docker,** porque usa una ventana de Chrome del equipo. Fabián dijo que LifeMiles no se puede poner en un servidor.
 
 1. **Pedido:** n8n pide `POST /trabajos` con `ruta=millas`, `programa=lifemiles` y su dirección de retorno en `aviso_url`. El servicio responde «en_proceso» enseguida.
-2. **Abre la cuenta:** el agente abre Chrome en LifeMiles con `puntos/agente.py` y Playwright.
+2. **Abre la cuenta:** el agente abre Chrome en LifeMiles con `integraciones/puntos/agente_millas.py` y Playwright.
 3. **Entra solo, una vez:** si falta la sesión, toma el acceso del Llavero del Mac, pulsa «Correo o número Lifemiles», escribe y continúa.
    - Si LifeMiles pide un código de verificación, queda en «esperando_inicio_sesion», avisa a n8n y la persona lo escribe en la ventana. Después se responde con `POST /trabajos/{id}/sesion-lista`. Lo espera hasta 3 veces.
    - Si no hay acceso guardado, la persona entra a mano de la misma forma.
    - Si el sitio rechaza el acceso o muestra un captcha, se detiene y no lo vuelve a intentar, para no bloquear la cuenta.
 4. **Abre toda la actividad:** va a la actividad, pulsa «Mostrar más actividad» (hasta 12 veces) y «Mostrar transacciones» en cada mes. No pulsa nada más.
 5. **Lee, recuerda y compara:**
-   - `puntos/lifemiles.py` lee la forma de la página: mes, total del mes y, por movimiento, fecha, vuelo, ruta, tiquete y millas. Los movimientos de aliados no traen fecha en la página: quedan con el primer día del mes y la nota «sin fecha en la página». Un mes está completo si lo que se ve suma su total.
-   - `puntos/memoria.py` guarda cada movimiento una sola vez, normalizado y con una huella. Leer otra vez no duplica nada; dos movimientos idénticos del mismo día siguen siendo dos. También recuerda los meses que se leyeron completos.
+   - `integraciones/puntos/lifemiles.py` lee la forma de la página: mes, total del mes y, por movimiento, fecha, vuelo, ruta, tiquete y millas. Los movimientos de aliados no traen fecha en la página: quedan con el primer día del mes y la nota «sin fecha en la página». Un mes está completo si lo que se ve suma su total.
+   - `integraciones/puntos/memoria.py` guarda cada movimiento una sola vez, normalizado y con una huella. Leer otra vez no duplica nada; dos movimientos idénticos del mismo día siguen siendo dos. También recuerda los meses que se leyeron completos.
    - Compara vuelo por vuelo con todo lo que recuerda, no solo con lo que se ve ese día. Avisa a n8n con un resumen (vuelos, registrados, movimientos conocidos y nuevos) y una fila por vuelo.
 
 **El acceso de LifeMiles:**

@@ -8,7 +8,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 from starlette.testclient import TestClient
 
-from cuentas.registro import Registro
+from integraciones.cuentas.registro import Registro
 from servicio.app import crear_app
 
 CLAVE = "clave-de-prueba-que-no-sirve-fuera"

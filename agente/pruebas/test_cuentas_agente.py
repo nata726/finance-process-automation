@@ -9,10 +9,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from playwright.sync_api import sync_playwright
 
-from cuentas import portal_practica
-from cuentas.factura_pdf import leer_adobe
-from cuentas.navegacion import Proveedor, obtener
-from cuentas.registro import Registro
+from integraciones.cuentas import portal_practica
+from integraciones.cuentas.factura_pdf import leer_adobe
+from integraciones.cuentas.navegacion import Proveedor, obtener
+from integraciones.cuentas.registro import Registro
 
 
 @pytest.fixture
@@ -81,7 +81,7 @@ def test_si_el_sitio_cambia_de_tabla_a_tarjetas_sigue_bajando_sin_repetir(practi
 
 
 def test_la_corrida_de_practica_usa_un_codigo_nuevo_y_baja_las_facturas(tmp_path, monkeypatch):
-    from cuentas import correr as corrida
+    from integraciones.cuentas import correr as corrida
 
     monkeypatch.setenv("FACTURAS_PRACTICA", "1")
     monkeypatch.setenv("FACTURAS_PRACTICA_OCULTA", "1")

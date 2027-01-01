@@ -14,7 +14,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 # Las piezas comunes viven en agente/. Instalado con instalar-local.sh, todo queda en una sola carpeta.
 AGENTE = RAIZ if (RAIZ / "procesos").is_dir() else RAIZ.parents[1] / "agente"
-for carpeta in (AGENTE / "comun", AGENTE / "procesos", AGENTE / "portales", AGENTE):
+for carpeta in (AGENTE / "comun", AGENTE / "procesos", AGENTE / "procesos/demo", AGENTE / "integraciones/portales", AGENTE):
     sys.path.insert(0, str(carpeta))
 
 from anyio import to_thread  # noqa: E402

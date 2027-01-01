@@ -199,6 +199,8 @@ Todo producto que llega a operación tiene una ficha de una página con estos ap
 9. **Limitaciones conocidas** y casos que no cubre.
 10. **Responsable** de operarlo y de mantenerlo.
 
+Al cerrar la ficha se responde también: **¿esto merece una habilidad para el agente?** Cuándo sí y cuándo no está en la [guía de habilidades](05-orquestacion/habilidades/guia.md#cuándo-vale-la-pena).
+
 ### Cadena de trazabilidad
 
 Cualquier comportamiento del producto se puede seguir hacia atrás hasta su origen:

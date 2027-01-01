@@ -18,7 +18,7 @@ def local(tmp_path, monkeypatch):
     crear_caso(f.CASO, date.today())
     politica = json.loads((LAB / "conductores/politica.json").read_text(encoding="utf-8"))
     (f.CASO / "politica-ciclo.json").write_text(json.dumps(politica), encoding="utf-8")
-    (f.CASO / "accesos.json").write_text((AGENTE / "conectores/accesos.ejemplo.json").read_text(encoding="utf-8"), encoding="utf-8")
+    (f.CASO / "accesos.json").write_text((AGENTE / "integraciones/conectores/accesos.ejemplo.json").read_text(encoding="utf-8"), encoding="utf-8")
     f.BANDEJA.mkdir()
     f.lanzados = []
     real = f.subprocess.run

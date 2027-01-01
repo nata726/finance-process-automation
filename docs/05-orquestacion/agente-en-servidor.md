@@ -173,6 +173,21 @@ Lo que pasó se responde siempre con la primera, nunca con lo que el modelo recu
 | Contenedor | El que hay solo trae el servicio | Sumar cuentas, agente, supervisor y navegador |
 | Hora | La del Mac | Fijar la zona horaria |
 
+## Qué está listo para esa mudanza
+
+Revisión del 2026-12-31, sin desplegar nada.
+
+| Tema | Hoy | Falta |
+|---|---|---|
+| Reinicio | Reconoce lo que quedó a medias y sigue sin repetir documentos. La parte de las entregas se instaló el 2026-12-31; falta la primera entrega real | Que los servicios arranquen solos |
+| Copia y restauración | Hay copias hechas a mano | Copia diaria y ensayo de restauración. Copiar con la orden de respaldo de la base, no el archivo abierto |
+| Un solo equipo a la vez | Un candado impide dos corridas en el mismo equipo | Entre dos equipos no protege: por eso el registro se muda y no se copia |
+| Supervisión | Dice hace cuánto revisó por última vez | Una alerta que salga desde otro lugar, para que avise también si el servidor se apaga |
+| Claves | Llavero del Mac | Gestor de claves de la empresa (P-61) |
+| Navegador | Una carpeta de sesión por cuenta | Probar una cuenta desde el servidor |
+| n8n | Terminó el periodo de prueba: no ejecuta flujos | Un plan activo o su versión en el servidor |
+| Costos | Sin calcular | Servidor, n8n y modelo de lenguaje: los cotiza quien los administre |
+
 ## El riesgo principal
 
 Un portal puede bloquear la dirección de un servidor, según la contraparte técnica [27:15] (P-61). Por eso se prueba antes de mudar todo:

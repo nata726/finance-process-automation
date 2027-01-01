@@ -37,7 +37,7 @@ COLUMNAS = ("fecha_cargo", "comercio", "tarjeta", "importe", "moneda", "estado",
 
 def leer_cargos_ficticios(ruta):
     """Los cargos que esperan recibo, del ERP inventado, con el cliente MCP de solo lectura del laboratorio."""
-    conectores = str(Path(__file__).resolve().parents[1] / "conectores")
+    conectores = str(Path(__file__).resolve().parents[1] / "integraciones" / "conectores")
     if conectores not in sys.path:
         sys.path.insert(0, conectores)
     import mcp_lectura

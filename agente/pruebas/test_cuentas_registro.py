@@ -3,8 +3,8 @@
 from datetime import date
 from decimal import Decimal
 
-from cuentas.factura_pdf import leer_adobe
-from cuentas.registro import Registro
+from integraciones.cuentas.factura_pdf import leer_adobe
+from integraciones.cuentas.registro import Registro
 
 TEXTO = """Receptor de factura
 PERSONA FICTICIA
@@ -55,7 +55,7 @@ def test_lo_que_se_lista_para_el_agente_no_trae_importes(tmp_path):
 def test_revalidar_vuelve_a_leer_lo_ya_bajado_y_anota_si_cuadra(tmp_path):
     from fpdf import FPDF
 
-    from cuentas.correr import revalidar
+    from integraciones.cuentas.correr import revalidar
 
     def pdf(lineas):
         doc = FPDF()

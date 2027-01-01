@@ -11,7 +11,9 @@ Cómo se coordinan las piezas que ya existen: quién pide, quién decide, quién
 
 > **Cada herramienta y la traza.** Qué hace cada herramienta del asistente, cuáles piden permiso y la hoja que deja cada sesión: [la orquestación del agente](orquestacion-del-agente.md).
 
-> **Dónde vive cada cosa.** El código que orquesta está en [`agente/`](../../agente/README.md), y los flujos, en su [índice](../../agente/servicio/n8n/README.md). El código se cita como ruta.
+> **Las habilidades.** Cómo se crea una, cómo se prueba y de dónde salió cada una: [las habilidades del agente](habilidades/README.md).
+
+> **Dónde vive cada cosa.** El código que orquesta está en [`agente/`](../../agente/README.md), y los flujos, en su [índice](../../agente/integraciones/n8n/README.md). El código se cita como ruta.
 
 **Cómo se hizo (2026-12-28).** Lectura completa del código y de la documentación previa de orquestación, con una verificación independiente que intentó refutar cada afirmación: de 21, quedaron 13 confirmadas, 6 precisadas y 2 corregidas. Después, una corrida de práctica local.
 
@@ -45,7 +47,7 @@ flowchart TB
     revisar -->|"Una persona aprueba"| persona
 ```
 
-**Qué responde hoy cada uno.** La lista única es `agente/catalogo.json`; el asistente la lee con `ver_reportes`. — Probado (ficticio)
+**Qué responde hoy cada uno.** La lista única es `agente/procesos/catalogo.json`; el asistente la lee con `ver_reportes`. — Probado (ficticio)
 
 | Reporte | Guía del asistente | Qué responde hoy |
 |---|---|---|
@@ -96,7 +98,7 @@ stateDiagram-v2
 | **Chat** | Es donde el Project Manager pide el trabajo y aprueba cada permiso. Aplicación web en un repositorio aparte, conectada al asistente por una dirección local | No contiene lógica de Finanzas | Confirmado |
 | **Asistente** (el núcleo) | Planifica, consulta el estado, encarga trabajos y explica. Construido sobre LangGraph (`nucleo/agente.py`) | No calcula cifras, no aprueba y no cambia reglas. Es una instrucción, no un bloqueo técnico | Confirmado |
 | **Servicio de reglas** | Hace el trabajo con reglas fijas y guarda cada trabajo con su estado (`servicio/`) | No decide con criterio: aplica lo escrito | Confirmado, Probado |
-| **Acceso a cuentas** | Entra al portal de un proveedor con Playwright, en una ventana de navegador propia por cuenta, y descarga las facturas que faltan (`cuentas/`) | No guarda ni muestra la contraseña; no insiste si el sitio lo frena | Confirmado, Probado con cuentas reales el 2026-12-28 |
+| **Acceso a cuentas** | Entra al portal de un proveedor con Playwright, en una ventana de navegador propia por cuenta, y descarga las facturas que faltan (`integraciones/cuentas/`) | No guarda ni muestra la contraseña; no insiste si el sitio lo frena | Confirmado, Probado con cuentas reales el 2026-12-28 |
 | **n8n** | Conecta el correo y Drive: entrega códigos, manda avisos, sube archivos y recibe órdenes | No decide ni lleva el horario | Confirmado |
 | **Supervisor** | Lleva el único horario. Programa sin modelo de lenguaje que revisa la salud cada 15 minutos y deja un informe (`nucleo/supervisor.py`) | No reintenta ingresos a cuentas ni aprobaciones | Confirmado, Probado |
 | **Personas** | El Project Manager aprueba; la Gerencia autoriza el uso de datos y cuentas reales; Tecnología provee servidor y secretos | — | Confirmado |
@@ -157,8 +159,6 @@ sequenceDiagram
     participant N8n
     ProjectManager->>Chat: Pide las facturas de una cuenta
     Chat->>Asistente: Pasa el pedido
-    Asistente->>Chat: Pide permiso para entrar
-    ProjectManager->>Chat: Aprueba
     Asistente->>Servicio: Crea el trabajo de facturas
     Servicio->>AccesoCuentas: Pide la descarga
     AccesoCuentas->>Portal: Entra con la credencial del llavero
@@ -173,10 +173,10 @@ sequenceDiagram
     Asistente-->>Chat: Resume el resultado
 ```
 
-- El asistente se detiene y pide permiso antes de entrar a una cuenta. — Confirmado (`nucleo/agente.py`)
-- Cada cuenta usa su propia ventana de navegador, que queda abierta y conserva la sesión; por eso el sitio casi nunca vuelve a pedir código. — Confirmado (`cuentas/correr.py`)
+- El asistente entra a una cuenta solo si una persona lo pide en su conversación; entonces trabaja directo. Si el pedido viene de otro programa, se detiene y pide permiso. — Confirmado (`nucleo/permisos.py`)
+- Cada cuenta usa su propia ventana de navegador, que queda abierta y conserva la sesión; por eso el sitio casi nunca vuelve a pedir código. — Confirmado (`integraciones/cuentas/correr.py`)
 - Leer el código desde el buzón, por n8n, existe en el código pero su uso con buzones reales depende de la autorización de la Gerencia ([P-11](../01-contexto/preguntas-abiertas.md)). Mientras tanto, la persona escribe el código en la ventana. — Confirmado el mecanismo; Pendiente la autorización
-- Las mismas facturas no se descargan ni se suben dos veces: cada una se registra con una clave única. — Confirmado (`cuentas/registro.py`)
+- Las mismas facturas no se descargan ni se suben dos veces: cada una se registra con una clave única. — Confirmado (`integraciones/cuentas/registro.py`)
 
 ### 3.2 Resultado de la prueba de acceso del 2026-12-28
 
@@ -244,7 +244,8 @@ stateDiagram-v2
 |---|---|
 | Aplicar una regla, escribir, comprobar, recuperar | El código, siempre igual |
 | Redactar, resumir y explicar | El modelo de lenguaje |
-| Entrar a una cuenta, completar la entrega en Drive, mandar una orden a n8n, leer un extracto con el modelo, confirmar o descartar una pareja de cargo y factura, preparar un lote de categorías, dar por bueno o rechazar un reporte | Una persona: el asistente se detiene y pide permiso ([las diez herramientas con pausa](orquestacion-del-agente.md#las-herramientas)) |
+| Entrar a una cuenta, bajar lo que falta y dejarlo en Drive | Una persona lo pide en su conversación y el asistente trabaja directo, sin otra pausa. Si lo pide otro programa, se detiene |
+| Mandar una orden a n8n, leer un extracto con el modelo, confirmar o descartar una pareja de cargo y factura, preparar un lote de categorías, dar por bueno o rechazar un reporte | Una persona: el asistente se detiene y pide permiso ([las herramientas y su permiso](orquestacion-del-agente.md#las-herramientas)) |
 | Aprobar o rechazar lo que se va a publicar | El Project Manager |
 
 **Recuperación del supervisor.** — Confirmado
@@ -282,7 +283,7 @@ Hallazgos de la revisión, todos verificados salvo donde se indica.
 |---|---|
 | Hoy **ningún reloj despierta al asistente**: los dos flujos programados de n8n están sin publicar | **Decidido el 2026-12-30:** el reloj es el supervisor. Sigue apagado hasta que se autorice; mientras tanto, todo se lanza a mano |
 | Las direcciones del asistente guardadas en n8n son **túneles temporales** | Los flujos activos apuntan a direcciones que ya no existen |
-| Tres flujos vivos de n8n no tenían copia en el repositorio, y de otros había una versión distinta | **Resuelto el 2026-12-28:** los ocho tienen copia, con su [índice](../../agente/servicio/n8n/README.md) |
+| Tres flujos vivos de n8n no tenían copia en el repositorio, y de otros había una versión distinta | **Resuelto el 2026-12-28:** los ocho tienen copia, con su [índice](../../agente/integraciones/n8n/README.md) |
 | El **modo de práctica no es global**: el ciclo del supervisor, con el archivo de variables de prueba, puede pedir facturas a una cuenta real, leer el buzón y mandar correos | Desde el 2026-12-28 hay un modo en seco, `make ciclo`, que solo consulta. El ciclo completo sigue igual: una variable real olvidada en la terminal reemplaza en silencio la de práctica |
 | Con el servicio apagado, el ciclo y el informe **terminan con un error sin avisar** | Probado el 2026-12-28 con el informe |
 | El chat se conecta a una copia del asistente que **ningún comando documentado enciende**, y esa copia busca un servicio de práctica en otro puerto | **Resuelto el 2026-12-30:** `make configurar-practica` y `make practica` encienden los tres desde el repositorio, y se comprobó pidiendo un reporte en el chat |

@@ -18,7 +18,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 # Las piezas comunes viven en agente/. Instalado con instalar-local.sh, todo queda en una sola carpeta.
 AGENTE = RAIZ if (RAIZ / "procesos").is_dir() else RAIZ.parents[1] / "agente"
-for carpeta_ in (AGENTE, AGENTE / "comun", AGENTE / "procesos", AGENTE / "portales", AGENTE / "conectores", RAIZ / "registro"):
+for carpeta_ in (AGENTE, AGENTE / "comun", AGENTE / "procesos", AGENTE / "procesos/demo", AGENTE / "integraciones/portales", AGENTE / "integraciones/conectores", RAIZ / "registro"):
     sys.path.insert(0, str(carpeta_))
 
 import correo  # noqa: E402
@@ -88,7 +88,7 @@ def _contrastar(base, movimientos, alcance):
     """Compara los cargos de la copia con los gastos del ERP. Solo señala: el banco manda sobre el dinero."""
     from mcp_lectura import ConsultaNoPermitida, RespuestaIncompleta, leer
     try:
-        gastos = leer(sys.executable, [str(AGENTE / "conectores/erp_ficticio.py"), str(base / "erp-ficticio.json")],
+        gastos = leer(sys.executable, [str(AGENTE / "integraciones/conectores/erp_ficticio.py"), str(base / "erp-ficticio.json")],
                       "listar_gastos", alcance)
         erp = {g["referencia"]: Decimal(g["importe"]) for g in gastos}
     except (ConsultaNoPermitida, RespuestaIncompleta) as error:

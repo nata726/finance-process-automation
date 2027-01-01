@@ -44,9 +44,10 @@ Aquí se empieza a leer. Esta bóveda es la **fuente principal** del proyecto: s
 | Cómo se coordinan las piezas y cómo se opera | [Orquestación](05-orquestacion/README.md), [acceso del agente](05-orquestacion/acceso-del-agente.md) y [operación desde la terminal](05-orquestacion/operacion-desde-la-terminal.md) |
 | Qué hace el agente en cada cuenta y qué queda registrado | [El recorrido de una cuenta](05-orquestacion/recorrido-de-una-cuenta.md) (2026-12-31, propuesto) |
 | Todas las herramientas del agente y la hoja que deja cada sesión | [La orquestación del agente](05-orquestacion/orquestacion-del-agente.md) (2026-12-31, borrador) |
+| Qué habilidades tiene el agente, cómo se crea una y cómo se probó cada una | [Las habilidades del agente](05-orquestacion/habilidades/README.md) (2026-12-31, borrador) |
 | Cómo se registran las contraseñas y qué cuentas ya funcionan | [Registro de credenciales](05-orquestacion/registro-de-credenciales.md) |
 | Cómo se conecta QuickBooks y qué lee | [Conexión con QuickBooks](procesos/2-quickbooks-sin-categorizar/conexion-quickbooks/README.md) |
-| Qué flujos de n8n hay | [Índice de flujos](../agente/servicio/n8n/README.md) |
+| Qué flujos de n8n hay | [Índice de flujos](../agente/integraciones/n8n/README.md) |
 | Qué falta y a quién pedírselo | [Qué necesitamos de cada reporte](02-entendimiento/requisitos-por-reporte.md) |
 | Cómo observar y validar con Daniel | [Guía de observación](02-entendimiento/guia-observacion-daniel.md) |
 | Qué está sin responder | [Preguntas abiertas](01-contexto/preguntas-abiertas.md) |

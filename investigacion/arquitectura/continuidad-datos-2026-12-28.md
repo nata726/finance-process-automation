@@ -23,18 +23,18 @@ No se recuperó el historial íntegro de chats anteriores. Los documentos histó
 
 | Pieza | Confirmado por inspección | Probado en esta sesión | Pendiente |
 |---|---|---|---|
-| `cuentas/` | Extracción por perfil, llavero, registro y lector Adobe existentes | Auditoría de los PDF descargados con sus lectores | Cobertura temporal; mapa cuenta/compañía; despliegue con gestor de secretos |
+| `integraciones/cuentas/` | Extracción por perfil, llavero, registro y lector Adobe existentes | Auditoría de los PDF descargados con sus lectores | Cobertura temporal; mapa cuenta/compañía; despliegue con gestor de secretos |
 | `procesos/` | Lectura de gastos, cruce, reporte y validación determinista | Regresión seleccionada de gastos, cruce y validación | Exportación real y reporte de referencia del Project Manager |
 | `servicio/` | API, trabajos y fuentes de gastos configurables | Pruebas seleccionadas, sin levantar el servicio real | Fallar de forma cerrada si falta fuente real; integrar exportador como trabajo |
 | `nucleo/` (antes `cerebro/`) | Agente persistente y supervisor con agenda | Ensayo previo reproducido con servicio simulado | Errores de consultas no deben aparecer como supervisión completa |
 | CopilotKit | `src/agent.ts` declara un agente de Finanzas en LangGraph, puerto local 2025; conserva un agente de ejemplo separado | Inspección de código, no prueba de conexión | Comprobar UI → agente → API en práctica aislada |
 | n8n | Exportaciones y generador son variantes distintas, ya rotuladas en su índice | 33 pruebas de flujos pasan | Configuración productiva actual no consultada; no se publicó nada |
-| `conectores/` | Hay adaptadores y consulta del registro | No se llamaron conectores reales | Contrato ERP/MCP y permisos de lectura/escritura |
-| `registro/`, `portales/`, `puntos/` | Piezas existentes que se conservan | No se reabrieron cuentas | No extender pruebas Adobe a viajes ni puntos |
+| `integraciones/conectores/` | Hay adaptadores y consulta del registro | No se llamaron conectores reales | Contrato ERP/MCP y permisos de lectura/escritura |
+| `registro/`, `integraciones/portales/`, `integraciones/puntos/` | Piezas existentes que se conservan | No se reabrieron cuentas | No extender pruebas Adobe a viajes ni puntos |
 | `conductores/` | Historial del diseño anterior | No ejecutado | Playwright sigue como ejecutor activo; no reactivar alternativas |
-| `analitica/` | Vista nueva que lee el registro existente; no mantiene otro registro operativo | 36 pruebas sintéticas y dos ejecuciones reales | Consultas M y presentación en Excel |
+| `procesos/analitica/` | Vista nueva que lee el registro existente; no mantiene otro registro operativo | 36 pruebas sintéticas y dos ejecuciones reales | Consultas M y presentación en Excel |
 
-Fuentes: [laboratorio](../../agente/README.md), [orquestación](../../docs/05-orquestacion/README.md), [flujos](../../agente/servicio/n8n/README.md), `servicio/app.py:110–123`, `cerebro/supervisor.py:_cumplir_agenda`, código local de la interfaz y [vista nueva](../../agente/analitica/README.md). Inspección local del 2026-12-28. Las rutas se conciliaron con la reorganización concurrente del mismo día; se mantuvo el contenido ajeno.
+Fuentes: [laboratorio](../../agente/README.md), [orquestación](../../docs/05-orquestacion/README.md), [flujos](../../agente/integraciones/n8n/README.md), `servicio/app.py:110–123`, `cerebro/supervisor.py:_cumplir_agenda`, código local de la interfaz y [vista nueva](../../agente/procesos/analitica/README.md). Inspección local del 2026-12-28. Las rutas se conciliaron con la reorganización concurrente del mismo día; se mantuvo el contenido ajeno.
 
 ```mermaid
 flowchart LR
