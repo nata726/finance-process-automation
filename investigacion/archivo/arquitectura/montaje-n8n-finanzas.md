@@ -107,7 +107,7 @@ flowchart TD
 
 ## 3. Qué hace cada rama
 
-**Explícito · [Catálogo](../../../agente/catalogo.json), [paquete financiero](../../../agente/README.md) y [orden de ejecución](../../../agente/finanzas.py).** Hay lógica de prueba para T4, T9 y T6. El paquete usa la copia de T4 al día y evalúa T9 antes de T6. Pedir T6 no garantiza que las entradas estén listas. El [servicio del laboratorio](../../../laboratorio/ciclo-anterior/conductores/servidor.py) incluye una lectura de saldo de prueba. El [evaluador de millas](../../../agente/procesos/t6.py) recibe evidencia por cargo. Un saldo total no acredita un vuelo concreto.
+**Explícito · [Catálogo](../../../agente/procesos/catalogo.json), [paquete financiero](../../../agente/README.md) y [orden de ejecución](../../../agente/procesos/demo/finanzas.py).** Hay lógica de prueba para T4, T9 y T6. El paquete usa la copia de T4 al día y evalúa T9 antes de T6. Pedir T6 no garantiza que las entradas estén listas. El [servicio del laboratorio](../../../laboratorio/ciclo-anterior/conductores/servidor.py) incluye una lectura de saldo de prueba. El [evaluador de millas](../../../agente/procesos/t6.py) recibe evidencia por cargo. Un saldo total no acredita un vuelo concreto.
 
 ### Millas · T6 primero
 
@@ -132,7 +132,7 @@ flowchart TD
 
 ### ERP y archivos · Otros procesos
 
-**Inferido · Láminas de archivos y requisitos, [catálogo](../../../agente/catalogo.json) y [mapa](../../../docs/02-entendimiento/mapa-de-procesos.md).** El ERP también puede alimentar T4, T6 y T9. Reutilizar la lectura por API o MCP cuando Tecnología la habilite. Sin esa conexión, probar con exportaciones identificadas por fecha. Un segundo Switch dentro de Archivos selecciona la tarea y entidad.
+**Inferido · Láminas de archivos y requisitos, [catálogo](../../../agente/procesos/catalogo.json) y [mapa](../../../docs/02-entendimiento/mapa-de-procesos.md).** El ERP también puede alimentar T4, T6 y T9. Reutilizar la lectura por API o MCP cuando Tecnología la habilite. Sin esa conexión, probar con exportaciones identificadas por fecha. Un segundo Switch dentro de Archivos selecciona la tarea y entidad.
 
 | Proceso | Entrada y operación propuesta | Salida y condición pendiente |
 |---|---|---|
@@ -208,7 +208,7 @@ flowchart TD
 
 ## 5. Orden de implementación y responsables
 
-**Inferido · Secuencia propuesta sobre el [catálogo](../../../agente/catalogo.json).** Las etapas se cierran con evidencia del resultado. Un flujo que terminó correctamente todavía puede tener casos de negocio pendientes.
+**Inferido · Secuencia propuesta sobre el [catálogo](../../../agente/procesos/catalogo.json).** Las etapas se cierran con evidencia del resultado. Un flujo que terminó correctamente todavía puede tener casos de negocio pendientes.
 
 | Etapa | Qué montamos | Criterio de avance |
 |---|---|---|

@@ -34,30 +34,30 @@ pedido: "IFCORE-619 · Proceso 1 · conciliación de recibos por titular"
 
 ## B · Repetir la prueba de recibos del repositorio
 
-Desde la raíz del repositorio, en la misma terminal y con el entorno del proyecto preparado. Usar un directorio privado nuevo para no tocar cortes anteriores. La [prueba existente](../../../agente/analitica/recibos/README.md) genera datos ficticios. No usa el libro de Daniel.
+Desde la raíz del repositorio, en la misma terminal y con el entorno del proyecto preparado. Usar un directorio privado nuevo para no tocar cortes anteriores. La [prueba existente](../../../agente/procesos/analitica/recibos/README.md) genera datos ficticios. No usa el libro de Daniel.
 
 ```bash
 P1="$(mktemp -d "$HOME/PruebaRecibos-XXXXXXXX")" &&
-uv run --project agente python agente/analitica/recibos/prueba_recibos.py --salida "$P1" corte 1
+uv run --project agente python agente/procesos/analitica/recibos/prueba_recibos.py --salida "$P1" corte 1
 printf '%s\n' "$P1"
 ```
 
 1. Conservar la carpeta indicada. En un **segundo libro vacío** crear una consulta en blanco por cada archivo de texto de su subcarpeta `consultas`. Abrir el editor avanzado y pegar primero `Recibos_Origen.txt` con nombre `Recibos_Origen` como conexión. Después cargar `Recibos_PorTitular.txt` con nombre `Recibos_PorTitular` como tabla. Guardar el libro como `Revision.xlsx` dentro de la carpeta indicada, separado del reporte generado por el programa.
-2. Alternativa para mantener la ruta parametrizada en lugar de los textos generados. Definir parámetro de texto `pRutaRecibos` con la ruta absoluta a **ese** `actual.csv`. Pegar [Recibos_Origen.pq](../../../agente/analitica/recibos/Recibos_Origen.pq) y [Recibos_PorTitular.pq](../../../agente/analitica/recibos/Recibos_PorTitular.pq) en ese orden y con esos nombres. Elegir una sola modalidad.
+2. Alternativa para mantener la ruta parametrizada en lugar de los textos generados. Definir parámetro de texto `pRutaRecibos` con la ruta absoluta a **ese** `actual.csv`. Pegar [Recibos_Origen.pq](../../../agente/procesos/analitica/recibos/Recibos_Origen.pq) y [Recibos_PorTitular.pq](../../../agente/procesos/analitica/recibos/Recibos_PorTitular.pq) en ese orden y con esos nombres. Elegir una sola modalidad.
 3. Revisar la vista previa de origen. Debe leer UTF-8, coma, tipos con cultura en-US, IDs y tarjeta como texto, fechas como fecha e importe como decimal fijo. Comprobar 16 campos. Los primeros nueve son `id, fecha, mes, titular, tarjeta, comercio, po, importe, moneda`. Siguen `situacion, dias, antiguedad, fecha_corte, corte_id, esperadas, pendientes`.
 4. Confirmar que la suma de Pendientes coincida con el corte y con la suma de los tres tramos. Generar el segundo corte con la misma carpeta.
 
 ```bash
-uv run --project agente python agente/analitica/recibos/prueba_recibos.py --salida "$P1" corte 2
+uv run --project agente python agente/procesos/analitica/recibos/prueba_recibos.py --salida "$P1" corte 2
 ```
 
 5. En Excel usar **Actualizar todo**, esperar que termine, confirmar la fecha, guardar el libro y contrastar la tabla guardada.
 
 ```bash
-uv run --project agente python agente/analitica/recibos/prueba_recibos.py --salida "$P1" comprobar "$P1/Revision.xlsx"
+uv run --project agente python agente/procesos/analitica/recibos/prueba_recibos.py --salida "$P1" comprobar "$P1/Revision.xlsx"
 ```
 
-La [función comprobar](../../../agente/analitica/recibos/prueba_recibos.py) busca los encabezados `titular` y `Pendientes` y compara recuentos por nombre. El origen rechaza vacío, número de filas distinto, ID repetido o cantidad de faltantes distinta de la declarada en la primera fila. El resumen filtra `Falta el recibo`, agrupa por nombre y calcula tramos 0–30, 31–60 y más de 60 días. **COINCIDE** en esta prueba no valida importes, decisiones, titular histórico ni libro original.
+La [función comprobar](../../../agente/procesos/analitica/recibos/prueba_recibos.py) busca los encabezados `titular` y `Pendientes` y compara recuentos por nombre. El origen rechaza vacío, número de filas distinto, ID repetido o cantidad de faltantes distinta de la declarada en la primera fila. El resumen filtra `Falta el recibo`, agrupa por nombre y calcula tramos 0–30, 31–60 y más de 60 días. **COINCIDE** en esta prueba no valida importes, decisiones, titular histórico ni libro original.
 
 ## C · Primer corte de Daniel, antes de conectar el libro
 
@@ -71,7 +71,7 @@ make -C agente comparar EXPORTACION="/ruta/privada/modulo.csv" REPORTE="/ruta/pr
 ```
 
 - Revisar `Resumen`, `Por titular` y `Diferencias` del resultado. En el [comparador](../../../agente/procesos/comparar_reporte.py) `pasa` indica ausencia de causas «sin explicar», mientras `coincide` exige ausencia de diferencias detectadas. Una causa posible no es una resolución aprobada. Confirmar las filas con Daniel, incluyendo importes, signos y moneda.
-- Para los casos Adobe revisar en el servicio la pareja, su versión y su decisión. Si solo existe [01_Origen_Adobe](../../../agente/analitica/powerquery/01_Origen_Adobe.pq), usar `pRutaAdobe` para su propio `actual.csv` y [05_Controles](../../../agente/analitica/powerquery/05_Controles.pq) para verificar cobertura documental. Ver [instrucciones de la vista](../../../agente/analitica/README.md). El recuento documental no es el total de pendientes.
+- Para los casos Adobe revisar en el servicio la pareja, su versión y su decisión. Si solo existe [01_Origen_Adobe](../../../agente/procesos/analitica/powerquery/01_Origen_Adobe.pq), usar `pRutaAdobe` para su propio `actual.csv` y [05_Controles](../../../agente/procesos/analitica/powerquery/05_Controles.pq) para verificar cobertura documental. Ver [instrucciones de la vista](../../../agente/procesos/analitica/README.md). El recuento documental no es el total de pendientes.
 
 ## D · Conexión de las tres fuentes en la versión operativa propuesta
 

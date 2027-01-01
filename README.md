@@ -157,7 +157,7 @@ La columna «Vigencia» dice si el documento se usa hoy (vigente), está en paus
 | Carpeta | Qué tiene | Se versiona |
 |---|---|---|
 | `docs/` | **El expediente con el método:** contexto, entendimiento, restricciones, propuesta agéntica, prueba de concepto (`05`) y propuesta final con su orquestación (`06`) | Sí |
-| `agente/` | **El agente, en prueba.** La entrada, las herramientas y las guías en `nucleo/`; el servicio y los flujos de n8n en `servicio/`; el acceso a las cuentas en `cuentas/` y `puntos/`; las reglas en `procesos/`, y sus pruebas | Sí |
+| `agente/` | **El agente, en prueba.** Una carpeta por responsabilidad: el agente en `nucleo/`, lo que puede pedir en `herramientas/`, cómo trabaja en `instrucciones/`, las reglas fijas en `servicio/` y `procesos/`, y las conexiones, con los flujos de n8n, en `integraciones/` | Sí |
 | `laboratorio/ciclo-anterior/` | Primer agente de prueba, ya reemplazado. Se conserva como referencia | Sí |
 | `laboratorio/facturas/` | Exploración técnica separada: recuperación de facturas (T7), con datos ficticios | Sí |
 | `laboratorio/viabilidad/` | Pruebas de viabilidad con datos ficticios: escritura en el Excel, pausa y reanudación | Sí |
@@ -181,7 +181,7 @@ docs/
   plantillas/                   plantillas de nota de cuenta, de agente y de revisión de viabilidad
   procesos/N-nombre/            expediente por proceso (README, entendimiento, modelo); tareas de apoyo T4 y T9
 investigacion/                  investigación de apoyo: plataformas, hipótesis técnicas, diseño del agente, fuentes externas, borradores de modelos
-agente/                         el agente: núcleo, herramientas, servicio, conexiones y pruebas
+agente/                         el agente, una carpeta por responsabilidad: núcleo, herramientas, instrucciones, servicio, integraciones, procesos y pruebas
 laboratorio/                    pruebas de concepto con datos ficticios: ciclo anterior, facturas (T7) y viabilidad
 ```
 
