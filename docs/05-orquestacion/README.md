@@ -11,6 +11,8 @@ Cómo se coordinan las piezas que ya existen: quién pide, quién decide, quién
 
 > **Cada herramienta y la traza.** Qué hace cada herramienta del asistente, cuáles piden permiso y la hoja que deja cada sesión: [la orquestación del agente](orquestacion-del-agente.md).
 
+> **Las habilidades.** Cómo se crea una, cómo se prueba y de dónde salió cada una: [las habilidades del agente](habilidades/README.md).
+
 > **Dónde vive cada cosa.** El código que orquesta está en [`agente/`](../../agente/README.md), y los flujos, en su [índice](../../agente/integraciones/n8n/README.md). El código se cita como ruta.
 
 **Cómo se hizo (2026-12-28).** Lectura completa del código y de la documentación previa de orquestación, con una verificación independiente que intentó refutar cada afirmación: de 21, quedaron 13 confirmadas, 6 precisadas y 2 corregidas. Después, una corrida de práctica local.

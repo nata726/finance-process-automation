@@ -17,6 +17,7 @@ Las de los reportes van en su orden. La lista única, con la pregunta, la fuente
 | 4. Puntos de fidelidad | [`puntos-de-fidelidad`](puntos-de-fidelidad/SKILL.md) | Incompleta | La forma del reporte (G-4.1) y el margen de espera |
 | En pausa | [`categorizacion-bancaria`](categorizacion-bancaria/SKILL.md) | Incompleta | El archivo de reglas vigentes (P-34) |
 | En pausa | [`categorias-en-quickbooks`](categorias-en-quickbooks/SKILL.md) | Incompleta | Los accesos al módulo y a QuickBooks, y la validación de la regla |
+| Cuentas y Drive | [`revision-de-la-manana`](revision-de-la-manana/SKILL.md) | Parcial | Probarla varias mañanas |
 | Todos | [`diagnosticar-fallos`](diagnosticar-fallos/SKILL.md) | Parcial | Comprobarla con fallos reales |
 | El propio agente | [`proponer-habilidades`](proponer-habilidades/SKILL.md) | Parcial | Ver si los borradores sirven |
 
@@ -35,13 +36,14 @@ El Project Manager ya tiene estos procesos en su propio asistente. Se escriben a
 
 ## Cómo escribir una
 
+Cuándo vale la pena, cómo probarla y el registro de cada una están en [las habilidades del agente](../../../docs/05-orquestacion/habilidades/README.md). Aquí, la forma que exige el proyecto:
+
 - Carpeta con el nombre de la skill y, dentro, `SKILL.md`.
 - Encabezado con `name` (igual a la carpeta) y `description`: qué hace y cuándo usarla.
 - Una línea `**Estado:**` con completa, parcial o incompleta, y otra `**Herramientas:**` con las que usa.
 - Secciones: «Cuándo usarla», «Pasos», «Reglas», «Lo que nunca haces» y «Qué responder».
 - Cada regla, en tabla, con su fuente y su etiqueta: Explícito, Inferido o Por confirmar.
 - Sin cifras, sin correos de cuentas y sin claves. Lo que no se sabe se marca; no se inventa.
-
 - Las reglas que protegen (claves, Drive, permisos) van en [`agente.md`](../agente.md), que el agente lee siempre: podría no abrir una skill.
 
 Las pruebas de `pruebas/nucleo/test_skills.py` comprueban esta forma.

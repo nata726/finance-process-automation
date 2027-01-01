@@ -60,7 +60,7 @@ practica: _terminal-limpia ## Solo para revisar el código: enciende todo con da
 	@[ ! -f "$(CHAT)/package.json" ] || echo "Chat: http://localhost:$(PUERTO_CHAT)  (con «localhost»: en 127.0.0.1 abre, pero no responde)"
 
 real: _terminal-limpia ## Enciende el chat con las cuentas reales: sin horarios, sin correos y sin subir a Drive
-	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1 || lsof -ti tcp:$(PUERTO_AGENTE) >/dev/null 2>&1; then \
+	@if lsof -ti tcp:$(PUERTO_SERVICIO) -sTCP:LISTEN >/dev/null 2>&1 || lsof -ti tcp:$(PUERTO_AGENTE) -sTCP:LISTEN >/dev/null 2>&1; then \
 	  echo "La práctica estaba encendida: se apaga primero."; $(MAKE) --no-print-directory apagar; fi
 	@$(MAKE) --no-print-directory _cerrar-ventana-practica
 	@mkdir -p salidas/real
@@ -111,10 +111,10 @@ apagar: ## Apaga servicio, asistente y chat, y comprueba que los puertos queden 
 	  if [ -f $(CORRIDA)/$$nombre.pid ]; then p=$$(cat $(CORRIDA)/$$nombre.pid); pkill -P $$p 2>/dev/null; kill $$p 2>/dev/null; rm -f $(CORRIDA)/$$nombre.pid; fi; \
 	done; sleep 1; \
 	for puerto in $(PUERTO_CHAT) $(PUERTO_AGENTE) $(PUERTO_SERVICIO); do \
-	  p=$$(lsof -ti tcp:$$puerto 2>/dev/null); [ -z "$$p" ] || kill $$p 2>/dev/null; \
+	  p=$$(lsof -ti tcp:$$puerto -sTCP:LISTEN 2>/dev/null); [ -z "$$p" ] || kill $$p 2>/dev/null; \
 	done; sleep 1; \
 	queda=""; for puerto in $(PUERTO_CHAT) $(PUERTO_AGENTE) $(PUERTO_SERVICIO); do \
-	  if lsof -ti tcp:$$puerto >/dev/null 2>&1; then echo "  sigue ocupado el puerto $$puerto"; queda=1; fi; \
+	  if lsof -ti tcp:$$puerto -sTCP:LISTEN >/dev/null 2>&1; then echo "  sigue ocupado el puerto $$puerto"; queda=1; fi; \
 	done; \
 	[ -z "$$queda" ] && echo "Apagado: los tres puertos quedaron libres." || exit 1
 
@@ -130,7 +130,7 @@ _terminal-limpia:
 	if [ -n "$$malas" ]; then echo "Esta terminal tiene variables que pisan a las de práctica:$$malas"; echo "Abre una terminal nueva o quítalas con: unset$$malas"; exit 1; fi
 
 _servicio:
-	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; \
+	@if lsof -ti tcp:$(PUERTO_SERVICIO) -sTCP:LISTEN >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; \
 	elif [ ! -f servicio/.env ]; then echo "Falta servicio/.env. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
 	else \
 	  ( set -a; . servicio/.env; set +a; \
@@ -141,7 +141,7 @@ _servicio:
 	  echo "  servicio: encendiendo en $(PUERTO_SERVICIO)"; fi
 
 _servicio-real:
-	@if lsof -ti tcp:$(PUERTO_SERVICIO) >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; exit 1; \
+	@if lsof -ti tcp:$(PUERTO_SERVICIO) -sTCP:LISTEN >/dev/null 2>&1; then echo "  servicio: ya hay algo escuchando en $(PUERTO_SERVICIO)"; exit 1; \
 	elif [ ! -f servicio/.env ]; then echo "Falta servicio/.env. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
 	else \
 	  ( set -a; . servicio/.env; set +a; \
@@ -160,7 +160,7 @@ _agente-real:
 	echo "  asistente: encendiendo en $(PUERTO_AGENTE)"
 
 _agente:
-	@if lsof -ti tcp:$(PUERTO_AGENTE) >/dev/null 2>&1; then echo "  asistente: ya hay algo escuchando en $(PUERTO_AGENTE)"; \
+	@if lsof -ti tcp:$(PUERTO_AGENTE) -sTCP:LISTEN >/dev/null 2>&1; then echo "  asistente: ya hay algo escuchando en $(PUERTO_AGENTE)"; \
 	elif [ ! -f nucleo/configuracion/practica/.env.prueba ]; then echo "Falta nucleo/configuracion/practica/.env.prueba. Créalo con: make configurar-practica MODELO=proveedor:modelo"; exit 1; \
 	elif ! grep -qE '^AGENTE_MODELO=.+:.+' nucleo/configuracion/practica/.env.prueba; then echo "Falta el modelo: escribe AGENTE_MODELO=proveedor:modelo en nucleo/configuracion/practica/.env.prueba"; exit 1; \
 	else \
@@ -170,7 +170,7 @@ _agente:
 	  echo "  asistente: encendiendo en $(PUERTO_AGENTE)"; fi
 
 _chat:
-	@if lsof -ti tcp:$(PUERTO_CHAT) >/dev/null 2>&1; then echo "  chat: ya hay algo escuchando en $(PUERTO_CHAT)"; \
+	@if lsof -ti tcp:$(PUERTO_CHAT) -sTCP:LISTEN >/dev/null 2>&1; then echo "  chat: ya hay algo escuchando en $(PUERTO_CHAT)"; \
 	elif [ ! -f "$(CHAT)/package.json" ]; then echo "  chat: no está en $(CHAT). Indica su carpeta con: make practica CHAT=/ruta/al/chat"; exit 1; \
 	else \
 	  registro="$$PWD/$(CORRIDA)"; \

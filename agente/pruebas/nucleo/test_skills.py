@@ -15,7 +15,7 @@ from test_nucleo import correr, llamada
 import herramientas
 
 CARPETA = agente.TEXTOS / "skills"
-ESPERADAS = {"cuentas-y-entrega", "diagnosticar-fallos", "proponer-habilidades", "recibos-y-po-contra-el-erp", "categorizacion-bancaria", "categorias-en-quickbooks",
+ESPERADAS = {"cuentas-y-entrega", "diagnosticar-fallos", "proponer-habilidades", "revision-de-la-manana", "recibos-y-po-contra-el-erp", "categorizacion-bancaria", "categorias-en-quickbooks",
             "quickbooks-sin-categorizar", "inventario", "puntos-de-fidelidad"}
 EN_PAUSA = {"categorizacion-bancaria", "categorias-en-quickbooks"}
 ESTADOS = {"completa", "parcial", "incompleta"}
@@ -143,3 +143,17 @@ def test_las_facturas_antiguas_no_se_cuentan_como_faltantes():
     """`pendientes_de_drive` cuenta todo lo guardado en el equipo; la entrega pedida es solo de noviembre y diciembre."""
     texto = _skill("cuentas-y-entrega")[0]
     assert "`pendientes_de_drive`" in texto and "Lo que falta en Drive sale de la entrega por mes" in texto
+
+
+def test_la_revision_de_la_manana_solo_mira_cuentas_y_drive():
+    """Decisión de la responsable: sin LifeMiles ni reportes. Y nunca actúa: solo nombra herramientas que leen."""
+    texto = _skill("revision-de-la-manana")[0]
+    linea = re.search(r"^\*\*Herramientas:\*\* (.+)$", texto, re.M).group(1)
+    assert set(re.findall(r"`([a-z_]+)`", linea)) == {"ver_cuentas", "ver_novedades"}
+    assert "No entras a ninguna cuenta" in texto and "LifeMiles y los reportes no entran" in texto
+
+
+def test_cada_skill_tiene_su_ficha_en_el_registro():
+    registro = (agente.TEXTOS.parents[1] / "docs/05-orquestacion/habilidades/registro.md").read_text(encoding="utf-8")
+    fichas = set(re.findall(r"^## ([a-z-]+)$", registro.split("## Ficha para la próxima")[0], re.M))
+    assert fichas == ESPERADAS
