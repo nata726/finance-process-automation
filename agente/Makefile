@@ -20,7 +20,7 @@ DE_REAL         := PUERTO_SERVICIO=8780 PUERTO_AGENTE=2024 CORRIDA=salidas/real
 # «make conversar» va a lo real. Con PRACTICA=1, a los datos inventados.
 PUERTO_CONVERSAR = $(if $(PRACTICA),$(PUERTO_AGENTE),2024)
 
-.PHONY: ayuda preparar lint pruebas demo conversar configurar-practica datos-practica comparar practica real apagar-real salud salud-real informe ciclo apagar _terminal-limpia _servicio _agente _servicio-real _agente-real _chat _esperar _cerrar-ventana-practica
+.PHONY: ayuda preparar lint pruebas demo conversar habilidades configurar-practica datos-practica comparar practica real apagar-real salud salud-real informe ciclo apagar _terminal-limpia _servicio _agente _servicio-real _agente-real _chat _esperar _cerrar-ventana-practica
 
 ayuda: ## Muestra esta lista
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-20s %s\n", $$1, $$2}'
@@ -75,6 +75,9 @@ conversar: ## Habla con el agente de las cuentas reales, desde la terminal. PEDI
 	  echo "El agente está apagado. Enciéndelo con: $(if $(PRACTICA),make practica,make real)"; exit 1; fi
 	@echo "$(if $(PRACTICA),Agente de práctica: los datos son inventados.,Agente con las cuentas reales.)"
 	@cd nucleo && AGENTE_SERVIDOR="http://127.0.0.1:$(PUERTO_CONVERSAR)" exec uv run python conversar.py $(if $(PEDIDO),"$(PEDIDO)")
+
+habilidades: ## Muestra las habilidades que propuso el agente y las copia para revisarlas. No activa ninguna
+	@cd nucleo && AGENTE_SERVIDOR="http://127.0.0.1:$(PUERTO_CONVERSAR)" uv run python habilidades.py
 
 apagar-real: ## Apaga lo que encendió «make real»
 	@$(MAKE) --no-print-directory $(DE_REAL) apagar

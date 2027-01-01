@@ -78,30 +78,10 @@ El recorrido es el mismo para todos: a su hora o por un pedido se busca la fuent
 | `sin_fuente` | No hay datos reales de donde leer | Decir qué falta y quién lo resuelve, con `ver_reportes` |
 | `por_habilitar` | La ruta todavía no tiene su conexión (ERP, archivos) | Decir qué falta |
 
-Los estados propios de las facturas de proveedores, de los gastos del módulo y de los extractos en PDF están en sus skills: `recibos-de-proveedores`, `recibos-y-po-contra-el-erp` y `categorizacion-bancaria`.
+Los estados propios de las facturas de proveedores, de los gastos del módulo y de los extractos en PDF están en sus skills: `cuentas-y-entrega`, `recibos-y-po-contra-el-erp` y `categorizacion-bancaria`.
 
 Los trabajos «u-…» actualizan todas las cuentas. `esperando_persona`: un sitio pide un código o «soy humano» en la ventana de Chrome; si `espera` empieza por «m-», al terminar se usa `avisar_sesion_lista` con ese trabajo. `incompleto`: unas cuentas terminaron y otras no; cada paso dice su motivo.
 
-## Problemas frecuentes y su causa probable
+## Cuando preguntan por un problema
 
-- **n8n no llega al servicio** (errores de conexión, 502 o 530): el túnel cambió de dirección o el equipo está apagado o suspendido. Hay que revisar `agente_url` en «Configuración».
-- **401 «falta la clave»:** la credencial Header Auth de n8n no coincide con la del servicio.
-- **Millas no se lanzó hoy:**
-  - la clave `diaria:<fecha>` ya existe;
-  - no ha pasado `hora_diaria`;
-  - una aprobación de un extracto tiene en pausa la ejecución;
-  - ya había una revisión abierta (`espera_turno`).
-- **El correo de millas salió sin explicación:** tardaste más que la espera, o el servidor del agente estaba apagado. El resultado es válido igual.
-- **Un correo no se procesó:**
-  - no tenía la etiqueta;
-  - el remitente no está en la lista;
-  - ya estaba en `entradas-vistas`;
-  - fue a «Revisar».
-
-## Cómo responder cuando preguntan por un problema
-
-1. Primero `revisar_salud`, después `ver_eventos` y `listar_trabajos`, y `ver_trabajo` para el detalle.
-2. Responde con el trabajo, la hora y el estado; di la causa probable y qué hacer.
-3. Si no sabes algo, dilo: no inventes ejecuciones ni causas.
-4. Nada de cifras ni tablas de movimientos. Para los datos, `exportar_millas`.
-5. Si descubres algo que se repite, propónlo como lección en `/memories/propuestas/`.
+Las causas frecuentes y por dónde empezar están en la guía `diagnosticar-fallos`. Si no sabes algo, dilo: no inventes ejecuciones ni causas. Nada de cifras ni tablas de movimientos; para los datos, `exportar_millas`.
