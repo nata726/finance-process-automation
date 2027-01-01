@@ -1,7 +1,7 @@
 ---
 tipo: indice
 estado: borrador
-fecha: 2026-12-29
+fecha: 2026-12-31
 vigencia: vigente
 ---
 
@@ -33,9 +33,9 @@ Lo confidencial (transcripciones, extractos) queda fuera del repositorio: no se 
 ## El estado, en claro
 
 - Los seis procesos están en la primera fase (entender), con el modelo en borrador. **Ninguno está validado todavía** por el Project Manager.
-- Existe un prototipo técnico que funciona con datos ficticios, en `agente/`. El detalle está en [Qué tenemos hoy](00-que-tenemos-hoy.md).
-- El acceso a las cuentas de un proveedor se probó con cuentas reales el 2026-12-28: siete de diez entran y descargan las facturas ([orquestación](05-orquestacion/README.md)).
-- El uso de datos reales depende de la autorización de la Gerencia.
+- El agente funciona en un equipo del proyecto, en `agente/`. Los reportes se prueban todavía con datos ficticios. El detalle está en [Qué tenemos hoy](00-que-tenemos-hoy.md).
+- El acceso se probó con cuentas reales: ocho de las diez de Adobe entran y descargan las facturas, y se leyó una de LifeMiles ([orquestación](05-orquestacion/README.md)).
+- El uso de los gastos reales depende de la autorización de la Gerencia.
 
 ## Qué está probado
 
@@ -55,7 +55,7 @@ El agente trae un conjunto amplio de pruebas automáticas —sobre las reglas, e
 - [`02-entendimiento/`](02-entendimiento/inventario-de-tareas.md) — inventario de tareas, mapa de procesos, requisitos por reporte, notas de sesiones y una ficha por cuenta.
 - [`03-restricciones-y-riesgos/`](03-restricciones-y-riesgos/restricciones-y-criterios.md) — restricciones, criterios y riesgos.
 - [`04-automatizacion/`](04-automatizacion/alineacion-por-proceso.md) — alineación, aplicabilidad, conceptos, criterios de viabilidad y la [plataforma de datos](04-automatizacion/plataforma-de-datos/README.md) propuesta.
-- [`05-orquestacion/`](05-orquestacion/README.md) — operación desde la terminal y acceso del agente.
+- [`05-orquestacion/`](05-orquestacion/README.md) — cómo se coordina y se opera el agente, y sus [habilidades](05-orquestacion/habilidades/README.md).
 - `procesos/` — una carpeta por proceso, con su expediente (entendimiento, modelo y lo que siga).
 - [`archivo/`](archivo/README.md) — notas de respaldo: propuesta agéntica, prueba de concepto y propuesta final.
 - [`plantillas/`](plantillas/) — plantillas de nota de cuenta, de agente, de revisión de viabilidad y de modelo.
