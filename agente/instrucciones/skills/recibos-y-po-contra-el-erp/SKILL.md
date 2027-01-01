@@ -5,7 +5,7 @@ description: Revisar los gastos del módulo de gastos (el ERP) - cuáles tienen 
 
 # Recibos faltantes y PO contra el ERP
 
-Es la guía del **primer reporte del Gerente**: cuántos recibos faltan por titular, a hoy. Bajar las facturas que faltan (`recibos-de-proveedores`) es su apoyo.
+Es la guía del **primer reporte del Gerente**: cuántos recibos faltan por titular, a hoy. Bajar las facturas que faltan (`cuentas-y-entrega`) es su apoyo.
 
 **Estado:** parcial
 **Herramientas:** `ver_reportes`, `preparar_reporte`, `ver_corrida`, `decidir_reporte`, `ver_recibos_pendientes`, `ver_reporte_gastos`, `ver_cruce_facturas`, `confirmar_cruce_facturas`, `rechazar_pareja_factura`, `ver_comprobantes`
@@ -20,7 +20,7 @@ El módulo de gastos reúne los cargos del banco y lo que registra cada persona.
 - Preguntan de qué cuenta del proveedor es un cargo, o qué factura le corresponde.
 - Preguntan cuántos gastos no tienen PO o categoría.
 
-No la uses para bajar facturas (`recibos-de-proveedores`) ni para categorizar movimientos del banco (`categorizacion-bancaria`).
+No la uses para bajar facturas (`cuentas-y-entrega`) ni para categorizar movimientos del banco (`categorizacion-bancaria`).
 
 ## Pasos
 

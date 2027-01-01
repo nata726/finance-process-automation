@@ -66,9 +66,10 @@ El circuito completo con n8n está en [Cómo se sostiene la lógica](../../docs/
 | `traza.py` | La traza de cada sesión: un `.md` y un `.jsonl` con lo pedido, cada paso, los permisos y lo que quedó pendiente. La escribe el código, no el modelo |
 | `exportar.py` | CSV y Excel normalizados desde la memoria de millas, de forma determinista, sin pasar por el modelo. Abre Finder y sube a Drive por n8n |
 | `../instrucciones/agente.md` | Cómo trabaja el agente y lo que nunca hace |
-| `../instrucciones/proceso.md` | El mapa del proceso: workflows de n8n, franjas, estados de cada trabajo, problemas frecuentes y cómo responder. Se carga siempre junto a las instrucciones |
+| `../instrucciones/proceso.md` | El mapa del proceso: workflows de n8n, franjas y estados de cada trabajo. Se carga siempre junto a las instrucciones |
 | `panel.py` y `panel.html` | Panel local en el puerto 8791: conversaciones, plan, pasos, permisos y lecciones. `/salud` dice si el servidor del agente contesta |
 | `conversar.py` | La misma conversación desde la terminal |
+| `habilidades.py` | Los borradores de habilidades que propone el agente: los muestra, dice qué les falta y los copia para revisarlos. No activa ninguno. Se usa con `make habilidades` |
 | `configuracion/` | `practica/` (puerto 2025, datos inventados) y `real/` (puerto 2024, cuentas reales). Cada una tiene su `langgraph.json` y su archivo de variables, que no se versiona |
 | `../modelos/` | Qué modelo se usa, el de transcribir extractos y de dónde sale la clave |
 | `raiz.py` | Deja a la mano las carpetas de `agente/` y lee las instrucciones |
@@ -108,6 +109,7 @@ Todas llaman al servicio en `SERVICIO_URL` con `Authorization: Bearer <AGENTE_CL
 | Conversaciones | Cada hilo con sus pasos. Las vueltas de n8n quedan como «n8n · ruta · fecha» | Servidor de LangGraph. Hoy, `langgraph dev` en `.langgraph_api/`, que no se versiona | El servidor |
 | Sesiones | Una hoja por conversación, con todo lo que hizo el agente | `SESIONES_AGENTE`: la práctica y lo real van a carpetas distintas. No se versiona | `traza.py`, sola |
 | Lecciones | `/memories/propuestas/` (propone el agente) y `/memories/aprobadas/lecciones.md` (lo que se usa) | Store del servidor de LangGraph | Propone el agente, aprueba una persona. El agente no puede escribir en `aprobadas/` |
+| Borradores de habilidades | `/memories/habilidades/`. No están en uso | Store del servidor de LangGraph | El agente. Una persona los pasa a `instrucciones/skills/` |
 | Mapa del proceso | `instrucciones/proceso.md` | El repositorio | Una persona, con revisión |
 | Millas | Movimientos sin duplicados | SQLite del equipo, `MEMORIA_MILLAS` | El agente de login |
 | Memoria operativa | Cada ciclo del supervisor: hallazgos, recuperaciones, avisos y correos | `SUPERVISION_DB` (SQLite, no se versiona) | El supervisor |

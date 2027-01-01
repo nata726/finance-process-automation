@@ -4,7 +4,8 @@
 - La memoria de largo plazo vive en `/memories/`: lo que propone el agente va a `/memories/propuestas/`;
   lo aprobado por una persona, a `/memories/aprobadas/lecciones.md`, que el agente lee en cada conversación.
 - Las skills viven en `instrucciones/skills/`: una carpeta por proceso, con su `SKILL.md`. El agente recibe siempre el nombre y la
-  descripción de cada una y abre el archivo completo cuando lo necesita. Las lee, pero no puede cambiarlas.
+  descripción de cada una y abre el archivo completo cuando lo necesita. Las lee, pero no puede cambiarlas: propone borradores en
+  `/memories/habilidades/`, que se revisan con `make habilidades`.
 - La bitácora: con cada mensaje de la persona recibe lo pendiente y las últimas novedades, para saber qué pasó sin que se lo cuenten.
 - La traza (`traza.py`): cada sesión deja un archivo con lo que hizo, escrito por el código y no por el modelo.
 - `langgraph dev` carga `graph` (ver `langgraph.json`) y le da su propio guardado y su Store.

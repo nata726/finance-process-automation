@@ -2748,3 +2748,14 @@ Lo encontró Natalia al usar el agente con las cuentas reales. Son dos fallos di
 - **Pruebas:** pasan las mismas de antes y 36 nuevas, que avisan si falta una carpeta, si una ruta deja de existir o si un programa no arranca al correrlo. — Explícito (sesión del 2026-12-31)
 - **Detectado de paso:** la imagen del contenedor no arranca, porque no incluye las conexiones. Ya pasaba antes de este cambio y hoy no se usa; se corrige al preparar el servidor. — Pendiente
 - **En las entradas anteriores,** los nombres de carpeta son los de su fecha; solo se corrigieron los enlaces.
+
+## 2026-12-31 — Tres habilidades nuevas para el agente
+
+- **Pedido de la responsable:** empezar a crear habilidades para el agente, con el formato abierto de Agent Skills. — Explícito
+- **Hallazgo:** el agente ya usaba ese formato. El repositorio público de referencia trae la especificación y un revisor, no habilidades para instalar.
+- **Elegidas por la responsable:** `cuentas-y-entrega`, `diagnosticar-fallos` y `proponer-habilidades`. Quedan nueve.
+- **`recibos-de-proveedores` pasa a llamarse `cuentas-y-entrega`:** conserva sus reglas y suma Amazon, LifeMiles y la entrega a Drive.
+- **El agente propone y no activa:** deja borradores en su memoria; se revisan con `make habilidades` y una persona los pasa al repositorio.
+- **Qué no cambia:** los permisos, las herramientas, las cuentas, lo que está en Drive ni el horario, que sigue apagado. Las reglas que protegen siguen en el texto que el agente lee siempre.
+- **Probadas el mismo día con el agente real:** en cuatro preguntas abrió la habilidad que tocaba, no entró a ninguna cuenta y dejó un borrador sin activarlo. Lo que dijo de las cuentas y de los fallos coincide con el registro. — Explícito (sesión del 2026-12-31)
+- **Corregido después de la prueba:** contaba como faltantes en Drive facturas antiguas que no son parte de la entrega pedida. Falta repetir esa pregunta. — Pendiente
